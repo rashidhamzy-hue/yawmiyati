@@ -1,4 +1,4 @@
-# CLAUDE.md: Yawmiyati (current guide, rewritten 10 Dec 2026, last brought up to date 30 Dec 2026, session 31)
+# CLAUDE.md: Yawmiyati (current guide, rewritten 10 Dec 2026, last brought up to date 30 Dec 2026, session 32)
 
 Yawmiyati (يومياتي) is one Arabic cash-on-delivery store per country (Saudi Arabia, UAE, Oman, Egypt, Iraq) on
 `yawmiyati.shop/sa|ae|om|eg|iq`. Claude is the only builder of this repository and its database. This file is the
@@ -306,7 +306,7 @@ store; `brain_budget.monthly_limit_microusd` to $60.
 | Runbooks | `docs/handoff/OPERATIONS-RUNBOOKS.md` |
 | AI cost rules | `docs/AI-COSTS.md` |
 | SQL tests (rollback-only) | `docs/*-test.sql`, run by `scripts/local-db/run.sh test <name>` and CI job `database`; before one goes to the real database, run it on a practice copy made like the live store (`scripts/local-db/like-live.sql`) |
-| Latest session handoffs | **`docs/handoff/SESSION-31.md`** (wrong files, one rate, one calendar, quantity prices, page figures, state report), **`docs/handoff/SESSION-30.md`** (no order lost, doubled or cancelled in silence), **`docs/handoff/SESSION-29.md`** (the owner's pages, message form, Telegram), **`docs/handoff/SESSION-28.md`** (cart suggestions, season, end of a product page; the tools only `/admin/details` has), **`docs/handoff/SESSION-27.md`** (stock control applied, off), `SESSION-26.md` (the pictures applied, what came back), `SESSION-25.md` (the six pieces on main, everything still open), `SESSION-24.md` (833 live, first full sync), `SESSION-20.md` (database diet, ads readiness, Iraq pass), `SESSION-19.md` |
+| Latest session handoffs | **`docs/handoff/SESSION-32.md`** (the name in one place, domain move, search, places for pictures, inside the apps; three points for the order path), **`docs/handoff/SESSION-31.md`** (wrong files, one rate, one calendar, quantity prices, page figures, state report), **`docs/handoff/SESSION-30.md`** (no order lost, doubled or cancelled in silence), **`docs/handoff/SESSION-29.md`** (the owner's pages, message form, Telegram), **`docs/handoff/SESSION-28.md`** (cart suggestions, season, end of a product page; the tools only `/admin/details` has), **`docs/handoff/SESSION-27.md`** (stock control applied, off), `SESSION-26.md` (the pictures applied, what came back), `SESSION-25.md` (the six pieces on main, everything still open), `SESSION-24.md` (833 live, first full sync), `SESSION-20.md` (database diet, ads readiness, Iraq pass), `SESSION-19.md` |
 | Orders by product (owner report) | `brain_order_report(store, days)`, `/admin/details`; `/admin` → Orders → "Orders by product" reads `brain_order_status_report` |
 | Ads: Pixel and Conversions API | `src/lib/analytics/`; the Pixel ID is public, the access token (`META_CAPI_TOKEN`) is a Cloudflare secret, never in the repo |
 | Section page sort, on-offer filter, paging | `src/lib/store/section-browse.ts`, `src/components/store/ApprovedCategoryProductGrid.tsx` |
