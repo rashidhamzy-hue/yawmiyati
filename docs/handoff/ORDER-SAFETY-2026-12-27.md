@@ -5,7 +5,7 @@ against a pretend order site, a pretend Cloudflare and a pretend Telegram. Nothi
 Ordering stays off. The robot check and the waiting rule start switched off.
 
 This file is public. It says what the protections are, not where they bite: each exact limit and weight is drawn at random inside a range when the migration
-is applied, lives only in the database (`order_safety_rules`), and only the owner reads it (`/admin` → Settings → Order protection → Exact limits).
+is applied, lives only in the database (`order_safety_rules`), and only the owner reads it (`/admin` → Settings → Order protection → See the switches → Exact limits).
 
 ## 1. What passed before (old code, attacked on a local copy)
 
@@ -57,7 +57,7 @@ The owner's clicks:
 1. Open `https://dash.cloudflare.com/?to=/:account/turnstile` → **Add widget**.
 2. Widget name: `Yawmiyati`. Region, if asked: Rest of World. Hostnames: `yawmiyati.shop` and `www.yawmiyati.shop`. Widget mode: **Invisible**. Pre-clearance: **No** → **Create**.
 3. Two keys appear. Copy the **secret key** into Supabase → the Yawmiyati project → Edge Functions → Secrets → new secret named `TURNSTILE_SECRET_KEY` → Save. Never paste it in a chat.
-4. Copy the **site key** (it is public) into `yawmiyati.shop/admin` → Settings → Order protection → "Cloudflare site key" → **Save key**.
+4. Copy the **site key** (it is public) into `yawmiyati.shop/admin` → Settings → Order protection → See the switches → "Cloudflare site key" → **Save key**.
 5. Press **Switch on** for "Robot check on customer messages", send one test message, then switch on "Robot check on ordering".
 
 Undo: "Switch off" in the same place, at once.
@@ -91,7 +91,7 @@ and at every check; whatever is listed must not be advertised. A stop ends by it
 
 ### If the phone is lost
 
-1. From a computer, open `yawmiyati.shop/admin` → Settings → **Disconnect Telegram**. The bot is silent at once and old buttons stop working.
+1. From a computer, open `yawmiyati.shop/admin` → Settings → Telegram and messages → See the switches → **Disconnect Telegram**. The bot is silent at once and old buttons stop working.
 2. Supabase dashboard → the Yawmiyati project → Authentication → Users → the owner's account: change the password (send a password recovery). An admin page still open on the phone can work for up to one hour more.
 3. From another phone or a computer: Telegram → Settings → Devices → end the lost phone's session.
 4. Change the password of the e-mail account and sign it out everywhere: whoever reads that mail can reset the other passwords. Then do the same for Supabase, Cloudflare and GitHub.

@@ -246,7 +246,7 @@ store; `brain_budget.monthly_limit_microusd` to $60.
 - One fact and one link, once on a page (owner, 27 Dec 2026): `sayOnce` (`src/lib/store/say-once.ts`), `DoorFacts`, and `src/test/said-once.test.tsx`, which fails on a repeat.
 - A page's title, description, robots and share card come from `shareMeta` (`src/lib/seo/share-meta.ts`).
 - Returns, delivery and payment sentences state confirmed facts only (`customer-service-copy.ts`; a window confirmed
-  in /admin → Taager's rules reaches the assistant's facts through `policy-facts.ts`; the pages read the dictionary, so
+  in /admin → Settings → Taager sync → More → Taager's rules reaches the assistant's facts through `policy-facts.ts`; the pages read the dictionary, so
   write a newly confirmed window there too). The windows the stores state today: Saudi Arabia and UAE: 7 days.
   Oman: 15 days for a defective or different product. Egypt and Iraq: 14 days for a defective or different product
   (owner, 10 and 11 Dec). README repeats the customer sentences word for word (`src/test/readme-policies.test.ts`).
@@ -292,7 +292,7 @@ store; `brain_budget.monthly_limit_microusd` to $60.
 | AI cost rules | `docs/AI-COSTS.md` |
 | SQL tests (rollback-only) | `docs/*-test.sql`, run by `scripts/local-db/run.sh test <name>` and CI job `database`; before one goes to the real database, run it on a practice copy made like the live store (`scripts/local-db/like-live.sql`) |
 | Latest session handoffs | **`docs/handoff/SESSION-28.md`** (cart suggestions, season, end of a product page; the tools only `/admin/details` has), **`docs/handoff/SESSION-27.md`** (stock control applied, off), `SESSION-26.md` (the pictures applied, what came back), `SESSION-25.md` (the six pieces on main, everything still open), `SESSION-24.md` (833 live, first full sync), `SESSION-20.md` (database diet, ads readiness, Iraq pass), `SESSION-19.md` |
-| Orders by product (owner report) | `brain_order_report(store, days)`, `/admin` → "Orders by product" |
+| Orders by product (owner report) | `brain_order_report(store, days)`, `/admin/details`; `/admin` → Orders → "Orders by product" reads `brain_order_status_report` |
 | Ads: Pixel and Conversions API | `src/lib/analytics/`; the Pixel ID is public, the access token (`META_CAPI_TOKEN`) is a Cloudflare secret, never in the repo |
 | Section page sort, on-offer filter, paging | `src/lib/store/section-browse.ts`, `src/components/store/ApprovedCategoryProductGrid.tsx` |
 | Live measuring | `scripts/shop-probe.cjs` (workflow "Shopping probe (live)"), `scripts/design-qa.cjs` (live QA; with "every product" it also checks each page's Product structured data and the store's sitemap) |

@@ -4,7 +4,7 @@ Three different credits. Look which one.
 
 **A. Free ad credit (Snapchat).** Telegram: "The free credit ended."
 - *By itself:* its ads stop. They never move to a card.
-- *You:* check in Snapchat that no card was charged. Go on with your own money only if the numbers are good: Settings → Ads and posts → the amounts. Otherwise do nothing.
+- *You:* check in Snapchat that no card was charged. Go on with your own money only if the numbers are good: Settings → Ads → Set up ads → the amounts. Otherwise do nothing.
 
 **B. AI credit (Anthropic).** New product pages are not written any more.
 - *By itself:* the shop goes on. Prices, offers, stock, orders and the nightly work need no AI. The helper answers from the store's facts.
