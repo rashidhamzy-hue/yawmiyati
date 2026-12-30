@@ -17,6 +17,8 @@ export type MarketExperience={
   heroStart:string;
   heroAccent:string;
   heroDescription:string;
+  /** One short line about this country, on every width: its usual delivery time where one is confirmed, else its currency and that delivery is inside the country (Oman, Iraq: no confirmed time). */
+  heroCountry:string;
   heroImage:ImgKey;
   heroAlt:string;
   discoverCta:string;
@@ -51,6 +53,7 @@ const build=(market:MarketCode):MarketExperience=>{
   eyebrow:brandStore(local.name),
   heroStart:"كل ما يحتاج إليه بيتك",heroAccent:"والدفع عند الاستلام",
   heroDescription:"للمطبخ والبيت والتنظيف والعناية ومستلزمات الأطفال، في متجر واحد.",
+  heroCountry:service.deliveryShort||"الأسعار ب"+local.currencyDefinite+"، والتوصيل داخل "+local.name,
   ...visual[market],
   discoverCta:"تصفّح الأقسام",discoveryNote:"للبيت والمطبخ والعناية والعائلة",beautyLinkLabel:"اكتشف منتجات العناية",homeLinkLabel:"اكتشف لمسات البيت",
   faqEyebrow:"إجابات تهمّك",searchCta:"ابحث عمّا تريد",

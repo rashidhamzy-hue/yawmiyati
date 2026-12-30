@@ -17,6 +17,7 @@ import type {MarketCode} from "./markets";
 import {marketExperience} from "./market-experience";
 import {curateCatalog} from "./curated-merchandising";
 import {featuredOnly} from "./featured";
+import {offSeasonKinds,seasonOrder} from "./season";
 import {homeShelfPlan,HOME_FIRST_SHELF,HOME_FIRST_SHELF_MIN} from "./home-shelves";
 import {listedSections,sectionCounts,sectionPictures,type SectionCounts,type SectionPictures} from "./sections";
 import {SECTION_PAGE,isSectionSort,onOffer,sortSection,type SectionSort} from "./section-browse";
@@ -36,11 +37,13 @@ const rank=(rows:readonly PublicListing[]):PublicListing[]=>rows.map((row,i)=>({
 // fallback keeps one too. Keyed by the array itself, so a new read never meets an old answer.
 const rankedMemo=new WeakMap<readonly PublicListing[],PublicListing[]>();
 export function rankedOf(rows:readonly PublicListing[]):PublicListing[]{let hit=rankedMemo.get(rows);if(!hit){hit=rank(rows);rankedMemo.set(rows,hit);}return hit;}
-const curatedMemo=new WeakMap<readonly PublicListing[],Map<MarketCode,PublicListing[]>>();
-/** The home page's own order: the store's ranking, one section after another, never a "not featured" or a never-on-home product. */
-export function curatedOf(rows:readonly PublicListing[],market:MarketCode):PublicListing[]{
+const curatedMemo=new WeakMap<readonly PublicListing[],Map<string,PublicListing[]>>();
+/** The home page's own order: the store's ranking, one section after another, never a "not featured" or a never-on-home product; what belongs to another season comes after the rest (season.ts). */
+export function curatedOf(rows:readonly PublicListing[],market:MarketCode,now:number=Date.now()):PublicListing[]{
+ // The Worker keeps one catalogue across the turn of a season: the answer is kept per season too.
+ const key=market+":"+offSeasonKinds(market,now).join();
  let byMarket=curatedMemo.get(rows);if(!byMarket){byMarket=new Map();curatedMemo.set(rows,byMarket);}
- let hit=byMarket.get(market);if(!hit){hit=curateCatalog(rankedOf(rows),marketExperience[market].categoryOrder);byMarket.set(market,hit);}
+ let hit=byMarket.get(key);if(!hit){hit=seasonOrder(curateCatalog(rankedOf(rows),marketExperience[market].categoryOrder),market,now);byMarket.set(key,hit);}
  return hit;
 }
 const sectionMemo=new WeakMap<readonly PublicListing[],Map<string,{all:PublicListing[];subOf:Map<string,string|null>;subs:Record<string,number>;offerCount:number}>>();
@@ -62,8 +65,8 @@ export type RowsView={rows:PublicListing[]};
  * again). The page works its shelves out from these exactly as it did from the whole catalogue (home-shelves.ts), and gets
  * the same shelves: every product a shelf takes is here, and a product that is not here could not have stood on any shelf.
  */
-export function homeView(rows:readonly PublicListing[],market:MarketCode):RowsView{
- const curated=curatedOf(rows,market);
+export function homeView(rows:readonly PublicListing[],market:MarketCode,now:number=Date.now()):RowsView{
+ const curated=curatedOf(rows,market,now);
  const first=curated.length>=HOME_FIRST_SHELF_MIN?curated.slice(0,HOME_FIRST_SHELF):[];
  const listed=listedSections(market,sectionCounts(rows)).map(s=>({slug:s.slug,name:s.name}));
  const plan=homeShelfPlan(curated,listed,first.length);
