@@ -28,6 +28,7 @@ import {Flag} from "@/components/store/Flag";
 import {RefreshCw} from "lucide-react";
 import {loadFreeFrom} from "@/lib/store/page-seed-loader";
 import {FreeFromProvider} from "@/lib/store/page-seed";
+import {PlacePicture} from "@/components/store/PlacePicture";
 import {StoreNotFound} from "@/components/store/StoreNotFound";
 
 function useChrome(){
@@ -45,6 +46,7 @@ function NotFoundComponent() {
    <div className="mx-auto max-w-xl text-center">
     <a href="/?choose=1" className="ym-wordmark inline-flex min-h-11 items-center">{copy.brand}<span aria-hidden="true">{BRAND.wordmarkMark}</span></a>
     <div className="ym-card mt-6 px-5 py-9 sm:px-10 sm:py-12">
+     <PlacePicture id="not-found" sizes="240px" className="mx-auto mb-5 h-36 w-auto max-w-full object-contain sm:h-44"/>
      <h1 className="ym-h2">{copy.notFoundTitle}</h1>
      <p className="ym-body mt-3">{copy.notFoundBodySite}</p>
      <nav aria-label={copy.chooserStoresLabel} className="mt-6 grid gap-2 sm:grid-cols-2">{MARKET_CODES.map(m=><a key={m} href={"/"+m} className="ym-option justify-start gap-2.5 font-bold" data-store-link={m}><Flag code={m}/>{marketIdentity[m].name}</a>)}</nav>

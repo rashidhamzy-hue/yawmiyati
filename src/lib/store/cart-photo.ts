@@ -2,6 +2,7 @@
 import type {MarketCode} from "./markets";
 import {img} from "./images";
 import {editorialSrcSet} from "./editorial-srcset";
+import {pictureSrc,pictureSrcSet,placedPicture} from "./picture-places";
 
 export const CART_PHOTO=img["cat-home"];
 export const CART_PHOTO_SIZES="(min-width: 1152px) 560px, (min-width: 768px) 50vw, calc(100vw - 2rem)";
@@ -13,8 +14,10 @@ export const CART_PHOTO_SIZES="(min-width: 1152px) 560px, (min-width: 768px) 50v
  * server-drawn empty cart before any page code runs; a cart with products asks for nothing.
  */
 export function cartPhotoPrecheck(market:MarketCode):string{
- const key=JSON.stringify("yawmiyati.cart.v1."+market),srcset=editorialSrcSet(CART_PHOTO);
- return `try{var c=JSON.parse(localStorage.getItem(${key})||"null");if(!c||!c.lines||!c.lines.length){document.documentElement.setAttribute("data-cart-empty","");var l=document.createElement("link");l.rel="preload";l.setAttribute("as","image");l.href=${JSON.stringify(CART_PHOTO)};`
+ const key=JSON.stringify("yawmiyati.cart.v1."+market),file=placedPicture("empty-cart");
+ // A picture of our own in this place takes the photo's turn: its AVIF, which a browser without AVIF skips by its type.
+ const photo=file?pictureSrc(file).replace(/webp$/,"avif"):CART_PHOTO,srcset=file?pictureSrcSet(file,"avif"):editorialSrcSet(CART_PHOTO);
+ return `try{var c=JSON.parse(localStorage.getItem(${key})||"null");if(!c||!c.lines||!c.lines.length){document.documentElement.setAttribute("data-cart-empty","");var l=document.createElement("link");l.rel="preload";l.setAttribute("as","image");${file?`l.type="image/avif";`:""}l.href=${JSON.stringify(photo)};`
   +(srcset?`l.setAttribute("imagesrcset",${JSON.stringify(srcset)});l.setAttribute("imagesizes",${JSON.stringify(CART_PHOTO_SIZES)});`:"")
   +`l.setAttribute("fetchpriority","high");l.setAttribute("data-cart-photo","");document.head.appendChild(l);}}catch(e){}`;
 }

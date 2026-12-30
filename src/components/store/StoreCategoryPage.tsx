@@ -4,6 +4,7 @@ import {SECTION_HERO_SIZES,SECTION_OWN_PHOTO,SECTION_PHOTOS,sectionTileImage,sto
 import {useListedSections} from "@/lib/store/listed-sections";
 import {StoreFrame} from "./StoreChrome";
 import {Crumbs,EmptyState,QuestionList} from "./PageParts";
+import {PlacePicture} from "./PlacePicture";
 import {ApprovedCategoryProductGrid} from "./ApprovedCategoryProductGrid";
 import {img} from "@/lib/store/images";
 import {editorialBanner,editorialSrcSet} from "@/lib/store/editorial-srcset";
@@ -28,7 +29,7 @@ export function StoreCategoryPage({market,slug,page=1}:{market:MarketCode;slug:s
   <div className="mx-auto max-w-7xl px-4 pb-16 pt-3 sm:px-6 lg:px-8">
    <Crumbs market={market} crumbs={[{label:category.title}]}/>
    <section className="relative isolate flex min-h-[170px] items-center overflow-hidden rounded-card bg-foreground sm:min-h-[230px]">
-    {ownPhoto?<><img src={heroSrc} srcSet={heroSrcSet} sizes={SECTION_HERO_SIZES} alt={category.title} className="absolute inset-0 h-full w-full object-cover" fetchPriority="high"/>
+    {ownPhoto?<><PlacePicture id={`section-${category.slug}`} sizes={SECTION_HERO_SIZES} first alt={category.title} className="absolute inset-0 h-full w-full object-cover"><img src={heroSrc} srcSet={heroSrcSet} sizes={SECTION_HERO_SIZES} alt={category.title} className="absolute inset-0 h-full w-full object-cover" fetchPriority="high"/></PlacePicture>
     <div className="absolute inset-0 bg-gradient-to-l from-photo-scrim/80 via-photo-scrim/45 to-photo-scrim/10"/></>
     :<div data-section-banner="plain" className="absolute inset-0 bg-gradient-to-l from-primary via-primary to-foreground"/>}
     <div className="relative max-w-xl px-5 py-5 text-photo-foreground sm:px-8 sm:py-8"><h1 className="ym-h1 text-photo-foreground!">{category.title}</h1>{/* What the section holds, said once (27 Dec 2026): it stood here in a few words and again under the chips as a sentence. */}

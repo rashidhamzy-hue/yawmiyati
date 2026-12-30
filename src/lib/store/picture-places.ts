@@ -1,0 +1,29 @@
+/**
+ * The places that wait for a picture of our own (owner, 30 Dec 2026). picture-places.json is empty: every place then looks exactly
+ * as it did before. A place is filled with `python3 scripts/place-picture.py <place> <picture> [--phone <picture>]`, which writes the
+ * files (AVIF and WebP, several widths, under public/pictures/) and the entry; PlacePicture draws it. docs/handoff/PICTURE-PLACES.md.
+ */
+import filled from "./picture-places.json";
+import type {PublicCategorySlug} from "./public-catalog";
+
+export const PROMISE_PLACES=["promise-payment","promise-delivery","promise-returns","promise-call"] as const;
+export const STEP_PLACES=["step-1","step-2","step-3","step-4"] as const;
+export type PictureId="home-hero"|`section-${PublicCategorySlug}`|typeof PROMISE_PLACES[number]|typeof STEP_PLACES[number]
+ |"empty-cart"|"no-result"|"order-received"|"not-found"|"help-button";
+/** One picture's files: /pictures/<name>-<width>.avif and .webp. The name carries a mark of its content, so a new picture is a new address. */
+export type PictureFile={name:string;width:number;height:number;widths:number[]};
+/** `phone`: another cut for a narrow screen. `alt` only where the picture says something the words beside it do not. */
+export type PlacedPicture=PictureFile&{alt?:string;phone?:PictureFile};
+
+export const PHONE="(max-width: 639px)";
+export const placedPicture=(id:PictureId):PlacedPicture|null=>(filled as Partial<Record<PictureId,PlacedPicture>>)[id]??null;
+export const pictureSrcSet=(file:PictureFile,type:"avif"|"webp")=>file.widths.map(w=>`/pictures/${file.name}-${w}.${type} ${w}w`).join(", ");
+/** The file for a browser that reads no srcset. */
+export const pictureSrc=(file:PictureFile)=>`/pictures/${file.name}-${file.widths.find(w=>w>=640)??file.widths.at(-1)}.webp`;
+/** The first big picture, announced in <head>. A browser without AVIF skips these by their type. Null: nothing placed. */
+export function picturePreload(id:PictureId,sizes:string){
+ const p=placedPicture(id);
+ if(!p)return null;
+ const link=(file:PictureFile,media?:string)=>({rel:"preload",as:"image",type:"image/avif",href:pictureSrc(file).replace(/webp$/,"avif"),imageSrcSet:pictureSrcSet(file,"avif"),imageSizes:sizes,fetchPriority:"high" as const,...(media?{media}:{})});
+ return p.phone?[link(p.phone,PHONE),link(p,"(min-width: 640px)")]:[link(p)];
+}

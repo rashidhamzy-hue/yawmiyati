@@ -263,6 +263,7 @@ store; `brain_budget.monthly_limit_microusd` to $60.
 |---|---|
 | Storefront pages and components | `src/routes/`, `src/components/store/` |
 | Customer words (dictionaries) | `src/lib/store/{chrome,shop,page,assistant,meta,customer-service}-copy.ts`, `market-experience.ts`, `brand-story.ts` |
+| Places for our own pictures (30 Dec 2026, all empty): home, sections, promises, steps, empty cart, no result, thank-you, 404, help button | `src/lib/store/picture-places.{ts,json}`, `PlacePicture.tsx`; filled with `scripts/place-picture.py`; `docs/handoff/PICTURE-PLACES.md` |
 | **The name in one place** (30 Dec 2026): name, domain, slogan, helper's name, contact, logo files, colours | `supabase/functions/_shared/brand.ts`, the only file that may write them; files that cannot import it: `scripts/brand-files.ts`. A rename is `bun scripts/check-brand.ts --rename`, then `--write`; proven on every pull request by the CI job `brand-rename` (`scripts/brand-rename-proof.mjs`); `docs/handoff/BRAND-RENAME.md` |
 | A move to another domain (30 Dec 2026, prepared, OFF) | one line, `move` in `_shared/brand.ts`; `src/lib/domain-move.ts`; run sheet and way back `docs/handoff/DOMAIN-MOVE.md`; proof `scripts/domain-move-proof.mjs` (CI) |
 | Language rules and style | `supabase/functions/_shared/brain/language-rules.ts`, `docs/ARABIC-STYLE.md` |

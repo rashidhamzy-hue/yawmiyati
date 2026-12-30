@@ -12,6 +12,7 @@ import {PUBLIC_CATEGORY_SLUGS,type PublicCategorySlug} from "./public-catalog";
 import {shopCopy} from "./shop-copy";
 import {isOpenedCategory} from "./opened-categories";
 import {isFeatured} from "./featured";
+import {picturePreload,placedPicture} from "./picture-places";
 
 export const SECTION_PHOTOS:Record<PublicCategorySlug,string>={
  kids:img["cat-kids"],home:img["cat-home"],kitchen:img["cat-kitchen"],beauty:img["cat-beauty"],
@@ -23,7 +24,7 @@ export const SECTION_PHOTOS:Record<PublicCategorySlug,string>={
  * strip showed the same photograph two and three times. A borrowing section is now pictured by its own strongest
  * product (`productImage`, from the catalogue the page already read) and its page opens with a plain brand banner.
  */
-export const SECTION_OWN_PHOTO:ReadonlySet<PublicCategorySlug>=new Set<PublicCategorySlug>(["kids","home","kitchen","beauty","wellness","organize"]);
+export const SECTION_OWN_PHOTO:ReadonlySet<PublicCategorySlug>=new Set<PublicCategorySlug>(["kids","home","kitchen","beauty","wellness","organize",...PUBLIC_CATEGORY_SLUGS.filter(s=>placedPicture(`section-${s}`))]);
 export type StoreSection={slug:PublicCategorySlug;name:string;caption:string;photo:string;productImage?:string};
 export type SectionPictures=Partial<Record<PublicCategorySlug,string>>;
 /**
@@ -79,6 +80,8 @@ export function sectionHeroPreload(market:MarketCode,slug:string){
  const section=storeSection(market,slug);
  // A section without its own photograph opens with a plain brand banner: nothing to announce.
  if(!section||!SECTION_OWN_PHOTO.has(section.slug))return [];
+ const placed=picturePreload(`section-${section.slug}`,SECTION_HERO_SIZES);
+ if(placed)return placed;
  const banner=editorialBanner(section.photo);
  return [banner?{rel:"preload",as:"image",href:banner.src,imageSrcSet:banner.srcSet,imageSizes:SECTION_HERO_SIZES,fetchPriority:"high"}:editorialPreload(section.photo,SECTION_HERO_SIZES)];
 }

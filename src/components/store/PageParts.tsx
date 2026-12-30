@@ -1,3 +1,5 @@
+import {PlacePicture} from "./PlacePicture";
+import type {PictureId} from "@/lib/store/picture-places";
 import type {ReactNode} from "react";
 import {useStoreOffers} from "@/lib/store/store-offers";
 import {Banknote,ChevronDown,MessageCircle,PhoneCall,RotateCcw,Truck} from "lucide-react";
@@ -70,7 +72,7 @@ export function DoorFacts({market,oneStep=false}:{market:MarketCode;oneStep?:boo
  return <section aria-label={shop.serviceFacts} data-service-facts="">
   <ul className="ym-card divide-y divide-border px-4 text-sm leading-6">{rows.map(({id,label,lines,more})=>{
    const Icon=FACT_ICON[id],body=lines.map(line=><span key={line} className="block text-muted-foreground" {...(line===service.orderNote?{"data-order-note":""}:{})}>{line}</span>);
-   const head=(open:boolean)=><><Icon className="mt-0.5 h-5 w-5 shrink-0 text-primary" strokeWidth={1.6} aria-hidden="true"/><span className="min-w-0 flex-1"><span className="block font-semibold">{label}</span><span className={open&&!(id==="delivery"&&!service.deliveryShort)?"block group-open:hidden":"block"} data-fact-short="">{body}</span></span></>;
+   const head=(open:boolean)=><><PlacePicture id={`promise-${id}`} sizes="32px" className="h-8 w-8 shrink-0 object-contain"><Icon className="mt-0.5 h-5 w-5 shrink-0 text-primary" strokeWidth={1.6} aria-hidden="true"/></PlacePicture><span className="min-w-0 flex-1"><span className="block font-semibold">{label}</span><span className={open&&!(id==="delivery"&&!service.deliveryShort)?"block group-open:hidden":"block"} data-fact-short="">{body}</span></span></>;
    return <li key={id} data-fact={id}>{more.length
     ?<details className="group" data-fact-more="">
       <summary className="flex min-h-14 cursor-pointer list-none items-start gap-3 py-3 marker:hidden [&::-webkit-details-marker]:hidden">{head(true)}<ChevronDown className="mt-0.5 h-5 w-5 shrink-0 text-muted-foreground transition-transform group-open:rotate-180" aria-hidden="true"/></summary>
@@ -84,9 +86,10 @@ export function DoorFacts({market,oneStep=false}:{market:MarketCode;oneStep?:boo
 export const sentencesOf=(text:string):string[]=>text.split(/(?<=[.؟])\s+/).map(s=>s.trim()).filter(Boolean);
 
 /** "Nothing here": one calm card with a heading, a sentence and the ways onward. `level` keeps the page's heading order. */
-export function EmptyState({title,body,children,level="h2",status=true,className="",...rest}:{title:ReactNode;body?:ReactNode;children?:ReactNode;level?:"h1"|"h2";status?:boolean;className?:string}&Record<`data-${string}`,string>){
+export function EmptyState({title,body,children,level="h2",status=true,picture,className="",...rest}:{title:ReactNode;body?:ReactNode;children?:ReactNode;level?:"h1"|"h2";status?:boolean;/** The place of a picture above the heading; nothing is drawn while it has none. */picture?:PictureId;className?:string}&Record<`data-${string}`,string>){
  const Heading=level;
  return <div className={"ym-card mx-auto max-w-2xl px-5 py-10 text-center sm:py-12 "+className} {...(status?{role:"status" as const}:{})} {...rest}>
+  {picture&&<PlacePicture id={picture} sizes="240px" className="mx-auto mb-5 h-36 w-auto max-w-full object-contain sm:h-44"/>}
   <Heading className={level==="h1"?"ym-h2":"ym-h3"}>{title}</Heading>
   {body&&<p className="ym-body mx-auto mt-2 max-w-md">{body}</p>}
   {children&&<div className="mt-6 flex flex-wrap items-center justify-center gap-3">{children}</div>}

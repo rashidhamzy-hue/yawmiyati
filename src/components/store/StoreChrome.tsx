@@ -1,3 +1,4 @@
+import {PlacePicture} from "./PlacePicture";
 import {SellerLine} from "./SellerLine";
 import {useStoreOffers} from "@/lib/store/store-offers";
 import {Fragment,lazy,Suspense,useEffect,useRef,useState} from "react";
@@ -162,7 +163,7 @@ export function StoreFooter({market,here=null,followed=false}:{market:MarketCode
   <a href={path+"#discover"} onClick={e=>{e.preventDefault();document.dispatchEvent(new CustomEvent("yawmiyati:open-menu"));}} data-tab-sections="" aria-expanded={menuOpen} aria-controls="mobile-yawmiyati-menu" aria-current={here==="sections"?"page":undefined} className={tab+(here==="sections"?" text-primary":" text-muted-foreground hover:text-primary")}><LayoutGrid className="h-5 w-5" aria-hidden="true"/>{copy.tabSections}</a>
   <button type="button" onClick={()=>document.dispatchEvent(new CustomEvent("yawmiyati:open-search"))} className={tab+" text-muted-foreground hover:text-primary"}><Search className="h-5 w-5" aria-hidden="true"/>{copy.tabSearch}</button>
   {/* On phones the assistant has no floating bubble: it opens from here as a full-screen sheet. */}
-  <button type="button" onClick={()=>openAssistant()} className={tab+" text-muted-foreground hover:text-primary"} data-tab-ask=""><MessageCircle className="h-5 w-5" aria-hidden="true"/>{copy.tabAsk}</button>
+  <button type="button" onClick={()=>openAssistant()} className={tab+" text-muted-foreground hover:text-primary"} data-tab-ask=""><PlacePicture id="help-button" sizes="24px" className="h-5 w-5 object-contain"><MessageCircle className="h-5 w-5" aria-hidden="true"/></PlacePicture>{copy.tabAsk}</button>
   <MobileCart market={market} here={here==="cart"}/>
  </nav>
  {/* One assistant per page, wherever the tab bar is (its «اسأل» opens it). The order page has neither. */}
