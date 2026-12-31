@@ -78,8 +78,9 @@ In-app walk on the built local shop with everything of this session: see section
 | `20270119090000`, `20270119100000`, `20270119110000`, `20270120090000`, `20270120100000`, `20270120110000`, `20270120120000`, `20270121090000` | Applied in this order, each with its test (rolled back), then `access-closed`: all passed. The test `customer-record` needs `20270119100000` as well: it describes the function as that one leaves it |
 | `yawmiyati-order`, `yawmiyati-order-send`, `yawmiyati-daily` | Deployed. The folder `_shared/customer` did not start a deploy by itself: added to `deploy-brain.yml` |
 | Catalogue pause `20270124090000`, on with `20270124091000` | Applied, ON since 10:09 UTC. `docs/handoff/CATALOGUE-PAUSE.md` |
-| Stock control stands still during the pause, `20270124092000` | Pending: pull request 973 |
-| Live check of the five stores, Lighthouse | Pending: running |
+| Stock control stands still during the pause, `20270124092000` | Applied at 10:27 UTC. Before it, stock control closed a product every now and then during the pause; nothing that closed after the pause began is still closed |
+| Live check of the five stores, Lighthouse | Live check: 172 checks, 0 with problems (31 Dec, 10:28 UTC). Lighthouse staging: 26 pages, lowest 78, average 96.4231, a11y under 100: 0 |
+| `store_state_report()`, 31 Dec, 10:28 UTC | On sale: Saudi Arabia 1,032, UAE 93, Oman 90, Egypt 259, Iraq 221. Ordering off everywhere, no missed night, database 263 of 500 MB. Open problems: `site_updates` in all five stores (updates waiting on the order sites, since 30 Dec) |
 
 ## 6. Checks of the look
 
