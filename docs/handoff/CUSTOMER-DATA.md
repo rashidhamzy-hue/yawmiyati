@@ -1,4 +1,4 @@
-# Customer data: what is kept, for how long, who reads it (28 December 2026)
+# Customer data: what is kept, for how long, who reads it (28 December 2026; the customer record added 31 December 2026)
 
 No order exists yet, so there is no customer data yet. The table says what the system does once orders come.
 
@@ -13,14 +13,68 @@ No order exists yet, so there is no customer data yet. The table says what the s
 | One-way codes of the connection and browser | `order_attempts` | 7 days (already on) | Our functions only |
 | Customer messages: text, phone or e-mail | `customer_messages`, and the owner's Telegram chat | 90 days, then deleted in both (already on) | Owner; Claude; Telegram as the carrier |
 | Order look-up tries | `order_lookup_attempts` | 1 day (already on) | Our functions only |
+| **The customer record**: name, phone, region, city, address in one sealed box per person and store; dates of the first and last order | Our database (`customer_records`), written only after an order is safe | Until 180 days after the last finished order (with the switch below), or her own deletion the same day | Our order functions, which hold the key `CUSTOMER_RECORD_KEY`; the signed-in owner, one customer at a time, each look written down. A copy of the database without the key shows no name and no phone |
+| The owner's one note on a customer, sealed | `customer_records.note_box` | With the record | The signed-in owner |
+| **Ticks**: which box, date, exact wording, version, store; the phone sealed a second time for the marketing layer | `customer_consents`, `customer_records.marketing_box` | Until she takes it back; at most 24 months after her last order. Nothing at all when both boxes stayed empty | Our functions; the owner on the customer page |
+| What she asked on the privacy page (looked, withdrew, deleted): kind and day, no name | `customer_request_log` | 400 days | Owner; Claude |
+| The owner's looks at a customer | `owner_channel_log` | As that log | Owner; Claude |
+| Planned messages (off): kind, product or order number, a stop code | `customer_reminders` | Dropped after two weeks unsent; gone with the record | Our functions |
+| Which platform a hashed phone was sent to (off, empty) | `ad_list_sent` | Until it was taken off there | Our functions |
+| "Picked for you": products this browser looked at and ordered | **Her own browser only**, after a yes to the measuring question | Until «نسيان مختاراتي», a "no", or she clears the browser | Nobody but the page in her browser |
 | "Let this customer order again" notes | `customer_risk` | With the switch: until none of the customer's orders is known any more | Owner |
 | A copy of the whole database | Cloudflare R2, encrypted (pull request 837) | 14 days | Only who holds the passphrase |
 
 Never kept: card details (none are asked), the internet address. Claude can read the database and the order sites when a task needs it; figures are read, never names, unless the owner asks.
 
-## The nightly clean-up, OFF
+## The customer record and the two layers (owner, 31 December 2026, session 35)
 
-**The owner decided on 28 December 2026: it stays off for now.**
+Decided by the owner: two layers in one encrypted record.
+
+1. **Service, every customer.** Name, phone, region, city, address, orders: only for delivery, returns, recalls and refused parcels.
+   One record per person and store: the phone is brought to one form first, so the same number written differently is one customer.
+   The record is sealed the way session 30 seals the safe copy of an order (`_shared/crypto/sealed.ts`), with its own key, which is
+   only a secret of the functions (`CUSTOMER_RECORD_KEY`), never in the database. It is written after the order is safe; if it fails,
+   the order is untouched and nobody is told (`_shared/customer/record.ts`).
+2. **Marketing, only with a tick.** Two boxes in the order form, both empty at the start (Saudi Arabia and the UAE): offers by message;
+   ads through a hashed list. The sentences and their version are in one place, `_shared/customer/consent-words.ts`: a change is a new
+   version, and an old tick keeps the wording she saw. Without a tick: no message, no list, and the same order.
+
+Never asked, never guessed: gender, age, religion, health, income. Never sold or shared. The same prices for everybody.
+
+**Taking it back** (privacy page, "Your data with us", order number and phone together): what we hold (kinds and dates, never the
+values), withdraw each tick, delete. The same day. With an order under way the ticks end at once and the delivery data goes when the
+order is finished (`customer_deletions_finish`, each night). Ten wrong tries an hour from one connection, then it waits.
+
+**Each night** (`customer_records_night`, step `customer_records`): deletions that waited; ticks 24 months after the last order; and,
+with the switch, records 180 days after the last finished order. Small steps; the log counts and names nobody.
+
+**The customer page** `/admin/customers`: by phone or by order number, one customer. No list of people and no download exists, in the
+page or in the database functions. Sixty looks an hour.
+
+**Lists for ads** and **messages**: prepared, off: `AD-LISTS.md`, `CUSTOMER-MESSAGES.md`.
+
+**Refused parcels, without people**: `owner_refused_patterns(store, days)` on the Analytics page: by area, section and source; a group
+under ten parcels at the door is not shown, and a store under ten shows nothing.
+
+### What we cannot reach
+
+- Taager's own records of the order, and the courier's.
+- The host's backups of the order site.
+- Our encrypted backups of the database (14 days) and of the orders.
+- The order on the order site itself, as long as the 180-day switch is off: her deletion empties our record, not the order there. The
+  sentence she reads after a deletion says so.
+- A hashed phone already sent to an ad platform leaves there only when the list is sent again without it. Nothing was ever sent.
+- After a deletion the one-way code of a phone stays 90 days beside a refused parcel, so that the refused-parcel rule still works.
+
+### «مختارات لك» (section 8)
+
+`src/lib/store/picks.ts`. Worked out in her browser from two lists the browser keeps after a yes to the measuring question. Never from
+the connection address. Never a product of wellness or grooming, nor a health or personal-care product elsewhere (by the words of its
+title), neither as a pick nor as a reason. The title says only «مختارات لك». One switch forgets it.
+
+## The nightly clean-up of orders, OFF
+
+**The owner decided on 28 December 2026: it stays off for now. On 31 December 2026: it is built ready and goes on only after one real order was cleared by hand without Taager's plugin reacting.** The same switch also lets the nightly step empty customer records after 180 days.
 
 `supabase/migrations/20270107093000_customer_data.sql` and `supabase/functions/_shared/learn/forget-customers.ts`. It runs inside the nightly run of each store.
 
