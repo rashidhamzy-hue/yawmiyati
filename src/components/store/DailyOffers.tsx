@@ -102,7 +102,7 @@ export function DailyOffersPage({market}:{market:MarketCode}){
  // At least a screen tall: whatever answer replaces the skeleton, the footer below never moves on screen (30 Dec 2026).
  return <StoreFrame market={market}>
   <div className="mx-auto min-h-svh max-w-7xl px-4 pb-16 pt-3 sm:px-6 lg:px-8" data-daily-offers-page="">
-   <PageHeader market={market} crumbs={[{label:copy.offersNav,href:"/"+market+"/offers"},{label:copy.dailyNav}]} title={data?titleOf(market,data):copy.dailyNav} lead={copy.dailyIntro}/>
+   <PageHeader market={market} crumbs={[{label:copy.offersNav,href:"/"+market+"/offers"},{label:copy.dailyNav}]} eyebrow={copy.offersSlogan} title={data?titleOf(market,data):copy.dailyNav} lead={copy.dailyIntro}/>
    {state==="loading"?waiting
    :!data?<Suspense fallback={waiting}><PairsForToday market={market} waiting={waiting}><div className="mt-8 flex flex-wrap justify-center gap-3" data-daily-empty=""><a href={"/"+market+"/offers"} className="btn-primary">{copy.offersTitle}</a><a href={"/"+market+"/search"} className="btn-outline">{copy.allProducts}</a></div></PairsForToday></Suspense>
    :<section aria-labelledby="daily-all"><h2 id="daily-all" className="sr-only">{copy.dailySeeAll}</h2><div className={"mt-8 "+gridClass} data-placement="daily_offers">{inSeasonFirst(data.offers,market,o=>o.title).map((o,i)=><OfferCard key={o.id} market={market} offer={o} eager={i<4} lead={i<2}/>)}</div></section>}

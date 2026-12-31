@@ -10,7 +10,10 @@
   "workers_dev": true,
   "routes": [
     { "pattern": "yawmiyati.shop", "custom_domain": true },
-    { "pattern": "www.yawmiyati.shop", "custom_domain": true }
+    { "pattern": "www.yawmiyati.shop", "custom_domain": true },
+    // The new address (31 Dec 2026). The old two stay for good: they redirect, and the order sites live beside them.
+    { "pattern": "souqhana.com", "custom_domain": true },
+    { "pattern": "www.souqhana.com", "custom_domain": true }
   ],
   "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "yawmiyati" }]
 }

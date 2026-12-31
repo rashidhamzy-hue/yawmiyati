@@ -73,7 +73,7 @@ function fakeFetch(calls:{research:number;content:number;mapping:number}){
  }) as typeof fetch;
 }
 
-describe("Yawmiyati Brain end to end (fake Taager store, fake Claude)",()=>{
+describe("SouqHana Brain end to end (fake Taager store, fake Claude)",()=>{
  it("ingests everything, audits, prefilters, researches, prices, writes content and stops for owner review",async()=>{
   const {db,t}=fakeDb();
   t.brain_settings.push({store_code:"sa",daily_budget_microusd:10_000_000,research_model:"claude-haiku-5-5",content_model:"claude-sonnet-5-5",shortlist_size:12,selection_size:6,max_searches_per_product:3,delivery_rate_bps:null,field_mapping:{}});
@@ -174,7 +174,7 @@ describe("Yawmiyati Brain end to end (fake Taager store, fake Claude)",()=>{
 
 // ---- Owner-run Taager sync rows (shape of taager_catalog) ----
 
-describe("Yawmiyati Brain on Taager merchant data",()=>{
+describe("SouqHana Brain on Taager merchant data",()=>{
  it("reads a large catalogue in keyset pages and survives a database hiccup",async()=>{
   const {db,t}=fakeDb();
   t.brain_settings.push({store_code:"sa",daily_budget_microusd:10_000_000,research_model:"claude-haiku-5-5",content_model:"claude-sonnet-5-5",shortlist_size:12,selection_size:6,max_searches_per_product:3,delivery_rate_bps:null,field_mapping:{}});

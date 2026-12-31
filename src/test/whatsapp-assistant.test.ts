@@ -64,7 +64,7 @@ describe("WhatsApp assistant: one number for the five stores",()=>{
   expect(planOrderReply(f,null,{asked:true,done:false})).toMatchObject({text:f.assistant.confirm_unknown});
   expect(planMessage({text:"أريد "+f.assistant.human_word,type:"text"},f,products,O)).toMatchObject({kind:"handover",reason:"asked_for_a_person"});
   expect(planMessage({text:"المنتج وصل مكسور",type:"text"},f,products,O)).toMatchObject({kind:"handover",reason:"possible_complaint"});
-  expect(ownerNote("iq","9647701234567","المنتج وصل مكسور","possible_complaint")).toBe('Yawmiyati IQ · customer needs you (possible complaint)\n"المنتج وصل مكسور"\nReply to her: https://wa.me/9647701234567');
+  expect(ownerNote("iq","9647701234567","المنتج وصل مكسور","possible_complaint")).toBe('SouqHana IQ · customer needs you (possible complaint)\n"المنتج وصل مكسور"\nReply to her: https://wa.me/9647701234567');
  });
  it("refuses to answer without the store's complete published sentences",()=>{
   const raw=JSON.parse(JSON.stringify(storeFacts("sa")));

@@ -1,13 +1,12 @@
 import {homeQuestions} from "@/lib/store/editorial-schema";
 import {ramadanLook,ramadanWords} from "@/lib/store/ramadan-look";
-import type {ReactNode} from "react";
 import {ChevronDown,Plus,Search} from "lucide-react";
 import type {MarketCode} from "@/lib/store/markets";
 import {BRAND} from "../../../supabase/functions/_shared/brand";
 import {marketExperience} from "@/lib/store/market-experience";
 import {pageCopy} from "@/lib/store/page-copy";
 import {shopCopy} from "@/lib/store/shop-copy";
-import {HOME_HERO_SIZES,PROMISE_PLACES} from "@/lib/store/picture-places";
+import {HOME_HERO_SIZES,PROMISE_PLACES,placedPicture} from "@/lib/store/picture-places";
 import {sectionTileImage,type StoreSection} from "@/lib/store/sections";
 import {formatPrice,type PublicListing} from "@/lib/store/public-catalog";
 import {useStoreOffers} from "@/lib/store/store-offers";
@@ -18,13 +17,10 @@ import {deliveredOn,shownMinor} from "@/lib/store/delivered-prices";
 import {deliveryCharge} from "@/lib/store/delivery-fees";
 import {nearlyOut,pairReason,type PairReason} from "@/lib/store/pair-reason";
 import {openAssistant} from "@/lib/store/assistant-open";
+import {GuideSays,GuideTag} from "./GuideMoment";
 import {PlacePicture} from "./PlacePicture";
 import {listingImage} from "./ProductTile";
 
-/** What the guide says: a rounded note with a small tail towards her. Words come from the dictionaries; she speaks in the first person. */
-export function GuideSays({children,className=""}:{children:ReactNode;className?:string}){
- return <p className={"ym-bubble "+className} data-guide-says="">{children}</p>;
-}
 /**
  * The home page opens in the souq: the guide greets, one headline says what the store is and how she pays, and search is the
  * one thing to press. Phones: the scene is a band and the words stand under it on the page's own background; from 640 px the
@@ -32,14 +28,15 @@ export function GuideSays({children,className=""}:{children:ReactNode;className?
  */
 export function HomeHero({market}:{market:MarketCode}){
  const x=marketExperience[market],pc=pageCopy(market);
- // Ramadan and Eid al-Fitr (ramadan-look.ts, off): the souq at night, her Ramadan pose and greeting. Everything else is as on any day.
+ // Ramadan and the two Eids (ramadan-look.ts, off): the season's picture, her Ramadan pose and greeting. Everything else is as on any day.
  const season=ramadanLook(market)?ramadanWords(market):null;
- return <section id="store-hero" aria-label={pc.homeIntro} data-home-hero={season?"ramadan":""} className="ym-hero relative isolate mx-3 mt-2.5 grid sm:mx-6 sm:mt-4 sm:min-h-[340px] sm:content-center sm:overflow-hidden sm:rounded-media sm:px-8 sm:py-8 sm:ring-1 sm:ring-border lg:mx-auto lg:min-h-[420px] lg:w-[calc(100%-4rem)] lg:max-w-7xl lg:px-12">
+ return <section id="store-hero" aria-label={pc.homeIntro} data-home-hero={season??""} className="ym-hero relative isolate mx-3 mt-2.5 grid sm:mx-6 sm:mt-4 sm:min-h-[340px] sm:content-center sm:overflow-hidden sm:rounded-media sm:px-8 sm:py-8 sm:ring-1 sm:ring-border lg:mx-auto lg:min-h-[420px] lg:w-[calc(100%-4rem)] lg:max-w-7xl lg:px-12">
   <div className="relative col-start-1 row-start-1 h-44 overflow-hidden rounded-media bg-surface sm:absolute sm:inset-0 sm:-z-10 sm:col-start-auto sm:row-start-auto sm:h-auto sm:rounded-none" data-hero-scene="">
-   <PlacePicture id={season?"home-hero-ramadan":"home-hero"} sizes={HOME_HERO_SIZES} first className="ym-hero-picture absolute inset-0 h-full w-full object-cover"/>
+   <PlacePicture id={season==="eid"&&placedPicture("home-hero-eid")?"home-hero-eid":season?"home-hero-ramadan":"home-hero"} sizes={HOME_HERO_SIZES} first className="ym-hero-picture absolute inset-0 h-full w-full object-cover"/>
    <PlacePicture id={season?"guide-ramadan":"guide-waving"} sizes="(max-width: 639px) 160px, 240px" first className="ym-hero-guide absolute max-w-none"/>
+   <GuideTag className="ym-hero-tag"/>
   </div>
-  <GuideSays className="z-10 col-start-1 row-start-1 m-3 max-w-[56%] self-start justify-self-start sm:m-0 sm:mb-4 sm:max-w-[19rem] lg:max-w-[30rem]">{season?pc.guideSeason[season](BRAND.guideName):pc.guideHello(BRAND.guideName)}</GuideSays>
+  <GuideSays className="z-10 col-start-1 row-start-1 m-3 max-w-[56%] self-start justify-self-start sm:m-0 sm:mb-4 sm:max-w-[19rem] lg:max-w-[30rem]"><span className="block">{season?pc.guideSeason[season](BRAND.guideName):pc.guideHello(BRAND.guideName)}</span><span className="mt-0.5 block text-xs font-medium leading-5 text-muted-foreground sm:text-sm">{pc.guideLine}</span></GuideSays>
   <div className="col-start-1 row-start-2 pt-3 sm:max-w-[19rem] sm:pt-0 lg:max-w-[30rem]">
    <h1 className="ym-display text-heading lg:text-5xl lg:leading-tight">{x.heroStart}<br/><span className="text-success">{x.heroAccent}</span></h1>
    <p className="mt-2 hidden max-w-md text-base leading-7 text-foreground lg:block">{x.heroDescription}</p>

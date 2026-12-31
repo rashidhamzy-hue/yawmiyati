@@ -16,7 +16,7 @@ const page=(market:MarketCode,topic:"terms"|"privacy"|"help")=>render(<StoreInfo
 
 describe("the seller line and the two privacy sentences",()=>{
  it("today: switched off, empty, and drawn on no page of any store",()=>{
-  expect(SELLER).toEqual({on:false,line:"",contact:""});expect(ORDER_DETAILS).toEqual({on:false,days:null,countries:[]});
+  expect(SELLER).toEqual({on:false,line:"",contact:"hi@souqhana.com"});expect(ORDER_DETAILS).toEqual({on:false,days:null,countries:[]});
   for(const m of STORES)for(const topic of ["terms","privacy","help"] as const){
    const c=page(m,topic);
    expect(c.querySelector("[data-seller],[data-info-seller]")).toBeNull();

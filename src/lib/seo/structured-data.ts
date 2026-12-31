@@ -18,7 +18,7 @@ const websiteId=(market:MarketCode)=>marketUrl(market)+"#website";
 
 export function organizationNode(){
  const sameAs=brandSameAs();
- return {"@type":"Organization","@id":ORG_ID,name:BRAND.nameAr,alternateName:BRAND.nameLatin,url:SITE_ORIGIN+"/",...(sameAs.length?{sameAs}:{})};
+ return {"@type":"Organization","@id":ORG_ID,name:BRAND.nameAr,alternateName:BRAND.nameLatin,url:SITE_ORIGIN+"/",...(BRAND.contact?{email:BRAND.contact}:{}),...(sameAs.length?{sameAs}:{})};
 }
 
 export function websiteNode(market:MarketCode){

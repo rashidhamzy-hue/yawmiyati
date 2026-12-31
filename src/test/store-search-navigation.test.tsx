@@ -9,12 +9,12 @@ it("opens the same in-page search from mobile navigation, never changes routes",
  render(<StoreFrame market="sa"><h1>المتجر</h1></StoreFrame>);
  const nav=screen.getByRole("navigation",{name:"التنقل السريع"});
  fireEvent.click(within(nav).getByRole("button",{name:"البحث"}));
- expect(screen.getByRole("dialog",{name:"البحث في يومياتي"})).toBeTruthy();
- expect(screen.getByRole("searchbox",{name:"ابحث في منتجات يومياتي"})).toBeTruthy();
- fireEvent.change(screen.getByRole("searchbox",{name:"ابحث في منتجات يومياتي"}),{target:{value:"دله"}});
+ expect(screen.getByRole("dialog",{name:"البحث في سوق هنا"})).toBeTruthy();
+ expect(screen.getByRole("searchbox",{name:"ابحث في منتجات سوق هنا"})).toBeTruthy();
+ fireEvent.change(screen.getByRole("searchbox",{name:"ابحث في منتجات سوق هنا"}),{target:{value:"دله"}});
  expect(screen.getByRole("link",{name:/المطبخ والقهوة/}).getAttribute("href")).toBe("/sa/c/kitchen");
  fireEvent.click(screen.getByRole("button",{name:"إغلاق البحث"}));
- expect(screen.queryByRole("dialog",{name:"البحث في يومياتي"})).toBeNull();
+ expect(screen.queryByRole("dialog",{name:"البحث في سوق هنا"})).toBeNull();
 });
 
 it("routes the mobile category shortcut back to the storefront discovery section from any route",()=>{
@@ -29,4 +29,4 @@ it("shows product breadcrumbs with reliable home and catalogue destinations",()=
  expect(within(nav).getByRole("link",{name:"كل المنتجات"}).getAttribute("href")).toBe("/sa/search");
 });
 
-it("keeps the all-products catalogue compact with one heading, search, filters and a sort that offers no popularity it cannot measure",()=>{render(<ApprovedCatalogBrowser market="sa" products={[{listing_id:"p1",slug:"p1",title:"منتج تجريبي",price_minor:"1000",currency:"SAR"}]}/>);expect(screen.getByRole("heading",{level:1,name:"كل المنتجات"})).toBeTruthy();expect(screen.getByRole("searchbox",{name:"البحث في المنتجات"})).toBeTruthy();const sort=screen.getByRole("combobox",{name:"ترتيب المنتجات"});expect((sort as HTMLSelectElement).value).toBe("default");expect(within(sort).getAllByRole("option").map(o=>o.getAttribute("value"))).toEqual(["default","price_asc","price_desc","title"]);expect(within(sort).queryByRole("option",{name:"اختيارات يومياتي"})).toBeNull();});
+it("keeps the all-products catalogue compact with one heading, search, filters and a sort that offers no popularity it cannot measure",()=>{render(<ApprovedCatalogBrowser market="sa" products={[{listing_id:"p1",slug:"p1",title:"منتج تجريبي",price_minor:"1000",currency:"SAR"}]}/>);expect(screen.getByRole("heading",{level:1,name:"كل المنتجات"})).toBeTruthy();expect(screen.getByRole("searchbox",{name:"البحث في المنتجات"})).toBeTruthy();const sort=screen.getByRole("combobox",{name:"ترتيب المنتجات"});expect((sort as HTMLSelectElement).value).toBe("default");expect(within(sort).getAllByRole("option").map(o=>o.getAttribute("value"))).toEqual(["default","price_asc","price_desc","title"]);expect(within(sort).queryByRole("option",{name:"اختيارات سوق هنا"})).toBeNull();});

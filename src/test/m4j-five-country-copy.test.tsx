@@ -15,7 +15,7 @@ describe("M4J five-country customer language",()=>{
  it.each(countries)("%s home has natural, supplier-free localized content and no false checkout promise",market=>{
   const {container}=render(<MarketPreview market={market}/>);
   const t=container.textContent??"";
-  expect(t).not.toMatch(forbidden);expect(t).toContain("يومياتي");
+  expect(t).not.toMatch(forbidden);expect(t).toContain("سوق هنا");
   expect(t).toMatch(/شحن|توصيل/);
   expect(t).not.toMatch(/تم الدفع بنجاح|طلبك مؤكد/);
  });

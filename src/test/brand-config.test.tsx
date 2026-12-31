@@ -88,7 +88,7 @@ describe("a rename is one change: the configuration",()=>{
   };
   walk(marketDictionary(market));
   expect(texts.length).toBeGreaterThan(700);
-  expectRenamed(texts.join("\n"),[FAKE.nameAr,"مساعدة نوارة","نوارة. جميع الحقوق محفوظة."]);
+  expectRenamed(texts.join("\n"),[FAKE.nameAr,"اسأل هنا","نوارة. جميع الحقوق محفوظة."]);
  });
  it.each(stores)("%s: the home page, header, footer and meta titles",market=>{
   (globalThis as {__path?:string}).__path="/"+market;
@@ -97,11 +97,11 @@ describe("a rename is one change: the configuration",()=>{
   expectRenamed(home.container.innerHTML,[FAKE.nameAr]);
   home.unmount();
   const header=render(<StoreHeader market={market}/>);
-  expect(header.container.querySelector("[data-wordmark]")!.textContent).toBe("نوارة.");
+  expect(header.container.querySelector("[data-wordmark]")!.textContent).toBe("نوارة");
   expectRenamed(header.container.innerHTML);
   header.unmount();
   const footer=render(<StoreFooter market={market}/>);
-  expectRenamed(footer.container.innerHTML,["نوارة.","نوارة. جميع الحقوق محفوظة."]);
+  expectRenamed(footer.container.innerHTML,["نوارة","نوارة. جميع الحقوق محفوظة."]);
   const meta=metaCopy(market);
   expectRenamed(JSON.stringify(meta,(_,v)=>typeof v==="function"?v("س"):v),[meta.homeTitle,"| نوارة "]);
   for(const m of [infoPageMetadata(market,"help"),categoryPageMetadata(market,"home"),productPageMetadata(market,listing),productPageMetadata(market,null)])
@@ -137,11 +137,11 @@ describe("a rename is one change: the configuration",()=>{
   const outside=render(<NotFound/>);
   expectRenamed(outside.container.innerHTML,["نوارة"]);
   // Outside the stores the page carries its own wordmark (inside a store the store's frame draws it).
-  expect(outside.container.querySelector("main a")!.textContent).toBe("نوارة.");
+  expect(outside.container.querySelector("main a")!.textContent).toBe("نوارة");
  });
  it("the standalone 500 page (the server's own, when the app could not render)",()=>{
   const html=renderErrorPage();
-  expectRenamed(html,[chromeCopy("sa").errorTitle,'<div class="brand">نوارة<span aria-hidden="true">.</span></div>',"العودة إلى نوارة",'aria-label="متاجر نوارة"']);
+  expectRenamed(html,[chromeCopy("sa").errorTitle,'<div class="brand">نوارة<span aria-hidden="true"></span></div>',"العودة إلى نوارة",'aria-label="متاجر نوارة"']);
  });
  it("robots.txt, the sitemaps, llms.txt, both feeds and the store facts",async()=>{
   // Indexing is off, so every host answers the closed file; with the switch on the Sitemap line reads the same origin (sitemapIndexXml below).
@@ -166,8 +166,8 @@ describe("a rename is one change: the configuration",()=>{
  it("the footer shows the social accounts the configuration lists",()=>{
   const {container}=render(<StoreFooter market="ae"/>);
   const links=Array.from(container.querySelectorAll("footer [data-footer-social] a"));
-  expect(links.map(a=>[a.getAttribute("href"),a.textContent,a.getAttribute("data-social")])).toEqual(SOCIAL.map(s=>[s.url,s.label,s.network]));
-  expect(links.every(a=>a.className.includes("min-h-11")&&a.getAttribute("rel")!.includes("noopener"))).toBe(true);
+  expect(links.map(a=>[a.getAttribute("href"),a.getAttribute("aria-label"),a.getAttribute("data-social"),!!a.querySelector("svg path")])).toEqual(SOCIAL.map(s=>[s.url,"نوارة على "+s.label,s.network,true]));
+  expect(links.every(a=>a.className.includes("ym-social")&&a.getAttribute("target")==="_blank"&&a.getAttribute("rel")!.includes("noopener"))).toBe(true);
   expect(container.querySelector("footer [data-footer-social]")!.getAttribute("aria-label")).toBe(chromeCopy("ae").footerSocial);
  });
  // Owner, 30 Dec 2026: links to follow the store under a new order's thanks, only while the configuration lists an account.
@@ -177,8 +177,8 @@ describe("a rename is one change: the configuration",()=>{
   const {container,unmount}=render(<StoreCommerceGuard market="ae" type="order"/>);
   await waitFor(()=>expect(container.querySelector("[data-order-placed]")).not.toBeNull());
   const links=Array.from(container.querySelectorAll("[data-follow-links] a"));
-  expect(links.map(a=>[a.getAttribute("href"),a.textContent])).toEqual(SOCIAL.map(s=>[s.url,s.label]));
-  expect(links.every(a=>a.className.includes("min-h-11")&&a.getAttribute("rel")!.includes("noopener"))).toBe(true);
+  expect(links.map(a=>[a.getAttribute("href"),a.getAttribute("aria-label")])).toEqual(SOCIAL.map(s=>[s.url,"نوارة على "+s.label]));
+  expect(links.every(a=>a.className.includes("ym-social")&&a.getAttribute("target")==="_blank"&&a.getAttribute("rel")!.includes("noopener"))).toBe(true);
   expect(container.querySelector("[data-footer-social]")).toBeNull();
   for(const s of SOCIAL)expect(container.querySelectorAll(`a[href="${s.url}"]`)).toHaveLength(1);
   unmount();window.sessionStorage.clear();
@@ -201,7 +201,7 @@ describe("a rename is one change: the configuration",()=>{
   expectRenamed(audiencePrompt(["x"]).system,["for Nawara,"]);
   expectRenamed(ownerNote("sa","966500000000","مرحبًا","human"),["Nawara SA"]);
   expect(BANNED_WORDING.some(([re])=>re.test("قريبًا في نوارة"))).toBe(true);
-  expectRenamed(JSON.stringify(HOUSE_SPELLING.map(r=>[r.re.source,r.say])),["قصة نوارة","مساعدة نوارة"]);
+  expectRenamed(JSON.stringify(HOUSE_SPELLING.map(r=>[r.re.source,r.say])),["قصة نوارة"]);
  });
 });
 
@@ -233,9 +233,9 @@ describe("the brand is written in one place only",()=>{
   const real=await vi.importActual<typeof import("../../supabase/functions/_shared/brand")>("../../supabase/functions/_shared/brand");
   expect(JSON.parse(readFileSync("public"+real.BRAND.assets.manifest,"utf8"))).toEqual(JSON.parse(real.brandManifest()));
   for(const path of Object.values(real.BRAND.assets))expect(statSync("public"+path).size).toBeGreaterThan(100);
-  // Today: no social account, so the footer row and `sameAs` are absent on the live store.
-  expect(real.BRAND.social).toEqual([]);expect(real.brandSameAs()).toEqual([]);
-  expect(real.BRAND_ORIGIN).toBe("https://"+real.BRAND.domain);expect(real.BRAND.contact).toBe("");
+  // The owner's four accounts, in his order (31 Dec 2026).
+  expect(real.BRAND.social.map(s=>s.network)).toEqual(["snapchat","tiktok","instagram","facebook"]);expect(real.brandSameAs()).toHaveLength(4);
+  expect(real.BRAND_ORIGIN).toBe("https://"+real.BRAND.domain);expect(real.BRAND.contact).toBe("hi@souqhana.com");
  });
  it("a text kept in the database shows today's name after a rename, and is left alone before one",async()=>{
   const real=await vi.importActual<typeof import("../../supabase/functions/_shared/brand")>("../../supabase/functions/_shared/brand");

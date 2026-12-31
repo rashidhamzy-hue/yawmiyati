@@ -50,7 +50,7 @@ describe("M10C mobile storefront details",()=>{
  it.each(["sa","ae","om","eg","iq"] as const)("%s search overlay uses local COD wording",market=>{
   const {container}=render(<StoreSearchOverlay market={market} open onClose={()=>{}}/>);
   expect(container.textContent).toContain(customerServiceCopy[market].payment);
-  const input=screen.getByRole("searchbox",{name:"ابحث في منتجات يومياتي"});
+  const input=screen.getByRole("searchbox",{name:"ابحث في منتجات سوق هنا"});
   fireEvent.change(input,{target:{value:"قهوة"}});
   const clear=screen.getByRole("button",{name:"مسح البحث"});
   expect(clear.className).toContain("min-w-12");
@@ -70,11 +70,12 @@ describe("M10C mobile storefront details",()=>{
  });
  it("assistant visibility moves composer above mobile nav and removes global state on close/unmount",async()=>{
   const {unmount}=render(<><StoreFooter market="sa"/><ShoppingAssistant market="sa" products={[]}/></>);
-  const button=screen.getByRole("button",{name:"اسأل مساعدة يومياتي"});
+  // The tab bar says the same words on phones: this is the round button of wider screens.
+  const button=screen.getAllByRole("button",{name:"اسأل هنا"}).find(b=>b.closest("[data-shopping-assistant]"))!;
   fireEvent.click(button);
   await waitFor(()=>expect(document.body.classList.contains("yawmiyati-assistant-open")).toBe(true));
-  expect(screen.getByRole("dialog",{name:"مساعدة يومياتي"})).toBeTruthy();
-  fireEvent.click(screen.getByRole("button",{name:"إغلاق مساعدة يومياتي"}));
+  expect(screen.getByRole("dialog",{name:"هنا"})).toBeTruthy();
+  fireEvent.click(screen.getByRole("button",{name:"إغلاق محادثة هنا"}));
   await waitFor(()=>expect(document.body.classList.contains("yawmiyati-assistant-open")).toBe(false));
   unmount();
   expect(document.body.classList.contains("yawmiyati-assistant-open")).toBe(false);

@@ -1,5 +1,5 @@
 import {placedPicture,type PictureId} from "@/lib/store/picture-places";
-import {PlacePicture} from "./PlacePicture";
+import {GuideMoment} from "./GuideMoment";
 import {pageCopy} from "@/lib/store/page-copy";
 import {ArrowLeft,ShoppingBag,PackageSearch,ShieldCheck,Search} from "lucide-react";
 import {StoreFrame} from "./StoreChrome";
@@ -20,6 +20,7 @@ import {OrderStatusTimeline} from "./OrderStatusTimeline";
 import {OrderLookupForm} from "./OrderLookupForm";
 import {Crumbs,Notice} from "./PageParts";
 import {FollowLinks} from "./FollowLinks";
+import {OrderRoad} from "./OrderRoad";
 import {oneStepOn} from "@/lib/store/one-step-order";
 // The one-step order's thank-you lines and rating (one-step-order.ts, off): downloaded only where they are drawn.
 const OrderNext=lazy(()=>import("./OrderNext"));
@@ -79,11 +80,12 @@ export function StoreCommerceGuard({market,type}:{market:MarketCode;type:keyof t
  const status=tracked?.status??lookedUp;
  // An order on its way (or arrived): the guide with the parcel. A cancelled, refused or lost order keeps the plain picture.
  const figure:PictureId=status&&ON_ITS_WAY.has(status)&&placedPicture("guide-delivery")?"guide-delivery":placed?"order-received":type==="cart"?"empty-cart":"guide-standing";
+ const says=placed?pc.guideMoments.placed:figure==="guide-delivery"?pc.guideMoments.onWay:type==="cart"?pc.guideMoments.cart:type==="order"&&(checkoutOn||paused)&&!status?pc.guideMoments.order:undefined;
  const page=<section className="mx-auto max-w-6xl px-4 pb-16 pt-3 sm:px-6 lg:px-8">
    <Crumbs market={market} crumbs={[{label:words.eyebrow}]} className="mb-2 sm:mb-4"/>
    <div className="grid overflow-hidden rounded-media border bg-card shadow-soft md:grid-cols-2">
     {/* The guide stands on a soft panel: thumbs up for an order received, her empty basket for an empty cart. Without her pictures the old photograph stays. */}
-    {placedPicture(figure)?<div className="flex items-end justify-center bg-blush px-6 pt-4 md:min-h-[480px] md:pt-10" data-guide-panel={figure}><PlacePicture id={figure} sizes={CART_FIGURE_SIZES} first className="h-40 w-auto object-contain sm:h-52 md:h-[26rem]"/></div>
+    {placedPicture(figure)?<div className="flex items-end justify-center bg-blush px-6 pt-4 md:min-h-[480px] md:pt-10" data-guide-panel={figure}><GuideMoment id={figure} sizes={CART_FIGURE_SIZES} first says={says} figure="h-40 w-auto object-contain sm:h-52 md:h-[26rem]"/></div>
     :<img src={entry.image} srcSet={editorialSrcSet(entry.image)} sizes={CART_PHOTO_SIZES} alt={words.alt} width={1200} height={800} fetchPriority="high" className="h-36 w-full object-cover sm:h-64 md:h-full md:min-h-[480px]"/>}
     <div className="flex flex-col justify-center p-5 sm:p-12">
      <span className="mb-5 hidden h-14 w-14 place-items-center rounded-card bg-primary-soft text-primary sm:grid" aria-hidden="true"><Icon className="h-7 w-7"/></span>
@@ -92,6 +94,7 @@ export function StoreCommerceGuard({market,type}:{market:MarketCode;type:keyof t
      {placed&&<div className="mt-5 rounded-card border border-border bg-surface p-4" data-order-placed="">
       <p className="text-sm text-muted-foreground">{shop.orderNumberLabel}</p><p className="mt-1 font-display text-2xl font-extrabold tracking-wide"><bdi dir="ltr">{placed.order_number}</bdi></p>
       <p className="mt-3 flex items-baseline justify-between gap-3 border-t border-border pt-3 text-sm"><span>{shop.totalAtDoor}</span><span className="ym-price text-lg">{formatPrice(BigInt(placed.total_minor),market)}</span></p>
+      {placed.next!=="review"&&!tracked&&<OrderRoad market={market}/>}
       <p className="mt-1 text-xs leading-6 text-muted-foreground" data-safe-pay="">{shop.orderSafePay}</p>
       {oneStepOn(market)?<Suspense fallback={<div className="mt-3 min-h-40"/>}><OrderNext market={market} review={placed.next==="review"}/></Suspense>
        :<p className="mt-3 text-sm leading-7">{placed.next==="review"?shop.orderUnderReview:shop.orderThanksBody}</p>}

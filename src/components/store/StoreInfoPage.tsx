@@ -15,6 +15,11 @@ import {CustomerMessageForm} from "./CustomerMessageForm";
 import {holidayDelivery} from "@/lib/store/calendar";
 import {customerServiceCopy} from "@/lib/store/customer-service-copy";
 import {AskAssistantButton,PageHeader,QuestionList} from "./PageParts";
+import {placedPicture,type PictureId} from "@/lib/store/picture-places";
+import {PlacePicture} from "./PlacePicture";
+import {GuideTag} from "./GuideMoment";
+import {SocialButtons} from "./SocialButtons";
+import {StoreEmail} from "./StoreEmail";
 export type {InfoTopic} from "@/lib/store/info-page";
 /**
  * The information pages (25 Dec 2026): one text header, then the page's own sections at reading width. The box of short
@@ -23,6 +28,9 @@ export type {InfoTopic} from "@/lib/store/info-page";
  * a shopper must read before ordering sits behind a tap. The decorative photographs are gone: they pushed the first
  * answer below the first screen on a phone and said nothing.
  */
+/** The picture at the head of a page, and the small drawing before its name (picture-places.ts; an empty place draws nothing). */
+const PAGE_PICTURE:Partial<Record<InfoTopic,PictureId>>={about:"page-about",help:"page-help","shipping-returns":"page-delivery-returns"};
+const TOPIC_ICON:Partial<Record<InfoTopic,PictureId>>={help:"info-contact","shipping-returns":"info-delivery",privacy:"info-privacy",terms:"info-terms"};
 export function StoreInfoPage({market,topic}:{market:MarketCode;topic:InfoTopic}){
  const base=infoPage(market,topic),pc=pageCopy(market);
  // Privacy: what is kept about phone numbers for order confirmation (a one-way code and a count, nothing else), in the market's own words.
@@ -30,14 +38,19 @@ export function StoreInfoPage({market,topic}:{market:MarketCode;topic:InfoTopic}
  const kept=orderDetailsSection(market);
  const page=topic==="privacy"?{...base,groups:[...base.groups,[orderCopy.privacyOrdersTitle,orderCopy.privacyOrdersText+(oneStepOn(market)?" "+orderCopy.privacyOneStep:"")] as const,...(kept?[kept]:[])]}:base;
  const eyebrow={about:pc.aboutEyebrow,help:pc.helpEyebrow,privacy:pc.privacyEyebrow,terms:pc.termsEyebrow,"shipping-returns":pc.shippingEyebrow}[topic];
- const path="/"+market;
+ const path="/"+market,picture=PAGE_PICTURE[topic],icon=picture?undefined:TOPIC_ICON[topic],service=customerServiceCopy[market];
+ // The drawing before a section that states payment, delivery or returns (the delivery page).
+ const sectionIcon=(text:string):PictureId|null=>topic!=="shipping-returns"?null:text.includes(service.returns)?"info-returns":text.includes(service.payment)?"info-payment":text.includes(service.delivery)?"info-delivery":null;
  const sections=page.groups,holiday=holidayDelivery(market);
  // The message form: at the end of the help page and under the returns text, while the owner has it on.
- const formOn=useCustomerForm(topic==="help"||topic==="shipping-returns"),returns=customerServiceCopy[market].returns;
+ const formOn=useCustomerForm(topic==="help"||topic==="shipping-returns"),returns=service.returns;
  const others=([{label:pc.linkAbout,id:"about"},{label:pc.linkHelp,id:"help"},{label:pc.linkShipping,id:"shipping-returns"},{label:pc.linkPrivacy,id:"privacy"},{label:pc.linkTerms,id:"terms"}] as const).filter(x=>x.id!==topic);
- return <StoreFrame market={market}>
+ return <StoreFrame market={market} followed={topic==="about"}>
   <div className="mx-auto max-w-6xl px-4 pb-16 pt-3 sm:px-6 lg:px-8" data-info-page={topic}>
-   <PageHeader market={market} crumbs={[{label:page.title}]} eyebrow={eyebrow} title={page.title} lead={page.intro}/>
+   <div className={picture&&placedPicture(picture)?"grid gap-4 md:grid-cols-[minmax(0,1fr)_minmax(0,24rem)] md:items-center md:gap-10":""}>
+    <PageHeader market={market} crumbs={[{label:page.title}]} eyebrow={eyebrow} title={icon?<span className="flex items-center gap-3"><PlacePicture id={icon} sizes="48px" soon className="h-12 w-12 shrink-0 object-contain"/>{page.title}</span>:page.title} lead={page.intro}/>
+    {picture&&placedPicture(picture)&&<div className="relative" data-page-picture={topic}><PlacePicture id={picture} sizes="(max-width: 767px) 92vw, 384px" first className="h-36 w-full rounded-media object-cover sm:h-52 md:h-60"/>{topic==="about"&&<GuideTag className="absolute bottom-2 start-3"/>}</div>}
+   </div>
    <div className="mt-6 grid gap-8 lg:grid-cols-[minmax(0,1fr)_18rem] lg:gap-12">
     <div className="min-w-0 max-w-2xl">
      {/* The store's free-delivery amount, live (none: no line). */}
@@ -49,6 +62,7 @@ export function StoreInfoPage({market,topic}:{market:MarketCode;topic:InfoTopic}
          <h2 id={"help-"+s.id+"-title"} className="ym-h3 mb-3">{s.title}</h2><QuestionList items={s.items}/>
         </section>)}
         {formOn&&<section id="message" className="scroll-mt-28 pt-8" data-info-message=""><CustomerMessageForm market={market} topic="other" heading/></section>}
+        <StoreEmail market={market} className="pt-4 text-sm"/>
        </>
       :<>
         {sections.length>=5&&<nav aria-label={pc.contentsTitle} className="mb-8" data-info-contents="">
@@ -56,11 +70,13 @@ export function StoreInfoPage({market,topic}:{market:MarketCode;topic:InfoTopic}
          <ul className="flex flex-wrap gap-2">{sections.map(([title],i)=><li key={title}><a href={"#s-"+(i+1)} className="ym-option text-xs font-bold">{title}</a></li>)}</ul>
         </nav>}
         <div className="space-y-8">{sections.map(([title,text],i)=><section key={title} id={"s-"+(i+1)} aria-labelledby={"s-"+(i+1)+"-title"} className="scroll-mt-28" data-info-section="">
-         <h2 id={"s-"+(i+1)+"-title"} className="ym-h3">{title}</h2>
+         <h2 id={"s-"+(i+1)+"-title"} className="ym-h3 flex items-center gap-2.5">{sectionIcon(text)&&<PlacePicture id={sectionIcon(text)} sizes="40px" className="h-10 w-10 shrink-0 object-contain"/>}{title}</h2>
          <p className="ym-body mt-2 text-foreground">{text}</p>
          {formOn&&topic==="shipping-returns"&&text===returns&&<div className="mt-3" data-info-message=""><CustomerMessageForm market={market} topic="return" folded/></div>}
         </section>)}</div>
        </>}
+     {topic!=="help"&&topic!=="terms"&&<StoreEmail market={market} className="mt-8 text-sm"/>}
+     {topic==="about"&&<SocialButtons market={market} className="mt-6 rounded-card bg-surface p-5"/>}
      {topic==="privacy"&&<StopMessages market={market}/>}
      {topic==="privacy"&&<MyDataForm market={market}/>}
      {(topic==="privacy"||topic==="terms")&&sellerShown()&&<section className="mt-8" aria-labelledby="info-seller" data-info-seller=""><h2 id="info-seller" className="ym-h3">{pc.sellerTitle}</h2><SellerLine className="ym-body mt-2 text-foreground"/></section>}
@@ -81,7 +97,7 @@ export function StoreInfoPage({market,topic}:{market:MarketCode;topic:InfoTopic}
        <a href={path+"#discover"} className="btn-quiet w-full">{pc.browseSections}<ArrowLeft className="h-4 w-4" aria-hidden="true"/></a>
       </div>
      </section>
-     <nav aria-label={pc.moreInfo} className="flex flex-wrap gap-2" data-info-links="">{others.map(x=><a key={x.id} href={path+"/info/"+x.id} className="ym-option text-xs font-bold text-primary">{x.label}</a>)}</nav>
+     <nav aria-label={pc.moreInfo} className="flex flex-wrap gap-2" data-info-links="">{others.map(x=><a key={x.id} href={path+"/info/"+x.id} className="ym-option gap-1.5 text-xs font-bold text-primary"><PlacePicture id={TOPIC_ICON[x.id]??null} sizes="24px" className="h-6 w-6 object-contain"/>{x.label}</a>)}</nav>
     </aside>
    </div>
   </div>

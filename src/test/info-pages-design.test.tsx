@@ -13,7 +13,7 @@ it("displays a help page that states each fact once, without decorative photogra
  expect(container.querySelector("[data-service-facts]")).toBeNull();
  const eventSpy=vi.fn();
  document.addEventListener("yawmiyati:open-search",eventSpy,{once:true});
- fireEvent.click(screen.getByRole("button",{name:"البحث في يومياتي"}));
+ fireEvent.click(screen.getByRole("button",{name:"البحث في سوق هنا"}));
  expect(eventSpy).toHaveBeenCalledTimes(1);
 });
 it("shows verified-safe Saudi service details and protected navigation",()=>{

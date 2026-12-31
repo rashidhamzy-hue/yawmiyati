@@ -9,7 +9,7 @@ import type {PublicListing} from "../lib/store/public-catalog";
 import {FreeDeliveryBar} from "../components/store/FreeDeliveryBar";
 import {SafePart} from "../components/store/SafePart";
 
-// Sentry YAWMIYATI-STOREFRONT-3 and -5 (8-11 Dec 2026): "Error: Invalid amount" took whole product pages down.
+// Sentry SOUQHANA-STOREFRONT-3 and -5 (8-11 Dec 2026): "Error: Invalid amount" took whole product pages down.
 // Cause: a cart that holds a product no longer shown ("blocked") while its other lines pass the free-delivery
 // threshold. The bar computed threshold - eligible < 0 and formatted it.
 const row=(id:string,price:string,extra:Partial<PublicListing>={}):PublicListing=>({listing_id:id,slug:id,title:"منتج "+id,price_minor:price,currency:"SAR",...extra});

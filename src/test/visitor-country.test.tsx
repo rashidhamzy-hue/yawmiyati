@@ -38,7 +38,7 @@ describe("root: visitors from our countries go to their store, everyone else and
  it("the chooser links every store with its own hreflang, and home pages point x-default at it",()=>{
   const {container}=render(<StoreChooser/>);
   expect([...container.querySelectorAll("[data-store-link]")].map(a=>[a.getAttribute("href"),a.getAttribute("hreflang")])).toEqual([["/sa","ar-SA"],["/ae","ar-AE"],["/om","ar-OM"],["/eg","ar-EG"],["/iq","ar-IQ"]]);
-  expect(screen.getByRole("heading",{level:1}).textContent).toBe("تفاصيل صغيرة تجمّل يومك");
+  expect(screen.getByRole("heading",{level:1}).textContent).toBe("هنا… السعر أحلى");
   expect(screen.getByRole("heading",{level:2}).textContent).toBe("اختر بلد التوصيل");
   // Each store says what it offers in its own words, with the currency by name and no flag emoji.
   expect(container.querySelector('[data-store-link="eg"]')!.textContent).toContain("جنيه مصري");

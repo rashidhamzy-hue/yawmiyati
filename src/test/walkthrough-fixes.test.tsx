@@ -24,8 +24,8 @@ describe("5 Dec walk-through fixes",()=>{
   expect(unitEach(10100n,2)).toBe(5100n);
  });
  it("a set page is titled by the set's own name",()=>{
-  expect(setTitleFor("sa","relax",{offers:{bundles:[{slug:"relax",title:"وقت الاسترخاء"}]}})).toBe("وقت الاسترخاء | يومياتي السعودية");
-  expect(setTitleFor("sa","gone",{offers:{bundles:[]}})).toBe("طقم من منتجات المتجر | يومياتي السعودية");
+  expect(setTitleFor("sa","relax",{offers:{bundles:[{slug:"relax",title:"وقت الاسترخاء"}]}})).toBe("وقت الاسترخاء | سوق هنا السعودية");
+  expect(setTitleFor("sa","gone",{offers:{bundles:[]}})).toBe("طقم من منتجات المتجر | سوق هنا السعودية");
  });
  // Owner, 30 Dec 2026: until then this test asked for the 229 SAR dryer beside the 87 SAR cream, because it reached free delivery.
  it("cart add-ons come from her own section and are never dearer than the cart's dearest product, even when only a dearer one completes free delivery",()=>{
