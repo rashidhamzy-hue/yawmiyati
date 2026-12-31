@@ -15,7 +15,7 @@ owner taps Send, then Yes → every minute the mail program takes what was appro
 
 | Kind | What happens |
 |---|---|
-| Accident, unsafe product, wrong amount collected, official letter, real warning of a platform | a case, told at once, day and night |
+| Accident, fire, shock, unsafe product, wrong amount collected, also when the rules are not sure, official letter, real warning of a platform | a case, told at once, day and night |
 | Three proven complaints about one product in a day | told at once |
 | Customer's question | a case with a drafted answer, quiet at night |
 | Business, newsletters, machines | stays in Gmail, counted only |
@@ -49,7 +49,7 @@ Rules that hold:
 8. **Look, all switches still off**: send an e-mail from another mailbox. It must arrive in Gmail. Send one with an attachment.
 9. `/admin` → Settings → "E-mails to the store" → **E-mails become cases** on. Send a question; look at the case, at "Sender check failed" (it must not stand there for a normal Gmail sender), and at Telegram.
 10. **Send my answers** on. Answer that test e-mail and look at it on a phone: same thread, right to left, not in spam.
-11. The privacy sentence (below) on the privacy page. It belongs in the same step as 9.
+11. The privacy sentence (below): on the privacy page of all five stores since 31 Dec 2026, section «رسائلك إلينا».
 
 "Paid sorting" stays off.
 
@@ -71,7 +71,7 @@ Softer: `/admin` → Settings → "E-mails to the store" → both switches off. 
 | `ANTHROPIC_API_KEY` | Supabase, exists | only for the paid sorting, off |
 | `mail_settings` | database, one row | `receive`, `sending`, `paid`; limits: 5 a sender and hour, 60 an hour, 100 answers, a word at 80, $0.20 a day (100 and $0.20 cannot be raised, the table refuses it) |
 
-## Privacy sentence (session G owns the page; it goes in with step 9)
+## Privacy sentence (on the page since 31 Dec 2026, `src/lib/store/page-copy.ts`)
 
 Arabic: «إذا راسلتنا بالبريد الإلكتروني، نحفظ رسالتك وردّنا مشفّرين لمتابعة طلبك، ونحذف النص وعنوان بريدك من نظام المتجر بعد 90 يومًا.»
 English: "If you write to us by e-mail, we keep your message and our answer encrypted to follow up on your request, and remove the text and your address from the store's system after 90 days."
@@ -80,10 +80,18 @@ It says "the store's system" on purpose: the copy in Gmail stays until the owner
 ## Proven here, with figures
 
 - **Sorting.** 307 written e-mails (Gulf, Egyptian, Iraqi, standard Arabic, English, Arabizi, angry, empty, automatic). The honest figure is the first score of a list the rules had never seen: **50 of 60, 34 of 52, 35 of 50** exactly right, together 119 of 162 (73%). Most misses became a case called "question" instead of its exact kind, which hides nobody; two urgent ones were not told at once. After correcting the rules with those lists: 302 of 307 exact, 306 of 307 in the right place at the right hour. That second figure is on known examples and says little about new ones.
-- **Unsafe drafts: 0.** For all 307 e-mails and 12 possible answers about the order, every line is one of our own sentences (`src/test/mail-sort.test.ts`).
+- **Urgent, also when the rules are not sure** (owner, 31 Dec 2026; `_shared/mail/urgent.ts`). A mail that may be about an accident, fire, shock, an unsafe product or a wrong amount is told at once. So is a mail
+  the rules cannot place and that shows nothing everyday. First scores, each list before the rules had seen it:
+  - 60 new e-mails with the older rules: **13 of 30** urgent found, 30 of 30 calm ones right. So the rule was written new.
+  - Then nineteen sealed lists of 30 urgent and 30 calm, by a writer who did not know the rules. Urgent found: 23, 23, 27, 27, 29, 29, 28, 28, 28, 29, 29, 26, 29, 28, 29, 29, 29, 29 and, on the last one, **30 of 30**.
+    After each miss the rule was corrected and tested with 30 new ones; after the last list nothing was changed. The writer's 1,100 practice e-mails taught the rules between the lists.
+  - Known examples now: 600 of 600 urgent found in these lists. **The price: 158 of 570 calm e-mails (28%) are told at once too**, most of them because nobody can tell what they are.
+  - It is not a promise: one clean list of 30 after several with one miss means a strange wording can still be missed now and then. A missed one is still a case and in Gmail; at night it waits for the morning.
+  - The lists are kept as a test (`src/test/fixtures/mail/blind.ts`): one missed is a failure.
+- **Unsafe drafts: 0.** For all these e-mails and 12 possible answers about the order, every line is one of our own sentences (`src/test/mail-sort.test.ts`).
 - **54 attacks**, each through the real programs and the database: after all of them 205 other tables were unchanged, nothing was sent (`scripts/mail/sim.ts`).
 - **Database down, function down**: the e-mail is forwarded all the same. The mailbox refuses: the e-mail goes back to the sender's server, and the case is still made.
-- Double taps, two programs at once, a program that dies in the middle, limits, night, loops, emptying after 90 days: `scripts/mail/sim.ts` (1,063 checks) and `docs/case-mails-test.sql`.
+- Double taps, two programs at once, a program that dies in the middle, limits, night, loops, emptying after 90 days: `scripts/mail/sim.ts` (1,095 checks) and `docs/case-mails-test.sql`.
 - Undo and again: `scripts/local-db/undo-test.sh`, and on a full database in the sim.
 
 ## Not proven (only the real thing can)

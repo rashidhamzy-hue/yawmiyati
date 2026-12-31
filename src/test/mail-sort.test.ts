@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { ATTACKS, type Attack } from "./fixtures/mail/attacks";
-import { PRACTICE, UNSEEN, UNSEEN_2, UNSEEN_3, type MailLine } from "./fixtures/mail/emails";
+import { BLIND } from "./fixtures/mail/blind";
+import { PRACTICE, UNSEEN, UNSEEN_2, UNSEEN_3, UNSEEN_4, type MailLine } from "./fixtures/mail/emails";
 import { raw } from "./fixtures/mail/raw";
 import { strangeLines } from "./mail-safe";
 import { labelOf, right, rightPlace } from "../../scripts/mail/score";
@@ -12,17 +13,25 @@ import { sortMail } from "../../supabase/functions/_shared/mail/sort";
 import { cleanMail } from "../../supabase/functions/_shared/mail/receive";
 const read = (l: MailLine) => { const o = l[3] ?? {}; return readMail(raw({ subject: l[1], text: l[2], ...o }), o.from ?? "customer@gmail.example"); };
 const PROOFS: Proof[] = [{ state: "missing" }, { state: "no" }, ...["placed", "confirmed", "shipped", "delivered", "refused", "returned", "cancelled", "unreachable", "lost", "unknown"].map((status): Proof => ({ state: "yes", facts: { status, at: "2026-12-20T10:00:00Z" } }))];
-const ALL = [...PRACTICE, ...UNSEEN, ...UNSEEN_2, ...UNSEEN_3];
+const ALL = [...PRACTICE, ...UNSEEN, ...UNSEEN_2, ...UNSEEN_3, ...UNSEEN_4], BLIND_ALL: MailLine[] = BLIND.flat().map(([u, subject, text]) => [u ? "case!" : "case", subject, text]);
 
 describe("sorting the written e-mails", () => {
   // The honest first scores, before the rules had seen a list, are in docs/handoff/EMAIL-CASES.md. These lines only stop the score from falling.
   it("has at least 150 of them", () => expect(ALL.length).toBeGreaterThanOrEqual(150));
-  it.each([["practice", PRACTICE, 143], ["unseen", UNSEEN, 59], ["unseen 2", UNSEEN_2, 51], ["unseen 3", UNSEEN_3, 46]] as const)("%s", (_, list, least) => { const bad = list.filter((l) => !right(l)); expect(list.length - bad.length, bad.map((l) => `${l[0]} <- ${labelOf(l)}: ${l[2].slice(0, 60)}`).join("\n")).toBeGreaterThanOrEqual(least); });
-  it("wakes the owner for the urgent ones and only for them, and hides no customer", () => { const bad = ALL.filter((l) => !rightPlace(l)); expect(bad.length, bad.map((l) => l[0] + " <- " + labelOf(l) + ": " + l[2].slice(0, 60)).join("\n")).toBeLessThanOrEqual(1); });
+  // 31 Dec 2026, on purpose one lower in two lists: somebody who asks for their money back is now told at once too.
+  it.each([["practice", PRACTICE, 142], ["unseen", UNSEEN, 59], ["unseen 2", UNSEEN_2, 51], ["unseen 3", UNSEEN_3, 45]] as const)("%s", (_, list, least) => { const bad = list.filter((l) => !right(l)); expect(list.length - bad.length, bad.map((l) => `${l[0]} <- ${labelOf(l)}: ${l[2].slice(0, 60)}`).join("\n")).toBeGreaterThanOrEqual(least); });
+  it("wakes the owner for the urgent ones and only for them, and hides no customer", () => { const bad = ALL.filter((l) => !rightPlace(l)); expect(bad.length, bad.map((l) => l[0] + " <- " + labelOf(l) + ": " + l[2].slice(0, 60)).join("\n")).toBeLessThanOrEqual(5); });
+  // Owner, 31 Dec 2026: no e-mail that may be about an accident, fire, shock, an unsafe product or a wrong amount may wait for the morning. The lists were written by
+  // somebody who did not know the rules; their first scores are in docs/handoff/EMAIL-CASES.md. One missed is a failure; false alarms may not grow past one in three.
+  it("misses none of the urgent ones, and does not cry wolf", () => {
+    const seen = [...BLIND_ALL, ...UNSEEN_4].map((l) => [l, sortMail(read(l))] as const), urgent = seen.filter(([l]) => l[0] === "case!"), calm = seen.filter(([l]) => l[0] === "case"); expect(urgent.length).toBeGreaterThanOrEqual(600);
+    expect(urgent.filter(([, s]) => !s.urgent || s.group !== "customer").map(([l]) => l[2])).toEqual([]); expect(calm.filter(([, s]) => s.urgent).length / calm.length).toBeLessThan(0.34);
+  });
+  it("hears it from a sender whose check failed too, and never from a newsletter", () => { const text = "الشاحن طلع منه شرار"; expect(sortMail(readMail(raw({ text, auth: "fail" }), "x@y.example")).urgent).toBe(true); expect(sortMail(readMail(raw({ text: "Fire safety: burns and shocks in retail", headers: { "List-Unsubscribe": "<https://n.example/u>" } }), "news@n.example")).urgent).toBe(false); });
 });
 describe("a drafted answer", () => {
   it("is made of our own sentences only, for every written e-mail and every possible state of the order", () => {
-    let n = 0; for (const l of ALL) { const s = sortMail(read(l)); for (const p of PROOFS) for (const open of [true, false]) { const d = draftAnswer(s, p, open); if (d === null) continue; n++; expect(strangeLines(d, s), l[2].slice(0, 80)).toEqual([]); expect(d).not.toMatch(/https?:|www\.|@/); } } expect(n).toBeGreaterThan(3000);
+    let n = 0; for (const l of [...ALL, ...BLIND_ALL]) { const s = sortMail(read(l)); for (const p of PROOFS) for (const open of [true, false]) { const d = draftAnswer(s, p, open); if (d === null) continue; n++; expect(strangeLines(d, s), l[2].slice(0, 80)).toEqual([]); expect(d).not.toMatch(/https?:|www\.|@/); } } expect(n).toBeGreaterThan(3000);
   });
   it("says nothing of an order without the proof, the same whether the order exists or not", () => { for (const l of ALL) { const s = sortMail(read(l)), no = draftAnswer(s, { state: "no" }, true); if (no && s.order) expect(no, l[2]).not.toContain(s.order); } });
   it("goes to no machine and no business mail; a failed check hears nothing of an order", () => { for (const l of ALL) { const m = read(l), s = sortMail(m); if (m.auto || m.bounce || m.list || s.group !== "customer") expect(draftAnswer(s, { state: "missing" }, true), l[2].slice(0, 80)).toBeNull();

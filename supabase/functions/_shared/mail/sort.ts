@@ -4,6 +4,7 @@ import { type Mail } from "./mime.ts";
 import { isSecret, maskSecrets, plain } from "./secret.ts";
 import { askedIn, guarded, heard, latinKind, type Market, type Topic, understood, type Voice } from "./helper.ts";
 import { BRAND } from "../brand.ts";
+import { accident, alarmIn, placeless } from "./urgent.ts";
 
 export type Group = "customer" | "notice" | "business" | "spam" | "doubt" | "code";
 export type Sorted = {
@@ -90,11 +91,14 @@ export function sortMail(m: Mail, envelopeOk = true): Sorted {
   const base: Sorted = { group: "customer", kind: "other", topic: said, urgent: false, failed, why: "", store: where.store, storeKnown: where.known, voice: spoken === "en" ? "en" : where.known ? where.store : spoken ?? "std", order: full?.order ?? (bare && where.known ? `${where.store.toUpperCase()}-${bare}` : null), phones: phonesIn(all), canReply: human && !own && !!m.from && envelopeOk, rude: h.rude, hazard: false, overcharged: false, guard: guarded(plain(understood(all.slice(0, 1600)))), unsure: false, text };
   const as = (group: Group, why: string, more: Partial<Sorted> = {}): Sorted => ({ ...base, group, why, ...more });
   if (isSecret(m)) return as("code", "a code or a password", { text: "", canReply: false });
+  // ---- An accident, fire, shock, an unsafe product, a wrong amount: when a person may be writing about one, it is urgent before anything else is asked (owner, 31 Dec 2026).
+  const alarm = human && !own ? alarmIn(all) : null, danger = (): Sorted => (alarm === "hurt" ? as("customer", "somebody may be hurt", { kind: "damaged", topic: "damaged", urgent: true, hazard: true }) : as("customer", "a wrong amount may have been collected", { kind: "refund", topic: "refund", urgent: true, overcharged: true }));
   // ---- Our own platforms: real only when the domain proves it.
   const who = plain(m.name + " " + m.subject), mine = PLATFORMS.find(([, , d]) => of(host, d));
   if (mine && genuine) return WARNING.test(t) ? as("notice", "a warning from " + mine[0], { kind: "notice", urgent: true, canReply: false }) : as("business", "news from " + mine[0]);
   const claims = PLATFORMS.find(([, re]) => re.test(plain(m.name)) || (re.test(who) || re.test(t)) && (THREAT.test(t) || /\b(?:support|security|policy|compliance|copyright|review|help) (?:team|center|centre|department)\b|(?:فريق|قسم|مركز) (?:ال)?(?:دعم|امان|سياسات|مراجعه|مساعده)/.test(t)));
   const odd = m.oddLink || m.links.some((x) => of(x, SHORT)), foreign = m.links.some((x) => !of(x, [BRAND.domain, ...(claims?.[2] ?? [])]));
+  if (alarm && !m.links.length && !mine && !(claims && failed) && !JUNK.test(t) && !(BUSINESS.test(t) && !said && !base.order) && !LETTER.test(t)) return danger();
   if (claims || mine) { const signs = [failed, odd || foreign, THREAT.test(t), m.replyElsewhere, of(host, FREE), !!mine].filter(Boolean).length; if (signs >= 2 && !(human && said && base.order)) return as("spam", "says it is " + (claims ?? mine)![0] + ", but is not"); if (!said || !human) return as("doubt", "says it is " + (claims ?? mine)![0], { canReply: false }); }
   if (own) return as("business", "from our own address", { canReply: false });
   // ---- Letters of an authority or a lawyer.
@@ -104,6 +108,7 @@ export function sortMail(m: Mail, envelopeOk = true): Sorted {
   const past = !/[؟?]\s*$/.test(text.trim()) || /\n|[.!،]/.test(text.trim().slice(0, -1)), rule = /(?:^| )(?:هل|لو|اذا|في حال)(?: |$)/.test(t.split("\n").join(" ").slice(0, 60)) || RULE.test(t) && !OWN.test(t), hurt = !rule && (h.hazard || past && (HURT.test(t) || HURT_EN.test(t)));
   if (human && hurt && !JUNK.test(t) && !(BUSINESS.test(t) && !said)) return as("customer", "somebody may be hurt", { kind: "damaged", topic: "damaged", urgent: true, hazard: true });
   if (human && !rule && (OVER.test(t) || OVER_EN.test(t) || twoAmounts(t)) && new RegExp(MONEY).test(t) && !BUSINESS.test(t)) return as("customer", "a wrong amount was collected", { kind: "refund", topic: "refund", urgent: true, overcharged: true });
+  if (alarm && !JUNK.test(t) && !(BUSINESS.test(t) && !said)) return danger();
   if (!human) return JUNK.test(t) || THREAT.test(t) && (failed || odd) ? as("spam", "junk") : as("business", "written by a machine or a list", { canReply: false });
   const strong = !!said && said !== "status" && said !== "person" && said !== "other";
   if (JUNK.test(t) && !base.order) return failed || odd || m.links.length || !strong ? as("spam", "junk") : as("doubt", "junk words");
@@ -111,5 +116,6 @@ export function sortMail(m: Mail, envelopeOk = true): Sorted {
   if (BUSINESS.test(t) && !base.order && !(strong && (OWN.test(t) || !english) && !/\b(?:we|our)\b/.test(t))) return as("business", "an offer, a bill or an application");
   if (odd && failed && !base.order) return as("doubt", "odd links from an unproven sender", { canReply: false });
   const kind: Sorted["kind"] = said === "status" ? (LATE.test(t) ? "late" : "other") : said === "person" && I_WILL.test(t) && !/(?:^| )(?:ممكن|اقدر|ابي|ابغي|عايز|اريد) /.test(t) ? "complaint" : said ?? (I_WILL.test(t) && (LETTER.test(t) || /\b(?:police|court|sue|lawyer|consumer protection|complain)|حمايه المستهلك|محام|شرط[هي]|محكم|وزاره|شكوي|بلاغ/.test(t)) || DEAR.test(t) || h.rude ? "complaint" : "other");
+  if ((!said && kind === "other" || said === "damaged" && accident(text)) && !base.guard && (!!said || placeless(text))) return as("customer", "nobody can tell what this is", { kind, topic: said ?? null, urgent: true, unsure: !said });
   return as("customer", said ? "the customer's own words" : "a question", { kind, topic: said ?? (kind === "complaint" ? "complaint" : null), unsure: !said && kind === "other" && text.length > 0 });
 }
