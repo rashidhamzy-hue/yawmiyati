@@ -39,6 +39,6 @@ The third run (08:48 UTC) finished its first half in 94 s and `background_calls`
 later (20 s at 08:14, before stock control was on: stock control is not the cause). Where its work is, measured on the real database for Saudi Arabia: `store_quantity_offers` 11.6 s and 840,000 pages read from memory, of 18.5 s and 1,140,000 in
 all. The same calculation is part of the page rebuild and of the offers steps, so making it lighter helps all of them. It decides prices: a change to it must give exactly the same rows for all five stores before and after.
 
-The lighter calculation is built: `LIGHT-NIGHT.md` (session 38), with the tent below prepared.
+The lighter calculation and the tent below are applied since 31 December 2026, 21:20 UTC: `LIGHT-NIGHT.md` (session 38).
 
-To correct after the sync of 31 December: the Saudi tent `SA05103410099`. Taager now gives another size and number of people than our page.
+Corrected on 31 December: the Saudi tent `SA05103410099`. Taager had changed its size and number of people.

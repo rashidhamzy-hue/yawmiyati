@@ -1,6 +1,6 @@
 # The quantity-price calculation is light (31 December 2026, session 38)
 
-State: DATABASE-TESTED on practice copies, SOURCE-ONLY on the real database until the steps of section 6 are done.
+State: **applied on the real database on 31 December 2026, 21:16 to 21:20 UTC** (section 6). `store_quantity_offers('sa')` measured there: **1.70, 1.49 and 1.41 s**, before 14.0 s the same evening. A whole night with it has not run yet: the catalogue pause is on.
 
 ## 1. Where the time went
 One call of `store_quantity_offers` read all products of the store ten times, worked out every cost five times and all offers twice: each part it needs asks for the same things again and starts from nothing.
@@ -23,6 +23,8 @@ Real database, read only, 31 December, same rows and same order in all five stor
 | Quantity prices, Saudi Arabia | 165 | 9.8 to 15.1 | 2.6 |
 | UAE / Oman / Egypt / Iraq | 14 / 11 / 27 / 29 | 1.4 / 0.8 / 1.8 / 1.4 | 0.2 / 0.2 / 0.5 / 0.3 |
 | Look-alikes, Saudi Arabia | 0 | 6.9 | 3.3 (asked second, so perhaps a little flattered) |
+
+**After it was applied** (31 December, 21:17 UTC, three calls on the quiet server): 1.70, 1.49 and 1.41 s, 113,000 pages read from memory instead of 840,000.
 
 Practice copy (made-up prices, a faster computer), Saudi Arabia:
 
@@ -48,7 +50,17 @@ That part gains little from this change. On 31 December at 08:51 the whole serve
 Each half of the night writes its seconds and its three slowest steps ("nightly time_work", "nightly time_checks"). Above 100 of the 150 seconds the owner gets one Telegram message, "The nightly work takes too long", and a line in `/admin`; it
 closes after a shorter night. It does not close the launch gate. A night that was cut off, or red, is told as before.
 
-## 6. Steps, once the owner writes "The database is free"
+## 6. Steps: done on 31 December 2026, except the last one
+Full backup first (20:54 UTC, 255 tables, compared with the original: the same). Then all rows of the five stores, old way against new way, read only: the same. After the change the same fingerprints again:
+
+| | sa | ae | om | eg | iq |
+|---|---|---|---|---|---|
+| Quantity prices | 165 | 14 | 11 | 27 | 29 |
+| Offers | 2,386 | 142 | 104 | 448 | 278 |
+
+The one daily offer (Saudi Arabia) was for 31 December and ended at Saudi midnight, 21:00 UTC, before the change; it was the same in both ways of reading before that.
+Steps 1 to 6 are done, every test passed. **Open: step 7.** The list stays as the way to do it again:
+
 Not between 03:15 and 04:05 UTC. Stop at the first red step.
 1. Merge the pull request. Deploy Yawmiyati Brain runs by itself; start "Deploy owner channel functions" and "Deploy owner pages function" by hand (the words of the warning).
 2. Staging SQL, migration `20270128090000_offers_read_once.sql`. "NOT APPLIED" means a row differed: keep the text, change nothing.
@@ -63,8 +75,8 @@ Way back: `docs/handoff/undo/offers-read-once-undo.sql` and `night-time-warning-
 After any change to how offers are read: `scripts/local-db/offers-same.sh` (real size, about a minute) and `offers-same.sh 3` (three times the size, about three minutes): every row, old against new, for stores as they are, with all rules on, with
 Taager's figures moved, and with look-alikes.
 
-## 7. The tent SA05103410099: prepared, not applied (`20270128110000_tent_17607.sql`)
-| | Page today | Prepared, as Taager says now |
+## 7. The tent SA05103410099: applied 31 December 2026 (`20270128110000_tent_17607.sql`), VERIFIED LIVE
+| | Page before | Page now, as Taager says |
 |---|---|---|
 | Title | خيمة عائلية كبيرة بمظلة أمامية وتهوية جانبية | خيمة عائلية 300 × 300 سم بمظلة أمامية |
 | Size | 430 × 305 × 205 cm | 300 × 300 cm, 220 cm high in the middle |
