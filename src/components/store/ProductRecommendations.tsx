@@ -6,6 +6,7 @@ import {formatPrice,type PublicListing} from "@/lib/store/public-catalog";
 import {completeTheSet,relatedProducts,pageEnd} from "@/lib/store/recommendations";
 import {subSectionOf} from "@/lib/store/sub-sections";
 import {rememberViewed,useViewed} from "@/lib/store/recently-viewed";
+import {rememberSeen} from "@/lib/store/picks";
 import {useCatalogRows} from "@/lib/store/catalog-view-client";
 import {addToCart,useShopCart} from "@/lib/store/shop-cart";
 import {shopCopy} from "@/lib/store/shop-copy";
@@ -44,7 +45,7 @@ export function ProductRecommendations({market,current:shown,rows}:{market:Marke
  const current=rows.find(r=>r.listing_id===shown.listing_id)??shown;
  const [ready,setReady]=useState(false);
  // Remember this view after the page has settled; rememberViewed itself does nothing without consent.
- useEffect(()=>{const t=window.setTimeout(()=>{rememberViewed(market,current.slug);setReady(true);},800);return()=>window.clearTimeout(t);},[market,current.slug]);
+ useEffect(()=>{const t=window.setTimeout(()=>{rememberViewed(market,current.slug);rememberSeen(market,current);setReady(true);},800);return()=>window.clearTimeout(t);},[market,current.slug]); // eslint-disable-line react-hooks/exhaustive-deps -- the product is its slug: its name and section do not change under it
  // A product without a quantity price already shows what goes with it under its order buttons (MatchingProducts): not twice.
  const above=typeof document!=="undefined"&&!!document.querySelector("[data-matching-products]");
  const set=above?[]:completeTheSet(current,rows),setIds=new Set(set.map(r=>r.listing_id));

@@ -19,9 +19,20 @@ export function rememberViewed(market:MarketCode,slug:string):void{
   window.localStorage.setItem(KEY(market),JSON.stringify([slug,...readViewed(market).filter(s=>s!==slug)].slice(0,LIMIT)));
  }catch{/* storage unavailable: nothing to remember */}
 }
+const FORGOTTEN="viewed-forgotten";
+/** Empties the list, and a "viewed before" row on the page with it (the forget switch of "picked for you", picks.ts). */
+export function forgetViewed(market:MarketCode):void{
+ if(typeof window==="undefined")return;
+ try{window.localStorage.removeItem(KEY(market));}catch{/* nothing was kept */}
+ window.dispatchEvent(new Event(FORGOTTEN));
+}
 /** Slugs viewed before, newest first, without the product on screen. Empty on the server and before consent. */
 export function useViewed(market:MarketCode,exclude?:string):string[]{
  const [slugs,setSlugs]=useState<string[]>([]);
- useEffect(()=>{setSlugs(readViewed(market).filter(s=>s!==exclude));},[market,exclude]);
+ useEffect(()=>{
+  const read=()=>setSlugs(readViewed(market).filter(s=>s!==exclude));
+  read();window.addEventListener(FORGOTTEN,read);
+  return()=>window.removeEventListener(FORGOTTEN,read);
+ },[market,exclude]);
  return slugs;
 }

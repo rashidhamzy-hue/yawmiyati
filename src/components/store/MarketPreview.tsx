@@ -29,6 +29,7 @@ import {ProductRail,ProductTile,GridSkeleton,gridClass,productTileImage} from ".
 import {HomeShelves,HOME_FIRST_SHELF,HOME_FIRST_SHELF_MIN} from "./HomeShelves";
 import {usePageSeed} from "@/lib/store/page-seed";
 import {DailyOffersSection} from "./DailyOffers";
+import {PicksForYou} from "./PicksForYou";
 const ProductRecommendations=lazy(()=>import("./ProductRecommendations").then(m=>({default:m.ProductRecommendations})));
 import {byRank} from "@/lib/store/store-catalog";
 import {shopCopy} from "@/lib/store/shop-copy";
@@ -151,6 +152,8 @@ export function MarketPreview({market,slug,searchOnly=false,initialSearch="",ini
    
    {/* The first shelf is in the first HTML (the server read these picks), one row to swipe on a phone. */}
    {firstShelf&&<div data-home-first-shelf="" data-placement="home_first_shelf"><ProductRail title={experience.collectionTitle} href={path+"/search"} linkLabel={sc.allProducts}>{firstShelf.map(item=><ProductTile key={item.listing_id} item={item} market={market}/>)}</ProductRail></div>}
+   {/* "Picked for you": under the first shelf, so nothing on the first phone screen moves; nothing at all on the server and without her yes (picks.ts). */}
+   {homePage&&offers.state==="off"&&!previewMode&&homeRows&&rows&&<SafePart name="home_picks"><PicksForYou market={market} rows={homeRows} skip={firstShelf?.map(r=>r.listing_id)} where="home"/></SafePart>}
    {homePage&&offers.state==="off"&&!previewMode&&<SafePart name="home_pairs"><HomePairs market={market}/></SafePart>}
    </div>
 
