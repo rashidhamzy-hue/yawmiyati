@@ -52,4 +52,5 @@ describe("the same facts in every voice",()=>{
   for(const t of strings(english))expect(t).not.toMatch(/\bwe (?:guarantee|promise)\b|\bI promise\b|whatsapp|\bwarranty of\b/i);
   for(const t of strings(standard)){expect(feminineAddress(t),t).toEqual([]);expect(t).not.toMatch(/واتس|نضمن|(?:^| )(?:وش|ايش|دلوقتي|هسه|الحين|مش|شنو)(?: |$)/);}
  });
+ it("«إيه» as a yes keeps the Gulf speech",()=>{for(const m of ["sa","ae","om"] as const)expect(askedIn("ايه سجل",m)).not.toBe("eg");expect(askedIn("ايه اخبار الاوردر","eg")).toBe("eg");});
 });

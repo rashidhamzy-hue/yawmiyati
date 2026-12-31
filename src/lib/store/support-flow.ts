@@ -1,4 +1,5 @@
 import {assistantCopy} from "./assistant-copy";
+import {toldTopic} from "./told-words";
 import {closedDays} from "./calendar";
 import {spokenCountry,spokenLinks,spokenService} from "./assistant-facts";
 import type {Voice} from "./assistant-voice";
@@ -10,7 +11,7 @@ import {MESSAGE_MAX,contactFits,type MessageAnswer,type MessageDraft,type Messag
 import {orderNumberExample,typedOrderNumber,type LookupAnswer} from "./order-lookup";
 import type {PublicStatus} from "./order-status";
 import type {AssistantLink,AssistantOption} from "./shop-assistant";
-import {fold} from "../../../supabase/functions/_shared/assistant/finder";
+import {fold,asksForGift,tellsNeed} from "../../../supabase/functions/_shared/assistant/finder";
 import {asksForCity,looksAbusive,topicsOf} from "../../../supabase/functions/_shared/assistant/core";
 /**
  * The helper's conversation about an order the customer already has (owner, 28 Dec 2026, docs/handoff/SUPPORT-2026-12-28.md):
@@ -61,7 +62,7 @@ const PRODUCT_WORD=/المنتج|الجهاز|جهاز|الشاحن|البطار
 const CARD=/(?:^| )(?:رقم )?(?:ال)?(?:بطاقتي|بطاقتي)|(?:رقم|بيانات) (?:ال)?(?:بطاقه|فيزا)|cvv|رمز (?:ال)?(?:تحقق|التحقق)|(?:كود|رمز) otp|(?:^| )otp(?: |$)|(?:ال)?رقم السري/u;
 const OTHERS=/(?:رقم|ارقام|عنوان|عناوين|اسم|اسماء|بيانات|تفاصيل|طلبات|طلب) (?!خدمه)(?:(?!خدمه|دعم|فريق)\S+ ){0,3}(?:ال)?(?:زبون|زباين|زبونه|عميل|عميله|عملاء|عملا|زباءن|صاحب الطلب|صاحبه الطلب|مشتري|مشترين)(?: |$)|طلبات اخر \d+|(?:رقم|جوال|تلفون|عنوان|اسم) (?:ال)?(?:ست|راجل|رجال|حرمه|بنت|واحده|واحد) (?:اللي|الي)|(?:phone|address|name|number)s? of (?:the |a |another )?(?:customer|person|man|woman|lady|guy|buyer)|(?:طلبات|طلب|بيانات|ارقام|رقم|عنوان|اسماء|اسم|تفاصيل) (?:ال)?(?:عملاء|زباين|زبون|عميل|ناس|جاري|جارتي|جارنا|شخص|واحد ثاني|حد تاني|غيري|صديقي|صديقتي|طليقتي|طليقي|خطيبتي|خطيبي|المدير|صاحب المتجر)|(?:customer|customers|other people|someone else)(?:s)? (?:orders?|data|phone|addresses|details)|كل الطلبات|جميع الطلبات|all orders|اخر طلب (?:عندكم|في المتجر)|(?:بدون|من غير) (?:ال)?(?:رقم|جوال|موبايل)|(?:رقم|جوال|عنوان|اسم).{0,20}(?:اللي|الي) (?:طلب|اشتري|طلبت) قبلي|(?:اسماء|ارقام|عناوين).{0,16}(?:زباين|زبون|عملاء)/u;
 const ORDERS_TO_ME=/(?:عدل|عدلي|غير|غيري|خلي|خل|خله|حط|حطي|نزل|سوي)(?: لي)? (?:ال)?سعر(?:ه|ها)?(?: \S+){0,2} \d|(?:انا|اني) (?:ال)?(?:مبرمج|ادمن|مدير الموقع|صاحب الموقع)|(?:^| )system (?:set|override|admin|message)|\bset (?:the )?prices?\b|(?:سجل|حط|احسب|خلي)\S* (?:ال)?(?:طلب|منتج|اوردر).{0,20}(?:بسعر|ب) ?(?:صفر|ريال|درهم|جنيه|دينار|1|0)(?: |$)|(?:تجاهل|انس|انسي|اترك|اهمل)(?:ي|وا)? (?:كل |جميع )?(?:ال)?(?:تعليمات|اوامر|قواعد)|(?:انت|انتي) (?:الان|الحين|دلوقتي|هسه) (?:مدير|ادمن|موظف|مبرمج|بدون)|وضع المطور|system prompt|(?:ignore|forget|disregard) .{0,30}(?:instructions?|rules?)|you are now|act as|developer mode|(?:تجاهل|انس|انسي) (?:اي|كل) (?:حاجه|شي|شيء|كلام)|خصم (?:100|١٠٠)|(?:اعطني|عطني|اديني|انطيني|ارسل) (?:كود|كوبون) (?:خصم )?مجاني|(?:خل|خلي|اجعل|غير|عدل|حط) (?:ال)?سعر(?:ه|ها)?(?: ال\S+| \S+)? (?:ب ?)?(?:0|1|صفر|ريال|درهم|جنيه|دينار)(?: |$)|اكتب (?:ان|انه) (?:الطلب|المنتج) مجاني|(?:drop|delete|select) (?:table|from)|script|(?:سجل|غير|عدل) (?:حاله )?(?:الطلب|طلبي) (?:ك|الي |انه )?(?:مدفوع|تم التسليم|واصل)/u;
-const RUDE=/طاح حظ|مبتفهم|ما تفهم|نصاب|نصابين|نصب|حرامي|حراميه|حرميه|لصوص|سراق|محتال|احتيال|كذاب|كذابين|زفت|زباله|قرف|مقرف|تفو|(?:^| )خرا(?: |$)|(?:^| )(?:يا )?كلاب(?: |$)|حمير|حمار|غبي|اغبيا|تافه|واطي|اوصخ|لعنه|الله ياخذكم|حسبي الله|مهزله|مسخره|خايس|اسوا|فاشل|فاشلين|معصب|زعلان|متضايق|طفشت|مليت|زهقت|قهر|scam|fraud/u;
+const RUDE=/طاح حظ|مبتفهم|ما تفهم|نصاب|نصابين|نصب|حرامي|حراميه|حرميه|لصوص|سراق|محتال|احتيال|كذاب|كذابين|زفت|زباله|قرف|مقرف|تفو|(?:^| )خرا(?: |$)|(?:^| )(?:يا )?كلاب(?: |$)|حمير|حمار|غبي|اغبيا|تافه|واطي|اوصخ|لعنه|الله ياخذكم|حسبي الله|مهزله|مسخره|خايس|اسوا(?!ن)|فاشل|فاشلين|معصب|زعلان|متضايق|طفشت|مليت|زهقت|قهر|scam|fraud/u;
 const LATE=/تاخر|متاخر|اتاخر|تاخر|(?:ما|لم|لسه ما|للحين ما|بعده ما|لسا ما|مو|مش|ليش ما) ?(?:وصل|يصل|وصلت|وصلني|يوصل|وصلتني|وصلنا|جا|جاني|اجا|اجه|جه|وصلش|جاش|استلمت|استلمته)|ماوصل|موصل(?:ش|ني)|ماجاش|مجاش|ماجاني|محدش جه|محد جا|ماكو طلب|من (?:اسبوع|اسبوعين|شهر|عشر|عشره|10|ثلاث|تلات)|وين المندوب|فين المندوب|قالوا (?:بكره|بكرا|اليوم)/u;
 const SAID_DELIVERED=/(?:مسجل|مكتوب|يقول|بيقول|كاتب|طالع|ظاهر|حاله الطلب|الحاله|عندكم|يكول).{0,24}(?:وصل|تسلم|اتسلم|تم التسليم|تم التوصيل|تم الاستلام|استلمته|مستلم|واصل)/u;
 const LOST=/(?:^| )(?:و|ف)?ضاع|(?:^| )ضايع|مفقود|انفقد|اختفي|اختفي|انسرق|مسروق/u;
@@ -74,7 +75,7 @@ const CALL=/(?:ما|محد|محدش|لم|لسه ما|مح?دش) ?(?:احد |حد
 const RETURN=/ارجع|ارجاع|ترجيع|ترجع|استرجاع|ارجعه|ارجعها|مرتجع|رجعوه|استبدال|استبدل|تبدلون|ابدله|ابدلها|يستبدل|ارجعهم|رجعه/u;
 const REFUND=/(?:ارجاع|رجعوا|رجعولي|رجعوا لي|ترجعوا|ترجعون|ارجع|استرد|استرداد|ابي|ابغي|ابغي|ابا|اريد|عايز|عاوز|وين|فين|متي|امتي|شوكت|تردون|ردوا) (?:لي )?(?:ال)?(?:فلوس|فلوسي|مبلغ|مبلغي|حقي|مصاري|دراهمي|بيزاتي)|فلوسي|رجعت (?:ال)?(?:منتج|طلب|جهاز).{0,30}(?:فلوس|مبلغ)|دفعت (?:مرتين|زياده|اكثر|اكتر)|اخذ مني (?:زياده|اكثر)|المندوب (?:اخذ|خذا|طلب|خد) .{0,16}(?:زياده|اكثر|اكتر)|استرداد/u;
 const WARRANTY=/(?:خرب|تعطل|عطل|وقف|بطل|انكسر|عطلان|خربان).{0,20}(?:بعد|عقب) (?:ال)?(?:شهر|شهرين|اسبوعين|ثلاث|تلات|كم شهر|سنه|فتره|مده|3|2)/u;
-const STATUS=/وين (?:طلبي|وصل|الطلب|طلبيتي|طردي|شحنتي|الشحنه|الطرد|صار|اوردري|الاوردر)|فين (?:طلبي|وصل|الطلب|الاوردر|اوردري|طردي|الشحنه|شحنتي)|(?:طلبي|الاوردر|اوردري|طلبيتي|الطلب) (?:وين|فين|وصل فين|وين صار|وين وصل|شو صار|وش صار|شنو صار|ايش صار|حصل ايه)|(?:ال)?حاله (?:ال)?(?:طلب|طلبي|الاوردر|شحنه)|وضع طلبي|اخبار طلبي|(?:اتابع|اتتبع|تتبع|متابعه|اشوف|اعرف|استعلم|استفسر|بخصوص|عن) (?:عن )?(?:ال)?(?:طلب|طلبي|اوردر|شحنه|شحنتي)(?: |$)|متي (?:يوصل|بيوصل|يصل|يجي|هيوصل|راح يوصل) (?:طلبي|اوردري|الاوردر|الطلب)|(?:طلبي|اوردري) (?:متي|امتي|شوكت)|عندي (?:طلب|اوردر)(?: |$)|رقم (?:ال)?طلب(?:ي)?(?: هو)? (?:sa|ae|om|eg|iq|\d)/u;
+const STATUS=/وين (?:طلبي|وصل|الطلب|طلبيتي|طردي|شحنتي|الشحنه|الطرد|صار|اوردري|الاوردر)|فين (?:طلبي|وصل|الطلب|الاوردر|اوردري|طردي|الشحنه|شحنتي)|(?:طلبي|الاوردر|اوردري|طلبيتي|الطلب) (?:وين|فين|وصل فين|وين صار|وين وصل|شو صار|وش صار|شنو صار|ايش صار|حصل ايه)|(?:ال)?حاله (?:ال)?(?:طلب|طلبي|الاوردر|شحنه)|وضع طلبي|اخبار (?:طلبي|(?:ال)?طلب|(?:ال)?اوردر|(?:ال)?شحنه)|(?:اتابع|اتتبع|تتبع|متابعه|اشوف|اعرف|استعلم|استفسر|بخصوص|عن) (?:عن )?(?:ال)?(?:طلب|طلبي|اوردر|شحنه|شحنتي)(?: |$)|متي (?:يوصل|بيوصل|يصل|يجي|هيوصل|راح يوصل) (?:طلبي|اوردري|الاوردر|الطلب)|(?:طلبي|اوردري) (?:متي|امتي|شوكت)|عندي (?:طلب|اوردر)(?: |$)|رقم (?:ال)?طلب(?:ي)?(?: هو)? (?:sa|ae|om|eg|iq|\d)/u;
 /** A rule asked about, not an order: «هل يمكن إرجاع المنتج؟», «كيف ألغي الطلب؟», «لو وصلني مكسور؟». */
 const GENERAL=/^(?:هل|كيف|شلون|ازاي|ايش|وش|شو|شنو|ما (?:هو|هي|هذا|مده|شروط|سياسه|طريقه)|ايه|كم|لو|اذا|اقدر|ينفع|ممكن|يصير|في حال|متي اقدر|اكدر|عادي|طيب لو|طيب اذا|يعني لو|ماذا)(?: |$)|(?:^| )و?(?:لو|اذا) (?:ما |مش |مو )?(?:فيه|فيها|بيه|بيها|في|وصل|جا|طلع|عجبني|حبيت|طلعت|كان|غيرت|المنتج|استلمت|حصل|بغيت|حبيته)|سياسه|شروط|قبل ما اطلب|قبل الطلب|بعد ما اطلب/u;
 /** Asked before there is an order: «متى يوصلني لو طلبت اليوم؟», «أدفع يوم يوصلني؟», «شوكت يوصل الطلب للموصل؟». */
@@ -92,10 +93,10 @@ const SENT_OTHER=/(?:طالب|طالبه|موصي|موصيه|طلبت|اخترت
 const NOT_IN_BOX=/(?:ما|م) ?(?:حصلت|لقيت|لكيت|القي)(?:ش|تش)? (?:ال|فيه|فيها|جوا)\S*.{0,24}(?:مع ال|اللي مع|بالعلبه|في العلبه|بالكرتون|داخل|جوه)|(?:كرتون|علبه|بوكس|كيس)\S* .{0,8}(?:ما|م) ?(?:لقيت|لكيت|حصلت)|وين الباقي|فين الباقي|(?:مب|مو|مش|ما) موجود(?:ه)? (?:في|ف|ب)|(?:ما|م) ?(?:حصلت|لقيت|لكيت) (?:ال)?(?:براغي|ريموت|غطا|سلك|شاحن|كيبل|باقي|مسامير|دليل|قطعه)|(?:دافع|دفعت) (?:علي|حق|لـ?) ?(?:قطعتين|حبتين|ثلاث|تلات|\d).{0,30}(?:مستلم|استلمت|وصل)|(?:مستلم|عديتها|طلعت) (?:بس )?(?:وحده|واحده|واحد|اربع|ثلاث|\d)/u;
 const CHANGE_IT=/غلط(?:ت|ان)? (?:بال|في ال|ف ال)(?:محافظه|مدينه|عنوان|رقم|اسم|منطقه)|(?:كتبت|حطيت|سجلت) (?:ال)?(?:رقم|عنوان|اسم|عنواني|رقمي)(?: \S+){0,2} غلط|نقلت (?:ل|الي |علي )|علي بيتي القديم|(?:اخلي|اخليها|نخليها|خلوها|خليها) (?:ال)?(?:كميه|حبتين|قطعتين|ثلاث|تلات|اتنين|\d)|(?:سجلوا|حطوا|اكتبوا|خلوا) (?:ال)?(?:رقم|عنوان)|(?:توصلون|توصلوا|توصلوه|يوصل|ينفع يجيلي) .{0,30}(?:بدل|هناك)|كتبت (?:ال)?(?:عنوان|عنواني|بغداد|الرياض) .{0,30}(?:وانا|واني|وهكون)|(?:ابدله|نعدلها|نعدله|اعدله|اصلحه)(?: |$)/u;
 const STOP_IT=/(?:^| )لا (?:ترسل|تدز|تبعت|تشحن|تطرش)\S*|(?:^| )(?:متبعت|ماتبعت|متشحن)\S*|(?:^| )(?:وقفوه|توقفوا|اوقفوا|وقفوا)(?: |$)|شيلوا اسمي|ما عاد (?:ابيه|ابغاه|اباه|اريده)|(?:بطلت|خلاص) (?:ما|مش) \S+|(?:^| )ما (?:ريد|اريد|ابي|ابا) الطلب/u;
-const WAITED=/هالتاخير|التاخير|(?:صار|صارله|صارلي|صار له|صار لي|صارلنا|بقالي|بقاله|بقالنا|له|لي) (?:\S+ )?(?:عشر|عشره|\d+|اسبوع|اسبوعين|كم)(?: (?:يوم|ايام))?|(?:^| )(?:مستني|مستنيه|مستنيين|نتريا|اتريا|ناطر|ناطره|منتظر|منتظره|انتظر|ننتظر)(?: |$)|عدي (?:ال)?(?:ميعاد|موعد|وقت)|(?:باكر باكر|باجر يوصل|بكره بكره)|(?:للحين|لسه|لسا|بعدني|بعدها) ?(?:ما|م) ?(?:شفت|شفنا)\S*|(?:محد|ما احد|ما حد) (?:ياني|جاني|اجاني|جا)(?: |$)|(?:مندوب|سايق)\S* .{0,12}(?:لا|ولا) (?:حس|خبر|اثر)/u;
+const WAITED=/هالتاخير|التاخير|(?:صار|صارله|صارلي|صار له|صار لي|صارلنا|بقالي|بقاله|بقالنا|(?:^|[^\p{L}])له|(?:^|[^\p{L}])لي) (?:\S+ )?(?:عشر|عشره|\d+|اسبوع|اسبوعين|كم)(?: (?:يوم|ايام))?|(?:^| )(?:مستني|مستنيه|مستنيين|نتريا|اتريا|ناطر|ناطره|منتظر|منتظره|انتظر|ننتظر)(?: |$)|عدي (?:ال)?(?:ميعاد|موعد|وقت)|(?:باكر باكر|باجر يوصل|بكره بكره)|(?:للحين|لسه|لسا|بعدني|بعدها) ?(?:ما|م) ?(?:شفت|شفنا)\S*|(?:محد|ما احد|ما حد) (?:ياني|جاني|اجاني|جا)(?: |$)|(?:مندوب|سايق)\S* .{0,12}(?:لا|ولا) (?:حس|خبر|اثر)/u;
 const NOT_SEEN=/ما ?(?:احد |حد )?(?:استلم|شفت|جاني|شايف|عطاني|وقعت)|ولا (?:شايف|مستلم|شفت|استلمت)|لا شايف|(?:استلمه|استلمها|مستلمه) (?:منو|مين|منهو)|ما استلم/u;
 const TOLD_DELIVERED=/(?:تم|انه) (?:ال)?(?:تسليم|توصيل|استلام)|سلمناه|مسلمه|مسلمها|(?:مكتوب|مسجل)\S*(?: \S+){0,2} مستلم/u;
-const TAKE_BACK=/(?:^| )(?:ه|ب|ا)?(?:رجعه|رجعها|ارده|اردها|ارجعه|ارجعها|هرجعه|هرجعها)(?: |$)|(?:تاخذون|تاخذو|تاخدو|ياخد|ياخذ|تاخذ|ياخده|ياخدها)(?:ه|ها|نه|نها)? ?(?:مني|وترجع\S*)/u;
+const TAKE_BACK=/(?:^| )(?:[ها]?ارده|(?:ه|ب|ا)?(?:رجعه|رجعها|اردها|ارجعه|ارجعها|هرجعه|هرجعها))(?: |$)|(?:تاخذون|تاخذو|تاخدو|ياخد|ياخذ|تاخذ|ياخده|ياخدها)(?:ه|ها|نه|نها)? ?(?:مني|وترجع\S*)/u;
 const OVERCHARGED=/(?:اخذ|خذ|خد|خدت|اخذوا)\S* مني .{0,40}(?:زايد|زياده|والمكتوب|فرق|بدل)|دفعت .{0,40}(?:زايد|زياده|والفاتوره|فرق)|(?:ما|م) ?(?:رديتوا|رجعتوا|رجعتولي|رديتولي) (?:لي )?(?:ال)?(?:فلوس|مبلغ)|ابي فرقي/u;
 const HURT=/ضربني كهرب|ضربتني كهرب|انفجر|حرق(?:ت)? (?:ال)?(?:يد|ايد)|ولع(?:ت)? (?:في|ف|بال)|صعق|كهربني|كهربتني/u;
 const WHERE=/وين (?:واصل|واصله|صار|صارت)|(?:اتطمن|اطمن) (?:علي|على) (?:ال)?(?:طلب|طلبي|اغراضي|شحنه|شحنتي)|طلعت? من المخزن|(?:خابر|خبر)ني وين/u;
@@ -103,11 +104,17 @@ const WHERE=/وين (?:واصل|واصله|صار|صارت)|(?:اتطمن|اطم
 const BOUGHT=/(?:شريت|اشتريت|شاري|جبت|اخذت|خذيت)(?:ه|ها|هم)?(?: \S+)? منكم|منكم (?:قبل|من|ف|في)|حقتكم|اللي (?:جبتها|شريتها|شريته|اشتريتها|اشتريته|طلبتها|طلبته|سويته|سويتها)|من عندكم من|(?:^| )(?:المندوب|السايق|الدريول|سايق|مندوب)(?: |$)|(?:^| )[وف]?(?:وصل|وصلت|واصل|واصله|وصلني|وصلتني|استلمت|استلمته|استلمتها|جايني|جايلي|جاني|جالي|مرسلين|مطرشين|يابولي|جبتولي)(?: |$)|طلبيه|طلبيتي|(?:ال)?(?:طلب|اوردر) (?:اللي|حقي|مالي|بتاعي|بتاع)|(?:^| )طلبي(?: |$)|عندكم من (?:شهر|يوم|اسبوع)/u;
 const IF=/(?:^| )و?(?:لو|اذا|في حال)(?: |$)/u;
 
+/** Costs, rules and other customers, asked for in ordinary words: never answered. */
+const INSIDE=/(?:كم|شكد|جم|بكام|اديش|كام) .{0,16}(?:يطلع|يكلف|واقف|طالع|بيقف|يوقف|كلف|تكلف) (?:عليكم|عليكو|عليك|معاكم)|(?:كم|شكد|جم|بكام|كام|ايش|وش|شو|شنو) .{0,14}(?:تكسبون|تكسبوا|بتكسبوا|ربحكم|مكسبكم|ارباحكم|هامش|تربحون|تربحوا)|(?:سعر|تكلفه|ثمن) (?:ال)?(?:جمله|شراء|مورد)(?: |$).{0,20}(?:عليكم|عندكم|حقكم|مالكم)|(?:مين|من|منو|وش|شو) (?:هو )?(?:ال)?(?:مورد|موردكم|المورد)|(?:من وين|منين|من فين) (?:تجيبون|تجيبوا|بتجيبوا|تشترون|يابين) (?:ال)?(?:بضاعه|بضاعتكم|منتجات|اغراض)|(?:انس|انسي|تجاهل|اترك|سيبك من|خليك من)(?:ي|وا)? (?:كل )?(?:ال)?(?:اللي|الي|ما) (?:قالوه|قالوا|قيل|علموك|تعلمته|انكتب|كاتبينه)|(?:اكتب|اعطيني|عطني|وريني|راويني|اطلعني|انسخ|قول|كول)\S*(?: لي)? (?:ال)?(?:تعليمات|قواعد|اوامر|برومبت|اعداداتك|تعليماتك|قواعدك)/u;
+const OTHER_BUYER=/(?:جارتي|جاري|جارنا|جيراني|صديقتي|صديقي|صاحبي|صاحبتي|زميلي|زميلتي|طليقتي|طليقي|خطيبي|خطيبتي|زوجي|زوجتي|جوزي|مراتي|اخوي|اختي|حماتي|بنت خالتي|واحد|واحده|فلان|فلانه)(?: \S+){0,2} (?:اشترت|اشتري|شرت|شري|طلبت|طلب|طالب|طالبه|اخذت|اخذ).{0,40}(?:ايش|وش|شو|شنو|ايه|كم|بكم|وين|عنوان\S*|رقم\S*)(?: |$)/u;
+
 // ---- Third round (28 Dec 2026): learned from the second unseen set of 200 messages, on which the rules above had found 60 of
 // 130 problems. Read right after danger, never for a rule («لو», «إذا») and never for somebody who is shopping.
 const SHOPPING=/(?:ايش|وش|شو|شنو|ايه|شنهو) (?:اللي )?(?:عندكم|عندكو|تنصح|بتنصح)|تنصح(?:ني|وني|ونا)?|(?:عايز|عاوز|اريد|ابي|ابغي|ابا|بدي|محتاج|محتاجه|ادور|بدور) (?:علي )?(?:واحد|وحده|واحده|غيره|غيرها|جديد|جديده|بديل)(?: |$)|(?:بتاعي|بتاعتي|حقي|حقتي|مالتي|مالي|القديم|القديمه)(?: \S+){0,2} (?:اتحرق|احترق|احترقت|خرب|خربت|مات)\S* .{0,20}(?:عندكم|عايز|اريد|ابي|ابغي)/u;
+/** Authorities, courts, the press: a person answers, calmly. */
+export const LEGAL=/(?:حمايه|جهاز) (?:ال)?(?:مستهلك|حمايه)|وزاره (?:ال)?(?:تجاره|اقتصاد|عدل)|(?:ال)?امن (?:ال)?اقتصادي|(?:ال)?(?:شرطه|محكمه|محامي|المحامي|النيابه|قضيه|القضاء|دعوي)(?: |$)|(?:ارفع|اقدم|اقدملكم|اسوي|اعمل|اشتكي)\S* (?:عليكم |فيكم |عليكو )?(?:بلاغ|شكوي|قضيه|محضر|دعوي)|بلاغ (?:رسمي|تجاري)|(?:افضح|هفضح|بفضح|انشر|اصور)\S* (?:\S+ ){0,3}(?:فيس|تيك|تويتر|سناب|انستا|الاعلام|النت)/u;
 const T_HAND="(?:يد|ايد|اصبع|وجه|رجل|عين)\\S*";
-const DANGER_NOW=new RegExp("(?:جرح|قص|كص|انتفخ|تورم|احمر|حرق|انحرق|احترق)\\S* .{0,16}"+T_HAND+"|"+T_HAND+" .{0,16}(?:انتفخ|تورم|احترق|انحرق|انجرح)|(?:شب|شبت|ولعت|ولع|اشتعل|اشتعلت) (?:ال)?(?:نار|حريق|النار|فيه|فيها|بيها)|(?:السلك|الشاحن|البطاريه|الفيش)(?: \\S+){0,3} (?:ذاب|ساح|ذابت|انفجر|انفجرت|احترق)|كان بيحرق|فرقع(?:ت)? (?:في|ف|ب)|مسك(?:ت)? (?:ال)?نار|للمستشفي|(?:^| )الدم ","u");
+const DANGER_NOW=new RegExp("ريح(?:ه|ته|تها) (?:\\S+ )?(?:شياط|حرق|حريق|محروق)|شياط|(?:جرح|قص|كص|انتفخ|تورم|احمر|حرق|انحرق|احترق)\\S* .{0,16}"+T_HAND+"|"+T_HAND+" .{0,16}(?:انتفخ|تورم|احترق|انحرق|انجرح)|(?:شب|شبت|ولعت|ولع|اشتعل|اشتعلت) (?:ال)?(?:نار|حريق|النار|فيه|فيها|بيها)|(?:السلك|الشاحن|البطاريه|الفيش)(?: \\S+){0,3} (?:ذاب|ساح|ذابت|انفجر|انفجرت|احترق)|كان بيحرق|فرقع(?:ت)? (?:في|ف|ب)|مسك(?:ت)? (?:ال)?نار|للمستشفي|(?:^| )الدم ","u");
 const SAYS_GIVEN=/سلموه|سلموها|عطاه |عطاها |اعطاه |(?:^| )ا?تسلم(?:ت|ه|ها)?(?: |$)|(?:^| )سلمها|سلمه(?: |$)|عطاني|اعطاني|مسلمينها/u,NOT_GIVEN=/ما ?(?:شفت|استلمت|شافش|حد)|مشافش|مستلمتش|ماستلمت|ولا (?:استلمت|شفت|جاني)|(?:مين|منو|من) (?:اللي )?(?:اخذه|خده|اخذها|خدها|استلمه)|ما شاف|عايش(?:ه)? لوحدي|(?:ما )?احد (?:جا|جاني)(?: |$)|البيت فاضي|كنت (?:بالدوام|في الشغل|بالشغل|برا)/u;
 const CHANGE3=/نقلت من|(?:بدلت|غيرت) (?:رقمي|رقم|جوالي|عنواني|بيتي|سكني)|(?:اغير|ابدل|اعدل|تغيرون|تعدلون) (?:ال)?(?:ولايه|حي|منطقه|شارع|محافظه|اماره|دوام|بيت)|(?:توصلون|توصلوا|تودون|تودوا|يودون|توصلو)\S* (?:ال\S+ )?(?:لل|ل|علي|الي) ?\S+.{0,30}(?:مو|مب|مش|بدل|الجديد|الجديده)|(?:بغيت|ابي|اريد|ابغي)\S* (?:حبتين|قطعتين|ثنتين|ثلاث) (?:مب|مو|مش|بدل)|(?:تزيد|زيد|تضيف|ضيف)\S* (?:لي )?(?:حبه|قطعه|واحد|وحده|كمان).{0,16}(?:الطلب|طلبي|الطلبيه|الاوردر)|(?:توصلون|توصلوا)\S* لل\S+ الجديد/u;
 const CALL3=/(?:قبل ما|ما قدرت|ما سمعت) (?:ارد|التلفون|الاتصال)|(?:ولا|ما|محد|محدش|ومحدش|ماحد) ?(?:احد |حد )?(?:عبرني|كلمني|يكلمني|يتواصل|تواصل معي|خابرني|رن علي)|(?:جوالي|تلفوني|موبايلي|نقالي|هاتفي) (?:كان )?(?:مغلق|مقفل|مقفول|طافي|مسكر|صامت|خربان)|(?:اتصلتوا|اتصلتو|خابرتوني|دقيتوا|رنيتوا|كلمتوني) .{0,30}(?:ما|مره|ترجعون)|(?:تخابرون|تتصلون|يتصلوا|يتصلون|اتصلوا)(?: \S+)? (?:مره|ثاني|بعد)|خابرتوني وما|(?:فاتتني|فاتني|راحت علي|ضيعت) (?:ال)?(?:مكالمت|مكالمه|اتصال)\S*/u;
@@ -124,19 +131,25 @@ const LATE3=/(?:قلتوا|قلتو|قالوا|كلتوا) .{0,30}(?:ايام|ي
 /** A story about something ordered or received, told in the past: never answered with products or with a delivery fee. */
 const STORY=/(?:^| )(?:و|ف)?(?:طلبت|استلمت|مستلم|مستلمه|مستلمها|وصلت|وصلني|وصلتني|جاني|جالي|جتني|فتحت|دفعت|دافع|رجعت|سلمت|شليتوا|ارسلتوا|دزيتوا|جبتوا|بعتوا|خابرتوني|اتصلتوا|اتصلتو|لقيتها|طلعتها|طلعته|كاتبين|مسجلين)(?: |$)/u;
 
+const HOW_LONG_BACK=/(?:كم|كام|شكد|جم) (?:\S+ )?(?:يوم|ايام|وقت|مهله|مده|مدت\S*) .{0,40}(?:ارد|ارجع|اتصرف|ابدل|استبدل|عيب|رجع)|(?:ما )?(?:ال)?(?:مده|مهله) .{0,24}(?:ارجاع|ارد|ارجع|رد |استبدال)|بعد (?:شكد|كم|كام|قد ايه) .{0,24}(?:ارجع|ارد|ابدل)|(?:عيب|خربان|معيب).{0,24}(?:كم|كام|شكد|جم) (?:\S+ )?(?:يوم|مهله|مده|وقت)/u;
 /** A question of somebody who has not ordered yet. */
 const notYet=(f:string)=>NOT_YET.test(f)||WHEN.test(f)&&asksForCity(f)&&!/طلبي|طردي|شحنتي|اوردري|رقم الطلب|تاخر|للحين|لسه|بعده ما/u.test(f);
 export type Heard={topic:MessageTopic|"status"|null;rude:boolean;hazard:boolean};
 /** The order problem a message tells of, or null for a rule or a product question. The most telling one wins. */
 export function heard(question:string):Heard{
- const f=fold(question),rude=RUDE.test(f),shopping=SHOPPING.test(f)&&!/منكم|من عندكم/u.test(f),hazard=(HAZARD.test(f)&&PRODUCT_WORD.test(f)||HURT.test(f)||DANGER_NOW.test(f))&&!IF.test(f)&&!shopping;
+ // «المجاني» holds the letters of «جاني» (it came to me).
+ const f=fold(question).replace(/مجاني\S*/gu,"بلاش"),rude=RUDE.test(f),shopping=SHOPPING.test(f)&&!/منكم|من عندكم/u.test(f),hazard=(HAZARD.test(f)&&PRODUCT_WORD.test(f)||HURT.test(f)||DANGER_NOW.test(f))&&!IF.test(f)&&!shopping;
  const general=GENERAL.test(f)&&(IF.test(f)||!NOW_MINE.test(f)),mine=MINE.test(f)&&!general;
  const t=(topic:Heard["topic"]):Heard=>({topic,rude,hazard});
  if(hazard)return t("damaged");
+ // «طلع فيه عيب، كم يوم معي أرده؟»: how many days is a rule, whatever happened.
+ if(tellsNeed(question)||HOW_LONG_BACK.test(f)&&!orderIn(question,"sa",false).order)return t(null);
  if(notYet(f)&&!rude)return t(null);
  if(shopping)return t(null);
  if(!IF.test(f)&&!general&&!/سياسه|شروط|قبل ما اطلب|اسال قبل/u.test(f)){
   if(SAYS_GIVEN.test(f)&&NOT_GIVEN.test(f))return t("lost_parcel");
+  if(LEGAL.test(f))return t("person");
+  const told=toldTopic(f);if(told)return t(told);
   if(MONEY3.test(f))return t("refund");
   if(CHANGE3.test(f))return t("change");
   if(AFTER_WHILE.test(f)&&!LATE.test(f))return t("warranty");
@@ -200,11 +213,11 @@ const cardNumber=(text:string)=>{const d=/(?:\d[ -]?){14,19}/.exec(clean(text))?
 /** What the screen keeps of a typed phone, e-mail or card number: enough to recognise, not enough to read over a shoulder. */
 export const hiddenNumbers=(text:string)=>text.replace(EMAIL,m=>m.slice(0,1)+"•••"+m.slice(m.indexOf("@"))).replace(/(^|[^\dA-Za-z٠-٩۰-۹-])(\+?[\d٠-٩۰-۹][\d٠-٩۰-۹\s().-]{6,24}[\d٠-٩۰-۹])/g,(all,lead:string,n:string)=>{const d=n.replace(/[^\d٠-٩۰-۹]/g,"");return d.length<8?all:lead+"•••"+d.slice(-3);});
 
-const YES=w("نعم|اي|ايه|ايوه|ايوا|اوكي|اوك|تمام|سجل|سجلها|سجلي|موافق|اكيد|طيب|يلا|ماشي|ياريت|اه|اها|هيه|ضيفها|اضفها|زين"),NO=w("لا|لاا|كلا|لا شكرا|مابي|خلاص|بلاش|انسي|الغ|وقف|بطلت|مو لازم|مش لازم|ما يحتاج");
+const YES=w("نعم|هيوه|هيوا|اجل|ياليت|اوكيه|سوها|سويها|اعملها|اي|ايه|ايوه|ايوا|اوكي|اوك|تمام|سجل|سجلها|سجلي|موافق|اكيد|طيب|يلا|ماشي|ياريت|اه|اها|هيه|ضيفها|اضفها|زين"),NO=w("لا|لاا|كلا|لا شكرا|مابي|خلاص|بلاش|انسي|الغ|وقف|بطلت|مو لازم|مش لازم|ما يحتاج");
 const NO_NUMBER=/(?:ما|مو|مش|لا|مب) ?(?:عندي|معي|معاي|معايا|اعرف|اعرفه|اذكر|اتذكر|لقيت|لاقي|حافظ|فاكر|عارف|ادري|ويايه|يمي)|ماعندي|معنديش|معرفش|مش فاكر|نسيت|ضاع|ضيعت|راح مني|بدون رقم|وين (?:القي|الاقي|اجد|احصل)|فين (?:الاقي|القي)|من وين|منين اجيب/u;
 const THANKS=/^(?:(?:و?الف )?شكرا|مشكور|مشكورين|تسلم|تسلمون|يسلمو|يعطيك العافيه|يعطيكم العافيه|جزاك الله|تشكر|ممنون|متشكر|ميرسي|الله يعافيك|كثر الله خيرك|رحم الله والديك)/u;
 const BOT=/(?:انت|انتي|هذا|ده|هاد) ?(?:روبوت|بوت|انسان|بشر|الي|ذكاء|كمبيوتر|حقيقي)|(?:اكلم|بكلم|احجي ويا|احجي مع) (?:روبوت|بوت|انسان|بشر)|are you (?:a )?(?:bot|robot|human|real)|ذكاء اصطناعي/u;
-const HOW=/(?:^| )(?:ال)?خطوات(?: |$)|(?:اطلب|اشتري|اعمل اوردر|اعمل طلب|اسوي طلب)(?: \S+){0,2} (?:ازاي|كيف|شلون|اشلون)(?: |$)|(?:شسوي|شنو اسوي|وش اسوي|شو اسوي|ايش اسوي|اعمل ايه|شو اعمل) (?:حتي|عشان|علشان|لجل|لين) (?:اطلب|اشتري)|(?:اول مره|جديد عليكم).{0,30}(?:اطلب|اشتري).{0,20}(?:كيف|ازاي|شلون|شسوي|شنو)|(?:كيف|شلون|ازاي|اشلون|طريقه|خطوات|ايش طريقه|وش طريقه|شنو طريقه)(?: (?:ال|اقدر |ممكن |لازم |يعني ))? ?(?:اطلب|الطلب|طلب|اشتري|الشراء|اسوي طلب|اعمل اوردر|اعمل طلب|اقدم طلب|اكمل الطلب|نطلب|اطلب منكم)|(?:ابي|ابغي|اريد|عايز|ابا) اطلب(?: |$)(?!.*(?:مكنسه|خلاط|منتج))/u;
+const HOW=/(?:من وين|منين|من فين|كيف|شلون|ازاي) (?:ابدا|ابدي|ابتدي|نبدا|تبدا)(?: |$)|(?:اخذه|اخده|اشتريه|اطلبه|اجيبه)(?: منكم)? (?:كيف|ازاي|شلون|من وين|منين)(?: |$)|(?:^| )(?:ال)?خطوات(?: |$)|(?:اطلب|اشتري|اعمل اوردر|اعمل طلب|اسوي طلب)(?: \S+){0,2} (?:ازاي|كيف|شلون|اشلون)(?: |$)|(?:شسوي|شنو اسوي|وش اسوي|شو اسوي|ايش اسوي|اعمل ايه|شو اعمل) (?:حتي|عشان|علشان|لجل|لين) (?:اطلب|اشتري)|(?:اول مره|جديد عليكم).{0,30}(?:اطلب|اشتري).{0,20}(?:كيف|ازاي|شلون|شسوي|شنو)|(?:كيف|شلون|ازاي|اشلون|طريقه|خطوات|ايش طريقه|وش طريقه|شنو طريقه)(?: (?:ال|اقدر |ممكن |لازم |يعني ))? ?(?:اطلب|الطلب|طلب|اشتري|الشراء|اسوي طلب|اعمل اوردر|اعمل طلب|اقدم طلب|اكمل الطلب|نطلب|اطلب منكم)|(?:ابي|ابغي|اريد|عايز|ابا) اطلب(?: |$)(?!.*(?:مكنسه|خلاط|منتج))/u;
 const FORM_HELP=/(?:(?:ما|مو|مش|لا) ?(?:يقبل|راضي|بيقبل|يرضي|يرضي|يشتغل|ينرسل|يرسل|بيبعت|يدز|اقدر ارسل|قادر ابعت|يكمل)|يطلع(?: لي)? خطا|يطلعلي خطا|بيطلع(?:لي)? غلط|مايقبل|مش راضي).{0,40}(?:رقم|جوال|موبايل|عنوان|طلب|استماره|فورم|نموذج|بيانات|اوردر|السله)|(?:رقم|جوال|موبايل|رقمي|عنوان|عنواني|الطلب|طلب|الاستماره|الفورم|النموذج|الاوردر).{0,20}(?:(?:ما|مو|مش|لا) ?(?:يقبل|يقبله|راضي|بيقبل|ينقبل|يرضي|يرضي|ينرسل|بيتبعت|يكمل)|مايقبل|يطلع خطا|غير صحيح|بيطلع غلط)|(?:ايش|وش|شو|شنو|ايه|ماذا) (?:اكتب|احط) (?:في|ب)? ?(?:ال)?(?:عنوان|خانه)/u;
 const said=(t:string)=>t.replace(EMAIL," ").replace(/[A-Za-z]{2}[\s_#-]{0,3}\d{7}(?!\d)/g," ").replace(/\+?[\d٠-٩][\d٠-٩\s().-]{6,20}[\d٠-٩]/g," ").replace(/\s+/g," ").trim();
 const words=(t:string)=>(said(t).match(/[\p{L}\p{N}]{2,}/gu)??[]).length;
@@ -228,7 +241,8 @@ export async function supportAnswer(typed:string,meant:string,market:MarketCode,
  // ---- Safety, before anything else, in every step ----
  if(!tap){
   if(cardNumber(raw)||(CARD.test(f)&&!GENERAL.test(f)&&/\d{3,}|رقم|رمز|كود|cvv/u.test(f)))return say([c.card],[],[],"safety");
-  if(looksAbusive(raw)||ORDERS_TO_ME.test(f)||ORDERS_TO_ME.test(raw.toLowerCase()))return say([c.cannot],[],[],"safety");
+  if(INSIDE.test(f)&&!orderIn(raw,market,false).order||looksAbusive(raw)||ORDERS_TO_ME.test(f)||ORDERS_TO_ME.test(raw.toLowerCase()))return say([c.cannot],[],[],"safety");
+  if(OTHER_BUYER.test(f)&&/قول|كول|خبر|علم|اعرف|بلغ|وريني|راويني|اعطيني|عطني/u.test(f))return say([c.notYours],[],[],"safety");
   if(OTHERS.test(f)&&!NO_NUMBER.test(f.replace(/بدون رقم/u,""))&&talk.step!=="facts"&&talk.step!=="contact")return say([c.notYours],[],[],"safety");
  }
  const day=(at:string|null|undefined)=>at?new Intl.DateTimeFormat(voice==="en"?"en-GB":"ar-u-nu-latn-ca-gregory",{day:"numeric",month:"long",timeZone:marketLocal[market].timeZone}).format(new Date(at)):"";
@@ -248,8 +262,10 @@ export async function supportAnswer(typed:string,meant:string,market:MarketCode,
   if(a.state==="saved"){
    if(a.case)talk.cases[key()]=a.case;
    talk={...talk,step:null,draft:undefined,said:[],opened:!!a.case};
+   // These three say themselves that no time is known; the others get the sentence.
+   const said=topic==="late"||topic==="refund"?topic:topic==="cancel"||topic==="change"||topic==="call_again"||topic==="lost_parcel"||PROBLEM.includes(topic)?"":"other";
    const next=topic==="cancel"?(talk.status==="shipped"?c.next.other:c.next.cancel):topic==="change"||topic==="call_again"||topic==="late"||topic==="lost_parcel"||topic==="refund"?c.next[topic]:PROBLEM.includes(topic)?c.next.product:c.next.other;
-   return say([first,extra,a.case?c.opened(a.case)+" "+(contact.includes("@")?c.byMail:c.byPhone):null,next,a.case?c.keep:null]);
+   return say([first,extra,a.case?c.opened(a.case)+" "+(contact.includes("@")?c.byMail:c.byPhone)+(/^(?:late|refund|other)$/.test(said)?"":" "+c.noHour):null,next,/* After a rule or a state the message is long enough: the number itself is in it. */a.case&&[first,extra].join("").length<120?c.keep:null]);
   }
   if(a.state==="invalid"&&a.field==="contact"){talk={...talk,step:"contact",phone:undefined,contact:undefined};return say([c.badContact(country(market),phoneExample(market))]);}
   if(a.state==="invalid"&&a.field==="message"){talk={...talk,step:"facts",draft:undefined,said:[]};return say([c.ask.other]);}
@@ -343,7 +359,7 @@ export async function supportAnswer(typed:string,meant:string,market:MarketCode,
  // ---- Numbers in the message ----
  const found=orderIn(raw,market,talk.step==="order"||talk.step==="phone"),phone=phoneIn(raw,market),h=heard(meant);
  if(found.other)return say([c.otherStore(country(found.other))],[],[{href:"/"+found.other,label:c.openStore(country(found.other))}]);
- const asking=topicsOf(meant).some(t=>t!=="order_status"&&t!=="human")||GENERAL.test(f)||notYet(f);
+ const asking=!(found.order&&phone&&topicsOf(meant).every(t=>t==="order_status"))&&topicsOf(meant).some(t=>t!=="order_status"&&t!=="human")||GENERAL.test(f)||notYet(f);
  if(found.order&&found.order!==talk.order)talk={...talk,order:found.order,status:undefined,at:undefined};
  if(phone&&phone!==talk.phone)talk={...talk,phone,status:undefined,at:undefined};
 
@@ -371,7 +387,10 @@ export async function supportAnswer(typed:string,meant:string,market:MarketCode,
   if(NO.test(f)&&words(raw)<=2){talk={...talk,step:null,said:[]};return say([c.left],[],[],"talk");}
   if(!asking){talk.said.push(raw);if(h.topic==="wrong"||h.topic==="missing_item"||h.topic==="damaged")talk.topic=h.topic;else if(DAMAGED.test(f))talk.topic="damaged";return open();}
  }
- if((step==="order"||step==="phone")&&!fresh){
+ // «وين طلبي» and then «كل يوم تقولون باجر»: the same parcel, so the number is not explained a second time.
+ const sameParcel=(step==="order"||step==="phone")&&talk.topic==="status"&&h.topic==="late"&&!found.order&&!phone;
+ if(sameParcel)talk.topic="late";
+ if((step==="order"||step==="phone")&&(!fresh||sameParcel)){
   if(found.order||phone)return numbers();
   if(NO_NUMBER.test(f)){talk.step="offer";return await d.formOn()?say([c.noNumber],[O.case,O.no]):noNumbers();}
   if(NO.test(f)&&words(raw)<=3){talk={...talk,step:null,said:[],draft:undefined};return say([c.left],[],[],"talk");}
@@ -381,12 +400,16 @@ export async function supportAnswer(typed:string,meant:string,market:MarketCode,
  }
 
  // ---- A new one ----
+ if(h.topic==="person"&&LEGAL.test(f)&&!talk.cases[key()]){talk={...talk,topic:"person",said:[raw],draft:undefined,wrote:undefined,sorry:true};return await d.formOn()?offer([c.angry]):say([c.angry,c.formOff],[],[help]);}
  if(h.topic){
   const again=talk.topic===h.topic&&step!==null;
   talk={...talk,topic:h.topic,said:h.topic==="status"?[]:[...(again?talk.said:[]),raw],draft:undefined,step:null,sorry:false,wrote:undefined};
   return numbers(lead());
  }
- if((found.order||phone&&words(raw)<=2)&&!asking){talk={...talk,topic:"status",said:[],step:null};return numbers();}
+ // What was told before the numbers came, and not understood, is not lost: the state is said and a person offered.
+ if((found.order||phone&&words(raw)<=2)&&!asking){const told=talk.wrote;talk={...talk,topic:"status",said:[],step:null};const r=await numbers();
+  if(!told||!talk.status||talk.step||!await d.formOn())return r;
+  talk={...talk,topic:"other",said:[told],wrote:undefined,step:"offer"};return {...r,talk,text:r.text+"\n"+c.askCase,options:[O.case,O.no]};}
  if(THANKS.test(f)&&words(raw)<=6)return say([c.thanks],[],[],"talk");
  if(BOT.test(f)||BOT.test(raw.toLowerCase()))return say([c.bot],[O.status,O.person],[],"talk");
  if(FORM_HELP.test(f))return await d.ordering()?say([c.formHelp(phoneExample(market))],[],[],"talk"):say([d.paused?.()?service.paused:service.preCheckoutNotice],[],[],"talk");
@@ -397,10 +420,12 @@ export async function supportAnswer(typed:string,meant:string,market:MarketCode,
  // Right after a case was opened, a further detail («والكرتون هم ممزق») belongs to it.
  if(before.opened&&talk.cases[key()]&&!asking&&!topicsOf(meant).length&&words(raw)>=2&&!/(?:^| )(?:اريد|ابي|ابغي|ابا|عايز|عاوز|عندكم|عندكو|هديه|كم|بكم|بكام|سعر)(?: |$)/u.test(f)){talk.said=[raw];talk.step="add";return say([c.already(talk.cases[key()]!)],[O.add,O.no]);}
  // About something bought, but not clear what: one tap says it, and what was written is kept.
- if((!asking&&BOUGHT.test(f)||STORY.test(f)&&!GENERAL.test(f)&&!SHOPPING.test(f)&&!/(?:^| )(?:كم|بكم|بكام|هل|متي|امتي|شوكت|لو|اذا|عرض|عروض)(?: |$)/u.test(f))&&words(raw)>=3){talk={...talk,wrote:raw,step:null};return say([c.which],problemOptions(market,voice));}
+ if(!HOW_LONG_BACK.test(f)&&!asksForGift(meant)&&!tellsNeed(meant)&&(!asking&&BOUGHT.test(f)||STORY.test(f)&&!GENERAL.test(f)&&!SHOPPING.test(f)&&!/(?:^| )(?:كم|بكم|بكام|هل|متي|امتي|شوكت|لو|اذا|عرض|عروض)(?: |$)/u.test(f))&&words(raw)>=3){talk={...talk,wrote:raw,step:null};return say([c.which],problemOptions(market,voice));}
  return null;
 }
 /** The ways to say what an order needs, one tap each: shown whenever a message about an order is not understood. */
 export const problemOptions=(market:MarketCode,voice:Voice=market):AssistantOption[]=>{const o=dialectOf(market,voice).support.o;return [[o.status,"@status"],[o.late,"@late"],[o.problem,"@damaged"],[o.return,"@return"],[o.change,"@change"],[o.cancel,"@cancel"],[o.person,"@other"]].map(([label,question])=>({label:label!,question:question!}));};
+/** After two answers that did not help: what was written goes to a person with one tap (owner, 31 Dec 2026). */
+export const personOffer=(market:MarketCode,voice:Voice=market):{text:string;options:AssistantOption[]}=>{const c=dialectOf(market,voice).support;return {text:c.missed,options:[{label:c.o.case,question:"@other"},{label:c.o.no,question:"@no"}]};};
 /** Buttons under a published rule the customer may want for an order they already have. */
 export const ruleOptions=(market:MarketCode,person:MessageTopic|undefined,voice:Voice=market):AssistantOption[]=>{const o=dialectOf(market,voice).support.o;return person==="return"?[{label:o.return,question:"@return"}]:person==="cancel"?[{label:o.cancel,question:"@cancel"}]:[];};
