@@ -1,4 +1,5 @@
 import {formatShown,listingShown} from "@/lib/store/delivered-prices";
+import {whole} from "@/lib/store/whole-numbers";
 import {useEffect,useState} from "react";
 import {Check,Plus} from "lucide-react";
 import type {MarketCode} from "@/lib/store/markets";
@@ -21,7 +22,7 @@ export function AddOnRow({item,market,source,note}:{item:PublicListing;market:Ma
  const add=()=>{addToCart(market,{kind:"item",listing_id:item.listing_id,slug:item.slug,title:item.title,image:item.image??null,quantity:1});track("add_to_cart",{market,slug:item.slug,quantity:1,value_minor:String(listingShown(item)),source});};
  return <li className="ym-card flex items-center gap-3 p-2.5" data-add-on="">
   <a href={productHref(market,item.slug)} className="h-16 w-16 shrink-0 overflow-hidden rounded-card bg-surface" tabIndex={-1} aria-hidden="true">{image&&<img src={image.url} alt="" width={64} height={64} loading="lazy" decoding="async" className="h-full w-full bg-card object-contain"/>}</a>
-  <div className="min-w-0 flex-1"><a href={productHref(market,item.slug)} className="flex min-h-11 items-center text-note font-medium leading-5 hover:underline"><span className="line-clamp-2">{item.title}</span></a><p className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1"><span className="ym-price text-sm">{formatShown(item.price_minor,market)}</span>{note&&<span className="ym-chip ym-chip-gold" data-add-on-note="">{note}</span>}</p></div>
+  <div className="min-w-0 flex-1"><a href={productHref(market,item.slug)} className="flex min-h-11 items-center text-note font-medium leading-5 hover:underline"><span className="line-clamp-2">{whole(item.title)}</span></a><p className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1"><span className="ym-price text-sm">{formatShown(item.price_minor,market)}</span>{note&&<span className="ym-chip ym-chip-gold" data-add-on-note="">{note}</span>}</p></div>
   <button type="button" onClick={add} disabled={inCart} aria-label={(inCart?copy.addedOne:copy.addOne)+": "+item.title} className={"shrink-0 gap-1 px-3.5 "+(inCart?"btn-quiet text-success disabled:opacity-100":"btn-outline btn-compact")}>{inCart?<Check className="h-4 w-4" aria-hidden="true"/>:<Plus className="h-4 w-4" aria-hidden="true"/>}{inCart?copy.addedOne:copy.addOne}</button>
  </li>;
 }

@@ -9,6 +9,8 @@ for(const type of ["cart","checkout","order"] as const){
   expect(container.querySelectorAll("img").length).toBeGreaterThan(0);
   expect(screen.getByRole("link",{name:/تصفّح الأقسام/}).getAttribute("href")).toBe("/sa#discover");
   expect(screen.queryByRole("button",{name:/ادفع|اشترِ الآن|تأكيد الدفع/})).toBeNull();
+  // An order that was not found offers the way to write to the store; the cart and the order form offer search.
+  if(type==="order"){expect(container.querySelector("[data-order-help]")!.getAttribute("href")).toBe("/sa/info/help");expect(container.querySelector("[data-order-check]")).toBeTruthy();return;}
   fireEvent.click(screen.getByRole("button",{name:/ابحث في سوق هنا/}));
   expect(screen.getByRole("dialog",{name:"البحث في سوق هنا"})).toBeTruthy();
  });

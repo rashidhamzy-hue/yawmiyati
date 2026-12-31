@@ -1,4 +1,6 @@
 import {deliveredOn,formatShown} from "@/lib/store/delivered-prices";
+import {offerHeads} from "@/lib/store/offer-heads";
+import {whole} from "@/lib/store/whole-numbers";
 import {PageHeader} from "./PageParts";
 import {DAY_NAMES} from "../../../supabase/functions/_shared/arabic";
 import type {MarketCode} from "@/lib/store/markets";
@@ -46,7 +48,7 @@ function OfferCard({market,offer,eager=false,lead=false,wide=false,rail=false,ro
      :<span className="grid h-full w-full place-items-center font-display text-2xl text-muted-foreground/50" aria-hidden="true">{copy.brand}</span>}
    </div>
    <div className={"flex min-w-0 flex-1 flex-col "+(wide?"":"px-0.5 pt-2.5")}>
-    <h3 className="line-clamp-2 font-sans text-sm font-medium leading-[1.4rem] text-foreground group-hover:underline">{offer.title}</h3>
+    <h3 className="line-clamp-2 font-sans text-sm font-medium leading-[1.4rem] text-foreground group-hover:underline">{whole(offer.title)}</h3>
     <p className="mt-1 flex flex-wrap items-baseline gap-x-2"><span className="ym-price text-base text-sale sm:text-lg">{price}</span>
      {usual!==null&&<s className="text-xs text-muted-foreground">{formatPrice(usual,market)}</s>}</p>
     {savedLine||<p className="mt-0.5 text-2xs font-medium text-sale" data-price-today="">{copy.priceToday}</p>}
@@ -102,7 +104,7 @@ export function DailyOffersPage({market}:{market:MarketCode}){
  // At least a screen tall: whatever answer replaces the skeleton, the footer below never moves on screen (30 Dec 2026).
  return <StoreFrame market={market}>
   <div className="mx-auto min-h-svh max-w-7xl px-4 pb-16 pt-3 sm:px-6 lg:px-8" data-daily-offers-page="">
-   <PageHeader market={market} crumbs={[{label:copy.offersNav,href:"/"+market+"/offers"},{label:copy.dailyNav}]} eyebrow={copy.offersSlogan} title={data?titleOf(market,data):copy.dailyNav} lead={copy.dailyIntro}/>
+   <PageHeader market={market} crumbs={[{label:copy.offersNav,href:"/"+market+"/offers"},{label:copy.dailyNav}]} eyebrow={copy.offersSlogan} title={data?titleOf(market,data):copy.dailyNav} lead={offerHeads(market).dailyIntro}/>
    {state==="loading"?waiting
    :!data?<Suspense fallback={waiting}><PairsForToday market={market} waiting={waiting}><div className="mt-8 flex flex-wrap justify-center gap-3" data-daily-empty=""><a href={"/"+market+"/offers"} className="btn-primary">{copy.offersTitle}</a><a href={"/"+market+"/search"} className="btn-outline">{copy.allProducts}</a></div></PairsForToday></Suspense>
    :<section aria-labelledby="daily-all"><h2 id="daily-all" className="sr-only">{copy.dailySeeAll}</h2><div className={"mt-8 "+gridClass} data-placement="daily_offers">{inSeasonFirst(data.offers,market,o=>o.title).map((o,i)=><OfferCard key={o.id} market={market} offer={o} eager={i<4} lead={i<2}/>)}</div></section>}

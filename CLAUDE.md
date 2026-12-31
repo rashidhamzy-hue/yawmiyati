@@ -250,8 +250,8 @@ store; `brain_budget.monthly_limit_microusd` to $60.
   consent prompt's height and what it covers, where the first product starts on the home page, the section page's sort
   and filters, card sizes, how unknown addresses answer and what the sitemaps list. Run it before and after a change to
   the home page, the header, the consent prompt or the cards. The home page's first shelf sits right under the hero; the
-  consent prompt is one bar that covers no fixed control (an ordinary block at the top on product, set, cart and order
-  pages at every width, and on the store chooser).
+  consent prompt is an ordinary block at the top of every page, at every width: it is never fixed over a price, a button or
+  the help button (31 Dec 2026, `src/test/final-look.test.tsx`).
 - An address the store does not have answers 404, never 200 with an empty page: an unknown section
   (`storeSection`), a product that was never on sale (`loadProductSeo`; a failed read is not a 404), and
   anything outside the five stores (the root 404 offers the five stores).

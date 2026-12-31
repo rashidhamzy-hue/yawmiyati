@@ -386,9 +386,9 @@ summary::-webkit-details-marker { display: none; }
 .ym-search-field { display: flex; align-items: center; gap: .6rem; min-height: 52px; padding: 0 1.1rem; border-radius: var(--r-pill); background: var(--card); border: 1.5px solid var(--input); color: var(--muted-foreground); font-size: .9375rem; text-align: start; box-shadow: var(--shadow-soft); transition: border-color .2s; }
 .ym-search-field:hover { border-color: var(--primary); }
 /* Sections: four tiles a row on a phone, six from 640 px, all eleven in one row on a computer. */
-.ym-section-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .75rem .6rem; }
-@media (min-width: 640px) { .ym-section-tiles { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 1rem; } }
-@media (min-width: 1024px) { .ym-section-tiles { grid-template-columns: repeat(11, minmax(0, 1fr)); gap: .9rem; } }
+.ym-section-tiles { display: grid; grid-template-columns: repeat(var(--tiles, 4), minmax(0, 1fr)); gap: .75rem .6rem; }
+@media (min-width: 640px) { .ym-section-tiles { grid-template-columns: repeat(var(--tiles-sm, 6), minmax(0, 1fr)); gap: 1rem; } }
+@media (min-width: 1024px) { .ym-section-tiles { grid-template-columns: repeat(var(--tiles-lg, 11), minmax(0, 1fr)); gap: .9rem; } }
 /* Every product photo in a list sits in the same frame (owner, 30 Dec 2026): a square of one white, the photo whole and as large as the square allows. */
 .ym-photo { aspect-ratio: 1; overflow: hidden; border-radius: var(--r-card); background: var(--photo-ground); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--border) 70%, transparent); }
 .ym-photo > img { width: 100%; height: 100%; object-fit: contain; }
@@ -411,10 +411,9 @@ summary::-webkit-details-marker { display: none; }
 /* One floating thing at a time on phones (session 7).
    Browse pages: the tab bar. Product page: the buy bar replaces it. Cart and order page: the order bar replaces it.
    The assistant has no bubble on phones (it opens from the tab bar as a full-screen sheet). */
-/* The consent question as an ordinary block above the page, decided by the address in the first HTML (AnalyticsRoot):
-   on the store chooser (its list of countries reaches the bottom edge) and wherever a shopper orders (product, set, cart,
-   order page), on every width: on a computer it used to float over the buttons. It pushes the page down and covers no control. */
-[data-consent-banner][data-consent-flow="always"] { position: static; margin: .5rem auto; width: calc(100% - 1rem); }
+/* The consent question is an ordinary block above the page, on every page and every width (AnalyticsRoot): it pushes the
+   page down and covers no offer, price, button or control. Never position it fixed or sticky (consent-bar.test.tsx). */
+[data-consent-banner] { position: static; margin: .5rem auto; width: calc(100% - 1rem); }
 @media (max-width: 767px) {
   body.yawmiyati-product-page nav.store-mobile-nav, body.yawmiyati-order-bar nav.store-mobile-nav { display: none; }
   body.yawmiyati-product-page, body.yawmiyati-order-bar { --mobile-nav-height: 0px; }
@@ -441,7 +440,8 @@ button[data-early-tap] { opacity: .65; }
 /* The product gallery (ProductGallery.tsx). The frame's shape is fixed here, so the page never moves when a picture
    arrives: a square; on the product page, on a short phone screen (an in-app browser, a small phone), 4:3, so the title,
    the price and the buy bar share the first screen with the picture. The picture itself is always drawn whole. */
-.ym-gallery-frame { aspect-ratio: 1 / 1; }
+/* The same white ground as the product tiles: a photograph on white shows no band beside it. */
+.ym-gallery-frame { aspect-ratio: 1 / 1; background: var(--photo-ground); }
 @media (max-width: 767px) and (max-height: 820px) { .ym-gallery-short { aspect-ratio: 4 / 3; } }
 /* Phones swipe the pictures and read the dots; the row of small pictures starts at 768 px. */
 @media (max-width: 767px) { [data-gallery-thumbs] { display: none; } }

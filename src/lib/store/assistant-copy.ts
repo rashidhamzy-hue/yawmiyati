@@ -12,8 +12,8 @@ const B=BRAND.nameAr;
  */
 const base={
  title:ASSISTANT,subtitle:`مساعدتك الذكية في ${B}`,
- openLabel:`اسأل ${ASSISTANT}`,closeLabel:"إخفاء المحادثة",closeDialog:`إغلاق محادثة ${ASSISTANT}`,inputLabel:`اكتب سؤالك إلى ${ASSISTANT}`,placeholder:"بماذا أساعدك؟",sendLabel:"إرسال السؤال",
- privacy:"أجيب من معلومات المتجر فقط. لا تكتب رقم طلبك وجوالك إلا إذا سألت عن طلبك، ولا تكتب بيانات بطاقة أبدًا.",thinking:"أبحث لك…",
+ openLabel:`اسأل ${ASSISTANT}`,closeLabel:"إخفاء المحادثة",closeDialog:`إغلاق المحادثة مع «${ASSISTANT}»`,inputLabel:`اكتب سؤالك إلى «${ASSISTANT}»`,placeholder:"بماذا أساعدك؟",sendLabel:"إرسال السؤال",
+ privacy:"أجيب من معلومات المتجر فقط. لا تكتب رقم طلبك ورقمك إلا إذا سألت عن طلبك، ولا تكتب بيانات بطاقة أبدًا.",thinking:"أبحث لك…",
  // Memory (assistant-memory.ts, 31 Dec 2026): what is kept, where and for how long, before the yes.
  memoryAsk:"هل تريد أن أتذكر المنتجات التي عرضتها عليك وطريقة كلامك لزيارتك القادمة؟ يبقى ذلك في هذا المتصفح فقط، 30 يومًا على الأكثر. لا أحفظ ما تكتبه ولا اسمك ولا رقمك.",
  memoryYes:"نعم، تذكّر",memoryNo:"لا",memoryOn:"أتذكر المنتجات التي عرضتها عليك في هذا المتصفح.",memoryForget:"انسَ ما تتذكره",memoryGone:"نسيت كل شيء. لم يبقَ في هذا المتصفح شيء من محادثتنا.",memoryFailed:"هذا المتصفح لا يسمح بحفظ شيء، ولذلك لن أتذكر شيئًا.",
@@ -59,7 +59,7 @@ const base={
  // Owner, 25 Dec 2026: the one answer to a question about pain, illness, treatment, medicine, pregnancy or weight. No product follows it.
  healthAnswer:"لا أستطيع تقديم نصيحة صحية، والأفضل أن تسأل الطبيب. إذا كنت تبحث عن منتج، فاكتب اسمه وسأعرض عليك المتاح منه.",
  tooLong:"سؤالك طويل. اختصره من فضلك.",
- personForm:"اكتب لنا رسالتك هنا، وسنتواصل معك.",damagedLead:"نعتذر عمّا حدث.",humanNo:"تجد تفاصيل أكثر في مركز المساعدة.",helpLink:"مركز المساعدة",
+ personForm:"اكتب رسالتك في النموذج، وسنردّ عليك.",damagedLead:"نعتذر عمّا حدث.",humanNo:"تجد تفاصيل أكثر في مركز المساعدة.",helpLink:"مركز المساعدة",
  addToCart:"أضف إلى السلة",added:"تمت الإضافة إلى السلة",
  askAboutProduct:`اسأل ${ASSISTANT} عن هذا المنتج`,searchEmptyAsk:`لم تجد ما تبحث عنه؟ اسأل ${ASSISTANT}`,
  productQuestion:(title:string)=>"أخبرني أكثر عن: "+title,
@@ -68,17 +68,17 @@ const base={
  pageLink:"صفحة المنتج",pageBoxLead:"تحتوي العلبة على:",pageUseLead:"طريقة الاستخدام:",pageSpec:(label:string,value:string)=>label+": "+value+".",
  pageUnknown:"لا تذكر صفحة المنتج هذه المعلومة، ولا أريد أن أخمّن. تجد كل ما نعرفه عنه في صفحته، ويمكنني إجابتك عن الدفع والتوصيل والاسترجاع.",
  productQuestionLead:"أخبرني أكثر عن: ",aboutThisProduct:"تجد وصف هذا المنتج ومواصفاته وأسئلته الشائعة في صفحته. اسألني عن الدفع أو التوصيل أو الاسترجاع.",
- greeting:(country:string)=>`أهلًا بك في ${brandStore(country)}! أنا ${ASSISTANT}، مساعدتك الذكية`+". اسألني عن منتج، أو عن الدفع والتوصيل والاسترجاع.",
+ greeting:(country:string)=>`أهلًا بك في ${brandStore(country)}! أنا «${ASSISTANT}»، مساعدتك الذكية`+". اسألني عن منتج، أو عن الدفع والتوصيل والاسترجاع.",
  emptyQuestion:"اكتب سؤالك لأساعدك.",
  // The same assistant on WhatsApp (one number for the five stores). Service facts still come from customer-service-copy.ts.
- waGreeting:`أهلًا بك في ${B}. أنا ${ASSISTANT}، مساعدتك الذكية. اسألني عن منتج أو عن الدفع والتوصيل، أو اكتب رقم طلبك لمعرفة حالته.`,
+ waGreeting:`أهلًا بك في ${B}. أنا «${ASSISTANT}»، مساعدتك الذكية. اسألني عن منتج أو عن الدفع والتوصيل، أو اكتب رقم طلبك لمعرفة حالته.`,
  waWhichCountry:"إلى أي بلد تريد التوصيل؟ اكتب: السعودية، الإمارات، عُمان، مصر أو العراق.",
  waOrderAsk:"اكتب رقم الطلب كما وصلك بعد إرساله.",
  waOrderNotFound:"لم أجد طلبًا بهذا الرقم مرتبطًا برقمك. تأكّد من رقم الطلب، أو اكتب «موظف» لنساعدك.",
  waStatusPlaced:"طلبك مسجّل، وستتلقّى اتصالًا لتأكيده قبل الشحن.",waStatusConfirmed:"تم تأكيد طلبك، وهو قيد التجهيز.",waStatusShipped:"خرج طلبك للتوصيل.",waStatusDelivered:"تم توصيل طلبك.",
  waStatusClosed:"هذا الطلب مغلق الآن. اكتب «موظف» إذا أردت المساعدة.",
  waConfirmDone:"تم تأكيد طلبك، شكرًا لك. نجهّزه الآن.",waConfirmUnknown:"لم أجد طلبًا ينتظر التأكيد مرتبطًا برقمك.",
- waHandover:"حوّلتُ رسالتك إلى فريقنا، وسنردّ عليك هنا.",waHumanWord:"موظف",waConfirmWord:"تأكيد",waTextOnly:"أستطيع قراءة الرسائل المكتوبة فقط. اكتب سؤالك من فضلك.",
+ waHandover:"حوّلتُ رسالتك إلى فريقنا، وسنردّ عليك في هذه المحادثة.",waHumanWord:"موظف",waConfirmWord:"تأكيد",waTextOnly:"أستطيع قراءة الرسائل المكتوبة فقط. اكتب سؤالك من فضلك.",
 };
 /** The same words in the store's standard Arabic: for the pages and the published facts, which never speak dialect. */
 export const standardAssistantCopy=base;

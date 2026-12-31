@@ -31,7 +31,7 @@ const build=(market:MarketCode)=>{
   "kids:seats":"كراسي ومقاعد","kids:rideons":"دراجات وسيارات","kids:play":"ألعاب","kids:care":"عناية وأمان",
   "wellness:massage":"أجهزة التدليك","wellness:fitness":"اللياقة والتمارين","wellness:relax":"النوم والاسترخاء",
   "organize:kitchenbath":"المطبخ والحمام","organize:wardrobe":"الملابس والأحذية","organize:general":"منظّمات ورفوف"} as Readonly<Record<string,string>>,
- sortLabel:"ترتيب المنتجات",sortFeatured:`اختيارات ${BRAND_ASSISTANT}`,sortLow:"السعر: من الأقل إلى الأعلى",sortHigh:"السعر: من الأعلى إلى الأقل",
+ sortLabel:"ترتيب المنتجات",sortFeatured:"اختيارات المتجر",sortLow:"السعر: من الأقل إلى الأعلى",sortHigh:"السعر: من الأعلى إلى الأقل",
  sortNewest:"الأحدث",sortOffers:"العروض أولًا",filterOffers:"عليه عرض",
  filter:"تصفية",searchInSection:"ابحث في هذا القسم",priceFrom:"السعر من",priceTo:"السعر إلى",priceRangeError:"تحقّق من نطاق السعر.",
  productsCount:(n:number)=>counted(n,NOUNS.product),
@@ -53,7 +53,7 @@ const build=(market:MarketCode)=>{
  addToCartNamed:(title:string)=>"أضف "+title+" إلى سلتك",reachesFreeDelivery:"يكمل التوصيل المجاني",
  // Stores whose prices include delivery (pricing/switch.ts; owner, 26 Dec 2026). «مرة واحدة»: the fee of every product after the first comes off.
  withDelivery:"شامل التوصيل",deliveryInPrice:"ضمن السعر",deliveryOnce:"التوصيل مرة واحدة",
- newChip:"جديد",newShelfTitle:"أُضيف حديثًا",trendingShelfTitle:`اختيارات ${BRAND_ASSISTANT}`,setPieces:(n:number)=>counted(n,NOUNS.piece)+" معًا",
+ newChip:"جديد",newShelfTitle:"أُضيف حديثًا",trendingShelfTitle:`اختيارات «${BRAND_ASSISTANT}»`,setPieces:(n:number)=>counted(n,NOUNS.piece)+" معًا",
  // While the owner has not opened ordering in this store: one calm line at the top of the cart, and no order button.
  // Ordering stopped because the last sync of the stock is too old (docs/handoff/SAFETY-NET.md).
  orderingPaused:"توقّف استقبال الطلبات مؤقتًا إلى أن نحدّث توفّر المنتجات. اختياراتك تبقى في سلتك، ويمكنك تصفّح المتجر والعودة إلى الطلب لاحقًا.",
@@ -65,7 +65,9 @@ const build=(market:MarketCode)=>{
  addOnsTitle:"أضف إلى طلبك",continueToOrder:"أكمل الطلب",backToCart:"تعديل السلة",orderSummary:"ملخّص الطلب",
  destination:region,chooseDestination:"اختر "+region,sendOrder:"إرسال الطلب",orderFixFields:"أكمل البيانات المشار إليها لإرسال الطلب.",itemsCount:(n:number)=>counted(n,NOUNS.piece),
  // Set page (6 Dec 2026): the cover slide, other sets, and the one question every set raises.
- setCoverLabel:"المنتجان معًا",otherSetsTitle:"منتجات أخرى بسعر أقل معًا",
+ setCoverLabel:"المنتجان معًا",otherSetsTitle:"منتجات أخرى سعرها أقل معًا",
+ // The same five headings without a word for a saving: Saudi Arabia shows no old price, no percent and no such word (offer-heads.ts).
+ offersIntroPlain:"منتجات مختارة وأطقم جاهزة.",dailyIntroPlain:"منتجات مختارة لهذا اليوم.",ourSetsTitlePlain:"منتجان يكمّل أحدهما الآخر",otherSetsTitlePlain:"منتجات أخرى معًا",quantityDealsTitlePlain:"أسعار الكميات",
  setSingleQ:"هل يمكنني شراء منتج واحد فقط؟",setSingleA:"نعم، لكل منتج صفحته وسعره. وسعر المنتجين معًا أقل من شراء كل منهما وحده.",
  // The home page's three promise cards (6 Dec 2026): one short line under each title.
   setChip:"منتجان معًا",setContains:"يشمل هذا العرض",addSet:"أضف المنتجين",
@@ -78,11 +80,11 @@ const build=(market:MarketCode)=>{
  colourNames:{black:"أسود",white:"أبيض",red:"أحمر",blue:"أزرق",pink:"زهري",grey:"رمادي",beige:"بيج",brown:"بني",green:"أخضر",gold:"ذهبي",silver:"فضي",purple:"بنفسجي",navy:"كحلي"} as Record<ColourKey,string>,
  offersNav:"العروض",offersTitle:"العروض والأطقم",offersSlogan:BRAND.offersSlogan,offersIntro:"أسعار أقل على منتجات مختارة.",
  ourSetsTitle:"منتجان معًا بسعر أقل",readySetsTitle:"أطقم جاهزة",quantityDealsTitle:"وفّر عند شراء أكثر من قطعة",
- offersEmptyTitle:"لا توجد عروض الآن",offersEmptyBody:"تصفّح كل المنتجات، وستظهر العروض هنا عند توفّرها.",
+ offersEmptyTitle:"لا توجد عروض الآن",offersEmptyBody:"تصفّح كل المنتجات، وستظهر العروض في هذه الصفحة عند إضافتها.",
  freeDeliveryFrom:(amount:string)=>"التوصيل مجاني للطلبات من "+amount,setNotFoundTitle:"هذا العرض غير متاح الآن",insteadOf:(amount:string)=>"بدل "+amount,
  orderNow:"اطلب الآن",addToCart:"أضف إلى السلة",addedToCart:"تمت الإضافة إلى السلة",viewCart:"عرض السلة",cart:"السلة",
  chooseQuantity:"اختر الكمية",onePiece:"قطعة واحدة",twoPieces:"قطعتان",pieces:(n:number)=>counted(n,NOUNS.piece),
- fewLeft:"بقيت قطع قليلة من هذا المنتج",save:(amount:string)=>"وفّر "+amount,setSave:(amount:string)=>"وفّر "+amount+" مقارنة بشراء كل منتج وحده",
+ fewLeft:"بقيت قطع قليلة من هذا المنتج",save:(amount:string)=>"وفّر "+amount,setSave:(amount:string)=>"وفّر "+amount+" مقارنةً بشراء كل منتج وحده",
  // The quantity ladder: «2 بـ 199 ر.س بدل 218 ر.س», against the same pieces bought one by one in one order.
  bestValue:"أقل سعر للقطعة",
  enlargePhoto:"تكبير الصورة",closePhoto:"إغلاق الصورة",benefitsTitle:"أبرز المزايا",serviceFacts:"الدفع والتوصيل والاسترجاع",
@@ -110,9 +112,9 @@ const build=(market:MarketCode)=>{
  // time, no courier. The sentence for "placed" is orderThanksBody; the one for "delivered" is the store's returns sentence.
  orderStatusTitle:"حالة الطلب",orderStatusNow:"الحالة الآن",
  orderRoad:{received:"استلمناه",confirmed:"التأكيد",preparing:"التجهيز","on-the-way":"في الطريق",delivered:"التسليم"} as Readonly<Record<"received"|"confirmed"|"preparing"|"on-the-way"|"delivered",string>>,
- orderSteps:{placed:"استلمنا طلبك",confirmed:"تم تأكيد الطلب",shipped:"تم شحن الطلب",delivered:"تم تسليم الطلب",cancelled:"أُلغي الطلب",refused:"لم يُستلم الطلب عند التوصيل",returned:"أُرجع الطلب",unreachable:"تعذّر الاتصال بك لتأكيد الطلب",lost:"فُقد الطرد في الطريق"},
- orderNext:{confirmed:"تم تأكيد طلبك. تظهر هنا حالة الشحن عند تحديثها، وتدفع نقدًا عند الاستلام.",shipped:"شُحن طلبك، وتدفع نقدًا عند الاستلام.",
-  cancelled:"أُلغي هذا الطلب ولن يُشحن.",refused:"سُجّل أن هذا الطلب لم يُستلم عند التوصيل.",returned:"سُجّل إرجاع هذا الطلب.",
+ orderSteps:{placed:"استلمنا طلبك",confirmed:"تم تأكيد الطلب",shipped:"تم شحن الطلب",delivered:"تم تسليم الطلب",cancelled:"أُلغي الطلب",refused:"لم يُستلم الطلب عند التوصيل",returned:"أُعيد الطلب إلى المتجر",unreachable:"تعذّر الاتصال بك لتأكيد الطلب",lost:"فُقد الطرد في الطريق"},
+ orderNext:{confirmed:"تم تأكيد طلبك. تظهر حالة الشحن في هذه الصفحة عند تحديثها، وتدفع نقدًا عند الاستلام.",shipped:"شُحن طلبك، وتدفع نقدًا عند الاستلام.",
+  cancelled:"أُلغي هذا الطلب ولن يُشحن.",refused:"سُجّل أن هذا الطلب لم يُستلم عند التوصيل.",returned:"سُجّل أن هذا الطلب أُعيد إلى المتجر.",
   unreachable:"اتصل بك شريك التوصيل لتأكيد الطلب ولم يتلقَّ ردًا. لا يُشحن الطلب قبل تأكيده.",
   lost:"سُجّل أن هذا الطرد فُقد في الطريق، ولا يُدفع عنه شيء."},
  // Order look-up from any device (order-lookup.ts; owner, 26 Dec 2026): the order number AND the phone the order was
@@ -134,9 +136,9 @@ const build=(market:MarketCode)=>{
  mineTicksTitle:"ما وافقت عليه",mineNoTicks:"لم توافق على رسائل العروض ولا على الإعلانات.",mineTickOn:(day:string)=>"بتاريخ "+day,
  stopTitle:"إيقاف رسائل المتجر",stopText:"اضغط الزر لإيقاف رسائل العروض على رقم هاتفك. يبقى طلبك وخدمته كما هما.",stopButton:"إيقاف الرسائل",stopDone:"أوقفنا الرسائل من اليوم. لن تصلك رسائل عروض من المتجر.",
  stopUnknown:"هذا الرابط غير صالح. يمكنك سحب موافقتك من «بياناتك لدينا» في هذه الصفحة.",
- mineStop:"سحب الموافقة",mineStopped:"أُوقفت موافقتك من اليوم.",
+ mineStop:"سحب الموافقة",mineStopped:"سُحبت موافقتك من اليوم.",
  mineDelete:"احذف بياناتي",mineDeleteAsk:"تُحذف بياناتك من سجلّ العملاء وتُسحب موافقاتك، ولا يمكن التراجع عن ذلك.",mineDeleteYes:"نعم، احذفها",mineDeleteNo:"إلغاء",
- mineDeleted:"حذفنا بياناتك من سجلّ العملاء اليوم وسحبنا موافقاتك. تبقى أرقام الطلبات دون اسم أو عنوان، ويبقى رمز مشفّر لرقمك مدة محدودة إن كان لديك طلب لم يُستلم. وقد تبقى نسخة من بيانات الطلب نفسه في نظام الطلبات ولدى شركة الشحن، ومدة قصيرة في نسخنا الاحتياطية.",
+ mineDeleted:"حذفنا بياناتك من سجلّ العملاء اليوم وسحبنا موافقاتك. تبقى أرقام الطلبات دون اسم أو عنوان، ويبقى رمز مشفّر لرقمك مدة محدودة إن كان لديك طلب لم يُستلم. وقد تبقى نسخة من بيانات الطلب نفسه في نظام الطلبات ولدى شركة التوصيل، ومدة قصيرة في نسخنا الاحتياطية.",
  mineWaiting:"سحبنا موافقاتك من اليوم. لديك طلب لم يكتمل، لذلك تبقى بيانات التوصيل حتى ينتهي الطلب، ثم تُحذف تلقائيًا.",
  orderPriceChanged:"تغيّر مجموع الطلب. راجع المجموع الجديد ثم أرسل الطلب.",orderTryAgain:"لم نتمكن من إرسال الطلب الآن. حاول مرة أخرى بعد قليل.",
  orderItemUnavailable:"أحد منتجات طلبك لم يعد متاحًا. عدّل السلة ثم أكمل الطلب.",
@@ -151,7 +153,7 @@ const build=(market:MarketCode)=>{
  orderUnfilled:"نعتذر، نفد المنتج قبل تجهيز طلبك، ولذلك أُلغي الطلب ولن يُشحن. لم تدفع شيئًا.",orderUnfilledClose:"منتج قريب منه ومتاح الآن:",orderUnfilledSame:"من القسم نفسه ومتاح الآن:",
  privacyOrdersTitle:"أرقام الهاتف وتأكيد الطلبات",
  // What the database keeps with an order (migration 20261231140000_order_safety): update both together.
- privacyOrdersText:"يُحفظ اسم مَن يستلم الطلب ورقمه وعنوانه في نظام الطلبات لتجهيز الطلب وتوصيله، وفي سجلّ العميل المشفّر المذكور في هذه الصفحة. وحتى يصل الطلب إلى ذلك النظام نحتفظ بنسخة مشفّرة من هذه البيانات لإعادة إرسال الطلب فقط، ثم نحذفها فور وصوله، وبعد 7 أيام على الأكثر. وتحفظ قاعدة بيانات المتجر مع الطلب نفسه رمزًا مشفّرًا لرقم الهاتف بدل الرقم، والمنتجات والمجموع والمنطقة المختارة ومصدر الزيارة وحالة الطلب. وتحفظ 7 أيام فقط رمزين مشفّرين للاتصال والمتصفّح لمنع الطلبات الوهمية. قد نراجع الطلب قبل إرساله إذا ظهر فيه ما هو غير معتاد، وإذا رُفض استلام طلبين فقد نعتذر آليًا عن استقبال طلبات جديدة على الرقم نفسه، ويمكنك أن تطلب منّا مراجعة ذلك.",
+ privacyOrdersText:"يُحفظ اسم مَن يستلم الطلب ورقمه وعنوانه في نظام الطلبات لتجهيز الطلب وتوصيله، وفي سجلّ العميل المشفّر المذكور في هذه الصفحة. وحتى يصل الطلب إلى ذلك النظام نحتفظ بنسخة مشفّرة من هذه البيانات لإعادة إرسال الطلب فقط، ثم نحذفها فور وصوله، أو بعد 7 أيام على الأكثر. وتحفظ قاعدة بيانات المتجر مع الطلب نفسه رمزًا مشفّرًا لرقم الهاتف بدل الرقم، والمنتجات والمجموع والمنطقة المختارة ومصدر الزيارة وحالة الطلب. وتحفظ 7 أيام فقط رمزين مشفّرين للاتصال والمتصفّح لمنع الطلبات الوهمية. قد نراجع الطلب قبل إرساله إذا ظهر فيه ما هو غير معتاد، وإذا رُفض استلام طلبين فقد نعتذر آليًا عن استقبال طلبات جديدة على الرقم نفسه، ويمكنك أن تطلب منّا مراجعة ذلك.",
  // Added to the text above where the one-step order is on: update it with migration 20270105100000_order_ratings.
  privacyOneStep:"وإذا كتبت رقمًا آخر مع الطلب فإنه يُحفظ مع العنوان. وإذا قيّمت طلبك بعد تسليمه، نحفظ التقييم وما كتبته مع رقم الطلب.",
  inBox:"محتويات العلبة",howToUse:"طريقة الاستخدام",

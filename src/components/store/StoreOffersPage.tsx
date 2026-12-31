@@ -1,4 +1,6 @@
 import {AmountOff} from "./AmountOff";
+import {offerHeads} from "@/lib/store/offer-heads";
+import {whole as wholeNumbers} from "@/lib/store/whole-numbers";
 import {deliveredOn,formatShown,shownMinor} from "@/lib/store/delivered-prices";
 import {featuredOnly,isFeatured} from "@/lib/store/featured";
 import {CatalogUnavailable} from "./CatalogUnavailable";
@@ -73,7 +75,7 @@ function SetCard({market,set}:{market:MarketCode;set:Resolved}){
   <a href={setHref(market,set.bundle.slug)} className="block" tabIndex={-1} aria-hidden="true"><Pieces set={set} size="card"/></a>
   <div className="flex flex-1 flex-col gap-2 px-1 pb-1">
    {reason?<p className="font-display text-sm font-bold leading-5 text-heading" data-pair-reason={reason}>{pageCopy(market).pairReasons[reason]}</p>:<span className="ym-chip ym-chip-ink self-start" data-set-pieces={set.parts.length}><Layers className="h-3 w-3" aria-hidden="true"/>{copy.setChip}</span>}
-   <h3 className="font-sans text-sm font-medium leading-6"><a href={setHref(market,set.bundle.slug)} className="flex min-h-11 items-center hover:underline"><span className="line-clamp-5">{set.bundle.title}</span></a></h3>
+   <h3 className="font-sans text-sm font-medium leading-6"><a href={setHref(market,set.bundle.slug)} className="flex min-h-11 items-center hover:underline"><span className="line-clamp-5">{wholeNumbers(set.bundle.title)}</span></a></h3>
    <p className="flex flex-wrap items-baseline gap-x-2"><span className="ym-price text-base sm:text-lg">{formatShown(set.bundle.price_minor,market)}</span>{saysSaving(market)&&<span className="text-xs text-muted-foreground">{copy.insteadOf(formatShown(set.separate,market))}</span>}</p>
    {saysSaving(market)&&<p className="text-xs font-semibold text-sale" data-set-saving="">{copy.save(formatSaving(set.saving,market))}</p>}
    <div className="mt-auto pt-1"><AddSet market={market} set={set} wide compact quiet/></div>
@@ -108,8 +110,8 @@ function PairCards({market,offers,rows,limit,none=null,wrap=x=>x}:{market:Market
  // Power tools, car accessories and gaming gear stay off the home page (fill-week rule 3), so no pair that leads with one.
  const sets=inSeasonFirst(withReason(promotedSets(resolveSets(offers.bundles,rows))).filter(s=>!isOpenedCategory(s.parts[0]!.row)),market,s=>s.parts[0]!.row.title).slice(0,limit);
  if(!sets.length)return none;
- return wrap(<section aria-label={copy.ourSetsTitle} className="my-2 bg-gold-soft/70" data-pair-shelf="" data-placement="pair_shelf"><div className="ym-section">
-  <div className="mb-4 flex flex-wrap items-end justify-between gap-x-4 gap-y-1.5"><h2 className="ym-h2">{copy.ourSetsTitle}</h2><a href={"/"+market+"/offers"} className="ym-link shrink-0">{copy.seeAll}</a></div>
+ return wrap(<section aria-label={offerHeads(market).ourSetsTitle} className="my-2 bg-gold-soft/70" data-pair-shelf="" data-placement="pair_shelf"><div className="ym-section">
+  <div className="mb-4 flex flex-wrap items-end justify-between gap-x-4 gap-y-1.5"><h2 className="ym-h2">{offerHeads(market).ourSetsTitle}</h2><a href={"/"+market+"/offers"} className="ym-link shrink-0">{copy.seeAll}</a></div>
   <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">{sets.map(s=><SetCard key={s.bundle.id} market={market} set={s}/>)}</div>
  </div></section>);
 }
@@ -137,17 +139,17 @@ export function StoreOffersPage({market}:{market:MarketCode}){
  const nothing=catalog.state==="ready"&&!sets.length&&!rest.length&&!ready.length&&!deals.length&&!offers.free_delivery;
  return <StoreFrame market={market}>
   <div className="mx-auto max-w-7xl px-4 pb-16 pt-3 sm:px-6 lg:px-8" data-offers-page="">
-   <PageHeader market={market} crumbs={[{label:copy.offersNav}]} eyebrow={copy.offersSlogan} title={copy.offersTitle} lead={copy.offersIntro}/>
+   <PageHeader market={market} crumbs={[{label:copy.offersNav}]} eyebrow={copy.offersSlogan} title={copy.offersTitle} lead={offerHeads(market).offersIntro}/>
    {/* The free-delivery amount is in the strip right above: not said again here. */}
    <div className="-mx-4 sm:-mx-6 lg:-mx-8"><DailyOffersSection market={market} lead/></div>
    {catalog.state==="loading"&&<div className="mt-8"><GridSkeleton count={8}/></div>}
    {catalog.state==="error"&&<CatalogUnavailable market={market} onRetry={catalog.retry}/>}
    {nothing&&<EmptyState className="mt-8" title={copy.offersEmptyTitle} body={copy.offersEmptyBody} data-offers-empty=""><a href={"/"+market+"/search"} className="btn-primary">{copy.allProducts}</a><a href={"/"+market+"#discover"} className="btn-outline">{pageCopy(market).browseSections}</a></EmptyState>}
-   {sets.length>0&&<section aria-label={copy.ourSetsTitle} className="mt-10"><h2 className="ym-h2 mb-4">{copy.ourSetsTitle}</h2><div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">{sets.slice(0,shownSets).map(s=><SetCard key={s.bundle.id} market={market} set={s}/>)}</div>
+   {sets.length>0&&<section aria-label={offerHeads(market).ourSetsTitle} className="mt-10"><h2 className="ym-h2 mb-4">{offerHeads(market).ourSetsTitle}</h2><div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">{sets.slice(0,shownSets).map(s=><SetCard key={s.bundle.id} market={market} set={s}/>)}</div>
     <SetNames market={market} sets={[...sets.slice(shownSets),...rest]} {...(sets.length>shownSets?{onMore:()=>setShownSets(n=>n+SETS_PAGE)}:{})}/></section>}
    {ready.length>0&&<section aria-label={copy.readySetsTitle} className="mt-12"><h2 className="ym-h2 mb-4">{copy.readySetsTitle}</h2><div className={gridClass}>{ready.slice(0,8).map(item=><ProductTile key={item.listing_id} item={item} market={market}/>)}</div>{ready.length>8&&<div className="mt-6 text-center"><a href={"/"+market+"/search"} className="btn-outline">{copy.seeAll}</a></div>}</section>}
-   {deals.length>0&&<section aria-label={copy.quantityDealsTitle} className="mt-12"><h2 className="ym-h2 mb-4">{copy.quantityDealsTitle}</h2><div className={gridClass}>{deals.slice(0,12).map(item=><ProductTile key={item.listing_id} item={item} market={market} showOffer/>)}</div></section>}
-   {sets.length===0&&rest.length>0&&<nav aria-label={copy.ourSetsTitle} className="mt-12 border-t pt-4" data-set-names=""><h2 className="text-sm font-bold text-muted-foreground">{copy.ourSetsTitle}</h2><ul className={namesClass}>{rest.slice(0,SETS_PAGE).map(s=><SetName key={s.bundle.id} market={market} set={s}/>)}</ul><SetNames market={market} sets={rest.slice(SETS_PAGE)}/></nav>}
+   {deals.length>0&&<section aria-label={offerHeads(market).quantityDealsTitle} className="mt-12"><h2 className="ym-h2 mb-4">{offerHeads(market).quantityDealsTitle}</h2><div className={gridClass}>{deals.slice(0,12).map(item=><ProductTile key={item.listing_id} item={item} market={market} showOffer/>)}</div></section>}
+   {sets.length===0&&rest.length>0&&<nav aria-label={offerHeads(market).ourSetsTitle} className="mt-12 border-t pt-4" data-set-names=""><h2 className="text-sm font-bold text-muted-foreground">{offerHeads(market).ourSetsTitle}</h2><ul className={namesClass}>{rest.slice(0,SETS_PAGE).map(s=><SetName key={s.bundle.id} market={market} set={s}/>)}</ul><SetNames market={market} sets={rest.slice(SETS_PAGE)}/></nav>}
   </div>
  </StoreFrame>;
 }
@@ -211,7 +213,7 @@ function SetPiece({market,part,page:whole,index}:{market:MarketCode;part:{row:Pu
    <span className="absolute start-3 top-3 hidden h-7 min-w-7 items-center justify-center rounded-full bg-blush px-2 text-xs font-bold tabular-nums text-primary md:inline-flex">{index+1}</span>
   </a>
   <div className="flex min-w-0 flex-1 flex-col gap-1.5 md:gap-2 md:p-5">
-   <h3 className="text-body font-semibold leading-6 md:line-clamp-2 md:min-h-12 md:text-base">{page?.title||part.row.title}</h3>
+   <h3 className="text-body font-semibold leading-6 md:line-clamp-2 md:min-h-12 md:text-base">{wholeNumbers(page?.title||part.row.title)}</h3>
    {page?line&&<p className="text-sm leading-6 text-muted-foreground md:line-clamp-2">{line}</p>:<span className="ym-skeleton h-4 w-3/4" aria-hidden="true"/>}
    {page&&page.bullets.length>0&&<ul className="mt-1 space-y-1 text-note leading-6">{page.bullets.slice(0,3).map((b,i)=><li key={i} className="flex items-start gap-2"><Check className="mt-1 h-3.5 w-3.5 shrink-0 text-primary" aria-hidden="true"/><span className="min-w-0 break-words">{b}</span></li>)}</ul>}
    <p className="mt-auto flex flex-wrap items-center justify-between gap-x-3 gap-y-1 pt-2 text-sm md:mt-auto md:border-t md:border-border md:pt-3">
@@ -274,8 +276,8 @@ export function StoreSetPage({market,slug}:{market:MarketCode;slug:string}){
       <h2 className="ym-h3 mb-3">{copy.productFaq}</h2>
       <QuestionList items={faq.map(f=>[f.q,f.a] as const)}/>
      </section>}
-     {others.length>0&&<section aria-label={copy.otherSetsTitle}>
-      <h2 className="ym-h3 mb-4">{copy.otherSetsTitle}</h2>
+     {others.length>0&&<section aria-label={offerHeads(market).otherSetsTitle}>
+      <h2 className="ym-h3 mb-4">{offerHeads(market).otherSetsTitle}</h2>
       <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">{others.map(s=><SetCard key={s.bundle.id} market={market} set={s}/>)}</div>
      </section>}
     </article>}

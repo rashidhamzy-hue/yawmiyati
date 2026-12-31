@@ -1,4 +1,6 @@
 import {homeQuestions} from "@/lib/store/editorial-schema";
+import {tileStyle} from "@/lib/store/tile-columns";
+import {whole} from "@/lib/store/whole-numbers";
 import {ramadanLook,ramadanWords} from "@/lib/store/ramadan-look";
 import {ChevronDown,Plus,Search} from "lucide-react";
 import type {MarketCode} from "@/lib/store/markets";
@@ -50,7 +52,7 @@ const TINTS=["bg-blush","bg-emerald-soft","bg-gold-soft","bg-surface"] as const;
 export function SectionTile({market,section:c,tint}:{market:MarketCode;section:StoreSection;tint:number}){
  return <a href={"/"+market+"/c/"+c.slug} className="group flex min-w-0 flex-col items-center gap-1.5 rounded-card text-center">
   <span className={"grid aspect-square w-full place-items-center overflow-hidden rounded-card transition-transform duration-200 group-hover:-translate-y-0.5 "+TINTS[tint%TINTS.length]}>
-   <PlacePicture id={`section-${c.slug}`} sizes="(max-width: 639px) 22vw, 110px" className="h-[78%] w-[78%] object-contain">{(t=><img src={t.src} srcSet={t.srcSet} sizes="(max-width: 639px) 22vw, 110px" alt="" width={80} height={80} loading="lazy" data-section-picture={t.product?"product":"photo"} className="h-full w-full object-cover"/>)(sectionTileImage(c))}</PlacePicture>
+   <PlacePicture id={`section-${c.slug}`} sizes="(max-width: 639px) 30vw, 150px" className="h-[78%] w-[78%] object-contain">{(t=><img src={t.src} srcSet={t.srcSet} sizes="(max-width: 639px) 30vw, 150px" alt="" width={80} height={80} loading="lazy" data-section-picture={t.product?"product":"photo"} className="h-full w-full object-cover"/>)(sectionTileImage(c))}</PlacePicture>
   </span>
   <span className="text-xs font-bold leading-4 text-foreground group-hover:underline sm:text-sm">{c.name}</span>
  </a>;
@@ -60,7 +62,7 @@ export function SectionTiles({market,sections}:{market:MarketCode;sections:reado
  const pc=pageCopy(market),x=marketExperience[market];
  return <section id="discover" aria-labelledby="discover-title" data-home-part="" className="mx-auto w-full max-w-7xl scroll-mt-24 px-4 sm:px-6 lg:px-8">
   <h2 id="discover-title" className="ym-h2">{x.discoverTitle}</h2>
-  <nav aria-label={pc.shopBySection} className="ym-section-tiles mt-4">{sections.map((c,i)=><SectionTile key={c.slug} market={market} section={c} tint={i}/>)}</nav>
+  <nav aria-label={pc.shopBySection} style={tileStyle(sections.length)} className="ym-section-tiles mt-4">{sections.map((c,i)=><SectionTile key={c.slug} market={market} section={c} tint={i}/>)}</nav>
  </section>;
 }
 /** The four promises, each one a drawing, a title and one true line. Two lead somewhere (the offers, the policy), one opens the helper. */
@@ -102,7 +104,7 @@ export function HomePairs({market}:{market:MarketCode}){
     <a href={"/"+market+"/set/"+encodeURIComponent(p.slug)} className="flex h-full flex-col p-3 sm:p-4">
      <p className="font-display text-base font-bold leading-6 text-heading">{pc.pairReasons[p.reason]}</p>
      <div className="mt-2 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-start gap-2 lg:grid-cols-[minmax(0,11rem)_auto_minmax(0,11rem)] lg:justify-center lg:gap-4">{[p.main,p.second].map((r,i)=>{const im=listingImage(r);return [i===1&&<span key="plus" className="mt-[22%] grid h-7 w-7 place-items-center rounded-full bg-gold-soft text-gold-foreground" aria-hidden="true"><Plus className="h-4 w-4" strokeWidth={2.4}/></span>,
-      <span key={r.listing_id} className="min-w-0"><span className="ym-photo block">{im&&<img src={im.url} {...(im.srcSet?{srcSet:im.srcSet,sizes:"(max-width: 639px) 36vw, 220px"}:{})} alt="" width={360} height={360} loading="lazy" decoding="async"/>}</span><span className="mt-1.5 line-clamp-2 block text-xs leading-5 text-foreground">{r.title}</span></span>];})}</div>
+      <span key={r.listing_id} className="min-w-0"><span className="ym-photo block">{im&&<img src={im.url} {...(im.srcSet?{srcSet:im.srcSet,sizes:"(max-width: 639px) 36vw, 220px"}:{})} alt="" width={360} height={360} loading="lazy" decoding="async"/>}</span><span className="mt-1.5 line-clamp-2 block text-xs leading-5 text-foreground">{whole(r.title)}</span></span>];})}</div>
      <p className="mt-auto flex flex-wrap items-baseline justify-between gap-x-3 pt-3 text-sm"><span className="font-semibold">{pc.pairBoth}</span><span className="ym-price text-lg" data-pair-price="">{formatPrice(shownMinor(market,p.price),market)}</span></p>
      <p className="text-xs text-muted-foreground" data-pair-delivery="">{fee===null?sc.withDelivery:fee.free?sc.delivery+" "+sc.deliveryFree:sc.plusDeliveryShort(formatPrice(fee.fee_minor,market))}</p>
     </a>

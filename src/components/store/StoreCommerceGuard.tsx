@@ -88,7 +88,7 @@ export function StoreCommerceGuard({market,type}:{market:MarketCode;type:keyof t
    <Crumbs market={market} crumbs={[{label:words.eyebrow}]} className="mb-2 sm:mb-4"/>
    <div className="grid overflow-hidden rounded-media border bg-card shadow-soft md:grid-cols-2">
     {/* The guide stands on a soft panel: thumbs up for an order received, her empty basket for an empty cart. Without her pictures the old photograph stays. */}
-    {placedPicture(figure)?<div className="flex items-end justify-center bg-blush px-6 pt-4 md:min-h-[480px] md:pt-10" data-guide-panel={figure}><GuideMoment id={figure} sizes={CART_FIGURE_SIZES} first says={says} figure="h-40 w-auto object-contain sm:h-52 md:h-[26rem]"/></div>
+    {placedPicture(figure)?<div className="flex items-end justify-center bg-blush px-6 pb-3 pt-4 md:min-h-[480px] md:pt-10" data-guide-panel={figure}><GuideMoment id={figure} sizes={CART_FIGURE_SIZES} first says={says} figure="h-40 w-auto object-contain sm:h-52 md:h-[26rem]"/></div>
     :<img src={entry.image} srcSet={editorialSrcSet(entry.image)} sizes={CART_PHOTO_SIZES} alt={words.alt} width={1200} height={800} fetchPriority="high" className="h-36 w-full object-cover sm:h-64 md:h-full md:min-h-[480px]"/>}
     <div className="flex flex-col justify-center p-5 sm:p-12">
      <span className="mb-5 hidden h-14 w-14 place-items-center rounded-card bg-primary-soft text-primary sm:grid" aria-hidden="true"><Icon className="h-7 w-7"/></span>
@@ -113,12 +113,16 @@ export function StoreCommerceGuard({market,type}:{market:MarketCode;type:keyof t
      {!placed&&!tracked&&(type==="order"||!checkoutOn)&&<p className="mt-3 text-sm leading-7 text-muted-foreground sm:mt-5 sm:text-base sm:leading-8">{type==="order"?copy.tracking:paused?shop.orderingPaused:copy.preCheckoutNotice}</p>}
      {/* A pause for new orders (a late sync) never hides the orders that were placed. */}
      {type==="order"&&(checkoutOn||paused)&&!placed&&!tracked&&<OrderLookupForm market={market} initialNumber={addressNumber} onStatus={setLookedUp} key={addressNumber}/>}
+     {type==="order"&&!placed&&!tracked&&!(checkoutOn||paused)&&<p className="mt-2 text-sm leading-7" data-order-check="">{pc.orderCheckNumber}</p>}
      {type!=="order"&&<p className="mt-2 text-sm">{copy.payment}</p>}
      <div className="mt-6 flex flex-wrap gap-3 sm:mt-8">
-      <a href={path+"#discover"} className="btn-primary">{pc.browseSections} <ArrowLeft className="h-4 w-4" aria-hidden="true"/></a>
-      <button type="button" onClick={()=>document.dispatchEvent(new CustomEvent("yawmiyati:open-search"))} className="btn-outline"><Search className="h-4 w-4" aria-hidden="true"/> {pc.searchStore}</button>
+      {/* The order lookup already holds the one main button of this screen («عرض حالة الطلب»): the way back to the store stays quiet beside it. */}
+      <a href={path+"#discover"} className={type==="order"&&!placed&&!tracked?"btn-outline":"btn-primary"} data-browse="">{pc.browseSections} <ArrowLeft className="h-4 w-4" aria-hidden="true"/></a>
+      {/* An order that was not found: the way to write to the store stands beside the way back (it offered only browsing and search). */}
+      {type==="order"&&!placed&&!tracked?<a href={path+"/info/help"} className="btn-outline" data-order-help="">{pc.helpCentre}</a>
+       :<button type="button" onClick={()=>document.dispatchEvent(new CustomEvent("yawmiyati:open-search"))} className="btn-outline"><Search className="h-4 w-4" aria-hidden="true"/> {pc.searchStore}</button>}
      </div>
-     <p className="mt-4 text-xs leading-6 text-muted-foreground sm:mt-6">{pc.browseHint} <a href={path+"/info/shipping-returns"} className="ym-link text-xs">{pc.policiesLink}</a></p>
+     <p className="mt-4 text-xs leading-6 text-muted-foreground sm:mt-6"><a href={path+"/info/shipping-returns"} className="ym-link text-xs">{pc.policiesLink}</a></p>
     </div>
    </div>
   </section>;

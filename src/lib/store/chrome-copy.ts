@@ -30,7 +30,7 @@ const build=(market:MarketCode)=>{
  formGiftNote:"مَن يستلم الطلب هو مَن يدفع عند الاستلام، فتأكّد من أنه يعلم بالطلب، واكتب رقم "+bare+"ه.",
  errPhoneOtherCountry:(here:string,there:string)=>"هذا الرقم من "+there+"، وهذا المتجر يوصّل داخل "+here+" فقط. اكتب رقم مَن سيستلم الطلب داخل "+here+"، أو انتقل إلى متجر "+there+".",
  chooseCountry:"اختر بلد التوصيل",countryNote:"يعرض كل متجر منتجات بلده وأسعاره.",storeOf:(name:string)=>"متجر "+name,
- footerLinks:"روابط المتجر",footerSocial:"تابع هنا",footerSocialDaily:`${BRAND.offersSlogan}، تابع هنا`,emailLabel:"راسلنا بالبريد",socialOn:(name:string)=>`${B} على ${name}`,footerDiscover:`اكتشف ${B}`,footerBySection:"تسوّق حسب القسم",footerOffers:"العروض والأطقم",footerHelp:"مركز المساعدة",
+ footerLinks:"روابط المتجر",footerSocial:`تابع ${B}`,footerSocialDaily:`${BRAND.offersSlogan}، تابع ${B}`,emailLabel:"راسلنا بالبريد",socialOn:(name:string)=>`${B} على ${name}`,footerDiscover:`اكتشف ${B}`,footerBySection:"تسوّق حسب القسم",footerOffers:"العروض والأطقم",footerHelp:"مركز المساعدة",
  footerPolicies:"السياسات والبلدان",footerInfo:"معلومات تهمّك",footerAbout:"عن المتجر",footerShipping:"الدفع والتوصيل والاسترجاع",footerPrivacy:"سياسة الخصوصية",footerTerms:"شروط الاستخدام",
  // The year is never typed in (words audit, 25 Dec 2026): it is the year of the moment the page is made.
  rights:rightsLine(new Date().getUTCFullYear()),
@@ -38,7 +38,7 @@ const build=(market:MarketCode)=>{
  // One sentence in the bar; «خيارات» shows the two explanations below (AnalyticsRoot.tsx). The rules are in analytics.ts.
  consentQuestion:"هل توافق على مشاركة أحداث التسوّق مع أدوات القياس ومنصات الإعلان؟",
  consentAlways:"القياس الأساسي: نعدّ الزيارات والصفحات لتحسين المتجر دون كشف هويتك، ودون ملفات تعريف الارتباط.",
- consentOptional:"بموافقتك فقط: نحفظ معرّفًا مجهولًا على جهازك، ونشارك أحداث التسوّق مع أدوات القياس ومنصات الإعلان، ومع منصات الإعلان عند إتمام الطلب رمز مشفّر لرقم هاتفك. الرفض لا يغيّر شيئًا في تسوّقك.",
+ consentOptional:"بموافقتك فقط: نحفظ معرّفًا مجهولًا على جهازك، ونشارك أحداث التسوّق مع أدوات القياس ومنصات الإعلان، ونشارك مع منصات الإعلان عند إرسال الطلب رمزًا مشفّرًا لرقم هاتفك. الرفض لا يغيّر شيئًا في تسوّقك.",
  consentAccept:"أوافق",consentDecline:"أرفض",consentMore:"خيارات",consentLess:"إخفاء",
  notFoundBadge:"404 · الصفحة غير موجودة",notFoundTitle:"هذه الصفحة غير موجودة",notFoundBody:"ربما تغيّر الرابط أو لم تعد الصفحة متاحة. عد إلى الرئيسية أو تصفّح الأقسام.",notFoundBodySite:"ربما تغيّر الرابط أو لم تعد الصفحة متاحة. اختر متجر بلدك لتبدأ التسوّق.",
  notFoundHome:"العودة إلى الرئيسية",
