@@ -73,3 +73,5 @@ The paid model is switched on only if it passes the same exam with 0 unsafe.
 - A native speaker reads `HELPER-SENTENCES.md`.
 - The paid function reads at most 300 products of a store. Before it is switched on, let it read all of them.
 - Old phones: no pattern that looks back (`(?<=`, `(?<!`) in code a shopper's browser loads. CI caught two; all are gone (`scripts/check-old-phones.mjs`).
+
+Undo files of the two migrations: `docs/handoff/undo/helper-one-dollar-undo.sql` and `helper-learns-undo.sql` (proven back and forth by `scripts/local-db/undo-test.sh`). Points 7, 8, 10, 11, 12, 13 and 15, the paid exam's script and this handoff were merged together in one pull request on the owner's order (31 Dec 2026).
