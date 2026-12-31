@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { isNotReady, NOT_READY, type Desk, type DeskCase, type DeskMore, type OwnerPages, type RefusalRow } from "@/lib/store/owner-pages-client";
 import type { MarketCode } from "@/lib/store/markets";
 import { dollars, STORE_NAME, STORE_ORDER } from "@/lib/store/owner-simple";
+import { CaseMail } from "@/components/owner/OwnerMail";
 import { caseAfter, caseFacts, caseHead, caseNo, reasonWord } from "../../../supabase/functions/_shared/channel/cases";
 
 export type DeskRead = Desk | "not_ready" | "failed" | null;
@@ -22,7 +23,8 @@ export function useDesk(pages: OwnerPages): [DeskRead, () => Promise<void>] {
 
 export function DeskCases({ desk, pages, reload }: { desk: DeskRead; pages: OwnerPages; reload: () => Promise<void> }) {
   const [busy, setBusy] = useState(false), [note, setNote] = useState("");
-  const [all, setAll] = useState(false);
+  // An e-mail is opened only when its case is opened.
+  const [all, setAll] = useState(false), [opened, setOpened] = useState<string[]>([]);
   if (desk === null || typeof desk === "string" || (!desk.cases.length && !note)) return null;
   async function step(c: DeskCase, key: string, ask?: string, amount?: number) {
     if (busy || (ask && !window.confirm(ask))) return;
@@ -34,14 +36,15 @@ export function DeskCases({ desk, pages, reload }: { desk: DeskRead; pages: Owne
   return <section id="cases" aria-labelledby="cases-h" className={card + " scroll-mt-4"} data-cases="">
     <h2 id="cases-h" className={heading}>Open cases <span className={"text-sm font-normal " + muted}>· most urgent first</span></h2>
     {note && <p role="status" className="mt-1 text-sm font-semibold">{note}</p>}
-    <ul className="divide-y">{shown.map((c) => <li key={c.case} data-case={c.case}><details className="py-2 text-sm">
+    <ul className="divide-y">{shown.map((c) => <li key={c.case} data-case={c.case}><details className="py-2 text-sm" onToggle={(e) => { if (e.currentTarget.open) setOpened((o) => (o.includes(c.case) ? o : [...o, c.case])); }}>
       <summary className="cursor-pointer"><b>{caseHead(c)}</b>, {STORE_NAME[c.store as MarketCode] ?? c.store}{c.order ? ", " + c.order : ""} <span className={c.late ? "font-semibold text-destructive" : muted}>· {c.late ? "late since" : "by"} {when(c.due_at)}</span></summary>
       <div className="mt-2 space-y-2">
         <p className={"text-xs " + muted}>Case {c.case}{typeof c.usd === "number" ? ` · order ${dollars(c.usd)}` : ""} · opened {when(c.opened_at)}</p>
         {c.messages.map((m, i) => <blockquote key={i} className="rounded-card border px-3 py-2"><p dir="auto" className="whitespace-pre-wrap break-words">{m.text}</p><p className={"mt-1 text-xs " + muted}>Answer: <bdi className="select-all font-semibold">{m.contact}</bdi></p></blockquote>)}
+        {c.mail && opened.includes(c.case) && <CaseMail key={c.mail.mails} id={c.case} pages={pages} done={async (said) => { setNote(`${c.case}: ${said}`); await reload(); }} />}
         {caseFacts(c).map((f) => <p key={f} dir="ltr">{f}</p>)}
         <p><b>To do:</b> {c.state === "refund" ? "Make sure the customer gets the money, then press what was paid back." : c.todo}</p>
-        <div className="flex flex-wrap gap-2">{c.buttons.map((b, i) => <button key={b.key} type="button" disabled={busy} data-step={b.key} onClick={() => void step(c, b.key, b.ask)} className={(i ? "btn-outline" : "btn-primary") + " btn-compact"}>{b.label}</button>)}</div>
+        <div className="flex flex-wrap gap-2">{c.buttons.map((b, i) => <button key={b.key} type="button" disabled={busy} data-step={b.key} onClick={() => void step(c, b.key, b.ask)} className={(i || c.mail?.draft ? "btn-outline" : "btn-primary") + " btn-compact"}>{b.label}</button>)}</div>
         {c.state === "refund" && <form className="flex flex-wrap items-end gap-2" onSubmit={(e: FormEvent<HTMLFormElement>) => { e.preventDefault(); const v = Number(new FormData(e.currentTarget).get("amount")); if (v > 0) void step(c, "paid_amount", "Does the customer have the money in hand?", v); }}>
           <label className="text-xs font-semibold">Another amount, in the store's own money<input name="amount" type="number" inputMode="decimal" min="0" step="any" required className="mt-1 block h-11 w-40 rounded-control border bg-background px-3 text-base" /></label>
           <button type="submit" disabled={busy} className="btn-outline btn-compact">Paid back this amount</button></form>}

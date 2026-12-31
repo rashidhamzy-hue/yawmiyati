@@ -62,6 +62,9 @@ export type AdVideoRow = { store_code: MarketCode; slug: string | null; title: s
 /** Cases, today's orders and money (docs/handoff/SUPPORT-2026-12-28.md). Money is the owner's profit, in dollars. */
 export type DeskStore = { store: MarketCode; ordering: boolean; orders_today: number; on_way_orders: number; on_way_usd: number; earned_usd: number; received_usd: number; received_30_usd: number; expected_usd: number; last_payout: string | null; no_cost: number; refunds_open: number; refunds_open_usd: number; last_sync: string | null };
 export type DeskCase = CaseCard & { buttons: { key: string; label: string; ask?: string }[]; messages: { text: string; contact: string; at: string }[]; log: { at: string; via: string; what: string }[] };
+/** The e-mails of one case, opened by our function (docs/handoff/EMAIL-CASES.md). */
+export type CaseMails = { sending: boolean; mails: { id: string; at: string; failed: boolean; attachments: number; can_reply: boolean; emptied: boolean; from: string | null; name: string | null; subject: string | null; text: string | null; cut: boolean; hidden: boolean }[]; replies: { id: string; rev: number; state: string; at: string; text: string | null }[] };
+export type MailSettings = { receive: boolean; sending: boolean; paid: boolean; limit: number; answers: number; week: Record<string, number>; ready: boolean };
 export type Desk = { stores: DeskStore[]; cases_open: number; cases_late: number; cases: DeskCase[] };
 export type DeskMore = { returns: { store: MarketCode; title: string; reason: string; cases: number; open: number; refunded_usd: number | null }[]; nearly_out: { store: MarketCode; title: string; taager_id: number; pieces: number | null }[] };
 /** An order the order site has not confirmed (docs/handoff/ORDER-NEVER-LOST.md): nothing about a person; the names are asked for on their own. */
@@ -96,7 +99,11 @@ export function ownerPagesClient(origin: string, publicKey: string, token: strin
     return res.ok ? res : fail(res);
   }
   const owner = (body: Record<string, unknown>) => call("yawmiyati-owner", "owner_alert_status", body), telegram = (body: Record<string, unknown>) => call("yawmiyati-telegram", "owner_channel_status", body);
+  const mail = <T>(body: Record<string, unknown>) => call("yawmiyati-mail", "owner_mail_settings", body).then((r) => r.json() as Promise<T>);
   return {
+    mailCase: (id: string) => mail<CaseMails>({ action: "case", case: id }),
+    mailAnswer: (reply: string, rev: number, what: "send" | "change" | "none", text?: string) => mail<{ done: boolean; why?: string | null; rev?: number }>({ action: "answer", reply, rev, what, ...(text === undefined ? {} : { text }) }),
+    mailSettings: (set?: { receive?: boolean; sending?: boolean; paid?: boolean }) => mail<MailSettings>({ action: "settings", ...(set ? { set } : {}) }),
     analytics: (store: StoreChoice, days: 1 | 7 | 30, fresh = false) => owner({ action: "analytics", store, days, ...(fresh ? { fresh } : {}) }).then((r) => r.json() as Promise<AnalyticsAnswer>),
     sources: (store: StoreChoice, days: 1 | 7 | 30) => owner({ action: "sources", store, days }).then((r) => r.json() as Promise<SourceReport>),
     trackingSettings: () => rpc<TrackingSettings>("owner_tracking_settings", {}),

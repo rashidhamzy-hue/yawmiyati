@@ -32,6 +32,9 @@ const B={call:[["cancelled","Cancelled at Taager"],["solved","Solved, order goes
 const kase=(id,m,title,b,x={})=>({case:id,store:m,kind:"damaged",title,todo:"Open the order in Taager and send them the customer's words and photo. Then press Sent to Taager.",source:"customer",state:"open",opened_at:iso(-20*H),due_at:iso(4*H),late:false,told:1,order:m.toUpperCase()+"-1234567",order_known:true,phone_matches:true,order_state:"delivered",delivered_at:iso(-50*H),usd:42.5,items:[{quantity:1,title:"منتج تجريبي للمطبخ"}],lines:1,
  buttons:B[b].map(([key,label])=>({key,label,...(/paid|agreed|cancelled/.test(key)?{ask:"Are you sure?"}:{})})),messages:[{text:"وصلني الجهاز مكسور من الجنب وما يشتغل",contact:"050 000 0000",at:iso(-20*H)}],log:[],...x});
 const CASES=[kase("SA-C100001","sa","Money must go back","refund",{state:"refund",late:true,due_at:iso(-5*H)}),kase("EG-C100002","eg","Broken or not working","ret"),kase("AE-C100003","ae","Customer wants to cancel","call",{order_state:"placed",delivered_at:undefined}),kase("OM-C100004","om","Wrong product","ret"),kase("IQ-C100005","iq","Something is missing","ret"),kase("SA-C100006","sa","Customer wants to return","ret")];
+// E-mails inside a case (31 Dec 2026, docs/handoff/EMAIL-CASES.md). Invented.
+CASES[1].messages=[];CASES[1].mail={mails:1,draft:true,attachments:1};
+const MAIL={sending:true,mails:[{id:"m1",at:iso(-20*H),failed:true,attachments:1,can_reply:true,emptied:false,from:"a.very.long.invented.customer.address@mail-of-somebody.example",name:"اسم تجريبي",subject:"المنتج لا يعمل",text:"وصلني الجهاز أمس ولا يعمل، ماذا أفعل؟",cut:false,hidden:false}],replies:[{id:"r1",rev:1,state:"draft",at:iso(-20*H),text:"أهلًا بك،\n\nنعتذر عمّا حدث.\n\nأحتاج إلى رقم الطلب لأعرف حالته."}]};
 const MORE={returns:[{store:"sa",title:"منتج تجريبي للمطبخ",reason:"damaged",cases:3,open:1,refunded_usd:42.5},{store:"eg",title:"منتج تجريبي ثانٍ باسم طويل جدًا لاختبار السطر في الشاشة الصغيرة",reason:"wrong",cases:1,open:0,refunded_usd:null}],nearly_out:[{store:"ae",title:"منتج تجريبي ثالث",taager_id:1,pieces:4},{store:"om",title:"منتج تجريبي رابع",taager_id:2,pieces:null}]};
 const skus=n=>Array.from({length:n},(_,i)=>"QA"+String(i).padStart(4,"0"));
 // One state = what each store's owner_home answers, plus the answers of the other functions the page may ask.
@@ -78,6 +81,7 @@ function answer(state,writes){
    const ids=(state.pick||{})[body.store]||[];
    return route.fulfill({json:body.action==="pick_list"?{ids,total:shown[body.store],missing:ids.length,site_read:true}:{}});
   }
+  if(url.pathname==="/functions/v1/yawmiyati-mail"){if(body.action==="answer")writes.push("mail_"+body.what);return route.fulfill({json:body.action==="case"?MAIL:body.action==="answer"?{done:true}:{receive:false,sending:false,paid:false,limit:100,answers:0,week:{case:3,spam:1},ready:true}});}
   if(url.pathname==="/functions/v1/yawmiyati-owner")return route.fulfill({json:{sender:false}});
   const fn=(/\/rest\/v1\/rpc\/([a-z0-9_]+)$/.exec(url.pathname)||[])[1],m=body.p_store;
   if(fn==="owner_launch")return route.fulfill({json:LAUNCH});
@@ -200,7 +204,7 @@ document.getElementById('go').onclick=async()=>{admin=window.open(${JSON.stringi
     await picture("");
     await visit("money","[data-owner-money]");await picture("money");
     {const said=(await page.locator("[data-owner-money]").innerText()).replace(/\s+/g," ");for(const need of ["$2,273","$950","$1,323","Egypt $1,545 $310 $1,235","All stores 205 165 90 20","1 order is not counted"])if(!said.includes(need))bad(w,name,'Money does not say "'+need+'"');}
-    await visit("settings","[data-settings]");await cards("On","On","On","On","Needs you","On","On","On","On","On");await picture("settings");
+    await visit("settings","[data-settings]");await cards("On","On","On","On","Off","Needs you","On","On","On","On","On");await picture("settings");
     // The dates of the calendar, opened: four forms, nothing sideways.
     await page.locator("#dates summary,#dates button").first().click();if(await page.locator("#dates form").count()!==4)bad(w,name,"the Dates card shows "+await page.locator("#dates form").count()+" dates");await picture("dates");
     for(const b of await page.locator("[data-more-of]").all())await b.click();for(const s of await page.locator("[data-tool] > summary").all())await s.click();await page.waitForTimeout(300);
@@ -216,6 +220,13 @@ document.getElementById('go').onclick=async()=>{admin=window.open(${JSON.stringi
     page.once("dialog",d=>d.dismiss());await page.locator("[data-step=paid_all]").click();if(writes.length)bad(w,name,"Cancel still wrote");
     await page.locator("[data-case=SA-C100001] [data-step=later]").click();await page.getByText(/SA-C100001: noted/).waitFor({timeout:5000}).catch(()=>bad(w,name,"a step is not confirmed"));
     if(writes.join()!=="owner_case_step")bad(w,name,"wrote "+writes.join());writes.length=0;
+    // An e-mail inside its case: the draft, my own words, and one question before it leaves.
+    await page.locator("[data-case=EG-C100002] summary").click();const box=page.locator("[data-case=EG-C100002]");await box.locator("[data-draft]").waitFor({timeout:5000}).catch(()=>bad(w,name,"no drafted answer in the case"));
+    {const said=await box.innerText();for(const need of ["Sender check failed","1 attachment, see Gmail","Drafted answer","نعتذر عمّا حدث."])if(!said.includes(need))bad(w,name,"the e-mail does not say "+need);}
+    await box.getByRole("button",{name:"Change"}).click();if(await box.locator("textarea").count()!==1)bad(w,name,"Change opens no box");await page.screenshot({path:path.join(out,`busy-day-mail-${w}.png`),fullPage:true});await box.getByRole("button",{name:"Keep the draft"}).click();
+    {const side=await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth);if(side>1)bad(w,name,"an e-mail scrolls sideways by "+side+"px");}
+    let asked="";page.once("dialog",d=>{asked=d.message();return d.dismiss();});await box.getByRole("button",{name:"Send",exact:true}).click();if(!asked.includes("أحتاج إلى رقم الطلب")||writes.length)bad(w,name,"the question does not show the text, or Cancel still sent");
+    page.once("dialog",d=>d.accept());await box.getByRole("button",{name:"Send",exact:true}).click();await page.getByText(/EG-C100002: the answer leaves/).waitFor({timeout:5000}).catch(()=>bad(w,name,"sending is not confirmed"));if(writes.join()!=="mail_send")bad(w,name,"wrote "+writes.join());writes.length=0;
     if(errors.length)bad(w,name,"page errors: "+errors.join(" | "));await ctx.close();continue;
    }
    if(name==="sync-due"){if(tasks!==1||!/Taager sync due: 20 hours left/.test(text))bad(w,name,"no sync task with the hours left");}
@@ -264,7 +275,7 @@ document.getElementById('go').onclick=async()=>{admin=window.open(${JSON.stringi
     await visit("orders","[data-owner-orders]");if(await page.locator("[data-stock]").count())bad(w,name,"the stock block shows although every store is off");if(await page.locator("[data-nothing-waiting]").count()!==1)bad(w,name,"the Orders page does not say that nothing is waiting");await picture("orders");
     await visit("money","[data-owner-money]");if(/\$0|\b0\b/.test(await page.locator("[data-owner-money]").innerText()))bad(w,name,"Money shows a zero although nothing was ever ordered");await picture("money");
     // Settings: it shows the switches; pressing one asks first, and "Cancel" changes nothing.
-    await visit("settings","[data-settings]");await cards("Off","Off","On","Off","Off","Off","Off","On","On","On");await picture("settings");
+    await visit("settings","[data-settings]");await cards("Off","Off","On","Off","Off","Off","Off","Off","On","On","On");await picture("settings");
     for(const id of ["stores","telegram"])await page.locator(`[data-more-of=${id}]`).click();
     let asked="";page.once("dialog",d=>{asked=d.message();void d.dismiss();});
     await page.locator("[data-show-hide=sa]").click();

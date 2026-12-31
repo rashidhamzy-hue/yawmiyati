@@ -29,7 +29,7 @@ jobs:
       - run: deno check --no-lock supabase/functions/yawmiyati-shopping-assistant/index.ts
       - run: deno check --no-lock supabase/functions/yawmiyati-daily/index.ts
       - run: deno check --no-lock supabase/functions/yawmiyati-owner/index.ts
-      - run: deno check --no-lock supabase/functions/yawmiyati-telegram/index.ts supabase/functions/yawmiyati-message/index.ts
+      - run: deno check --no-lock supabase/functions/yawmiyati-telegram/index.ts supabase/functions/yawmiyati-message/index.ts supabase/functions/yawmiyati-mail/index.ts
       - run: deno check --no-lock supabase/functions/yawmiyati-whatsapp/index.ts supabase/functions/yawmiyati-order/index.ts supabase/functions/yawmiyati-order-send/index.ts
       - run: deno check --no-lock supabase/functions/yawmiyati-ads/index.ts
       # TanStack Router generates routeTree.gen.ts during build.
@@ -42,6 +42,8 @@ jobs:
       - run: bun scripts/check-market-dictionaries.ts
       # The brand is written once (supabase/functions/_shared/brand.ts): no name or domain literal anywhere else, manifest in step.
       - run: bun scripts/check-brand.ts --check
+      # The helper's words inside the mail function and the mail program's one built file are the newest (docs/handoff/EMAIL-CASES.md).
+      - run: bun scripts/mail/build.ts --check && bun scripts/mail/score.ts
       - run: node scripts/contrast.cjs
       # Tokens only: no colour written in a component, one radius scale, one button set (docs/DESIGN-SYSTEM.md).
       - run: node scripts/style-census.mjs --check
@@ -88,7 +90,7 @@ jobs:
       - run: scripts/local-db/run.sh up
       - name: Rollback-only SQL tests
         run: |
-          for t in helper-learns assistant-budget helper-dollar catalogue-pause second-try customer-record customer-consent customer-take-back customer-emptying customer-page refused-patterns ad-lists customer-reminders customer-data message-limits order-copy-daily recall big-stop launch-gate gone-and-slow watch whole-sets state-report quantity-and-lists page-figures calendar one-rate held-no-stock shared-connection orders-not-sent order-send-again picture-steps order-basket taager-changes ai-job-lifecycle autopilot blacklist-order-quality brain-commerce-v2 brain-product-extras brain-publish catalog-draft catalog-release cod-orders daily-loop daily-offers kids-section market-evidence order-tracking-scorecards page-layout pricing-band public-catalog-search shopping-assistant-budget store-offers taager-info-pages whatsapp-assistant server-runner-budget model-trials owner-home owner-pages owner-channel owner-channel-summary api-safe-updates never-sold-plant standing-offers-minimum public-snapshot owner-test-orders gone-from-taager publish-guard offers-core set-piece-names store-check weak-photos-last quantity-deal-rule quantity-tiers reseller-evidence claude-decisions photo-captions revise-page brain-unpause live-offers-stay claude-publish price-audit background-calls product-families daily-offers-by-rules bigger-deal-follows offers-by-rules folded-pack-moves snapshot-page-text-soft retire-listing reprices-by-rules s22-prepared-publish gallery-add main-pictures page-corrections same-product-twice snapshot-holds colour-choice store-check-noise taager-sections taager-lists-each taager-partial-read deal-step bundle-pieces snapshot-per-store snapshot-one-store-at-a-time s9-floor-offers-colours twin-check amount-check nightly-checks studio-restore housekeeping singles-only order-status-tracking order-status-lookup offer-system pricing-ladder product-page-status order-safety ads-core ads-stock ads-stops-first taager-categories taager-bundle-stock taager-offer-trust market-check-58 taager-only-offers owner-price-check iraq-prices-prepared snapshot-speed read-once read-once-sa-audit read-once-sa-offers support-cases smart-pricing order-ratings tracking late-sync public-health stock-control order-safe-copy access-closed customer-data; do
+          for t in case-mails helper-learns assistant-budget helper-dollar catalogue-pause second-try customer-record customer-consent customer-take-back customer-emptying customer-page refused-patterns ad-lists customer-reminders customer-data message-limits order-copy-daily recall big-stop launch-gate gone-and-slow watch whole-sets state-report quantity-and-lists page-figures calendar one-rate held-no-stock shared-connection orders-not-sent order-send-again picture-steps order-basket taager-changes ai-job-lifecycle autopilot blacklist-order-quality brain-commerce-v2 brain-product-extras brain-publish catalog-draft catalog-release cod-orders daily-loop daily-offers kids-section market-evidence order-tracking-scorecards page-layout pricing-band public-catalog-search shopping-assistant-budget store-offers taager-info-pages whatsapp-assistant server-runner-budget model-trials owner-home owner-pages owner-channel owner-channel-summary api-safe-updates never-sold-plant standing-offers-minimum public-snapshot owner-test-orders gone-from-taager publish-guard offers-core set-piece-names store-check weak-photos-last quantity-deal-rule quantity-tiers reseller-evidence claude-decisions photo-captions revise-page brain-unpause live-offers-stay claude-publish price-audit background-calls product-families daily-offers-by-rules bigger-deal-follows offers-by-rules folded-pack-moves snapshot-page-text-soft retire-listing reprices-by-rules s22-prepared-publish gallery-add main-pictures page-corrections same-product-twice snapshot-holds colour-choice store-check-noise taager-sections taager-lists-each taager-partial-read deal-step bundle-pieces snapshot-per-store snapshot-one-store-at-a-time s9-floor-offers-colours twin-check amount-check nightly-checks studio-restore housekeeping singles-only order-status-tracking order-status-lookup offer-system pricing-ladder product-page-status order-safety ads-core ads-stock ads-stops-first taager-categories taager-bundle-stock taager-offer-trust market-check-58 taager-only-offers owner-price-check iraq-prices-prepared snapshot-speed read-once read-once-sa-audit read-once-sa-offers support-cases smart-pricing order-ratings tracking late-sync public-health stock-control order-safe-copy access-closed customer-data; do
             scripts/local-db/run.sh test "$t"
           done
       - name: Every undo of the order safety work, back and forth
@@ -106,6 +108,8 @@ jobs:
           bun-version: "1.3.14"
       - name: The owner's Telegram bot against a pretend Telegram
         run: bun scripts/owner-channel-sim.ts
+      - name: E-mails to the store, the whole way, with 54 attacks and the database down
+        run: bun scripts/mail/sim.ts
       - name: Two made-up Taager syncs in every store, and no basket that loses
         run: bun scripts/taager-deals-sim.ts
       - name: 200,000 made-up baskets through the real offer rules and order code, none may lose

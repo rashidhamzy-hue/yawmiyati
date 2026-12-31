@@ -1,7 +1,7 @@
 // Every message the owner gets in Telegram: plain English, US dollars, short. An order alert is built from the order card
 // of the database (store, number, products, amount): no name, phone or address is in it.
 import { type SyncCheck, syncWords } from "../owner/in-sync.ts";
-import { type CaseCard, caseAfter, caseMessage, caseNo } from "./cases.ts";
+import { type CaseCard, caseAfter, caseMessage, caseNo, type MailView } from "./cases.ts";
 import { runsOut, type RushProduct, taagerProduct, type Unfilled, unfilledMessage } from "./stock-words.ts";
 import { nightLines } from "./night-words.ts";
 import { stopWhy } from "./stop-words.ts";
@@ -16,7 +16,8 @@ export type Choice = { key: string; label: string; ask?: string };
 export type Buttons = { token: string; choices: Choice[] };
 export type Card = { store: string; order: string; usd?: number | null; reasons?: string[]; items?: { quantity: number; title: string }[]; lines?: number; at?: string; state?: string };
 export type CustomerMessage = { text: string; contact: string; order: string | null; topic: string; at: string };
-export type Item = { id: number; via: string; kind: string; store: string | null; payload: Record<string, unknown>; chat: number | null; buttons?: Buttons | null; message?: CustomerMessage | null };
+export type Item = { id: number; via: string; kind: string; store: string | null; payload: Record<string, unknown>; chat: number | null; buttons?: Buttons | null; message?: CustomerMessage | null; /** Sealed as it comes from the database; `view` once it was opened. */ mail?: SealedMail | null; draft?: { id: string; rev: number; box: string } | null; view?: MailView | null };
+export type SealedMail = { id: string; box: string; failed: boolean; attachments: number; can_reply: boolean; at: string };
 export type DayStore = { store: string; ordering: boolean; visible: boolean; orders: number; sales_usd: number; delivered: number; no_cost: number; profit_usd: number; refused: number; ad_usd: number | null };
 /** Ads and posts of the day; absent until the first ad ran or the first post went out. */
 export type AdsDay = { spent: number; orders: number; delivered: number; after_usd: number; running: number; best: { video: string; title: string; store: string; after_usd: number } | null; worst: { video: string; title: string; store: string; after_usd: number } | null; credit: { left: number | null; ends: string | null; over: boolean } | null; advice: string | null };
@@ -87,7 +88,17 @@ export function render(i: Item): Out {
       const m = i.message; if (!m) return { text: "This customer message was deleted." };
       return withButtons([`<b>${p["again"] ? "Reminder: customer message" : "Customer message"}</b>`, `${store(i.store)}, ${TOPIC[m.topic] ?? "question"}${m.order ? ", " + esc(m.order) : ""}`, "", esc(m.text), "", "Answer: " + esc(m.contact)].join("\n"), i.buttons);
     }
-    case "case": return withButtons(caseMessage(p as unknown as CaseCard, i.message), i.buttons);
+    case "case": {
+      // Buttons that send an answer never stand under a message that does not show it.
+      const sends = !!i.buttons?.choices.some((x) => x.key === "send"), shown = !sends || !!i.view?.draft;
+      return withButtons(caseMessage(p as unknown as CaseCard, i.message, i.view, sends) + (shown ? "" : "\n\nThe draft has changed. Type <b>cases</b> for the newest one."), shown ? i.buttons : null);
+    }
+    case "mail_draft": return i.view?.draft ? withButtons([`<b>${p["why"] === "changed" ? "Your new answer" : p["why"] === "failed" ? "The e-mail was refused and did not leave" : "Drafted answer"}, case ${esc(p["case"])}</b>`, `${store(i.store)}, to ${esc(i.view.from)}`, "", esc(i.view.draft)].join("\n"), i.buttons) : { text: `The draft of case ${esc(p["case"])} has changed. Type <b>cases</b> for the newest one.` };
+    case "mail_doubt": return { text: `<b>${many(Number(p["mails"]), "doubtful e-mail")}: check in Gmail</b>\n${Number(p["mails"]) === 1 ? "It says it is" : "They say they are"} from somebody official, and nothing proves it. Do not press a link in ${Number(p["mails"]) === 1 ? "it" : "them"}.` };
+    case "mail_limited": return { text: `<b>Many e-mails at once</b>\n${many(Number(p["mails"]), "e-mail")} did not become ${Number(p["mails"]) === 1 ? "a case" : "cases"}, because one sender or the whole hour was over the limit. ${Number(p["mails"]) === 1 ? "It is" : "They are"} in Gmail.` };
+    case "mail_limit": return { text: Number(p["sent"]) >= Number(p["limit"]) ? `<b>No more e-mail answers for now</b>\nAll ${p["limit"]} answers of 24 hours are used. Drafts wait; in Gmail you can still answer yourself.` : `<b>${p["sent"]} of ${p["limit"]} e-mail answers used</b>\nThat is the count of the last 24 hours. After ${p["limit"]} the drafts wait.` };
+    case "mail_unsure": return { text: `<b>Did the e-mail leave?</b>\n${store(i.store)}, case ${esc(p["case"])}. I got no answer about it, so I do not send it again by myself. Look in Cloudflare, Email Sending, or ask the customer in Gmail.` };
+    case "mail_product": return { text: `<b>${p["cases"]} complaints about one product in a day</b>\n${store(i.store)}: ${esc(p["title"])}\n\nTo do: read the cases, and take the product off sale if it is unsafe or not what the page shows.` };
     case "cases_quiet": return { text: `<b>Many messages at once</b>\n${many(Number(p["cases"]), "case")} came in faster than usual, from one connection or into one store. They are kept, and I do not send them one by one. A real customer can be among them.\nTo do: look at Orders in /admin, or type <b>cases</b>.` };
     case "cases_many": return { text: `<b>${many(Number(p["cases"]), "open case")}</b>${Number(p["late"]) ? `, ${p["late"]} late` : ""}\nToo many to send one by one. Type <b>cases</b> for the most urgent.` };
     case "store_down": return { text: ["<b>Store down</b>", ...(stores.length ? stores.map((s) => `${store(s.store)} ${DOWN[s.why ?? ""]?.[0] ?? "has a problem"}.`) : ["The whole site does not open."]),
@@ -230,6 +241,7 @@ export function outcome(p: Pressed): string {
   if (p.state === "case_no") return caseNo(p.note);
   const who = p.via === "admin" ? "in the admin page" : p.via ? "by you" : "by the waiting rule";
   if (p.state === "already") return `Already decided: ${p.label}, ${who}${p.at ? ", " + when(p.at) : ""}.`;
+  if (p.type === "mail_draft") return `✓ ${p.label}, by you, ${when(p.at!)}. ${p.choice === "send" ? "The e-mail leaves within a minute or two. If it cannot, I tell you." : "Nothing was sent."}`;
   if (p.type?.startsWith("case_")) return `✓ ${p.label}, by you, ${when(p.at!)}. ${caseAfter(p.choice ?? "")}`;
   if (p.type === "ordering_stop") return p.note ? `✓ Ordering is stopped in ${list(p.note.split(",").map(store))}, by you, ${when(p.at!)}. A page that is already open cannot order either. Orders already placed go on. Start again in the admin page.` : "Ordering was already off there. Nothing was changed.";
   return `✓ ${p.label}, by you, ${when(p.at!)}.${p.type === "ad_budget" && p.note === "ok" ? " The budget is being raised inside your limits." : noted(p.note)}${p.choice === "later" ? " I will write again tomorrow at 9:00." : p.type === "hide_product" ? " You can show it again in the admin page." : ""}`;
