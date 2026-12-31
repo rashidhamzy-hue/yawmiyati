@@ -4,6 +4,7 @@ import type {MarketCode} from "@/lib/store/markets";
 import {shopCopy} from "@/lib/store/shop-copy";
 import {phoneExample} from "@/lib/store/cod-checkout";
 import {lookupOrder,orderNumberExample,validateLookup,type LookupAnswer,type LookupForm} from "@/lib/store/order-lookup";
+import type {PublicStatus} from "@/lib/store/order-status";
 import {OrderStatusTimeline} from "./OrderStatusTimeline";
 import {Notice} from "./PageParts";
 
@@ -14,7 +15,7 @@ import {Notice} from "./PageParts";
  * Nothing typed here is kept in the browser.
  */
 type State={kind:"idle"}|{kind:"loading"}|LookupAnswer;
-export function OrderLookupForm({market,initialNumber="",lookup=lookupOrder}:{market:MarketCode;initialNumber?:string;lookup?:(market:MarketCode,form:LookupForm)=>Promise<LookupAnswer>}){
+export function OrderLookupForm({market,initialNumber="",onStatus,lookup=lookupOrder}:{market:MarketCode;initialNumber?:string;/** The status that was found, or null once she looks for another order: the page's picture follows it. */onStatus?:(status:PublicStatus|null)=>void;lookup?:(market:MarketCode,form:LookupForm)=>Promise<LookupAnswer>}){
  const shop=shopCopy(market);
  const [form,setForm]=useState<LookupForm>({orderNumber:initialNumber,phone:""}),[shown,setShown]=useState(false),[state,setState]=useState<State>({kind:"idle"});
  const numberRef=useRef<HTMLInputElement>(null),phoneRef=useRef<HTMLInputElement>(null);
@@ -26,9 +27,10 @@ export function OrderLookupForm({market,initialNumber="",lookup=lookupOrder}:{ma
   setShown(true);
   if(found.orderNumber||found.phone){setState({kind:"idle"});(found.orderNumber?numberRef:phoneRef).current?.focus();return;}
   setState({kind:"loading"});
-  setState(await lookup(market,form).catch(():LookupAnswer=>({state:"unavailable"})));
+  const answer=await lookup(market,form).catch(():LookupAnswer=>({state:"unavailable"}));
+  setState(answer);if(answer.state==="found")onStatus?.(answer.order.status);
  };
- const again=()=>{setForm({orderNumber:"",phone:""});setShown(false);setState({kind:"idle"});};
+ const again=()=>{setForm({orderNumber:"",phone:""});setShown(false);setState({kind:"idle"});onStatus?.(null);};
  if("state" in state&&state.state==="found")return <section aria-labelledby="order-lookup-title" data-order-lookup="found">
   <h2 id="order-lookup-title" className="sr-only">{shop.lookupTitle}</h2>
   <OrderStatusTimeline market={market} order={state.order}/>
