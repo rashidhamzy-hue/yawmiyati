@@ -12,7 +12,7 @@ the system know it. Migrations `20270124090000_catalogue_pause.sql` (the switch)
 | No late-sync, missed-night or "products lost" message, and no such problem on `/admin` | `store_sync_step` answers `paused`; `owner_channel_checks` skips the three; the hourly GitHub reminder asks nothing |
 | One calm line | "Catalogue work is paused." on Home, and at the end of the morning message in Telegram |
 | Pages and products stay | no product hides because its sync is old |
-| Offers | a day without offers leaves its section out (as before); "two together" and the sets stay |
+| Offers | a day without offers leaves its section out (as before); "two together" and the sets stay. `/offers/today` shows the pairs, or sends the shopper to the offers page; never an empty list |
 | No store can open | lines `taager_file`, `prices_offers` and `night` of the gate are red with the reason `paused`, for customers and for a test window. The pause itself refuses to start while a store is open |
 | Ads | they ask for a `fresh` sync, so they stay stopped |
 

@@ -153,7 +153,7 @@ describe("daily offers: wording",()=>{
   for(const m of marketCodes){
    const c=shopCopy(m);
    expect(c.dailyTitle(DAY_NAMES[2])).toBe("عروض الثلاثاء");
-   for(const t of [c.dailyTitle(DAY_NAMES[5]),c.dailyIntro,c.dailySeeAll,c.priceToday,c.save("20 ر.س"),c.dailyEmptyTitle,c.dailyEmptyBody,c.dailyNav])expect(languageFindings(t,m)).toEqual([]);
+   for(const t of [c.dailyTitle(DAY_NAMES[5]),c.dailyIntro,c.dailySeeAll,c.priceToday,c.save("20 ر.س"),c.dailyNav])expect(languageFindings(t,m)).toEqual([]);
   }
  });
 });
