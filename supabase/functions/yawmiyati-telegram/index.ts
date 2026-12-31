@@ -7,6 +7,7 @@
 //   TELEGRAM_BOT_TOKEN                                      from BotFather; absent = the bot does nothing
 //   CRON_SECRET, POSTHOG_*                                  as in yawmiyati-owner
 //   OWNER_EMAIL, ALERT_EMAIL_API_KEY, ALERT_EMAIL_FROM      the e-mail copy of customer messages; absent = no e-mail
+//   CASE_MAIL_KEY                                           opens the e-mails of the cases for the owner; absent = "read it in Gmail"
 //   ANTHROPIC_API_KEY                                       free questions, only when switched on in the admin page
 import { BRAND_OWNER_ORIGINS } from "../_shared/brand.ts";
 import { createDb } from "../_shared/brain/db.ts";
@@ -14,6 +15,7 @@ import type { Market } from "../_shared/brain/markets.ts";
 import { same, tokenAlive } from "../_shared/owner/auth.ts";
 import { vaultWoo } from "../_shared/woo-credentials.ts";
 import { connect, ConnectError, onTick, onUpdate, type ChannelDeps, type Rpc, type Update } from "../_shared/channel/bot.ts";
+import { sealingKey } from "../_shared/crypto/sealed.ts";
 import { telegram, webhookSecret } from "../_shared/channel/telegram.ts";
 
 const ALLOWED_ORIGINS = new Set(["https://yawmiyati-storefront-staging.rashid-hamzy.workers.dev", ...BRAND_OWNER_ORIGINS, ...(Deno.env.get("BRAIN_ALLOWED_ORIGINS") ?? "").split(",").map((x) => x.trim()).filter(Boolean)]);
@@ -31,7 +33,7 @@ Deno.serve(async (req) => {
   const deps: ChannelDeps = {
     rpc: (fn, args) => db.rpc(fn, args), tg: token ? telegram(token) : null, now: () => Date.now(), fetch, woo: (m: Market) => vaultWoo(url, service, m),
     posthog: env("POSTHOG_PERSONAL_API_KEY") && env("POSTHOG_PROJECT_ID") ? { apiKey: env("POSTHOG_PERSONAL_API_KEY"), projectId: env("POSTHOG_PROJECT_ID"), host: env("POSTHOG_HOST") || "https://us.posthog.com" } : null,
-    email: email.key && email.from && email.to ? email : null, aiKey: env("ANTHROPIC_API_KEY") || null,
+    email: email.key && email.from && email.to ? email : null, aiKey: env("ANTHROPIC_API_KEY") || null, mailKey: sealingKey(env("CASE_MAIL_KEY")),
   };
   const hook = req.headers.get("x-telegram-bot-api-secret-token"), cron = req.headers.get("x-cron-secret");
   try {

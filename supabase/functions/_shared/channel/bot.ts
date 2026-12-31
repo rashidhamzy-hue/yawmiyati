@@ -10,6 +10,7 @@ import { sendMail } from "../owner/alert.ts";
 import { hogql, visitorsQuery, type PosthogEnv } from "../owner/traffic.ts";
 import * as say from "./messages.ts";
 import * as cases from "./cases.ts";
+import { openItem, typedAnswer } from "../mail/telegram-mail.ts";
 import { moveOrder, type Move } from "./order-site.ts";
 import { askQuestion, QUESTION_NO } from "./questions.ts";
 import { esc, newCode, sha256, typedCode, webhookSecret, type Button, type Entity, type Out, type Telegram } from "./telegram.ts";
@@ -20,7 +21,7 @@ export type ChannelDeps = {
   posthog: PosthogEnv | null; woo: (m: Market) => Promise<WooCreds | null>;
   /** A Yawmiyati sender and the owner's address, all three from the function's secrets; null = no e-mail copy. */
   email: { key: string; from: string; to: string } | null;
-  aiKey: string | null; wait?: (ms: number) => Promise<void>;
+  aiKey: string | null; /** Opens the sealed e-mails of the cases (docs/handoff/EMAIL-CASES.md); null = their text is not shown here. */ mailKey?: Uint8Array | null; wait?: (ms: number) => Promise<void>;
 };
 const STORES = ["sa", "ae", "om", "eg", "iq"] as const;
 const DAY = 86_400_000, HOUR = 3_600_000;
@@ -112,6 +113,10 @@ async function onText(d: ChannelDeps, user: number, typed: string): Promise<Out[
     }));
   }
   if (alone && (word === "help" || word === "start")) return [say.HELP];
+  // After "Change" under a drafted e-mail: the next words are the new answer. Every command above still works.
+  const answer = line ? await typedAnswer(d.rpc, d.mailKey ?? null, user, typed) : null;
+  if (answer === "sent on") { await deliver(d); return []; }
+  if (answer) return [{ text: answer }];
   if (!line || !d.aiKey) return [{ text: "I did not understand that.\n\n" + say.HELP.text }];
   return [await question(d, user, line)];
 }
@@ -150,7 +155,7 @@ async function onPress(d: ChannelDeps, query: string, user: number, data: string
     await tg.toast(query);
     return put(base + MARK + (r.ask ?? "Are you sure?"), [[{ text: `Yes: ${r.label}`, data: `s:${token}:${r.choice ?? choice}` }], [{ text: "No, go back", data: `b:${token}:` }]]);
   }
-  if (r.state === "case_no") { await tg.toast(query, "Not possible"); return put(base + MARK + say.outcome(r), r.choices?.length ? first() : undefined); }
+  if (r.state === "case_no") { await tg.toast(query, r.note === "mail_type" ? "Type it now" : "Not possible"); return put(base + MARK + say.outcome(r), r.choices?.length ? first() : undefined); }
   await tg.toast(query, r.state === "done" ? "Saved" : r.state === "already" ? "Already decided" : "Too old");
   // The second of two quick taps: the first has just written the answer, or is writing it.
   if (r.state === "already" && r.via === "telegram" && r.at && Math.abs(d.now() - Date.parse(r.at)) < 60_000) return;
@@ -205,7 +210,7 @@ export async function deliver(d: ChannelDeps, seconds = 45): Promise<{ sent: num
         continue;
       }
       // A summary that cannot be put together yet waits; it is never sent half empty.
-      const out = i.kind === "summary" ? await summary(d, String(i.payload["day"])).catch(() => null) : say.render(i);
+      const out = i.kind === "summary" ? await summary(d, String(i.payload["day"])).catch(() => null) : say.render(await openItem(i, d.mailKey ?? null));
       if (!out) { await done(null, null, "summary_not_ready", 300); failed++; continue; }
       const file = i.kind === "social_file" ? i.payload["file"] : null, a = typeof file === "string" ? await d.tg!.sendFile(i.chat, file, out.text) : await d.tg!.send(i.chat, out);
       if (a.ok) { await done(i.chat, a.result.message_id, null); sent++; await sleep(d, 60); continue; }

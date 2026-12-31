@@ -1,0 +1,33 @@
+# Deploys the function behind the store's e-mails (docs/handoff/EMAIL-CASES.md) and the Telegram bot that shows them. Started by hand only: it must
+# come after the migration 20270127090000 is applied and after the workflow "Case e-mail key". It switches nothing on. The mail program itself
+# (workers/mail/built) is not deployed here: GitHub has no Cloudflare key.
+name: Deploy e-mail functions
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: deploy-mail
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: denoland/setup-deno@v2
+        with: { deno-version: v2.x }
+      - run: deno check --no-lock supabase/functions/yawmiyati-mail/index.ts supabase/functions/yawmiyati-telegram/index.ts
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Supabase CLI
+        run: |
+          for i in 1 2 3; do npm install --global supabase@latest && break || sleep 20; done
+          supabase --version
+      # JWT verification is off because the mail program, Telegram and the scheduler have no user; each function checks every request itself.
+      - name: Deploy the function for e-mails
+        run: supabase functions deploy yawmiyati-mail --project-ref skhtunkknshvolturqlm --use-api --no-verify-jwt --yes
+      - name: Deploy the Telegram channel
+        run: supabase functions deploy yawmiyati-telegram --project-ref skhtunkknshvolturqlm --use-api --no-verify-jwt --yes
