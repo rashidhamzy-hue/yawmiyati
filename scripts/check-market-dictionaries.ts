@@ -144,7 +144,7 @@ const escape = (t: string) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 function neutral(m: MarketCode, text: string): string {
   const l = marketLocal[m], id = marketIdentity[m];
   let t = text;
-  for (const [value, token] of [[id.fullName, "{country}"], [l.currencyDefinite, "{currency}"], [id.currencyLong, "{currency}"], [id.currencyLabel, "{cur}"], [l.name, "{country}"], [l.phone, "{phone}"], [l.phone.replace(/^ال/, ""), "{phone}"], [l.region, "{region}"]] as const)
+  for (const [value, token] of [[l.dataAuthority, "{authority}"], [id.fullName, "{country}"], [l.currencyDefinite, "{currency}"], [id.currencyLong, "{currency}"], [id.currencyLabel, "{cur}"], [l.name, "{country}"], [l.phone, "{phone}"], [l.phone.replace(/^ال/, ""), "{phone}"], [l.region, "{region}"]] as const)
     t = t.replace(new RegExp(escape(value), "g"), token);
   return t;
 }

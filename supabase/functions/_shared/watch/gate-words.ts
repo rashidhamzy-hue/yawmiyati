@@ -10,7 +10,7 @@ const CLAUDE = "Tell Claude.";
 const DO: Record<string, Record<string, string>> = {
   taager_file: { late: "Run the Taager sync for this store.", not_judged: "Run the Taager sync for this store. The last file came before the new check.", not_accepted: "Say on Home whether the waiting file is right." }, held_file: { held: "Say on Home whether the waiting file is right." },
   stock_control: { off: "Switch it on in Settings, Stock control." }, prices_offers: { old: "It waits for the next night's work.", prices: CLAUDE, offers: CLAUDE },
-  offers_confirmed: { "": "The test order confirms them, or say that the first five orders are compared." }, night: { missing: "It waits for the next night's work.", failed: "Home says which part. Often: run “Taager add all”." },
+  offers_confirmed: { "": "The test order confirms them, or say that the first five orders are compared." }, night: { missing: "The night's work did not finish, also not on its second try. Tell Claude to run it again.", failed: "Home says which part. Often: run “Taager add all”." },
   order_site: { taager_not_listening: "Taager's own plugin on the order site does not listen. " + CLAUDE }, telegram: { no_test: "Press “Check now”: you get a test message.", not_connected: "Link Telegram in Settings.", stuck: CLAUDE },
   backup: { old: "Tell Claude: start “Database backup”." }, order_protection: { copy_off: "Switch on the safe copy of each order in Settings, Order protection.", robot_off: "Switch on the robot check in Settings, Order protection." },
   daily_cap: { none: "Write how many orders a day you allow, here below." }, test_order: { none: "Open a test window and place one real order. When Taager has delivered it, this turns green." },

@@ -2,7 +2,7 @@
 # One lost order is read back (docs/handoff/DATABASE-BACKUP.md): on a copy of the practice database with all its migrations, with a stand-in for the bucket.
 #   scripts/local-db/run.sh up, then scripts/backup/order-back-test.sh      made-up orders only; the practice database itself is not touched
 set -euo pipefail
-HERE="$(cd "$(dirname "$0")" && pwd)"; PORT="${YAW_PGPORT:-54329}"; S3=54428; DB=order_back_test
+HERE="$(cd "$(dirname "$0")" && pwd)"; PORT="${YAW_PGPORT:-54329}"; S3="$(python3 -c 'import socket; s = socket.socket(); s.bind(("127.0.0.1", 0)); print(s.getsockname()[1])')"; DB=order_back_test
 if [ "$(id -u)" = 0 ]; then exec su postgres -s /bin/bash -c "PATH='$PATH' YAW_PGPORT='$PORT' bash '$HERE/order-back-test.sh'"; fi
 for x in aws gpg python3; do command -v "$x" >/dev/null || { echo "missing: $x"; exit 2; }; done
 V="$(psql -XAtqh 127.0.0.1 -p "$PORT" -U postgres -c 'show server_version_num')"; export PG_BIN="/usr/lib/postgresql/$((V / 10000))/bin"; T="$(mktemp -d /tmp/yaw-obt.XXXXXX)"; R2=""

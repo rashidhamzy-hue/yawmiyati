@@ -10,6 +10,8 @@ import {submitOrder,type SubmitDeps} from "../../supabase/functions/_shared/orde
 import {fixtureConnector} from "../../supabase/functions/_shared/order/fixtures/connector";
 import {openMarketing} from "../../supabase/functions/_shared/customer/record";
 import {sealingKey} from "../../supabase/functions/_shared/crypto/sealed";
+import {BRAND} from "../../supabase/functions/_shared/brand";
+import {shopCopy} from "@/lib/store/shop-copy";
 
 // The two consent boxes of the order form (docs/handoff/CUSTOMER-DATA.md). Invented people only.
 const A="11111111-1111-4111-8111-111111111111";
@@ -35,6 +37,8 @@ describe("the sentences live in one place, with a version",()=>{
  it("never changes a version that customers already agreed to: a new sentence is a new version",()=>{
   // If this fails you edited version 1. Put the sentence back, add version 2 below it and raise CONSENT_VERSION.
   expect(createHash("sha256").update(JSON.stringify(CONSENT_WORDS[1])).digest("hex")).toBe(V1);
+  // Version 2 names the store, so a rename changes only the name (the row beside a tick keeps the words she saw).
+  expect(createHash("sha256").update(JSON.stringify(CONSENT_WORDS[2]).split(BRAND.nameAr).join("{name}")).digest("hex")).toBe(V2);
   expect(CONSENT_WORDS[CONSENT_VERSION]).toBeDefined();
   expect(Object.keys(CONSENT_WORDS).map(Number).sort((a,b)=>a-b).at(-1)).toBe(CONSENT_VERSION);
  });
@@ -46,6 +50,25 @@ describe("the sentences live in one place, with a version",()=>{
    // What the record would make untrue is gone.
    expect(privacy).not.toContain("لا ننشئ ملفًّا شخصيًّا");
   }
+ });
+});
+
+describe("what the data protection laws ask the words to say (docs/handoff/PRIVACY-WORDS.md)",()=>{
+ it("a tick names the sender, the purpose, who receives the code and the way back",()=>{
+  const w=consentWords();
+  for(const part of [BRAND.nameAr,"رسائل إعلانية","متى شئت"])expect(w.offers).toContain(part);
+  for(const part of [BRAND.nameAr,"سناب شات","تيك توك","ميتا","خارج بلدي","سحب موافقتي"])expect(w.ads).toContain(part);
+ });
+ it("the page names the receivers, the rights and the authority, and promises nothing the ticks or the record make untrue",()=>{
+  const authority={sa:"سدايا",ae:"مكتب الإمارات للبيانات",om:"الجهة المختصة",eg:"الجهة المختصة",iq:"الجهة المختصة"};
+  for(const m of ["sa","ae","om","eg","iq"] as const){
+   const text=[...pageCopy(m).privacyGroups.map(g=>g[1]),shopCopy(m).privacyOrdersText,shopCopy(m).privacyOneStep,chromeCopy(m).consentOptional].join("\n");
+   for(const part of [authority[m],"خارج بلدك","شركات استضافة","خلال 30 يومًا","تصحيحه","شكوى"])expect(text,m+part).toContain(part);
+   for(const untrue of ["لا يمكن معرفة الرقم منه","لا يُعرف الرقم منه","ولا نستخدمه لغير ذلك","لغير تجهيز طلبك","نظام الطلبات وحده"])expect(text,m+untrue).not.toContain(untrue);
+  }
+ });
+ it("the boxes link to the privacy page",()=>{
+  expect(render(<CodCheckoutForm market="sa" onConsent={()=>{}}/>).container.querySelector("[data-consent-privacy]")!.getAttribute("href")).toBe("/sa/info/privacy");
  });
 });
 
@@ -116,4 +139,5 @@ describe("what the server keeps of a tick",()=>{
   else expect(w.kept).toHaveLength(0);
  });
 });
+const V2="3412b03c11e1111c5b147755b244931c9e9e3fa500a4bd50bc30fdf23c05c5a5";
 const V1="c4a48a626e4537f946be45c845d12214cfd1c363e300b1c358159bb2d9ec4047";

@@ -23,6 +23,7 @@ const apply = async (q: string) => { const r = await Bun.$`psql -q -1 -v ON_ERRO
 const opened = () => one(`select public.order_checkout_state('${S}')->'checkout' as v`), kinds = () => sql(`select t.offer_type, t.state from public.taager_offer_types_used('${S}') u join public.taager_offer_trust t on (t.store_code, t.offer_type) = ('${S}', u.offer_type) order by 1`);
 await sql("update public.taager_offer_trust set state = 'listed' where true"); // as on the real database on 30 December
 
+await sql("update public.stock_rules set enabled = false where true"); // the rehearsal starts before file 1
 // ---- the old steps, and each step left out, are refused and leave nothing behind
 const before = await kinds(); ok(before.length >= 3 && before.every((k) => k["state"] === "listed"), "the store uses several kinds of offer, all only listed", before);
 let e = await apply(`update public.stock_rules set enabled = true where store_code = '${S}'; update public.stores set checkout_enabled = true where code = '${S}'`);

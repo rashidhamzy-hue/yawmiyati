@@ -52,7 +52,7 @@ describe("page words come from the market dictionary (session 4)",()=>{
   // "Picked for you" since 31 Dec 2026. The customer record, what is never asked and the two consent boxes since 31 Dec 2026 (they took the place of "no profile", which the record would make untrue).
   // Before: nine groups (what she typed before sending since 30 Dec 2026, the message form since 27 Dec 2026, the hashed phone and ad measurement since 26 Dec 2026) and the phone-number note, as open sections since 25 Dec 2026 (nothing to read is behind a tap).
   expect(container.textContent).toContain("رقم الهاتف وقياس الإعلانات");
-  expect(container.querySelectorAll("main [data-info-section]")).toHaveLength(14);expect(container.querySelectorAll("main details")).toHaveLength(0);
+  expect(container.querySelectorAll("main [data-info-section]")).toHaveLength(16);expect(container.querySelectorAll("main details")).toHaveLength(0);
   cleanPage();
  });
  it("a section page opens with what the section holds and ends with the buyer's questions and links onward",()=>{

@@ -106,14 +106,16 @@ const shared={
  privacyTitle:"الخصوصية والبيانات",privacyIntro:"ما الذي نعرفه عنك، ولماذا، وما الذي لا نجمعه أبدًا.",privacyEyebrow:"خصوصيتك تهمّنا",
  privacyNote:`لا تكتب أي معلومات حسّاسة في البحث أو في محادثة ${ASSISTANT}.`,
  privacyGroups:[
-  ["بيانات الطلب","عند إرسال الطلب نحتاج إلى اسم مَن يستلمه ورقمه وعنوانه. نستخدم هذه البيانات لتأكيد الطلب وتوصيله ومتابعته فقط، وتصل إلى شريك تجهيز الطلبات وشركة التوصيل لهذا الغرض وحده."],
+  ["بيانات الطلب","عند إرسال الطلب نحتاج إلى اسم مَن يستلمه ورقمه وعنوانه. نستخدم هذه البيانات لتأكيد الطلب وتوصيله ومتابعته، وتصل إلى شريك تجهيز الطلبات وشركة التوصيل لهذا الغرض وحده. نعالجها لأنها لازمة لتنفيذ طلبك، ومن دونها لا يمكن توصيله. وما كُتب في النموذج أنه اختياري لا يلزم للطلب."],
   ["لا حساب ولا بيانات بطاقة","لا نطلب لإتمام الطلب إنشاء حساب، ولا بريدًا إلكترونيًّا، ولا بيانات بطاقة. الدفع نقدًا عند الاستلام."],
   // Owner, 31 Dec 2026: one encrypted record per customer, for the service only; it replaces «لا ننشئ ملفًّا شخصيًّا», which the record would make untrue.
   // It states exactly what the code does (supabase/functions/_shared/customer/record.ts). The number of days is said by privacyKeptDays, on the day the nightly emptying is switched on.
-  ["سجلّ العميل","نحفظ لكل رقم هاتف في المتجر سجلًّا واحدًا مشفّرًا، فيه اسم مَن يستلم الطلب ورقمه ومنطقته ومدينته وعنوانه، ومعه طلباته. نستخدمه للتوصيل والاسترجاع واستدعاء منتج ومتابعة طلب لم يُستلم، ولا نستخدمه لغير ذلك."],
-  ["ما لا نسأل عنه ولا نخمّنه","لا نسأل عن الجنس أو العمر أو الدين أو الصحة أو الدخل، ولا نخمّن شيئًا منها. لا نبيع بياناتك، ولا نشاركها لغير تجهيز طلبك وتوصيله. والأسعار والعروض واحدة لجميع العملاء."],
+  ["سجلّ العميل","نحفظ لكل رقم هاتف في المتجر سجلًّا واحدًا مشفّرًا، فيه اسم مَن يستلم الطلب ورقمه ومنطقته ومدينته وعنوانه، ومعه طلباته. نستخدمه للتوصيل والاسترجاع واستدعاء منتج ومتابعة طلب لم يُستلم، ولا نستخدمه للعروض أو الإعلانات إلا بموافقتك. نحتفظ به ما دام لازمًا لهذه الأغراض، ويمكنك طلب حذفه في أي وقت."],
+  ["ما لا نسأل عنه ولا نخمّنه","لا نسأل عن الجنس أو العمر أو الدين أو الصحة أو الدخل، ولا نخمّن شيئًا منها. لا نبيع بياناتك. والأسعار والعروض واحدة لجميع العملاء."],
+  // 31 Dec 2026 (docs/handoff/PRIVACY-WORDS.md): who receives the data and that it may leave the country (Saudi law, article 13; UAE law, article 13).
+  ["مَن تصل إليه بياناتك","تصل بيانات طلبك إلى شريك تجهيز الطلبات وشركة التوصيل، وتحفظها نيابةً عنّا شركات استضافة تقنية. ولا يصل إلى منصات الإعلان إلا رمز مشفّر لرقم هاتفك، وبموافقتك وحدها. وقد تُحفظ البيانات أو تُعالج على خوادم خارج بلدك."],
   // The two sentences are quoted from the one place that holds them, so the page and the form cannot differ. True in every store: where the form shows no box, nothing is ever sent.
-  ["العروض والإعلانات بموافقتك فقط",`لا نرسل إليك عروضًا ولا نستخدم رقمك في الإعلانات إلا إذا وضعت علامة في مربع الموافقة في نموذج الطلب. المربعان اختياريان وفارغان في البداية، ونصّهما: «${consentWords().offers}» و«${consentWords().ads}» من دون علامة لا تصلك أي رسالة ولا يدخل رقمك في أي قائمة، ويُقبل طلبك بالطريقة نفسها. نحفظ مع كل موافقة تاريخها ونصّها والمتجر الذي أُعطيت فيه. تبقى الموافقة حتى تسحبها، و24 شهرًا على الأكثر بعد آخر طلب لك. لسحب موافقتك، أو لمعرفة ما نحفظه عنك، أو لطلب حذفه، استخدم قسم «بياناتك لدينا» في آخر هذه الصفحة برقم الطلب ورقم الهاتف، ويُنفَّذ طلبك في اليوم نفسه.`],
+  ["العروض والإعلانات بموافقتك فقط",`لا نرسل إليك عروضًا ولا نستخدم رقمك في الإعلانات إلا إذا وضعت علامة في مربع الموافقة في نموذج الطلب. المربعان اختياريان وفارغان في البداية، ونصّهما: «${consentWords().offers}» و«${consentWords().ads}» من دون علامة لا تصلك أي رسالة ولا يدخل رقمك في أي قائمة، ويُقبل طلبك بالطريقة نفسها. نحفظ مع كل موافقة تاريخها ونصّها والمتجر الذي أُعطيت فيه. تبقى الموافقة حتى تسحبها، و24 شهرًا على الأكثر بعد آخر طلب لك. لسحب موافقتك، أو لمعرفة ما نحفظه عنك، أو لطلب حذفه، استخدم قسم «بياناتك لدينا» في آخر هذه الصفحة برقم الطلب ورقم الهاتف. نوقف الموافقة في اليوم نفسه، ونطلب من منصات الإعلان إزالة الرمز، وقد يستغرق ذلك لديها يومًا أو يومين.`],
   // Owner, 30 Dec 2026: the typed form stays in this tab for two hours at most (typed-form.ts). It states exactly what the code does.
   ["ما تكتبه قبل إرسال الطلب","يبقى ما تكتبه في نموذج الطلب محفوظًا في هاتفك وحده، في الصفحة المفتوحة نفسها، ساعتين على الأكثر، حتى لا تعيد كتابته إذا انقطعت بمكالمة. يُحذف فور قبول الطلب أو إغلاق الصفحة، ولا يصل إلينا شيء منه قبل أن ترسل الطلب."],
   // Owner, 27 Dec 2026: what the message form keeps, who reads it and for how long (supabase: customer_messages, 90 days).
@@ -125,12 +127,15 @@ const shared={
   // Owner, 26 Dec 2026: "Hashed phone to ad platforms at purchase: yes, hashed only, and say so on the privacy page."
   // It states exactly what the code does (src/lib/analytics/ads-switch.ts): only with a sent order, only after «أوافق»,
   // only the one-way hash of the phone, to Snapchat, TikTok and Meta. «عندما نعلن»: true today (ads are off) and after switch-on.
-  ["رقم الهاتف وقياس الإعلانات","عندما نعلن عن المتجر على سناب شات أو تيك توك أو ميتا (فيسبوك وإنستغرام)، نشارك مع المنصة عند إرسال طلبك رمزًا مشفّرًا لرقم هاتفك لا يمكن معرفة الرقم منه، لقياس نتائج الإعلان. لا نشارك الرقم نفسه ولا الاسم ولا العنوان. ولا يحدث ذلك إلا بعد موافقتك على مشاركة أحداث التسوّق مع منصات الإعلان، ويمكنك الرفض."],
+  ["رقم الهاتف وقياس الإعلانات","عندما نعلن عن المتجر على سناب شات أو تيك توك أو ميتا (فيسبوك وإنستغرام)، نشارك مع المنصة عند إرسال طلبك رمزًا مشفّرًا لرقم هاتفك تقارنه المنصة بأرقام مستخدميها، لقياس نتائج الإعلان. لا نشارك الرقم نفسه ولا الاسم ولا العنوان. ولا يحدث ذلك إلا بعد موافقتك على مشاركة أحداث التسوّق مع منصات الإعلان، ويمكنك الرفض."],
   [`البحث و${ASSISTANT}`,"نستخدم أسئلتك للرد عليها، وقد يعالجها مزوّد خدمة ذكاء اصطناعي. لا تكتب فيها كلمات مرور أو أرقام هوية أو بيانات بطاقات."],
   // Shown whether the check is on or off, so the page is right on the day the owner switches it on (robot-check.ts).
   ["الحماية من البرامج الآلية","قد يعمل عند إرسال الطلب أو الرسالة فحص خفيّ من شركة كلاودفلير، يفرّق بين الأشخاص والبرامج الآلية من بيانات الاتصال والمتصفّح. لا نرسل إليه الاسم أو الرقم أو العنوان."],
   ["روابط خارجية","تنقلك بعض الروابط إلى خدمات خارجية لها سياسات خصوصية مستقلة."],
  ] as readonly Pair[],
+ // 31 Dec 2026 (docs/handoff/PRIVACY-WORDS.md): the rights and how to use them. The authority is named only where its law was read.
+ privacyRightsTitle:"حقوقك في بياناتك",
+ privacyRights:(market:MarketCode)=>"يحق لك أن تعرف ما نحفظه عنك ولماذا، وأن تطلب نسخة منه أو تصحيحه أو حذفه، وأن تسحب موافقتك أو تعترض على استخدام بياناتك في التسويق، وأن تطلب أن يراجع موظف قرارًا اتُّخذ آليًا بشأن طلبك. لمعرفة ما نحفظه ولسحب الموافقة والحذف استخدم قسم «بياناتك لدينا» في آخر هذه الصفحة، ولغير ذلك اكتب إلينا من نموذج الرسائل في مركز المساعدة. لا نطلب مقابلًا، ونرد خلال 30 يومًا على الأكثر. ويحق لك تقديم شكوى إلى "+marketLocal[market].dataAuthority+".",
  // Drawn only when src/lib/store/seller.ts is switched on with the real number of days and the real countries (30 Dec 2026: off).
  privacyKeptTitle:"مدة حفظ بيانات الطلب ومكانها",
  privacyKeptDays:(count:number)=>"نحتفظ باسم مَن يستلم الطلب ورقمه وعنوانه في نظام الطلبات مدة "+counted(count,NOUNS.day,true)+" بعد انتهاء الطلب، ثم نحذفها منه.",
@@ -158,6 +163,8 @@ export function pageCopy(market:MarketCode):PageCopy{
  const service=customerServiceCopy[market],q=shared.questionTitles;
  const buyerQuestions:Pair[]=[[q.pay,service.payment],[q.fee,service.shipping],[q.time,service.delivery],[q.call,standardAssistantCopy.callAnswer],[q.returns,service.returns]];
  const track:Pair=[shared.helpTrack,service.tracking],[pay,fee,time,call,returns]=buyerQuestions as [Pair,Pair,Pair,Pair,Pair];
- return {...shared,buyerQuestions,helpGroups:[...buyerQuestions,shared.helpSafe,shared.helpFind,shared.helpFamily,track],terms:shared.termsGroups(market),
+ const groups=shared.privacyGroups,at=groups.findIndex(g=>g[0]==="العروض والإعلانات بموافقتك فقط")+1;
+ const privacyGroups:readonly Pair[]=[...groups.slice(0,at),[shared.privacyRightsTitle,shared.privacyRights(market)],...groups.slice(at)];
+ return {...shared,privacyGroups,buyerQuestions,helpGroups:[...buyerQuestions,shared.helpSafe,shared.helpFind,shared.helpFamily,track],terms:shared.termsGroups(market),
   helpSections:[{id:"delivery",title:shared.helpGroupDelivery,items:[pay,fee,time]},{id:"order",title:shared.helpGroupOrder,items:[call,shared.helpSafe,track,returns]},{id:"shopping",title:shared.helpGroupShopping,items:[shared.helpFind,shared.helpFamily]}]};
 }

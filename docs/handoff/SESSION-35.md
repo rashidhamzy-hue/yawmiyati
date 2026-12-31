@@ -63,7 +63,7 @@ In-app walk on the built local shop with everything of this session: see section
 4. **Two refused parcels in 90 days today REFUSE the next order** (you can let her order again on the Orders page). Your brief says "waits for
    me, as today". Nothing was changed. See question 1.
 5. **The proof of a tick is deleted with the record after 24 months.** Egypt's rules ask to keep the proof of consent three years after the
-   last message. Egypt has no boxes yet. For the lawyer.
+   last message. Egypt has no boxes yet. Open.
 6. **The second tick names Snapchat, TikTok and Meta.** A list for Google would need a new version of the sentence.
 7. **«مختارات لك» shows rarely**: picks come only from the about 20 products the home page holds (on the real Saudi titles of the test:
    after one viewed product in about 13% of cases, after six in about 50%). The cart reads the home page's products once for it; that
@@ -89,26 +89,25 @@ In-app walk on the built local shop with everything of this session: see section
 - The stop button: 48 px tall, text 14 px, no overflow at 360, 390 and 1280 px; it adds no `btn-primary`.
 - In-app walk and Lighthouse compare for points 7 and 8: see the pull requests 960 and 962.
 
-## 7. Questions for the owner (all in one place)
+## 7. The owner's answers (31 December 2026)
 
-1. Two refused parcels in 90 days: keep "the next order is refused, and you can let her order again" (today), or change it to "the order waits
-   for you"?
-2. Messages need a channel. The cheapest that works with a phone number alone is WhatsApp (7 to 13 US cents per person for two messages a
-   month; SMS costs two to fifteen times more and is closed to a foreign company for promotion in the UAE). It needs a WhatsApp number, which
-   you ruled out on 27 December. Keep that, or allow one number used only to send these messages?
-3. "What we hold" shows kinds and dates only (point 1 of section 4). Is that right for you?
-4. The shelf «مختارات لك» shows rarely with products of the home page only. Leave it so, or let the browser ask for the sections she
-   looked at (one more request that names sections, never her)?
+1. Two refused parcels in 90 days: today's rule stays. The next order is refused, and the owner can let her order again.
+2. No WhatsApp number now. Messages stay off.
+3. "What we hold" shows kinds and dates only, never the address.
+4. «مختارات لك» stays as it is.
+5. No lawyer for now: Claude checked the sentences against the official Saudi and UAE texts and corrected them. The list with links: `PRIVACY-WORDS.md`.
 
 ## 8. Only the owner can
 
 - Say "database free".
-- Give the sentences of section 9 to a lawyer. A change is one edit in one place and a new version number.
+- Give the seller's legal name and contact for the page (both Saudi laws ask for them), before the store opens: `src/lib/store/seller.ts`.
 - Clear one real order by hand on an order site and see that Taager's plugin does not react; then say yes to the 180-day switch.
-- Decide the four questions above.
 - Later, and only then: accept each ad platform's customer-list terms; open a message channel.
 
-## 9. The sentences for the lawyer, in one list
+## 9. The sentences (NOT CHECKED BY A LAWYER)
+
+The list as written before the check is below. Sentences 1 to 6, 9 and 12 were corrected the same day: the new words and the reasons are in
+`PRIVACY-WORDS.md`, section 2. The code is always the true text.
 
 The two boxes (version 1; `supabase/functions/_shared/customer/consent-words.ts`), under the small title «اختياري»:
 1. «أوافق على أن تصلني عروض المتجر برسائل على رقم هاتفي. يمكنني إيقافها متى شئت.»
