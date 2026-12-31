@@ -7,19 +7,19 @@ import type {MarketCode} from "./markets";
 import type {MessageTopic} from "./customer-message";
 import type {PublicListing} from "./public-catalog";
 import {customerServiceCopy} from "./customer-service-copy";
-import {listedSections} from "./sections";
+import {spokenAmount,spokenCountry,spokenHoliday,spokenLinks,spokenSections,spokenService} from "./assistant-facts";
+import type {Voice} from "./assistant-voice";
 import {marketLocal} from "./market-local";
 export type ShopMessage={role:"visitor"|"assistant";text:string};
 /** The assistant's first line, the same sentence in every market with the country's name. */
-export function marketGreeting(market:MarketCode){return assistantCopy(market).greeting(marketLocal[market].name);}
+export function marketGreeting(market:MarketCode,voice:Voice=market){return assistantCopy(market,voice).greeting(spokenCountry(market,voice));}
 export const greeting=marketGreeting("sa");
 /**
  * The sections the assistant names: the store's listed sections (3 or more products, counted by the server: the caller
  * passes them from useListedSections), with their names from the dictionary. No list is written here (words audit,
  * 25 Dec 2026: a fixed list named a fashion section the store never had). Without the store's list: every section.
  */
-const sectionsLine=(market:MarketCode,listed?:readonly string[]|null)=>
- assistantCopy(market).sectionsLead+" "+(listed?.length?listed:listedSections(market,null).map(s=>s.name)).join("، ")+".";
+const sectionsLine=(market:MarketCode,listed?:readonly string[]|null,voice:Voice=market)=>assistantCopy(market,voice).sectionsLead+" "+spokenSections(market,voice,listed)+".";
 export function serviceAnswer(query:string,market:MarketCode){
  const service=customerServiceCopy[market];
  if(/(ترجيع|أرجع|ارجع|استرجاع|إرجاع|استبدال|مرتجع|return|refund)/i.test(query))return service.returns;
@@ -53,10 +53,9 @@ export function countryName(market:MarketCode){return marketLocal[market].name;}
 // ---- Assistant v2 (29 Nov 2026; product finding, follow-ups, comparisons and two questions in one: 26 Dec 2026) ------
 import {detectIntent,topicsOf,formatMoney,MAX_QUESTION,type AssistantProduct,type Intent,type Topic} from "../../../supabase/functions/_shared/assistant/core";
 import {findProducts,fold,terms,asksForGift,type Found} from "../../../supabase/functions/_shared/assistant/finder";
-import {assistantCopy} from "./assistant-copy";
+import {assistantCopy,standardAssistantCopy} from "./assistant-copy";
 import {holidayDelivery} from "./calendar";
 import {markets} from "./markets";
-import {chromeCopy} from "./chrome-copy";
 
 export type AssistantLink={href:string;label:string;external?:boolean};
 /** A tap button under an answer: `label` is what it shows, `question` is the message it sends. */
@@ -240,13 +239,13 @@ function comparison(pq:string,market:MarketCode,rows:readonly PublicListing[]):{
  return strong&&cuts.length?{pair:one??[],strong}:null;
 }
 /** `stocked`: the store holds products at all (known to the caller when `rows` is only the part an answer needs). */
-export function assistantAnswer(question:string,market:MarketCode,rows:readonly PublicListing[],freeDeliveryMinor:number|null=null,page:AssistantPageFacts|null=null,listed:readonly string[]|null=null,stocked:boolean=rows.length>0,ctx:AssistantContext=null):AssistantAnswer{
- return answer(question,market,rows,freeDeliveryMinor,page,listed,stocked,ctx,PICKS);
+export function assistantAnswer(question:string,market:MarketCode,rows:readonly PublicListing[],freeDeliveryMinor:number|null=null,page:AssistantPageFacts|null=null,listed:readonly string[]|null=null,stocked:boolean=rows.length>0,ctx:AssistantContext=null,voice:Voice=market):AssistantAnswer{
+ return answer(question,market,rows,freeDeliveryMinor,page,listed,stocked,ctx,PICKS,voice);
 }
-function answer(question:string,market:MarketCode,rows:readonly PublicListing[],freeDeliveryMinor:number|null,page:AssistantPageFacts|null,listed:readonly string[]|null,stocked:boolean,ctx:AssistantContext,picks:number):AssistantAnswer{
- const copy=assistantCopy(market),service=customerServiceCopy[market],path="/"+market,q=question.trim();
+function answer(question:string,market:MarketCode,rows:readonly PublicListing[],freeDeliveryMinor:number|null,page:AssistantPageFacts|null,listed:readonly string[]|null,stocked:boolean,ctx:AssistantContext,picks:number,voice:Voice=market):AssistantAnswer{
+ const copy=assistantCopy(market,voice),service=spokenService(market,voice),links=spokenLinks(market,voice),path="/"+market,q=question.trim();
  const done=(intent:Intent|"page",text:string,products:PublicListing[]=[],links:AssistantLink[]=[],more:Partial<AssistantAnswer>={}):AssistantAnswer=>({intent,text,products,links,...more});
- const help={href:path+"/info/help",label:copy.helpLink},policy={href:path+"/info/shipping-returns",label:chromeCopy(market).footerShipping},offersLink={href:path+"/offers",label:copy.offersLink},all={href:path+"/search",label:chromeCopy(market).navAll};
+ const help={href:path+"/info/help",label:copy.helpLink},policy={href:path+"/info/shipping-returns",label:links.policy},offersLink={href:path+"/offers",label:copy.offersLink},all={href:path+"/search",label:links.all};
  if(q.length>MAX_QUESTION)return done("other",copy.tooLong);
  // A health question (pain, illness, treatment, pregnancy, weight): one fixed sentence, no product, no page fact, and the
  // paid model is never asked (owner, 25 Dec 2026). It comes before everything, also before the product page's own button.
@@ -254,17 +253,18 @@ function answer(question:string,market:MarketCode,rows:readonly PublicListing[],
  const leads={box:copy.pageBoxLead,use:copy.pageUseLead,spec:copy.pageSpec,unknown:copy.pageUnknown};
  // Asked from a product page's own button: that product as a card (when the catalogue is loaded) and where its facts are,
  // never "I do not know" (design walk, 7 Dec 2026: the question was sometimes sent before the catalogue arrived).
- if(q.startsWith(copy.productQuestionLead)){const title=q.slice(copy.productQuestionLead.length).trim(),own=askedProduct(q,market,rows);
+ if(q.startsWith(standardAssistantCopy.productQuestionLead)){const title=q.slice(standardAssistantCopy.productQuestionLead.length).trim(),own=askedProduct(q,market,rows);
   // On the product's own page the answer is what the page says about it (10 Dec 2026), not only where to look.
   const about=page&&page.title.trim()===title?pageAnswer("ما هو "+title,page,leads):null;
   return done(about&&about.kind!=="unknown"?"page":"products",about&&about.kind!=="unknown"?about.text:copy.aboutThisProduct,own?[own]:[],[],{searched:true});}
+ const amount=(minor:number,f:Parameters<typeof formatMoney>[1])=>spokenAmount(formatMoney(minor,f),market,voice);
  const facts={currency:markets[market].currency,minor_digits:markets[market].minorDigits};
- const money=(row:PublicListing)=>formatShown(row.price_minor,market);
+ const money=(row:PublicListing)=>spokenAmount(formatShown(row.price_minor,market),market,voice);
  // What the store's published facts say about one topic. `about`: the card the shopper is asking about, if any.
  const fact=(topic:Topic,about:PublicListing|null):string=>{switch(topic){
   case "payment":return service.payment;case "returns":return service.returns;case "order_status":return service.tracking;
-  case "delivery":return [service.shipping,service.delivery,holidayDelivery(market)].filter(Boolean).join(" ").trim();case "confirmation_call":return copy.callAnswer;
-  case "free_delivery":return freeDeliveryMinor?copy.freeDeliveryYes(formatMoney(freeDeliveryMinor,facts)):copy.freeDeliveryNo+" "+service.shipping;
+  case "delivery":return [service.shipping,service.delivery,spokenHoliday(market,voice)].filter(Boolean).join(" ").trim();case "confirmation_call":return copy.callAnswer;
+  case "free_delivery":return freeDeliveryMinor?copy.freeDeliveryYes(amount(freeDeliveryMinor,facts)):copy.freeDeliveryNo+" "+service.shipping;
   case "human":return copy.humanNo;case "cancel":return copy.cancelAnswer;case "warranty":return copy.warrantyAnswer+" "+service.returns;
   case "original":return copy.originalAnswer;case "discount":return copy.discountAnswer;case "bestsellers":return copy.bestsellersAnswer;
   case "quantity":return about?(about.offer?copy.quantityThisYes:copy.quantityThisNo):copy.quantityAnswer;}};
@@ -321,8 +321,8 @@ function answer(question:string,market:MarketCode,rows:readonly PublicListing[],
   return done(topics[0]!,cards.length&&!picked.length?copy.found(cards.length)+"\n"+factText:factText,cards,factLinks(topics),{...(person?{person}:{}),searched:topics.includes("bestsellers")||(!!named&&terms(pq).length>0),...(cards.length&&!picked.length?{query:pq}:{})});
  }
  const intent=detectIntent(q);
- if(intent==="sections"&&!terms(pq).filter(w=>!/^(?:قسم|اقسام|تصنيف|تصنيفات|فيات)$/.test(w)).length)return done(intent,sectionsLine(market,listed),[],[all]);
- if(intent==="greeting"&&terms(pq).length<=3&&!asksForGift(pq))return done(intent,marketGreeting(market));
+ if(intent==="sections"&&!terms(pq).filter(w=>!/^(?:قسم|اقسام|تصنيف|تصنيفات|فيات)$/.test(w)).length)return done(intent,sectionsLine(market,listed,voice),[],[all]);
+ if(intent==="greeting"&&terms(pq).length<=3&&!asksForGift(pq))return done(intent,marketGreeting(market,voice));
  // A question about the product on screen: from the page's verified facts, or "the page does not say". Payment, delivery
  // and returns were answered above from the market's facts. A "page" answer is final: the paid model is not asked.
  if(page&&asksAboutThisProduct(q)){const a=pageAnswer(q,page,leads);return done("page",a.text,[],a.kind==="unknown"?[{href:path+"/p/"+encodeURIComponent(page.slug),label:copy.pageLink},help]:[]);}
@@ -334,17 +334,17 @@ function answer(question:string,market:MarketCode,rows:readonly PublicListing[],
 
  // 4. Products: by need, by name, as a gift for someone, within a budget.
  const found=find(pq,market,rows,picks),budget=found.max_minor;
- if(found.ask==="gift_person")return done("products",copy.giftWho,[],[],{options:copy.giftWhoOptions.map(o=>({label:o,question:pq+" "+o})),base:pq});
+ if(found.ask==="gift_person")return done("products",copy.giftWho,[],[],{options:copy.giftWhoOptions.map((o,i)=>({label:o,question:pq+" "+standardAssistantCopy.giftWhoOptions[i]!})),base:pq});
  if(found.ask==="gift_age")return done("products",copy.giftAge,[],[],{options:copy.giftAgeOptions.map(o=>({label:o.label,question:pq+" "+o.adds})),base:pq});
  if(found.products.length){
   const gift=found.how==="gift";
   // A gift with no budget said: two round amounts from these very products, to narrow with a tap.
   const steps=gift&&budget===undefined?budgetSteps(found.products.map(r=>Number(listingShown(r))),facts.minor_digits):[];
-  const text=budget!==undefined?copy.foundInBudget(formatMoney(budget,facts)):gift?copy.giftLead:found.cheapestFirst?copy.cheapestLead:IN_STOCK.test(fold(q))?copy.inStock:copy.found(found.products.length);
-  return done("products",text,found.products,[],{searched:true,query:pq,...(steps.length?{options:steps.map(a=>({label:copy.budgetOption(formatMoney(a,facts)),question:pq+" أقل من "+plainAmount(a,facts.minor_digits)}))}:{})});
+  const text=budget!==undefined?copy.foundInBudget(amount(budget,facts)):gift?copy.giftLead:found.cheapestFirst?copy.cheapestLead:IN_STOCK.test(fold(q))?copy.inStock:copy.found(found.products.length);
+  return done("products",text,found.products,[],{searched:true,query:pq,...(steps.length?{options:steps.map(a=>({label:copy.budgetOption(amount(a,facts)),question:pq+" أقل من "+plainAmount(a,facts.minor_digits)}))}:{})});
  }
  if(OFFER_WORDS.test(q))return done("products",copy.offersLead,offerPicks(rows,picks),[offersLink],{searched:true});
  if(intent==="products"||SELLS.test(fold(q))&&terms(pq).length>0||asksForGift(pq)||budget!==undefined||(terms(pq).length>0&&terms(pq).length<=2&&!/^(?:ما|ماذا|من|كيف|لماذا|ليش|متى|اين|وين|هل) /u.test(fold(pq))))
-  return done("products",budget!==undefined?copy.nothingInBudget(formatMoney(budget,facts)):asksForGift(pq)?copy.giftNothing:stocked?copy.nothingFits+" "+copy.askMore:copy.nothingFits,[],[all],{searched:true});
+  return done("products",budget!==undefined?copy.nothingInBudget(amount(budget,facts)):asksForGift(pq)?copy.giftNothing:stocked?copy.nothingFits+" "+copy.askMore:copy.nothingFits,[],[all],{searched:true});
  return done("other",copy.dontKnow,[],[help],{searched:true,person:"other"});
 }
