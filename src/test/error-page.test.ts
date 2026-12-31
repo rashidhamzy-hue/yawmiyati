@@ -15,7 +15,7 @@ describe("the server's own error page",()=>{
 });
 describe("the footer's rights line",()=>{
  it("carries the current year, never a typed one",()=>{
-  expect(rightsLine(2027)).toBe("© 2027 يومياتي. جميع الحقوق محفوظة.");
+  expect(rightsLine(2027)).toBe("© 2027 سوق هنا. جميع الحقوق محفوظة.");
   expect(chromeCopy("sa").rights).toBe(rightsLine(new Date().getUTCFullYear()));
  });
 });

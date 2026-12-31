@@ -31,8 +31,8 @@ places and the guide's name all come from `supabase/functions/_shared/brand.ts` 
 
 ## 3. The guide
 
-She is "the guide" in code and file names. She speaks in the first person, has no name yet (`brand.ts` → `guideName`, empty;
-with a name the greeting says it), and every greeting says she is an AI helper (`guideHello` in `page-copy.ts`).
+She is "the guide" in code and file names. She speaks in the first person, is called «هنا» since 31 Dec 2026 and is the helper herself (`brand.ts` → `guideName`, the same as `assistant`; a
+name tag beside her picture shows that «هنا» is a name: `GuideMoment.tsx`), and every greeting says she is an AI helper (`guideHello` in `page-copy.ts`).
 She appears only in these moments, never on every screen, never over a button:
 
 | Moment | Picture place | Where |

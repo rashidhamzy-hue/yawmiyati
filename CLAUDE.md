@@ -1,9 +1,10 @@
-# CLAUDE.md: Yawmiyati (current guide, rewritten 10 Dec 2026, last brought up to date 31 Dec 2026, session 35)
+# CLAUDE.md: SouqHana, سوق هنا (Yawmiyati until 31 Dec 2026; current guide, rewritten 10 Dec 2026, last brought up to date 31 Dec 2026, session 35)
 
-Yawmiyati (يومياتي) is one Arabic cash-on-delivery store per country (Saudi Arabia, UAE, Oman, Egypt, Iraq) on
+SouqHana (سوق هنا) is one Arabic cash-on-delivery store per country (Saudi Arabia, UAE, Oman, Egypt, Iraq) on
 `yawmiyati.shop/sa|ae|om|eg|iq`. Claude is the only builder of this repository and its database. This file is the
 whole current picture; the dated notes it replaced are in `docs/archive/CLAUDE-HISTORY.md` (history only).
-This is Yawmiyati only: never touch Kabsi or any other project or account.
+The repository, the edge functions, the tables, the browser keys and the order sites keep the old name «yawmiyati»: no customer sees them.
+This is this store only: never touch Kabsi or any other project or account.
 
 ## 1. Architecture
 

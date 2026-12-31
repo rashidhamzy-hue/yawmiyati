@@ -10,7 +10,7 @@ describe("signals rest on our own prices and offers, or are not said",()=>{
  it("no demand or scarcity word that comes from the supplier's stock",()=>{
   for(const m of MARKETS){
    const shop=marketDictionary(m).shop as Record<string,unknown>,pages=marketDictionary(m).pages as Record<string,unknown>;
-   expect(shop["trendingShelfTitle"]).toBe("من اختيارات يومياتي");expect(shop["newShelfTitle"]).toBe("أُضيف حديثًا");
+   expect(shop["trendingShelfTitle"]).toBe("اختيارات هنا");expect(shop["newShelfTitle"]).toBe("أُضيف حديثًا");
    expect(shop["lowStock"]).toBeUndefined();expect(pages["mostPopular"]).toBeUndefined();expect(pages["popularNow"]).toBeUndefined();expect(pages["youMayLike"]).toBe("قد يعجبك");
    expect(shop["offerChip"]).toBe("عرض الكمية");expect(shop["bestValue"]).toBe("أقل سعر للقطعة");
    expect(String(shop["dailyIntro"])).not.toContain("فقط");expect(marketDictionary(m).meta.todayOffersDescription).not.toMatch(/فقط|أسعار خاصة/);
@@ -30,7 +30,7 @@ describe("the general address, in nouns too",()=>{
   for(const m of MARKETS){
    const d=marketDictionary(m);
    expect(d.pages.termsNote).toContain("بصفتك مستهلكًا");expect(d.pages.privacyGroups[3]![1]).toContain("لجميع العملاء");
-   expect(d.assistant.waHumanWord).toBe("موظف");expect(d.assistant.closeDialog).toBe("إغلاق مساعدة يومياتي");
+   expect(d.assistant.waHumanWord).toBe("موظف");expect(d.assistant.closeDialog).toBe("إغلاق محادثة هنا");
    expect(d.pages.noMatchFor("كوب")).toBe("لم نجد منتجات تطابق «كوب»");
    expect(d.shop.sectionNames["kids"]).toBe("الأطفال والرضّع");
   }
@@ -39,7 +39,7 @@ describe("the general address, in nouns too",()=>{
   for(const wrong of ["الأسعار واحدة لجميع العميلات.","حقوقك بصفتك مستهلكة محفوظة.","اكتب «موظّفة» لنساعدك.","إغلاق المساعدة","البحث والمساعدة","من حكايتنا","لم نجد منتجات لـ«كوب»",
    "الإجمالي عند الاستلام","الأم والطفل","مطلوبة هذه الأيام","الكمية محدودة","وصل حديثًا","أسعار خاصة بهذا اليوم فقط","إذا لم تردّ نعاود الاتصال","اشتري الآن","استكشفي الأقسام"])
    expect(house(wrong),wrong).not.toEqual([]);
-  for(const right of ["الأسعار واحدة لجميع العملاء.","حقوقك بصفتك مستهلكًا محفوظة.","اكتب «موظف» إذا أردت المساعدة.","مركز المساعدة","إغلاق مساعدة يومياتي","من قصتنا","المجموع عند الاستلام","اطلب الآن","تدفع سعره فقط عند الاستلام."])
+  for(const right of ["الأسعار واحدة لجميع العملاء.","حقوقك بصفتك مستهلكًا محفوظة.","اكتب «موظف» إذا أردت المساعدة.","مركز المساعدة","إغلاق محادثة هنا","من قصتنا","المجموع عند الاستلام","اطلب الآن","تدفع سعره فقط عند الاستلام."])
    expect(house(right),right).toEqual([]);
   // The page checker's own rule is unchanged: a product page may speak of a girl or a mother.
   expect(feminineAddress("هدية للأم، وتضغط الطفلة على الدواسة")).toEqual([]);

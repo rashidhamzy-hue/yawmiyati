@@ -139,7 +139,7 @@ describe("the owner's short page: figures", () => {
       ae: read("ae", { health: { checked_at: "", trigger: "nightly", ok: false, results: [{ name: "nightly price_audit", ok: false, detail: "2 flags" }] } as OwnerHome["health"] }) });
     const p = claudeProblems(stores);
     expect(p).toEqual(['UAE: check "nightly price_audit" failed: 2 flags', "Oman: the store's status could not be read (timeout)"]);
-    expect(claudeMessage(p, NOW)).toBe('Yawmiyati owner page, 2026-12-28 06:00 UTC. Please fix:\n- UAE: check "nightly price_audit" failed: 2 flags\n- Oman: the store\'s status could not be read (timeout)');
+    expect(claudeMessage(p, NOW)).toBe('SouqHana owner page, 2026-12-28 06:00 UTC. Please fix:\n- UAE: check "nightly price_audit" failed: 2 flags\n- Oman: the store\'s status could not be read (timeout)');
     expect(buildTasks(stores).tasks).toEqual([]);
   });
 });

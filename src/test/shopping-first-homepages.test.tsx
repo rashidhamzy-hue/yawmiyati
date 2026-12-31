@@ -17,13 +17,13 @@ describe("shopping-first homepage interactions",()=>{
   const currentPath=window.location.pathname;
   await waitFor(()=>expect(fetchPublicCatalog).toHaveBeenCalledWith("https://example.invalid","public-test-key",market));
   fireEvent.click(screen.getByRole("button",{name:marketExperience[market].searchCta}));
-  const dialog=screen.getByRole("dialog",{name:"البحث في يومياتي"});
-  const input=within(dialog).getByRole("searchbox",{name:"ابحث في منتجات يومياتي"});
+  const dialog=screen.getByRole("dialog",{name:"البحث في سوق هنا"});
+  const input=within(dialog).getByRole("searchbox",{name:"ابحث في منتجات سوق هنا"});
   fireEvent.change(input,{target:{value:"قهوة"}});
   expect((input as HTMLInputElement).value).toBe("قهوة");
   expect(window.location.pathname).toBe(currentPath);
   fireEvent.keyDown(document,{key:"Escape"});
-  await waitFor(()=>expect(screen.queryByRole("dialog",{name:"البحث في يومياتي"})).toBeNull());
+  await waitFor(()=>expect(screen.queryByRole("dialog",{name:"البحث في سوق هنا"})).toBeNull());
   expect(document.body.style.overflow).not.toBe("hidden");
  });
 });

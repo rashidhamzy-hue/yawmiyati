@@ -1,6 +1,6 @@
 # Renaming the brand (25 Dec 2026, made one command on 30 Dec 2026)
 
-The brand is **Yawmiyati (يومياتي)** today and stays so until the owner picks another name. Since 25 Dec 2026 the name,
+The brand is **SouqHana (سوق هنا)** since 31 Dec 2026 (before: Yawmiyati, يومياتي; the tables below were written under the old name). `docs/handoff/SESSION-37.md`. Since 25 Dec 2026 the name,
 the Latin name, the domain, the slogan, the description, the logo file paths, the social links and the support
 numbers are written **once**, in one file:
 
@@ -38,16 +38,18 @@ A rename is four steps. Steps 1 and 2 are the whole code change.
 | `domain` | yawmiyati.shop | `SITE_ORIGIN` (canonical addresses, hreflang, sitemaps, feeds, structured data, share cards), the hosts that may be indexed, the www redirect, Sentry's "production", the origins the owner endpoints and the order endpoint accept, product links sent on WhatsApp |
 | `otherDomains` | yawmiyati.com | hosts that count as the real store (the sample catalogue never opens there) |
 | `connectorDomain` | yawmiyati.shop | the five hidden order sites `ops-<cc>.<this>`. **Leave it** on a rename until the sites themselves move (section 4) |
-| `slogan` | تفاصيل صغيرة تجمّل يومك | the store chooser's headline, the root page's title, each store's home title |
+| `offersSlogan` | كل يوم عرض جديد | the second line, only where offers are shown: the offers pages, the home page's promise, the thank-you page |
+| `slogan` | هنا… السعر أحلى | the store chooser's headline, the root page's title, each store's home title |
 | `description(name)` | يومياتي: متجر للبيت والمطبخ… | description and share text of pages without their own |
 | `descriptionEn(name)` | Yawmiyati is an Arabic online lifestyle store… | the first paragraph of `llms.txt` |
 | `assets` | `/favicon.svg` … | the icon links in every page's head and the manifest (step 2) |
 | `former` | empty | names the store had before. Texts kept in the database are shown with today's name (`brandText`), so no page has to be rewritten on the day |
-| `assistant(name)` | مساعدة يومياتي | the helper's name, everywhere |
-| `guideName` | empty | the name of the guide, the woman in the store's pictures (an AI helper, never a person). Nothing reads it yet |
-| `contact` | empty | the address customers may write to; drawn only with the seller line (`src/lib/store/seller.ts`) |
+| `assistant(name)` | هنا | the helper's name, everywhere. In a running sentence «مساعدتنا الذكية «هنا»», because «هنا» alone also means "here"; buttons say «اسأل هنا» |
+| `assistantLatin` | Hana | her name in her English answers |
+| `guideName` | هنا | the woman in the store's pictures: the same person as the helper (an AI helper, never a person). Her name tag: `GuideMoment.tsx` |
+| `contact` | hi@souqhana.com | the address customers may write to: help, delivery and returns, privacy, About, the country page and every footer (`StoreEmail.tsx`) |
 | `colours` | nine colours | the manifest, the standalone error page and the colour tokens of `src/styles.css` (`--write` copies them, `--check` compares) |
-| `social` | empty | when filled: a row of links in the footer (their Arabic labels come from here) and `sameAs` in the Organization structured data. Empty: nothing is drawn, nothing is sent |
+| `social` | four accounts | round buttons in the footer, on the thank-you page, About and the country page (`SocialButtons.tsx`; their Arabic labels come from here) and `sameAs` in the Organization structured data. Empty: nothing is drawn, nothing is sent |
 | `supportWhatsapp` | none in any store | the "talk to a person" link of the assistant (`SUPPORT_WHATSAPP`). No number exists yet |
 
 After editing: `bun scripts/check-brand.ts --write` (rewrites `public/site.webmanifest` from the configuration), then

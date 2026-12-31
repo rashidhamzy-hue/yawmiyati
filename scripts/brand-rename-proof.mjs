@@ -35,7 +35,12 @@ const { copy, data, run, build, standIn, serve, stop } = storeCopy("brand-proof"
 const problems = [], bad = (where, what) => problems.push(`${where}: ${what}`);
 
 try {
-  // 1. A copy, renamed with the real tool.
+  // 1. A copy, renamed with the real tool. The mail address, the accounts and a running domain move are chosen by the owner one by one (BRAND-RENAME.md,
+  // section 1): here they get invented values, so that what is left of the old name is only what the tool should have changed.
+  const config = join(copy, "supabase/functions/_shared/brand.ts"), today = readFileSync(config, "utf8");
+  const chosen = today.replace(/^( {2}contact: )"[^"]*"/m, `$1"hello@${NEW.domain}"`).replace(/^( {2}move: )\{[^}]*\}/m, '$1{ to: "", stage: "off" }').replace(/^( {4}\{ network: "(\w+)", url: )"[^"]*"/gm, '$1"https://$2.example/shop"');
+  if (chosen === today) throw new Error("the owner's own values were not found in the configuration");
+  writeFileSync(config, chosen);
   run("bun", ["scripts/check-brand.ts", "--rename", NEW.nameAr, NEW.nameLatin, NEW.domain]);
   run("bun", ["scripts/check-brand.ts", "--write"]);
   console.log(run("bun", ["scripts/check-brand.ts", "--check"]).trim());
@@ -74,7 +79,7 @@ try {
   let helper = 0;
   const line = (r) => ({ kind: "item", listing_id: r.listing_id, slug: r.slug, title: r.title, image: r.image, quantity: 1 });
   const all = ["/", "/?choose=1", "/kw", "/admin", "/admin/orders", "/admin/settings", ...STORES.flatMap((m) => ["", "/c/kitchen", "/offers", "/offers/today", "/search?q=مطبخ", "/p/case-video", "/p/case-one-picture", "/p/case-set", "/p/case-out-of-stock", "/p/no-such-product",
-    "/cart?empty", "/cart", "/checkout", `/order/${m.toUpperCase()}-1000001`, "/info/help", "/info/privacy", "/info/terms", "/info/shipping-returns", "/no-such-page"].map((p) => `/${m}${p}`))];
+    "/cart?empty", "/cart", "/checkout", `/order/${m.toUpperCase()}-1000001`, "/info/help", "/info/about", "/info/privacy", "/info/terms", "/info/shipping-returns", "/no-such-page"].map((p) => `/${m}${p}`))];
   const worker = async () => {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 780 }, locale: "ar" }), page = await ctx.newPage();
     await page.route((u) => u.hostname !== "127.0.0.1", (r) => r.abort());
@@ -114,7 +119,12 @@ try {
     for (const k of kept) for (const quote of ['"', "`", "'"]) code = code.replaceAll(k.replaceAll('"', quote), "");
     for (const m of code.matchAll(new RegExp(`${OLD.nameAr}|${OLD.domain.replaceAll(".", "\\.")}`, "g"))) bad("assets/" + f, code.slice(Math.max(0, m.index - 60), m.index + 60));
   }
-  if (process.env.TESTS) run("bun", ["run", "test"]);
+  if (process.env.TESTS) {
+    // The unit tests state the owner's own values, so those three stand again before they run.
+    const own3 = /^ {2}(?:contact|move): .*$|^ {4}\{ network: "\w+", url: .*$/gm, back = today.match(own3); let i = 0;
+    writeFileSync(config, readFileSync(config, "utf8").replace(own3, () => back[i++]));
+    run("bun", ["run", "test"]);
+  }
   if (pages.length < 100 || helper < 50) bad("proof", `only ${pages.length} pages were opened, the helper in ${helper}`);
   if (problems.length) { console.error([...new Set(problems)].slice(0, 80).join("\n")); console.error(`\nThe rename is not complete: ${problems.length} place(s).`); process.exitCode = 1; }
   else console.log(`Renamed store: ${pages.length} pages in five stores (the helper open in ${helper}) and ${read} files for machines; the old name, its Latin form and the old domain are in none. ${seeded} stored texts held the old name and show the new one.`);

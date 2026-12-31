@@ -34,7 +34,7 @@ every page the brain writes, and the paid assistant's replies are discarded when
   brand is never used for a generic product (سماعات لاسلكية, never ايربودز). «ك» never sits on a word with «ال».
 - One word per thing, in every market: التوصيل (never الشحن for the service or its fee; «قبل الشحن» is the moment
   the parcel leaves), الاسترجاع (never الإرجاع), السلة, الطقم / الأطقم, القسم / الأقسام, الطلب, العروض,
-  مساعدة يومياتي (the assistant is "المساعدة"), واتساب, المجموع (never الإجمالي), قصتنا / قصة يومياتي (never حكاية).
+  «هنا» (the assistant's name: «اسأل هنا» on a button, «مساعدتنا الذكية «هنا»» in a sentence), واتساب, المجموع (never الإجمالي), قصتنا / قصة المتجر (never حكاية).
 - More single names, fixed by the proofreading pass and checked by the guard (`HOUSE_SPELLING`): بلد / بلدان (never دولة),
   متاح (never متوفر; the one exception is the owner's sentence «غير متوفر حاليًا» on the page of a product that cannot be bought now, 27 Dec 2026), مركز المساعدة (the page) and مساعدة يومياتي (the assistant), never a bare «المساعدة»;
   مسار الصفحة; الحد الأقصى; بلد التوصيل.

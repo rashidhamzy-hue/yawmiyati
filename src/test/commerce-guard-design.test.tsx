@@ -9,7 +9,7 @@ for(const type of ["cart","checkout","order"] as const){
   expect(container.querySelectorAll("img").length).toBeGreaterThan(0);
   expect(screen.getByRole("link",{name:/تصفّح الأقسام/}).getAttribute("href")).toBe("/sa#discover");
   expect(screen.queryByRole("button",{name:/ادفع|اشترِ الآن|تأكيد الدفع/})).toBeNull();
-  fireEvent.click(screen.getByRole("button",{name:/ابحث في يومياتي/}));
-  expect(screen.getByRole("dialog",{name:"البحث في يومياتي"})).toBeTruthy();
+  fireEvent.click(screen.getByRole("button",{name:/ابحث في سوق هنا/}));
+  expect(screen.getByRole("dialog",{name:"البحث في سوق هنا"})).toBeTruthy();
  });
 }

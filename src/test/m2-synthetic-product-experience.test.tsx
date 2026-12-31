@@ -44,7 +44,7 @@ describe("Milestone 2 isolated product discovery engine",()=>{
 describe("isolated owner-only simulation component",()=>{
  it("shows conspicuous simulation warning and no checkout action",()=>{
   const {container}=render(<SyntheticProductExperience/>);
-  expect(screen.getByRole("heading",{name:"مختبر تجربة منتجات يومياتي"})).toBeTruthy();
+  expect(screen.getByRole("heading",{name:"مختبر تجربة منتجات سوق هنا"})).toBeTruthy();
   expect(screen.getByText("DEMO · SIMULATION ONLY")).toBeTruthy();
   expect(screen.getByText(/30 نتيجة اصطناعية/)).toBeTruthy();
   expect(container.querySelector('[data-simulation-only="true"]')).toBeTruthy();

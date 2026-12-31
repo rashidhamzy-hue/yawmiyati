@@ -139,7 +139,7 @@ export function ApprovedCatalogBrowser({market,products,images={},initialQuery="
     {failed&&waiting&&<div role="alert" className="rounded-card border p-4 text-sm"><p>{pc.refreshFailed}</p><button type="button" className="btn-outline btn-compact mt-3" onClick={()=>setAttempt(n=>n+1)}>{pc.retry}</button></div>}
     {invalidRange?<Notice alert>{pc.priceRangeError}</Notice>:total===0?
       <div data-search-none="" aria-busy={waiting||undefined}>
-        <EmptyState status={false} picture="no-result" title={counted?pc.noMatchFor(counted):pc.noMatchTitle} body={pc.tryOtherWord}>
+        <EmptyState status={false} picture="no-result" says={pc.guideMoments.none} title={counted?pc.noMatchFor(counted):pc.noMatchTitle} body={pc.tryOtherWord}>
           <button type="button" onClick={reset} className="btn-primary">{pc.showAll}</button>
           <button type="button" className="btn-outline" onClick={()=>openAssistant(q)} data-ask-assistant=""><MessageCircle className="h-4 w-4" aria-hidden="true"/>{assistantCopy(market).openLabel}</button>
         </EmptyState>

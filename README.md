@@ -1,4 +1,4 @@
-# Yawmiyati (يومياتي): status
+# SouqHana (سوق هنا): status
 
 One Arabic cash-on-delivery store per country, on one domain. This page is the authoritative status; details and
 rules are in [`CLAUDE.md`](CLAUDE.md). Last rewritten: 10 Dec 2026; policies and checks brought up to date 13 Dec 2026 (session 15).

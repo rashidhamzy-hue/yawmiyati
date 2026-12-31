@@ -66,7 +66,7 @@ export function LocalOwnerReviewWorkspace() {
       <a href="#review-surface" className="skip-link">تخطّي إلى مساحة المراجعة</a>
       <header className="rounded-media border-2 border-dashed border-gold bg-gold-soft px-5 py-6 text-gold-foreground">
         <p className="inline-block rounded-full bg-gold px-3 py-1 text-xs font-extrabold text-gold-foreground">LOCAL OWNER REVIEW · SIMULATION ONLY</p>
-        <h1 className="mt-3 text-2xl font-extrabold sm:text-3xl">مراجعة يومياتي الداخلية — دون نشر</h1>
+        <h1 className="mt-3 text-2xl font-extrabold sm:text-3xl">مراجعة سوق هنا الداخلية — دون نشر</h1>
         <p className="mt-3 max-w-4xl text-sm leading-7">هذا الموقع المحلي للاختبار فقط. لا يُطلب منك تسجيل الدخول إلى قاعدة البيانات ولا يُنشئ طلبات حقيقية. جميع المنتجات والطلبات والمخزون والعناوين وهمية. الملاحظات تبقى داخل هذه الصفحة، وتختفي عند تحديثها.</p>
         <p className="mt-2 text-xs font-bold">الحماية هنا بكلمة مرور محلية مؤقتة، وليست بديلاً عن توثيق مالك المشروع عبر Supabase قبل أي نشر.</p>
       </header>

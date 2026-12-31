@@ -14,7 +14,7 @@ const payload={listing_id:"l1",market:"sa",release:"public_approved",category:"k
  bundle:[{name:"سيروم الشعر",quantity:2,image:img1,what:"سيروم خفيف يغذي أطراف الشعر"},{name:"",quantity:1,image:null},{name:"مشط",quantity:1,image:"https://x/y.jpg",what:"Wide comb"}],
  images:[{id:img1,alt:"خفاقة على الطاولة"},{id:img2,alt:""},{id:img1,alt:"dup"},{id:"https://evil.example/x.jpg",alt:"x"}],
  page:{title:"خفاقة حليب كهربائية",subtitle:"رغوة في ثوانٍ",description:"وصف المنتج.",bullets:["سهلة التنظيف",""],specs:[{label:"اللون",value:"أسود"},{label:"",value:"x"}],
-  faq:[{q:"هل تعمل بالبطارية؟",a:"نعم."}],tags:["قهوة"],seo:{title:"خفاقة حليب | يومياتي",description:"وصف قصير"}}};
+  faq:[{q:"هل تعمل بالبطارية؟",a:"نعم."}],tags:["قهوة"],seo:{title:"خفاقة حليب | سوق هنا",description:"وصف قصير"}}};
 afterEach(()=>{vi.unstubAllGlobals();document.title="";});
 
 describe("released listings with pictures",()=>{
@@ -80,7 +80,7 @@ describe("released listings with pictures",()=>{
   expect(container.querySelector("video source")).toHaveAttribute("src","/media/v/"+vid);
   expect(screen.getByAltText("خفاقة حليب كهربائية")).toHaveAttribute("src","/media/p/"+img2);
   expect(screen.getAllByRole("button",{name:"اطلب الآن"})[0]).toBeInTheDocument();
-  await waitFor(()=>expect(document.title).toBe("خفاقة حليب | يومياتي"));
+  await waitFor(()=>expect(document.title).toBe("خفاقة حليب | سوق هنا"));
   unmount();
   vi.stubGlobal("fetch",vi.fn(async()=>Response.json(null)));
   render(<ReleasedProductPage origin="https://x.supabase.co" apiKey="pk" market="sa" detail={detail} fallback={<p>plain only</p>}/>);

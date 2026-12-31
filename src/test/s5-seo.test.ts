@@ -197,7 +197,7 @@ describe("crawler files",()=>{
    expect(res.status,path).toBe(503);
    expect(res.headers.get("cache-control"),path).toBe("no-store");
    expect(Number(res.headers.get("retry-after")),path).toBeGreaterThan(0);
-   expect(await res.text(),path).not.toMatch(/<urlset|<rss|# Yawmiyati/);
+   expect(await res.text(),path).not.toMatch(/<urlset|<rss|# SouqHana/);
   }
   // Files that need no catalogue are untouched by the failure.
   for(const path of ["/robots.txt","/sitemap.xml"])expect((await handleSeoRequest(new Request("https://yawmiyati.shop"+path),down))!.status).toBe(200);
@@ -208,7 +208,7 @@ describe("crawler files",()=>{
  });
  it("llms.txt summarises all five stores with their published policies",async()=>{
   const body=await llmsTxt(reader({sa:[listing()]}));
-  expect(body.startsWith("# Yawmiyati")).toBe(true);
+  expect(body.startsWith("# SouqHana")).toBe(true);
   for(const m of ["sa","ae","om","eg","iq"] as const)expect(body).toContain(customerServiceCopy[m].shipping);
   expect(body).toContain("[خفّاقة حليب](https://yawmiyati.shop/sa/p/milk-frother): 89 SAR");
   expect(body).toMatch(/cash on delivery/i);

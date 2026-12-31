@@ -2,7 +2,7 @@ import type {MarketCode} from "./markets";
 import type {ColourKey} from "./public-catalog";
 import {marketLocal} from "./market-local";
 import {counted,NOUNS} from "../../../supabase/functions/_shared/arabic";
-import {BRAND} from "../brand";
+import {BRAND,BRAND_ASSISTANT} from "../brand";
 /** The brand word, written into each phrase below: `${B}` is the name (src/lib/brand.ts). */
 const B=BRAND.nameAr;
 /**
@@ -31,7 +31,7 @@ const build=(market:MarketCode)=>{
   "kids:seats":"كراسي ومقاعد","kids:rideons":"دراجات وسيارات","kids:play":"ألعاب","kids:care":"عناية وأمان",
   "wellness:massage":"أجهزة التدليك","wellness:fitness":"اللياقة والتمارين","wellness:relax":"النوم والاسترخاء",
   "organize:kitchenbath":"المطبخ والحمام","organize:wardrobe":"الملابس والأحذية","organize:general":"منظّمات ورفوف"} as Readonly<Record<string,string>>,
- sortLabel:"ترتيب المنتجات",sortFeatured:`اختيارات ${B}`,sortLow:"السعر: من الأقل إلى الأعلى",sortHigh:"السعر: من الأعلى إلى الأقل",
+ sortLabel:"ترتيب المنتجات",sortFeatured:`اختيارات ${BRAND_ASSISTANT}`,sortLow:"السعر: من الأقل إلى الأعلى",sortHigh:"السعر: من الأعلى إلى الأقل",
  sortNewest:"الأحدث",sortOffers:"العروض أولًا",filterOffers:"عليه عرض",
  filter:"تصفية",searchInSection:"ابحث في هذا القسم",priceFrom:"السعر من",priceTo:"السعر إلى",priceRangeError:"تحقّق من نطاق السعر.",
  productsCount:(n:number)=>counted(n,NOUNS.product),
@@ -53,7 +53,7 @@ const build=(market:MarketCode)=>{
  addToCartNamed:(title:string)=>"أضف "+title+" إلى سلتك",reachesFreeDelivery:"يكمل التوصيل المجاني",
  // Stores whose prices include delivery (pricing/switch.ts; owner, 26 Dec 2026). «مرة واحدة»: the fee of every product after the first comes off.
  withDelivery:"شامل التوصيل",deliveryInPrice:"ضمن السعر",deliveryOnce:"التوصيل مرة واحدة",
- newChip:"جديد",newShelfTitle:"أُضيف حديثًا",trendingShelfTitle:`من اختيارات ${B}`,setPieces:(n:number)=>counted(n,NOUNS.piece)+" معًا",
+ newChip:"جديد",newShelfTitle:"أُضيف حديثًا",trendingShelfTitle:`اختيارات ${BRAND_ASSISTANT}`,setPieces:(n:number)=>counted(n,NOUNS.piece)+" معًا",
  // While the owner has not opened ordering in this store: one calm line at the top of the cart, and no order button.
  // Ordering stopped because the last sync of the stock is too old (docs/handoff/SAFETY-NET.md).
  orderingPaused:"توقّف استقبال الطلبات مؤقتًا إلى أن نحدّث توفّر المنتجات. اختياراتك تبقى في سلتك، ويمكنك تصفّح المتجر والعودة إلى الطلب لاحقًا.",
@@ -76,7 +76,7 @@ const build=(market:MarketCode)=>{
  dailySeeAll:"كل عروض اليوم",priceToday:"سعر اليوم",
  colourLabel:"اللون",
  colourNames:{black:"أسود",white:"أبيض",red:"أحمر",blue:"أزرق",pink:"زهري",grey:"رمادي",beige:"بيج",brown:"بني",green:"أخضر",gold:"ذهبي",silver:"فضي",purple:"بنفسجي",navy:"كحلي"} as Record<ColourKey,string>,
- offersNav:"العروض",offersTitle:"العروض والأطقم",offersIntro:"أسعار أقل على منتجات مختارة.",
+ offersNav:"العروض",offersTitle:"العروض والأطقم",offersSlogan:BRAND.offersSlogan,offersIntro:"أسعار أقل على منتجات مختارة.",
  ourSetsTitle:"منتجان معًا بسعر أقل",readySetsTitle:"أطقم جاهزة",quantityDealsTitle:"وفّر عند شراء أكثر من قطعة",
  offersEmptyTitle:"لا توجد عروض الآن",offersEmptyBody:"تصفّح كل المنتجات، وستظهر العروض هنا عند توفّرها.",
  freeDeliveryFrom:(amount:string)=>"التوصيل مجاني للطلبات من "+amount,setNotFoundTitle:"هذا العرض غير متاح الآن",insteadOf:(amount:string)=>"بدل "+amount,
@@ -109,6 +109,7 @@ const build=(market:MarketCode)=>{
  // Order status on the order page (order-status.ts): what the order site reported, step by step. Facts only: no delivery
  // time, no courier. The sentence for "placed" is orderThanksBody; the one for "delivered" is the store's returns sentence.
  orderStatusTitle:"حالة الطلب",orderStatusNow:"الحالة الآن",
+ orderRoad:{received:"استلمناه",confirmed:"التأكيد",preparing:"التجهيز","on-the-way":"في الطريق",delivered:"التسليم"} as Readonly<Record<"received"|"confirmed"|"preparing"|"on-the-way"|"delivered",string>>,
  orderSteps:{placed:"استلمنا طلبك",confirmed:"تم تأكيد الطلب",shipped:"تم شحن الطلب",delivered:"تم تسليم الطلب",cancelled:"أُلغي الطلب",refused:"لم يُستلم الطلب عند التوصيل",returned:"أُرجع الطلب",unreachable:"تعذّر الاتصال بك لتأكيد الطلب",lost:"فُقد الطرد في الطريق"},
  orderNext:{confirmed:"تم تأكيد طلبك. تظهر هنا حالة الشحن عند تحديثها، وتدفع نقدًا عند الاستلام.",shipped:"شُحن طلبك، وتدفع نقدًا عند الاستلام.",
   cancelled:"أُلغي هذا الطلب ولن يُشحن.",refused:"سُجّل أن هذا الطلب لم يُستلم عند التوصيل.",returned:"سُجّل إرجاع هذا الطلب.",

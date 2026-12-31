@@ -1,6 +1,7 @@
 import {sentences} from "@/lib/store/say-once";
+import {GuideMoment,GuideTag} from "./GuideMoment";
 import {PlacePicture} from "./PlacePicture";
-import type {PictureId} from "@/lib/store/picture-places";
+import {placedPicture,type PictureId} from "@/lib/store/picture-places";
 import type {ReactNode} from "react";
 import {useStoreOffers} from "@/lib/store/store-offers";
 import {Banknote,ChevronDown,MessageCircle,PhoneCall,RotateCcw,Truck} from "lucide-react";
@@ -87,11 +88,12 @@ export function DoorFacts({market,oneStep=false}:{market:MarketCode;oneStep?:boo
 export const sentencesOf=sentences;
 
 /** "Nothing here": one calm card with a heading, a sentence and the ways onward. `level` keeps the page's heading order. */
-export function EmptyState({title,body,children,level="h2",status=true,picture,className="",...rest}:{title:ReactNode;body?:ReactNode;children?:ReactNode;level?:"h1"|"h2";status?:boolean;/** The place of a picture above the heading; nothing is drawn while it has none. */picture?:PictureId;className?:string}&Record<`data-${string}`,string>){
+export function EmptyState({title,body,children,level="h2",status=true,picture,says,className="",...rest}:{title:ReactNode;body?:ReactNode;children?:ReactNode;level?:"h1"|"h2";status?:boolean;/** The place of a picture above the heading; nothing is drawn while it has none. */picture?:PictureId;/** What Hana says beside her picture. */says?:string;className?:string}&Record<`data-${string}`,string>){
  const Heading=level;
  return <div className={"ym-card mx-auto max-w-2xl px-5 py-10 text-center sm:py-12 "+className} {...(status?{role:"status" as const}:{})} {...rest}>
   {/* The guide stands whole above the words; the one picture that is a scene (not found) lies wide. */}
-  {picture&&<PlacePicture id={picture} sizes={picture==="not-found"?"(max-width: 639px) 90vw, 420px":"120px"} className={picture==="not-found"?"mx-auto mb-5 aspect-[4/3] w-full max-w-sm rounded-card object-cover":"mx-auto mb-4 h-52 w-auto max-w-full object-contain sm:h-60"}/>}
+  {picture==="not-found"?<div className="relative mx-auto mb-5 w-full max-w-sm"><PlacePicture id={picture} sizes="(max-width: 639px) 90vw, 420px" className="aspect-[4/3] w-full rounded-card object-cover"/>{placedPicture(picture)&&says&&<p className="mt-2 flex items-center justify-center gap-2 text-sm font-semibold" data-guide-says=""><GuideTag/>{says}</p>}</div>
+   :picture&&placedPicture(picture)&&<GuideMoment id={picture} sizes="120px" says={says} className="mb-4" figure="h-52 w-auto max-w-full object-contain sm:h-60"/>}
   <Heading className={level==="h1"?"ym-h2":"ym-h3"}>{title}</Heading>
   {body&&<p className="ym-body mx-auto mt-2 max-w-md">{body}</p>}
   {children&&<div className="mt-6 flex flex-wrap items-center justify-center gap-3">{children}</div>}

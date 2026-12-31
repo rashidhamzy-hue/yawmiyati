@@ -15,13 +15,13 @@ import type {PageSeed} from "@/lib/store/page-seed";
 const row=(id:string,title:string,section:string)=>({listing_id:id,slug:id,title,price_minor:"1000",currency:"SAR",image:"11111111-2222-3333-4444-555555555555.jpg",approved_category_slugs:[section]}) as unknown as PublicListing;
 describe("the words of a search result",()=>{
  it("the product first, the store and country once, whatever the stored text ends with",()=>{
-  for(const stored of ["ماكينة قهوة عربية كهربائية","ماكينة قهوة عربية كهربائية | يومياتي","ماكينة قهوة عربية كهربائية | يومياتي السعودية","ماكينة قهوة عربية كهربائية في السعودية"])
-   expect(productTitleFor("sa",stored,"اسم آخر للمنتج")).toBe("ماكينة قهوة عربية كهربائية | يومياتي السعودية");
-  expect(productTitleFor("eg",null,"مكنسة كهربائية")).toBe("مكنسة كهربائية | يومياتي مصر");
+  for(const stored of ["ماكينة قهوة عربية كهربائية","ماكينة قهوة عربية كهربائية | سوق هنا","ماكينة قهوة عربية كهربائية | سوق هنا السعودية","ماكينة قهوة عربية كهربائية في السعودية"])
+   expect(productTitleFor("sa",stored,"اسم آخر للمنتج")).toBe("ماكينة قهوة عربية كهربائية | سوق هنا السعودية");
+  expect(productTitleFor("eg",null,"مكنسة كهربائية")).toBe("مكنسة كهربائية | سوق هنا مصر");
   expect(productTitleFor("sa","كلمة ".repeat(60),"س").length).toBeLessThanOrEqual(90);
  });
  it("a stored price promise is not shown: the product's name takes its place; a figure of the product stays",()=>{
-  expect(productTitleFor("sa","أرخص ماكينة قهوة","ماكينة قهوة")).toBe("ماكينة قهوة | يومياتي السعودية");
+  expect(productTitleFor("sa","أرخص ماكينة قهوة","ماكينة قهوة")).toBe("ماكينة قهوة | سوق هنا السعودية");
   expect(productDescriptionFor("sa","خصم 30% على ماكينة القهوة لفترة محدودة من الآن","ماكينة قهوة")).toBe("ماكينة قهوة. الدفع نقدًا عند الاستلام في السعودية.");
   expect(PRICE_PROMISE.test("مفرش قطن 100% بمقاس 200 سم")).toBe(false);
  });
@@ -37,7 +37,7 @@ describe("the words of a search result",()=>{
   const seed={rows:[row("l1","خلاط يدوي","kitchen"),row("l2","ميزان مطبخ","kitchen")],offers:{bundles:[{id:"b",slug:"two-1",title:"خلاط + ميزان",tagline:null,price_minor:5000,items:[{listing_id:"l1",quantity:1},{listing_id:"l2",quantity:1}]}]}} as unknown as PageSeed;
   const h=setHead("ae","two-1",seed);
   expect(h.links).toEqual([{rel:"canonical",href:"https://yawmiyati.shop/ae/set/two-1"}]);
-  expect(h.meta).toContainEqual({title:"خلاط يدوي + ميزان مطبخ | يومياتي الإمارات"});
+  expect(h.meta).toContainEqual({title:"خلاط يدوي + ميزان مطبخ | سوق هنا الإمارات"});
   expect(h.meta.find(m=>"property" in m&&m.property==="og:image")).toMatchObject({content:expect.stringContaining("/media/p/11111111")});
   expect(setHead("ae","../x",null).links).toEqual([]);
  });
@@ -47,7 +47,7 @@ describe("no two pages of a store share a title or a description, and none promi
   const c=metaCopy(m),pages=[{title:c.homeTitle,description:c.homeDescription},{title:c.offersTitle,description:c.offersDescription},{title:c.todayOffersTitle,description:c.todayOffersDescription},
    ...SHARED_INFO_TOPICS.map(t=>infoPageMetadata(m,t)),...SEO_EDITORIAL_SLUGS.flatMap(s=>[categoryPageMetadata(m,s),categoryPageMetadata(m,s,2)])];
   for(const k of ["title","description"] as const)expect(new Set(pages.map(p=>p[k])).size).toBe(pages.length);
-  for(const p of pages){expect(p.title.split("يومياتي")).toHaveLength(2);expect(p.title.length).toBeLessThanOrEqual(90);expect(PRICE_PROMISE.test(p.title+" "+p.description),p.title).toBe(false);expect(p.description.length).toBeGreaterThan(40);}
+  for(const p of pages){expect(p.title.split("سوق هنا")).toHaveLength(2);expect(p.title.length).toBeLessThanOrEqual(90);expect(PRICE_PROMISE.test(p.title+" "+p.description),p.title).toBe(false);expect(p.description.length).toBeGreaterThan(40);}
  });
 });
 describe("sections lead to every product",()=>{

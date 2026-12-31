@@ -368,6 +368,16 @@ summary::-webkit-details-marker { display: none; }
 .ym-bubble { position: relative; border-radius: 1.1rem; background: var(--card); padding: .55rem .8rem; font-size: .8125rem; font-weight: 600; line-height: 1.6; color: var(--foreground); box-shadow: var(--shadow-soft); }
 .ym-bubble::after { content: ""; position: absolute; inset-inline-end: -5px; top: 1.1rem; width: 12px; height: 12px; background: var(--card); transform: rotate(45deg); border-radius: 2px; }
 @media (min-width: 640px) { .ym-bubble { font-size: .9375rem; padding: .7rem 1rem; } }
+/* Her name on a small tag beside or under her picture. */
+.ym-guide-tag { display: inline-flex; align-items: center; border-radius: var(--r-pill); background: var(--primary); color: var(--primary-foreground); padding: .1rem .7rem; font-size: .8125rem; font-weight: 700; line-height: 1.5; box-shadow: var(--shadow-soft); }
+.ym-hero-tag { position: absolute; bottom: .5rem; inset-inline-end: 1.6rem; }
+@media (min-width: 640px) { .ym-hero-tag { bottom: 1rem; inset-inline-end: auto; inset-inline-start: 27rem; } }
+@media (min-width: 1024px) { .ym-hero-tag { inset-inline-start: 39rem; } }
+/* A social account: the platform's sign, cream on a raspberry circle. */
+.ym-social { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 999px; background: var(--primary); color: var(--primary-foreground); transition: transform .2s, background-color .2s; }
+.ym-social:hover { background: var(--primary-hover); transform: translateY(-2px); }
+.ym-social:active { transform: scale(.94); }
+@media (prefers-reduced-motion: reduce) { .ym-social { transition: none; } .ym-social:hover, .ym-social:active { transform: none; } }
 /* A field to press: it opens the search. */
 .ym-search-field { display: flex; align-items: center; gap: .6rem; min-height: 52px; padding: 0 1.1rem; border-radius: var(--r-pill); background: var(--card); border: 1.5px solid var(--input); color: var(--muted-foreground); font-size: .9375rem; text-align: start; box-shadow: var(--shadow-soft); transition: border-color .2s; }
 .ym-search-field:hover { border-color: var(--primary); }

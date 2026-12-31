@@ -5,6 +5,7 @@ import {marketDictionary} from "../lib/store/dictionary";
 import {chromeCopy,marketFromPath} from "../lib/store/chrome-copy";
 vi.mock("../lib/store/staging-public-config",()=>({publicBrowserConfig:()=>({origin:"https://sample.invalid",key:"fixture"})}));
 vi.mock("../lib/store/public-catalog",async load=>({...(await load<typeof import("../lib/store/public-catalog")>()),fetchPublicCatalog:async()=>[]}));
+import {BRAND} from "../lib/brand";
 import {MarketPreview} from "../components/store/MarketPreview";
 import {StoreCommerceGuard} from "../components/store/StoreCommerceGuard";
 import {StoreCategoryPage} from "../components/store/StoreCategoryPage";
@@ -16,7 +17,7 @@ describe("every storefront speaks the same clear Arabic",()=>{
  it.each(all)("renders no Latin words on the home, section, cart and order pages of %s",market=>{
   for(const page of [<MarketPreview market={market}/>,<StoreCategoryPage market={market} slug="kitchen"/>,<StoreCommerceGuard market={market} type="cart"/>,<StoreCommerceGuard market={market} type="checkout"/>]){
    const {container,unmount}=render(page);
-   expect(visible(container).match(/[A-Za-z]{3,}/g)??[]).toEqual([]);
+   expect(visible(container).replaceAll(BRAND.contact,"").match(/[A-Za-z]{3,}/g)??[]).toEqual([]);
    unmount();
   }
  });
@@ -48,11 +49,11 @@ describe("page words come from the market dictionary (session 4)",()=>{
  });
  it("privacy says what is true: order data for delivery only, no account, one record for the service, consent before tracking and before marketing",()=>{
   const {container}=renderPage(<InfoPage market="ae" topic="privacy"/>);
-  for(const t of ["بيانات الطلب","لا حساب ولا بيانات بطاقة","رسائلك إلينا","سجلّ العميل","ما لا نسأل عنه ولا نخمّنه","العروض والإعلانات بموافقتك فقط","قياس التصفّح","مختارات لك"])expect(container.textContent).toContain(t);
+  for(const t of ["بيانات الطلب","لا حساب ولا بيانات بطاقة","رسائلك إلينا","سجلّ العميل","ما لا نسأل عنه ولا نخمّنه","العروض والإعلانات بموافقتك فقط","قياس التصفّح","مختارات لك","ما تتذكّره «هنا»"])expect(container.textContent).toContain(t);
   // "Picked for you" since 31 Dec 2026. The customer record, what is never asked and the two consent boxes since 31 Dec 2026 (they took the place of "no profile", which the record would make untrue).
   // Before: nine groups (what she typed before sending since 30 Dec 2026, the message form since 27 Dec 2026, the hashed phone and ad measurement since 26 Dec 2026) and the phone-number note, as open sections since 25 Dec 2026 (nothing to read is behind a tap).
   expect(container.textContent).toContain("رقم الهاتف وقياس الإعلانات");
-  expect(container.querySelectorAll("main [data-info-section]")).toHaveLength(16);expect(container.querySelectorAll("main details")).toHaveLength(0);
+  expect(container.querySelectorAll("main [data-info-section]")).toHaveLength(17);expect(container.querySelectorAll("main details")).toHaveLength(0);
   cleanPage();
  });
  it("a section page opens with what the section holds and ends with the buyer's questions and links onward",()=>{

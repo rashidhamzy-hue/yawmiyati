@@ -8,12 +8,12 @@ it("names the country and the local riyal in the header, with no emoji flag and 
  expect(chooser).toBeTruthy();
  expect(chooser.textContent).toContain("السعودية");expect(chooser.textContent).not.toMatch(/[\u{1F1E6}-\u{1F1FF}]/u);
  expect(chooser.textContent).toContain("ر.س");
- expect(screen.getByRole("button",{name:"فتح البحث في يومياتي"})).toBeTruthy();
- fireEvent.click(screen.getByRole("button",{name:"فتح البحث في يومياتي"}));
- expect(screen.getByRole("dialog",{name:"البحث في يومياتي"})).toBeTruthy();
- expect(screen.getByRole("searchbox",{name:"ابحث في منتجات يومياتي"})).toBeTruthy();
+ expect(screen.getByRole("button",{name:"فتح البحث في سوق هنا"})).toBeTruthy();
+ fireEvent.click(screen.getByRole("button",{name:"فتح البحث في سوق هنا"}));
+ expect(screen.getByRole("dialog",{name:"البحث في سوق هنا"})).toBeTruthy();
+ expect(screen.getByRole("searchbox",{name:"ابحث في منتجات سوق هنا"})).toBeTruthy();
  fireEvent.click(screen.getByRole("button",{name:"إغلاق البحث"}));
- expect(screen.queryByRole("dialog",{name:"البحث في يومياتي"})).toBeNull();
+ expect(screen.queryByRole("dialog",{name:"البحث في سوق هنا"})).toBeNull();
  expect(screen.getByRole("navigation",{name:"التنقل الرئيسي"})).toBeTruthy();
 });
 it("provides mobile-menu navigation with real section links",()=>{
