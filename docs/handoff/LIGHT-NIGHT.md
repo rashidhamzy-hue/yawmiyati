@@ -11,7 +11,7 @@ One call of `store_quantity_offers` read all products of the store ten times, wo
 2. The daily offers opened every set again for every product; now once.
 3. Look-alikes are compared word by word only when the first picture or the section is the same. Every rule already asked for one of the two.
 4. The night's shared reading no longer works out "new" and "in demand", which none of its questions uses.
-5. Two small sums, asked 80,000 times in one reading, are worked out in place by the database.
+5. Two small sums, asked 80,000 times in one reading, are worked out in place by the database. They no longer appear in its call counters, so `scripts/order-speed-sim.ts` now counts `taager_tiers`, once for each product worked out.
 
 **The file checks itself**: before the change it asks all five stores for quantity prices, offers and the day's offers, and asks again after it. One different row, price or place in the list, and nothing is applied.
 
