@@ -40,7 +40,9 @@ export function StoreCommerceGuard({market,type}:{market:MarketCode;type:keyof t
  // Released products chosen in this browser: the real cart and order form (order submission itself stays off).
  const shopCart=useShopCart(market);
  // An order just placed in this tab: the order page thanks her and shows the number (nothing personal is kept).
+ // The store's accounts stay out of the footer where nothing may lead away from the order (cart, order form) and where the thank-you page shows them itself.
  const [placed,setPlaced]=useState<PlacedOrder|null>(null),[checkoutOn,setCheckoutOn]=useState(false),[paused,setPaused]=useState(false);
+ const quiet=type!=="order"||!!placed;
  // The order's status, for the browser that placed it (it holds the order's event id). Nothing to show: today's page.
  const [tracked,setTracked]=useState<OrderStatusAnswer|null>(null);
  // The status the look-up form found, on any other device.
@@ -72,8 +74,8 @@ export function StoreCommerceGuard({market,type}:{market:MarketCode;type:keyof t
  // Once the page code runs it draws the cart itself; the head script's mark is no longer needed (and must not show the
  // empty cart for a moment after she adds products and comes back without reloading).
  useEffect(()=>{setHydrated(true);document.documentElement.removeAttribute("data-cart-empty");},[]);
- if(type!=="order"&&offers.state==="ready"&&offerCart.lines.length)return <StoreFrame market={market} focused={type==="checkout"} here={type==="cart"?"cart":null}><Suspense fallback={cartFallback}><OfferCartPage market={market} type={type} versions={offers.versions}/></Suspense></StoreFrame>;
- if(type!=="order"&&offers.state==="off"&&shopCart.lines.length)return <StoreFrame market={market} focused={type==="checkout"} here={type==="cart"?"cart":null}><Suspense fallback={cartFallback}><ShopCartPage market={market} type={type}/></Suspense></StoreFrame>;
+ if(type!=="order"&&offers.state==="ready"&&offerCart.lines.length)return <StoreFrame market={market} focused={type==="checkout"} here={type==="cart"?"cart":null} followed={quiet}><Suspense fallback={cartFallback}><OfferCartPage market={market} type={type} versions={offers.versions}/></Suspense></StoreFrame>;
+ if(type!=="order"&&offers.state==="off"&&shopCart.lines.length)return <StoreFrame market={market} focused={type==="checkout"} here={type==="cart"?"cart":null} followed={quiet}><Suspense fallback={cartFallback}><ShopCartPage market={market} type={type}/></Suspense></StoreFrame>;
  const entry=content[type],Icon=entry.icon,path="/"+market,pc=pageCopy(market);
  const words={cart:{eyebrow:pc.cartEyebrow,title:pc.cartTitle,alt:pc.cartAlt},checkout:{eyebrow:pc.checkoutEyebrow,title:pc.checkoutTitle,alt:pc.checkoutAlt},order:{eyebrow:pc.orderEyebrow,title:pc.orderTitle,alt:pc.orderAlt}}[type];
  const copy=customerServiceCopy[market],shop=shopCopy(market);
@@ -123,9 +125,9 @@ export function StoreCommerceGuard({market,type}:{market:MarketCode;type:keyof t
  // cart, and the head script (cartPhotoPrecheck) marks <html data-cart-empty> when this browser's cart is empty, so
  // the empty cart and its photo show at once instead of after the page's code has run (cart LCP 4.5 s, 5 Dec:
  // 2 s of it waiting for that code). A cart with products keeps the skeleton until its lines are drawn.
- if(type!=="order"&&!hydrated)return <StoreFrame market={market} focused={type==="checkout"} here={type==="cart"?"cart":null}>
+ if(type!=="order"&&!hydrated)return <StoreFrame market={market} focused={type==="checkout"} here={type==="cart"?"cart":null} followed={quiet}>
   <div data-cart-pending="">{cartFallback}</div>
   {type==="cart"&&<div data-cart-ssr-empty="">{page}</div>}
  </StoreFrame>;
- return <StoreFrame market={market} here={type==="cart"?"cart":null} followed={!!placed}>{page}</StoreFrame>;
+ return <StoreFrame market={market} here={type==="cart"?"cart":null} followed={quiet}>{page}</StoreFrame>;
 }

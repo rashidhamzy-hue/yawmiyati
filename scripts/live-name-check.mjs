@@ -37,6 +37,7 @@ const jobs = WIDTHS.flatMap((w) => [["", "choose-country", "/?choose=1", w], ...
 const total = jobs.length, cards = {};
 const proxy = process.env.HTTPS_PROXY ? { proxy: { server: process.env.HTTPS_PROXY } } : {}, browser = await chromium.launch(proxy);
 let helper = 0, opened = 0; const again = []; const helperNames = new Set();
+const KEYS = { cart: "yawmiyati.cart.v1." };
 const work = async () => {
   for (let job; (job = jobs.shift());) {
     const [m, kind, path, w] = job, where = `${m || "root"} ${kind} ${w}`, first = !job[4], faults = [], fault = (what) => faults.push(what);
@@ -45,12 +46,19 @@ const work = async () => {
       const page = await ctx.newPage(), missing = [];
       page.on("response", (r) => { if (r.request().resourceType() === "image" && r.status() >= 400) missing.push(r.status() + " " + r.url().slice(0, 120)); });
       if (kind === "cart-full" && slugs[m]?.p) await page.goto(`${base}/${m}/p/${slugs[m].p}`, { waitUntil: "load", timeout: 45000 }).then(async () => {
-        const add = page.getByRole("button", { name: /أضف إلى السلة|إضافة إلى السلة/ }).first(); await add.click({ timeout: 8000 }).catch(() => undefined); await page.waitForTimeout(500);
+        await page.waitForTimeout(2500); // the button answers once the page is awake
+        const add = page.getByRole("button", { name: /أضف إلى السلة|إضافة إلى السلة/ }).first(); await add.click({ timeout: 8000 }).catch(() => undefined); await page.waitForTimeout(1200);
       });
       const answer = await page.goto(base + path.replace("?full", ""), { waitUntil: "load", timeout: 45000 });
       await page.waitForLoadState("networkidle", { timeout: 5000 }).catch(() => undefined);
       // The whole page once, so that late pictures load.
       await page.evaluate(async () => { for (let y = 0; y < document.body.scrollHeight; y += 700) { scrollTo(0, y); await new Promise((r) => setTimeout(r, 60)); } scrollTo(0, 0); }); await page.waitForTimeout(500);
+      // The footer is drawn only near the screen (content-visibility): a full-page picture would show it empty.
+      if (shots) await page.addStyleTag({ content: "#main-content > section, #main-content ~ footer { content-visibility: visible !important; }" }).then(() => page.waitForTimeout(250), () => undefined);
+      const links = await page.evaluate(() => [...document.querySelectorAll("[data-social]")].map((a) => a.dataset.social).join(","));
+      // The accounts stand once on a page, and never where a shopper orders.
+      if (kind !== "not-found" && links !== (/^(cart-full|checkout)$/.test(kind) ? "" : "snapchat,tiktok,instagram,facebook")) fault("social buttons: " + (links || "none"));
+      if (kind === "cart-full" && await page.evaluate((k) => !(localStorage.getItem(k) || "").includes("listing_id"), KEYS.cart + m)) fault("the cart stayed empty");
       const wanted = kind === "not-found" ? 404 : 200; if (answer?.status() !== wanted) fault(`answers ${answer?.status()}`);
       const got = await page.evaluate(() => {
         const copy = document.documentElement.cloneNode(true); copy.querySelectorAll("style,script:not([type='application/ld+json'])").forEach((e) => e.remove());
