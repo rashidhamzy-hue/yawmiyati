@@ -24,3 +24,9 @@ one rebuild took 52 s with little beside it. How much power the server gives is 
 4. A run by hand, `brain_daily_rerun(store)`, counts as the day's second try.
 
 Test: `docs/second-try-test.sql`. Undo: `docs/handoff/undo/second-try-undo.sql`.
+
+## The second half of 31 December (`20270123130000_call_done_later.sql`)
+The Saudi run by hand (08:11 UTC) did everything, yet its record was red: the line `background_calls` counts every call that failed in 24 hours, so also the cut-off first try of 03:20 and the call after the Taager sync of 06:04, whose
+work had been finished. Each scheduled call now says what it is for (`scheduled_calls`), and a failed one no longer counts once its work is done: the store has a nightly record from after it, or its syncs are worked through (given up is not done).
+
+The Saudi run needs about 125 of its 150 seconds on a quiet day. The second try is a net, not more room: when Saudi Arabia grows, the first half must be split again or made lighter.
