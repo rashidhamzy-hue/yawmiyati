@@ -23,7 +23,7 @@ export type ConversationDeps=SupportDeps&{
  /** One product with the rows that may go with it (catalog-views.ts, "related"). */
  related:(slug:string)=>Promise<readonly PublicListing[]>;
 };
-export type Turn={message:AssistantMessage;local:AssistantAnswer|null;conversation:Conversation;/** The turn was about an order or a person: kept out of the paid model and of analytics' product counts. */ support:boolean};
+export type Turn={message:AssistantMessage;local:AssistantAnswer|null;conversation:Conversation;/** The rules have no sure answer: the only case in which the paid model may be asked. */ unsure?:boolean;/** The turn was about an order or a person: kept out of the paid model and of analytics' product counts. */ support:boolean};
 const PAIR=/(?:يمشي|تمشي|يناسب|يصلح|يركب|يلبق|يليق|يروح|بيمشي|يجي|اشتري|اخذ|اخد|يكمل|ينفع) (?:\S+ )?(?:مع|معه|معها|معاه|معاها|وياه|وياها)|(?:يكمله|يكملها|معه ايش|معاه ايه|مع هذا|مع ده|مع هاي)/u;
 export async function converse(typed:string,market:MarketCode,before:Conversation,d:ConversationDeps,/** A button of ours, not her own words: the voice stays. */ tapped=false):Promise<Turn>{
  const raw=typed.trim(),asked=tapped||/^@/.test(raw)?null:askedIn(raw,market),kept=asked??before.voice,voice:Voice=kept??market,own=kept?{voice:kept}:{};
@@ -56,7 +56,9 @@ export async function converse(typed:string,market:MarketCode,before:Conversatio
   const p=await supportAnswer("@person","",market,{...before.talk,wrote:raw},d,voice);
   if(p)return {support:true,local:null,conversation:{...own,ctx,talk:p.talk},message:{role:"assistant",text:p.text,support:true,...(p.options?{options:p.options}:{}),...(p.links?{links:p.links}:{})}};
  }
- return {support:false,local,conversation:lost?{...own,ctx:nextContext(ctx,question,local),talk:{...before.talk,wrote:raw}}:conversation(local),message:{role:"assistant",text:direct?copy.personForm:local.text,products:local.products,links:direct?[]:local.links,
+ // Sure of nothing: not understood, or a product was asked for and none found. A health question always keeps its fixed answer.
+ const unsure=local.text===copy.dontKnow||local.intent==="products"&&!local.products.length;
+ return {support:false,local,...(unsure&&!direct?{unsure}:{}),conversation:lost?{...own,ctx:nextContext(ctx,question,local),talk:{...before.talk,wrote:raw}}:conversation(local),message:{role:"assistant",text:direct?copy.personForm:local.text,products:local.products,links:direct?[]:local.links,
   ...(toForm?{person:local.person!,formOpen:direct||local.person==="damaged"}:{}),...(options&&!direct?{options}:{}),...(local.compare?{compare:local.compare}:{}),...(local.addSlug?{addSlug:local.addSlug}:{})}};
 }
 export {hiddenNumbers};

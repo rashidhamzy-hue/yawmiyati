@@ -21,6 +21,7 @@ import {addToCart} from "@/lib/store/shop-cart";
 import {readCatalogView} from "@/lib/store/catalog-view-client";
 import {useStoreOffers} from "@/lib/store/store-offers";
 import {useListedSections} from "@/lib/store/listed-sections";
+import {withoutPerson} from "../../../supabase/functions/_shared/assistant/reply-check";
 import {track} from "@/lib/analytics/analytics";
 
 // Paid answers need three switches: this public flag, the server secret and the market's budget row. All off until launch.
@@ -28,13 +29,13 @@ const apiEnabled=!offerFixturesRequested && import.meta.env.VITE_YAWMIYATI_SHOP_
 const {origin:supabaseUrl,key:publishableKey}=publicBrowserConfig(import.meta.env.VITE_YAWMIYATI_SUPABASE_URL,import.meta.env.VITE_YAWMIYATI_SUPABASE_PUBLISHABLE_KEY);
 type ServerReply={reply:string;products:string[];add_to_cart:string|null;handover:boolean};
 /** The paid answer, or null when the server says "answer locally" (policy question, budget spent, switched off, unverified reply). */
-async function requestAssistance(question:string,market:MarketCode,history:AssistantMessage[],pageTitle:string|null,signal:AbortSignal):Promise<ServerReply|null>{
+async function requestAssistance(question:string,market:MarketCode,voice:string,history:AssistantMessage[],pageTitle:string|null,signal:AbortSignal):Promise<ServerReply|null>{
  if(!apiEnabled||!supabaseUrl||!publishableKey)return null;
  const base=new URL(supabaseUrl);
  if(base.protocol!=="https:"||base.pathname!=="/"||base.search||base.hash)return null;
  const response=await fetch(new URL("/functions/v1/yawmiyati-shopping-assistant",base),{
   method:"POST",headers:{"content-type":"application/json","apikey":publishableKey,"authorization":"Bearer "+publishableKey},
-  body:JSON.stringify({market,message:question,history:history.slice(-6).map(m=>({role:m.role,text:m.text.slice(0,500)})),...(pageTitle?{page:{title:pageTitle.slice(0,300)}}:{})}),
+  body:JSON.stringify({market,voice,message:withoutPerson(question),history:history.slice(-6).map(m=>({role:m.role,text:withoutPerson(m.text).slice(0,500)})),...(pageTitle?{page:{title:pageTitle.slice(0,300)}}:{})}),
   cache:"no-store",redirect:"error",signal
  });
  if(!response.ok)return null;
@@ -132,7 +133,7 @@ export function ShoppingAssistant({market,products,productPage}:{market:MarketCo
   const own:AssistantMessage={role:"visitor",text:hiddenNumbers(shownAs??question)};
   setMessages(prev=>[...prev.slice(-15),own]);
   const before=conversation.current;
-  // The free, exact answer first; the paid model only improves product advice and is never needed for policies.
+  // The free, exact answer first; the paid model is asked only when the rules are not sure (`unsure`), never about policies.
   // The open product page's facts count only while that page is on screen.
   const page=assistantPage(),onPage=page&&decodeURIComponent(window.location.pathname).endsWith("/p/"+page.slug)?page:null;
   const turn=await converse(question,market,before,{products,freeDeliveryMinor:offers.free_delivery?.threshold_minor??null,page:onPage,listed:listed.map(s=>s.name),
@@ -151,10 +152,10 @@ export function ShoppingAssistant({market,products,productPage}:{market:MarketCo
    setMessages(prev=>[...prev.map(m=>m===own?{...m,support:true}:m).slice(-15),turn.message]);setBusy(false);return;
   }
   const local=turn.local;let answer=turn.message,paid=false;
-  if(apiEnabled&&!previewCatalogActive()&&(local.intent==="products"||local.intent==="other")&&!local.options&&!local.compare){
+  if(apiEnabled&&turn.unsure&&!previewCatalogActive()){
    try{
     const pageTitle=(productPage??/\/(p|set)\/[^/]+\/?$/.test(window.location.pathname))?document.querySelector("main h1")?.textContent??null:null;
-    const server=await requestAssistance(question,market,history,pageTitle,AbortSignal.any([controller.signal,AbortSignal.timeout(15000)]));
+    const server=await requestAssistance(question,market,turn.conversation.voice??market,history,pageTitle,AbortSignal.any([controller.signal,AbortSignal.timeout(15000)]));
     if(server){
      // The paid answer names products by slug: this page's rows, or exactly those products read from the store.
      const named=[...new Set([...server.products,...(server.add_to_cart?[server.add_to_cart]:[])])];
