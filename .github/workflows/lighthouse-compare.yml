@@ -5,6 +5,11 @@
 name: Lighthouse compare (main vs branch)
 on:
   workflow_dispatch:
+    inputs:
+      base:
+        description: "Compare with this version instead of main (a full commit id)"
+        required: false
+        default: "main"
   push:
     branches: ['perf/**']
 permissions:
@@ -17,7 +22,7 @@ jobs:
       - uses: actions/checkout@v4
         with: { path: branch }
       - uses: actions/checkout@v4
-        with: { ref: main, path: base }
+        with: { ref: "${{ inputs.base || 'main' }}", path: base }
       - uses: oven-sh/setup-bun@v2
         with: { bun-version: "1.3.14" }
       - name: Build both
@@ -25,8 +30,9 @@ jobs:
           for d in base branch; do (cd $d && bun install --frozen-lockfile && bun run build); done
       - name: Serve both
         run: |
-          (cd base/.output && npx -y wrangler@4 dev --ip 127.0.0.1 --port 8701 > ../../base.log 2>&1 &)
-          (cd branch/.output && npx -y wrangler@4 dev --ip 127.0.0.1 --port 8702 > ../../branch.log 2>&1 &)
+          # Each store stands on its own address: without it wrangler takes the first route, the old domain, and every page would redirect.
+          (cd base/.output && npx -y wrangler@4 dev --ip 127.0.0.1 --port 8701 --host "$(node ../scripts/brand-value.cjs domain)" > ../../base.log 2>&1 &)
+          (cd branch/.output && npx -y wrangler@4 dev --ip 127.0.0.1 --port 8702 --host "$(node ../scripts/brand-value.cjs domain)" > ../../branch.log 2>&1 &)
           for p in 8701 8702; do for i in $(seq 1 60); do curl -sf -o /dev/null http://127.0.0.1:$p/sa && break; sleep 2; done; done
           curl -sf -o /dev/null http://127.0.0.1:8701/sa && curl -sf -o /dev/null http://127.0.0.1:8702/sa
       - name: Lighthouse
