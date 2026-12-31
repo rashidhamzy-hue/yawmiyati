@@ -184,7 +184,7 @@ export function StoreFrame({market,children,focused=false,here=null,followed=fal
   <a href="#main-content" className="skip-link">{chromeCopy(market).skip}</a>
   <TopStrip market={market}/>
   <StoreHeader market={market}/>{/* Space is kept by the server for a visitor outside this country (visitor-country.ts), so the notice does not push the page. */}<div className={COUNTRY_SLOT_CLASS}><Suspense fallback={null}><CountryNotice market={market}/></Suspense></div><main id="main-content">{children}</main>
-  {/* The order page ends quietly: the form itself already says how she pays and that we call her (said once). */}
+  {/* The order page ends quietly: the form itself already says how she pays and that a call confirms the order (said once). */}
   {focused?<p className="border-t border-border px-4 py-6 text-center text-xs text-muted-foreground">{chromeCopy(market).rights}</p>:<StoreFooter market={market} here={here} followed={followed}/>}
  </div>;
 }
