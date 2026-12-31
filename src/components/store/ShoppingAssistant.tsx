@@ -22,6 +22,7 @@ import {addToCart} from "@/lib/store/shop-cart";
 import {readCatalogView} from "@/lib/store/catalog-view-client";
 import {useStoreOffers} from "@/lib/store/store-offers";
 import {useListedSections} from "@/lib/store/listed-sections";
+import {HELPER_LEARNS} from "@/lib/store/helper-learns";
 import {withoutPerson} from "../../../supabase/functions/_shared/assistant/reply-check";
 import {track} from "@/lib/analytics/analytics";
 
@@ -176,7 +177,13 @@ export function ShoppingAssistant({market,products,productPage}:{market:MarketCo
    setMessages(prev=>[...prev.map(m=>m===own?{...m,support:true}:m).slice(-15),turn.message]);setBusy(false);return;
   }
   const local=turn.local;let answer=turn.message,paid=false;
-  if(apiEnabled&&turn.unsure&&!previewCatalogActive()){
+  // An answer the owner approved for this question comes first; what has none goes on the weekly list, without the person (helper-learning.ts).
+  let approved=false;
+  if(HELPER_LEARNS&&turn.unsure&&source==="typed"&&!previewCatalogActive())try{
+   const learn=await import("@/lib/store/helper-learning"),known=await learn.approvedAnswer(market,question);
+   if(known){answer={role:"assistant",text:known,products:[],links:[]};approved=true;}else learn.noteUnanswered(market,local.intent==="products"?"product":"question",question);
+  }catch{/* the ordinary answer stands */}
+  if(apiEnabled&&turn.unsure&&!approved&&!previewCatalogActive()){
    try{
     const pageTitle=(productPage??/\/(p|set)\/[^/]+\/?$/.test(window.location.pathname))?document.querySelector("main h1")?.textContent??null:null;
     const server=await requestAssistance(question,market,turn.conversation.voice??market,history,pageTitle,AbortSignal.any([controller.signal,AbortSignal.timeout(15000)]));
