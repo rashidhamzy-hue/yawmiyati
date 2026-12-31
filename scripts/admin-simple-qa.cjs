@@ -46,6 +46,8 @@ const NOT_SENT=[{store:"sa",order:"SA-1000007",at:iso(-146*H),ends_at:iso(22.5*H
 const HELD={files:[{store:"eg",batch:"b1",at:iso(-2*H),ends_at:iso(70*H),words:["The prices are about 10 times lower than in the last good sync. It looks like another currency."]}],
  products:[{store:"sa",sku:"QA1",title:"منظم أدراج تجريبي للمطبخ بثلاث طبقات",since:iso(-2*H),was_minor:12000,now_minor:1200},{store:"iq",sku:"QA2",title:"منتج تجريبي ثانٍ",since:iso(-2*H),was_minor:18000000,now_minor:null}]};
 const STATES={
+ // The owner paused the catalogue work (31 Dec 2026, docs/handoff/CATALOGUE-PAUSE.md): an old sync and a red last night are not said.
+ "catalogue-paused":{home:m=>home(m,{catalogue_paused_since:iso(-90*H),sync:{last_sync_at:iso(-100*H),max_age_hours:72,hours_left:null,products:4000},health:{checked_at:iso(-90*H),trigger:"schedule",ok:false,results:[{name:"nightly store_check",ok:false,detail:"failed: old"}]}})},
  "problems":{home:m=>home(m),problems:{open:["sa"],problems:[{kind:"dry_order",store:"sa",detail:{why:"function"},since:iso(-H)},{kind:"limit",store:null,detail:{why:"traffic",percent:62,level:60},since:iso(-H)},{kind:"nightly",store:"om",detail:{},since:iso(-H)}],usage:[{item:"traffic",used:3175,free_limit:5120,unit:"MB",period:"month",how:"estimate",at:iso(-H),note:null},{item:"robot_minutes",used:null,free_limit:2000,unit:"minutes",period:"month",how:"none",at:null,note:null}],looks:[]}},
  "held-file":{home:m=>home(m),held:HELD},
  "orders-not-sent":{home:m=>home(m,{checkout:m==="sa"||m==="eg"}),not_sent:NOT_SENT,orders:{eg:report("eg",totals(9,7,5,3,0,0,8)),sa:report("sa",totals(12,10,8,5,1,0,31))}},
