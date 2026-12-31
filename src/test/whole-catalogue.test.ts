@@ -49,7 +49,9 @@ describe("the whole catalogue in one piece",()=>{
  });
  it("the running Worker lets its piece go when the version changes, and when the piece is half an hour old",async()=>{
   const w=world();await w.read();await settle();
-  w.version("v2");w.price(8900);w.tick(VERSION_MS+1);await w.read();await settle();
+  w.version("v2");w.price(8900);w.tick(VERSION_MS+1);
+  // This one still gets the old answer while the version is asked for behind it; whatever the timing, it is not taken for the new one.
+  await w.read();await settle();
   expect(new Set((await w.read()).map(r=>r.price_minor))).toEqual(new Set(["8900"]));
   cold(w);w.tick(FRESH_MS+1);await w.read();
   expect(w.asked.length).toBe(5);

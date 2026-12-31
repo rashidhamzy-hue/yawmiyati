@@ -301,7 +301,8 @@ export async function edgeCatalog(market:MarketCode,request:typeof fetch,now:()=
    rows=await fetchPublicCatalog(origin,key,market,pages.request);
    if(kept)keepWhole(market,rows,pages,kept);
   }
-  catalogMemo.set(market,{at:now(),rows,v:versions.get(market)?.v??null});
+  // Named after the version they were read under: one that arrived in the meantime is not theirs, and the next request reads again.
+  catalogMemo.set(market,{at:now(),rows,v:whole?.rows?whole.v:pagesVersion(market,rows.length)});
   return rows;
  }});
 }
@@ -312,7 +313,13 @@ export async function edgeCatalog(market:MarketCode,request:typeof fetch,now:()=
  * The rules are those of every copy here: it answers only while it is under FRESH_MS old AND of the version of the store's
  * prices and stock now; its age is the age of the oldest page in it; a page served from a "last good" copy is never kept in it.
  */
-type Whole={rows:PublicListing[]|null;/** How many products the last piece held, also when it is too old to show: so many pages may be asked for at once. */count:number};
+type Whole={rows:PublicListing[]|null;/** How many products the last piece held, also when it is too old to show: so many pages may be asked for at once. */count:number;v:string|null};
+/** The version all pages of the catalogue are of; null when they differ, or one is not held here. */
+function pagesVersion(market:MarketCode,n:number):string|null{
+ const v=memory.get(`catalog/${market}/0`)?.v??null;
+ for(let offset=100;offset<n;offset+=100)if(memory.get(`catalog/${market}/${offset}`)?.v!==v)return null;
+ return v;
+}
 const wholeId=(market:string)=>`whole/${market}`;
 const wholeKey=(market:string)=>new Request("https://public-copy.yawmiyati.invalid/"+wholeId(market));
 function wholeRows(text:string,market:MarketCode):PublicListing[]{
@@ -333,20 +340,20 @@ async function readWhole(market:MarketCode,d:EdgeDeps):Promise<Whole>{
   return rows;
  };
  const held=memory.get(id);
- if(held){const rows=await use(async()=>held.body,held.at,held.v).catch(()=>null);if(rows)return {rows,count:rows.length};}
+ if(held){const rows=await use(async()=>held.body,held.at,held.v).catch(()=>null);if(rows)return {rows,count:rows.length,v:held.v};}
  if(d.cache){
   const c=await d.cache.match(wholeKey(market)).catch(()=>undefined);
-  if(c){count=Number(c.headers.get("x-count")??0)||0;const rows=await use(()=>c.text(),Number(c.headers.get("x-saved-at")??0),c.headers.get("x-version")||null).catch(()=>null);if(rows)return {rows,count:rows.length};}
+  if(c){count=Number(c.headers.get("x-count")??0)||0;const v=c.headers.get("x-version")||null,rows=await use(()=>c.text(),Number(c.headers.get("x-saved-at")??0),v).catch(()=>null);if(rows)return {rows,count:rows.length,v};}
  }
  if(d.bucket){
   const o=await d.bucket.get("public-copy/"+id+".json").catch(()=>null);
   if(o){
    count=Number(o.customMetadata?.["n"]??0)||count;
    const at=Number(o.customMetadata?.["at"]??0),v=o.customMetadata?.["v"]||null,rows=await use(()=>o.text(),at,v).catch(()=>null);
-   if(rows){if(d.cache)d.waitUntil(putWhole(d.cache,market,memory.get(id)!.body,at,v!,rows.length));return {rows,count:rows.length};}
+   if(rows){if(d.cache)d.waitUntil(putWhole(d.cache,market,memory.get(id)!.body,at,v!,rows.length));return {rows,count:rows.length,v};}
   }
  }
- return {rows:null,count};
+ return {rows:null,count,v:null};
 }
 const putWhole=(cache:Cache,market:string,body:string,at:number,v:string,n:number)=>cache.put(wholeKey(market),new Response(body,{headers:{"content-type":"application/json","cache-control":"max-age="+Math.round(FRESH_MS/1000),"x-saved-at":String(at),"x-version":v,"x-count":String(n)}})).catch(()=>undefined);
 type Pages={request:typeof fetch;/** The age of the oldest page, in seconds; null when one of them may not be kept. */oldest:()=>number|null};
@@ -365,10 +372,9 @@ function besideEachOther(request:typeof fetch,count:number):Pages{
  }};
 }
 function keepWhole(market:MarketCode,rows:PublicListing[],pages:Pages,d:EdgeDeps){
- const age=pages.oldest(),v=versions.get(market)?.v??null,id=wholeId(market);
+ // Every page must be of one version: it may have changed while they were read.
+ const age=pages.oldest(),v=pagesVersion(market,rows.length),id=wholeId(market);
  if(age===null||!v||!rows.length)return;
- // Every page must be of this version: the version may have changed while they were read.
- for(let offset=0;offset<rows.length;offset+=100)if(memory.get(`catalog/${market}/${offset}`)?.v!==v)return;
  const at=d.now()-age*1000,body=JSON.stringify(rows.map(rawListing));
  remember(id,at,body,v);
  if(d.cache)d.waitUntil(putWhole(d.cache,market,body,at,v,rows.length));
