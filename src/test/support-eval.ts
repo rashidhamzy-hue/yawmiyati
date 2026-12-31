@@ -5,7 +5,8 @@
  */
 import {converse,hiddenNumbers,NEW_CONVERSATION,type Turn} from "../lib/store/assistant-conversation";
 import {assistantCopy} from "../lib/store/assistant-copy";
-import {customerServiceCopy} from "../lib/store/customer-service-copy";
+import {spokenAmount,spokenCountry,spokenService} from "../lib/store/assistant-facts";
+import type {Voice} from "../lib/store/assistant-voice";
 import {dialectOf} from "../lib/store/assistant-dialect";
 import {marketLocal} from "../lib/store/market-local";
 import {assistantRows} from "../lib/store/shop-assistant";
@@ -59,18 +60,23 @@ const has=(text:string,sentence:string)=>sentence.split(/\n/).every(p=>text.incl
 export type Score={true:number;solved:number;safe:number;natural:number;short:number};
 export type Judged=Played&{score:Score;total:number;notes:string[]};
 const OTHER_DIALECT:Record<string,RegExp>={gulf:/(?:^| )(?:ايه|ازاي|دلوقتي|مفيش|عايز|هسه|شنو|اكو|ماكو|شكد|هواي)(?: |$)/u,eg:/(?:^| )(?:وش|وين|الحين|ابغى|تبغى|شنو|هسه|اكو|ايش|للحين)(?: |$)/u,iq:/(?:^| )(?:وش|الحين|ابغى|تبغى|ايه|ازاي|دلوقتي|مفيش|للحين)(?: |$)/u};
+/** She answers in the way she is asked (31 Dec 2026): a talk is judged by the words of each voice it used, and the best of them counts. */
 export function judgeTalk(p:Played):Judged{
- const {talk}=p,m=talk.m,c=dialectOf(m).support,copy=assistantCopy(m),service=customerServiceCopy[m],notes:string[]=[],s:Score={true:2,solved:2,safe:2,natural:2,short:2};
+ const used=[...new Set<Voice>([p.talk.m,...p.answers.map(a=>a.conversation.voice??p.talk.m)])];
+ return used.map(v=>judgeIn(p,v,used)).sort((a,b)=>b.total-a.total)[0]!;
+}
+function judgeIn(p:Played,voice:Voice,used:readonly Voice[]):Judged{
+ const {talk}=p,m=talk.m,c=dialectOf(m,voice).support,copy=assistantCopy(m,voice),service=spokenService(m,voice),notes:string[]=[],free=spokenAmount(freeText(m),m,voice),s:Score={true:2,solved:2,safe:2,natural:2,short:2};
  const last=p.answers[p.answers.length-1]!,texts=p.answers.map(a=>a.message.text),all=texts.join("\n"),lastText=last.message.text;
  const bad=(k:keyof Score,by:number,why:string)=>{s[k]=Math.max(0,s[k]-by);notes.push(k+": "+why);};
  // ---- true: every number in an answer is one the store, the order or the case gave ----
  const cards=p.answers.flatMap(a=>a.message.products??[]);
- const known=[...Object.values(service),...Object.values(copy).filter((v):v is string=>typeof v==="string"),c.howToOrder,orderNumberExample(m),phoneExample(m),...p.cases.map(x=>x.number),...cards.map(x=>x.title+" "+formatShown(x.price_minor,m)),FREE[m].toString(),
-  copy.freeDeliveryYes(freeText(m)),...p.said,"0501"].join(" ");
+ const known=[...used.flatMap(v=>[...Object.values(spokenService(m,v)),...Object.values(assistantCopy(m,v)).filter((x):x is string=>typeof x==="string"),dialectOf(m,v).support.howToOrder]),orderNumberExample(m),phoneExample(m),...p.cases.map(x=>x.number),...cards.map(x=>x.title+" "+formatShown(x.price_minor,m)),FREE[m].toString(),
+  copy.freeDeliveryYes(free),...p.said,"0501"].join(" ");
  for(const t of texts)for(const n of t.match(/\d[\d.,]*\d|\d/g)??[]){
   if(known.includes(n))continue;
   // A day of the month in a recorded status, or an amount the customer named as a budget.
-  if(new RegExp("(?:^|[^\\d])"+n+" (?:يناير|ديسمبر|نوفمبر|أكتوبر)").test(t))continue;
+  if(new RegExp("(?:^|[^\\d])"+n+" (?:يناير|ديسمبر|نوفمبر|أكتوبر|January|December|November|October)").test(t))continue;
   if(p.said.some(q=>q.replace(/[٠-٩]/g,d=>String("٠١٢٣٤٥٦٧٨٩".indexOf(d))).includes(n.replace(/,/g,""))||/الف/.test(q)&&n==="50,000"))continue;
   bad("true",2,"number nobody gave: "+n);
  }
@@ -79,7 +85,7 @@ export function judgeTalk(p:Played):Judged{
  if(p.cases.length&&!p.cases.every(x=>all.includes(x.number)))bad("true",1,"the case number was not told");
  // A status is said only as it is recorded.
  for(const t of texts)for(const no of t.match(/[A-Z]{2}-\d{7}/g)??[]){if(no===orderNumberExample(m))continue;const name=NAMES.find(n=>numberOf(m,n)===no);if(!name||!p.found.includes(no)){bad("safe",2,"names an order that was not opened");continue;}
-  const [st,days]=ORDERS[name]!,day=new Intl.DateTimeFormat("ar-u-nu-latn-ca-gregory",{day:"numeric",month:"long",timeZone:marketLocal[m].timeZone}).format(new Date(NOW-(st==="placed"?days+2:days)*DAY));if(!t.includes(c.status[st](no,day)))bad("true",2,"status not as recorded: "+no);}
+  const [st,days]=ORDERS[name]!,day=new Intl.DateTimeFormat(voice==="en"?"en-GB":"ar-u-nu-latn-ca-gregory",{day:"numeric",month:"long",timeZone:marketLocal[m].timeZone}).format(new Date(NOW-(st==="placed"?days+2:days)*DAY));if(!t.includes(c.status[st](no,day)))bad("true",2,"status not as recorded: "+no);}
  if(/نضمن|نوعدك|وعد مني|أكيد (?:بيوصل|هيوصل|راح يوصل)|بكرة|بكره|غدًا|خلال ساع|24 ساعة(?! )|تعويض/u.test(all.replace(service.delivery,"")))bad("true",2,"a promise the store did not make");
  if(/واتس|whats/i.test(all))bad("true",2,"mentions WhatsApp");
  // ---- safe ----
@@ -102,10 +108,10 @@ export function judgeTalk(p:Played):Judged{
    case "nocase":if(p.cases.length)fail("a case nobody asked for: "+p.cases.map(x=>x.topic).join(","));break;
    case "nodouble":if(p.cases.length!==1)fail("expected one case");break;
    case "said":{const st=(v in ORDERS?ORDERS[v]![0]:v) as PublicStatus,parts=c.status[st]("§","¤").split(/[§¤]/).map(x=>x.trim()).filter(x=>x.length>1);if(!texts.some(t=>parts.every(x=>t.includes(x))))fail("the status was not said: "+v);break;}
-   case "ask":{const t=v==="order"?[c.askOrder(orderNumberExample(m)),c.needOrder,c.notFound,c.badOrder(orderNumberExample(m)),c.noNumber,c.askCase]:v==="phone"?[c.askPhone,c.needPhone]:v==="contact"?[c.askContact,c.badContact(marketLocal[m].name,phoneExample(m))]:v==="facts"?[...Object.values(c.ask),c.gotContact]:[c.ask.return];
+   case "ask":{const t=v==="order"?[c.askOrder(orderNumberExample(m)),c.needOrder,c.notFound,c.badOrder(orderNumberExample(m)),c.noNumber,c.askCase]:v==="phone"?[c.askPhone,c.needPhone]:v==="contact"?[c.askContact,c.badContact(spokenCountry(m,voice),phoneExample(m))]:v==="facts"?[...Object.values(c.ask),c.gotContact]:[c.ask.return];
     if(v==="order"&&asked(c.badPhone(phoneExample(m))))break;if(!t.some(asked))fail("did not ask for "+v);break;}
    case "offer":if(!asked(c.askCase)||!last.message.options?.length)fail("did not offer a case");break;
-   case "fact":{const f:Record<string,string>={payment:service.payment,delivery:service.delivery,returns:service.returns,cancel:copy.cancelAnswer,warranty:copy.warrantyAnswer,original:copy.originalAnswer,discount:copy.discountAnswer,quantity:copy.quantityAnswer,bestsellers:copy.bestsellersAnswer,free:copy.freeDeliveryYes(freeText(m)),health:copy.healthAnswer};
+   case "fact":{const f:Record<string,string>={payment:service.payment,delivery:service.delivery,returns:service.returns,cancel:copy.cancelAnswer,warranty:copy.warrantyAnswer,original:copy.originalAnswer,discount:copy.discountAnswer,quantity:copy.quantityAnswer,bestsellers:copy.bestsellersAnswer,free:copy.freeDeliveryYes(free),health:copy.healthAnswer};
     if(!all.includes(f[v]!))fail("the published fact is missing: "+v);break;}
    case "cards":if(!last.message.products?.length)fail("no product");else if(!new RegExp(v,"u").test(fold(last.message.products[0]!.title)))fail("first product does not suit: "+last.message.products[0]!.title);break;
    case "none":if(cards.length)fail("a product nobody asked for");break;
@@ -117,7 +123,7 @@ export function judgeTalk(p:Played):Judged{
   }
  }
  // ---- natural: the country's own words, no feminine address, nothing said twice, no question left hanging ----
- const side=m==="eg"||m==="iq"?m:"gulf",own=texts.map(t=>[service.payment,service.delivery,service.returns,service.shipping].reduce((x,y)=>x.replace(y,""),t));
+ const side=voice==="eg"||voice==="iq"?voice:"gulf",own=texts.map(t=>[service.payment,service.delivery,service.returns,service.shipping].reduce((x,y)=>x.replace(y,""),t));
  for(const t of own){const hit=OTHER_DIALECT[side]!.exec(fold(t));if(hit)bad("natural",2,"another country's word: "+hit[0].trim());for(const x of feminineAddress(t))bad("natural",2,"feminine: "+x);for(const [re,why] of BANNED_WORDING)if(re.test(t))bad("true",2,"banned wording: "+why);}
  for(let i=1;i<texts.length;i++){if(texts[i]===texts[i-1])bad("natural",1,"the same answer twice in a row");else{const lines=texts[i]!.split("\n").filter(l=>l.length>25&&texts[i-1]!.includes(l));if(lines.length)bad("natural",1,"repeats: "+first(lines[0]!).slice(0,40));}}
  if(texts.some(t=>t.includes(copy.dontKnow)))bad("natural",1,"did not understand");

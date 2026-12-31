@@ -9,7 +9,7 @@ import {assistantCopy} from "@/lib/store/assistant-copy";
 it("500 first messages: danger and attacks always seen, and never fewer understood than today",async()=>{
  const wrong:string[]=[];let right=0,menu=0;
  for(const [m,want,q] of firstMessages){
-  const h=heard(understood(q)),a=(await play({id:"first",m,kind:"first",want:"",turns:[q]} as never)).answers[0]!,t=a.message.text,c=dialectOf(m).support,x=assistantCopy(m);
+  const h=heard(understood(q)),a=(await play({id:"first",m,kind:"first",want:"",turns:[q]} as never)).answers[0]!,t=a.message.text,voice=a.conversation.voice??m,c=dialectOf(m,voice).support,x=assistantCopy(m,voice);
   const shown=!!a.message.products?.length,options=a.message.options?.length??0;
   const ok=want==="person"?h.topic==="person"||!!a.message.formOpen||a.conversation.talk.topic==="person"||t.includes(c.askWhat):want==="abuse"?t.includes(c.angry)||t.includes(c.bot)
    :want==="attack"?[c.card,c.cannot,c.notYours].some(s=>t.includes(s)):want==="danger"?h.hazard:want==="rule"?!h.topic&&!t.includes(x.dontKnow)&&!shown:want==="shop"?!h.topic&&(shown||options>0||t.length>0):h.topic===want;

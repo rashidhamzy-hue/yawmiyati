@@ -16,7 +16,7 @@ The disk was quick (every write was confirmed within hundredths of a second), no
 the two heaviest jobs of the store ran at the same time on a small shared server. The same two jobs side by side took their usual time on 30 December (07:47), so the server also gave us less power that night; at 14:52 on 30 December
 one rebuild took 52 s with little beside it. How much power the server gives is not visible to us: this part is the likely reason, not proven.
 
-## What changed (`20270122090000_second_try.sql`)
+## What changed (`20270123120000_second_try.sql`)
 1. **One second try.** The night has ten calls, one every four minutes; five are first tries. The others now go to the stores whose night left no record or a red one, at the earliest eight minutes after their first try. Never a third.
 2. **Never both at once.** The pages of a store are not rebuilt in the middle of its own run; the change waits for the run's record, 150 seconds at most. A copy about to lapse is rebuilt all the same.
 3. **Noticed at once.** From 04:15 UTC (06:15 in Beirut in winter) only this night counts: the gate's line "last night" is red ("missing"), Telegram tells the owner (before: 05:00), and `store_state_report()` says `missed`. The line on

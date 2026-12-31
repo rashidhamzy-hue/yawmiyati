@@ -1,5 +1,7 @@
 import type {MarketCode} from "./markets";
 import {dialectOf,type TalkCopy} from "./assistant-dialect";
+import type {Voice} from "./assistant-voice";
+import {englishCopy} from "./assistant-english";
 import {BRAND,BRAND_ASSISTANT as ASSISTANT,brandStore} from "../brand";
 /** The brand word, written into each phrase below: `${B}` is the name, `${ASSISTANT}` the assistant's name (src/lib/brand.ts). */
 const B=BRAND.nameAr;
@@ -78,10 +80,10 @@ const base={
 /** The same words in the store's standard Arabic: for the pages and the published facts, which never speak dialect. */
 export const standardAssistantCopy=base;
 export type AssistantCopy=Omit<typeof base,keyof TalkCopy>&TalkCopy;
-const spoken=new Map<MarketCode,AssistantCopy>();
-/** The one text, with the helper's own talk in the country's dialect (assistant-dialect.ts; owner, 28 Dec 2026). */
-export function assistantCopy(market:MarketCode):AssistantCopy{
- let hit=spoken.get(market);
- if(!hit){hit={...base,...dialectOf(market).talk};spoken.set(market,hit);}
+const spoken=new Map<string,AssistantCopy>();
+/** The one text, with the helper's own talk in the country's dialect (assistant-dialect.ts; owner, 28 Dec 2026), or in the way the customer writes. */
+export function assistantCopy(market:MarketCode,voice:Voice=market):AssistantCopy{
+ let hit=spoken.get(voice);
+ if(!hit){hit={...base,...(voice==="en"?englishCopy:{}),...dialectOf(market,voice).talk};spoken.set(voice,hit);}
  return hit;
 }

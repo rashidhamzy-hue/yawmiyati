@@ -1,4 +1,4 @@
--- Rollback-only test for 20270122090000_second_try.sql: one second try and no third, none after a good night, no page rebuild in the middle of a store's
+-- Rollback-only test for 20270123120000_second_try.sql: one second try and no third, none after a good night, no page rebuild in the middle of a store's
 -- own run, and the gate, the report and the owner's message notice a missed night from 04:15 UTC.
 begin;
 do $$

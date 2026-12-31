@@ -1,4 +1,4 @@
--- Takes 20270122090000_second_try.sql back. The confirmed picture of Oman's set stays: it is a fact about the picture.
+-- Takes 20270123120000_second_try.sql back. The confirmed picture of Oman's set stays: it is a fact about the picture.
 create function pg_temp.swap(p_fn text, p_old text, p_new text) returns void language plpgsql as $$
 declare v text := pg_get_functiondef(p_fn::regprocedure); n integer := (length(v) - length(replace(v, p_old, ''))) / length(p_old);
 begin if n <> 1 then raise exception '% holds the text % times: %', p_fn, n, left(p_old, 60); end if; execute replace(v, p_old, p_new); end $$;

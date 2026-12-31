@@ -245,7 +245,7 @@ export const PRACTICE:Readonly<Record<MarketCode,readonly ExamLine[]>>={
   ["order","re:فتح|تفتح|قبل الدفع|معاين","اكدر افتح الكارتون قبل لا انطي الفلوس؟"],
   ["order","how","اول مره ادخل موقعكم، شسوي حتى اطلب؟"],
   ["return","ret","اذا اجاني غير الشي اللي بالصوره شكد عندي وقت ارجعه"],
-  ["state","said:late","صارلي هواي انتظر وما اجه","{late}","{p}"],
+  ["state","said:shipped+notime","صارلي هواي انتظر وما اجه","{late}","{p}"],
   ["state","said:cancelled+nocase","شنو قصة طلبي {cancelled} ورقمي {p}"],
   ["case","case:damaged","القطعه اجتني مفطوره من النص","{arrived}","{p}"],
   ["case","case:call_again","خابروني وما لحكت اجاوب، خلي يخابرون مره لخ","{unreachable}","{p}"],

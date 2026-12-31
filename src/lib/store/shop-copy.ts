@@ -39,6 +39,8 @@ const build=(market:MarketCode)=>{
  // A product that cannot be bought now. «غير متوفر حاليًا» are the owner's own words (27 Dec 2026): the one place the store says «متوفر».
  notAvailableNow:"غير متوفر حاليًا",notAvailableChoose:"اختر من المنتجات المتاحة أدناه.",notAvailableAlone:"تصفّح قسمه لترى المنتجات المتاحة.",similarInStock:"منتجات مشابهة متاحة الآن",sectionInStock:"منتجات متاحة من القسم نفسه",
  relatedTitle:"قد يعجبك أيضًا",viewedTitle:"شاهدتها مؤخّرًا",
+ // "Picked for you" (owner, 31 Dec 2026, picks.ts): the heading, one quiet line and the one switch to forget. Never a word that names what she saw or bought.
+ picksTitle:"مختارات لك",picksHint:"بناءً على ما شاهدته في هذا المتصفح.",picksForget:"نسيان مختاراتي",
  cartTitle:"سلتك",cartEmptyTitle:"سلتك فارغة",cartEmptyBody:"تصفّح الأقسام واختر ما يناسبك.",startShopping:"تسوّق الآن",
  remove:"حذف",increase:"زيادة الكمية",decrease:"تقليل الكمية",unavailable:"غير متاح الآن",
  addSecond:(amount:string)=>"أضف قطعة ثانية ووفّر "+amount,youSave:"وفّرت",subtotal:"المنتجات",delivery:"التوصيل",deliveryFree:"مجاني",
@@ -130,6 +132,8 @@ const build=(market:MarketCode)=>{
  mineDetails:"نحفظ اسمك ورقم هاتفك ومنطقتك ومدينتك وعنوانك، لتوصيل طلباتك وخدمتها فقط.",mineNoDetails:"لا نحفظ اسمك ولا رقم هاتفك ولا عنوانك.",
  mineOrders:(n:number)=>"عدد طلباتك المسجّلة: "+n,
  mineTicksTitle:"ما وافقت عليه",mineNoTicks:"لم توافق على رسائل العروض ولا على الإعلانات.",mineTickOn:(day:string)=>"بتاريخ "+day,
+ stopTitle:"إيقاف رسائل المتجر",stopText:"اضغط الزر لإيقاف رسائل العروض على رقم هاتفك. يبقى طلبك وخدمته كما هما.",stopButton:"إيقاف الرسائل",stopDone:"أوقفنا الرسائل من اليوم. لن تصلك رسائل عروض من المتجر.",
+ stopUnknown:"هذا الرابط غير صالح. يمكنك سحب موافقتك من «بياناتك لدينا» في هذه الصفحة.",
  mineStop:"سحب الموافقة",mineStopped:"أُوقفت موافقتك من اليوم.",
  mineDelete:"احذف بياناتي",mineDeleteAsk:"تُحذف بياناتك من سجلّ العملاء وتُسحب موافقاتك، ولا يمكن التراجع عن ذلك.",mineDeleteYes:"نعم، احذفها",mineDeleteNo:"إلغاء",
  mineDeleted:"حذفنا بياناتك من سجلّ العملاء اليوم وسحبنا موافقاتك. تبقى أرقام الطلبات دون اسم أو عنوان، وقد تبقى نسخة من بيانات الطلب نفسه في نظام الطلبات ولدى شركة الشحن.",

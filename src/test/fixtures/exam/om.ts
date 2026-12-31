@@ -52,7 +52,7 @@ export const OM:readonly ExamLine[]=[
  ["arabizi","ask:order+nocase","wen wsal talabi"],
  ["arabizi","free","el tawseel majani?"],
  ["arabizi","p:مكنسه","abga maknasa"],
- ["english","p:مثقاب|براغي|مكنسه|سياره|حامل","something useful for my car under 10 rial"],
+ ["english","p:مثقاب|براغي|مكنسه|سيار|حامل","something useful for my car under 10 rial"],
  ["english","fee","how much for delivery to Muscat"],
  ["english","ret","what is your return policy?"],
  ["several","fee+pay","كم التوصيل وكيف الدفع"],
