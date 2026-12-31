@@ -1,8 +1,9 @@
+import {readFileSync} from "node:fs";
 import {pairSlug} from "../../supabase/functions/_shared/brain/pairs";
 import {describe,expect,it} from "vitest";
 import type {Db} from "../../supabase/functions/_shared/brain/db.ts";
 import {MARKETS} from "../../supabase/functions/_shared/brain/markets.ts";
-import {applyRepriceRules,changedOffers,offerChunks,proposeStandingOffers,runDaily,runDailyChecks} from "../../supabase/functions/_shared/learn/daily.ts";
+import {NIGHT_WARN_S,applyRepriceRules,changedOffers,offerChunks,proposeStandingOffers,runDaily,runDailyChecks,timeLine} from "../../supabase/functions/_shared/learn/daily.ts";
 import {FIXTURE_WOO_ORDERS} from "../../supabase/functions/_shared/learn/fixtures/woo-orders.ts";
 import {EMPTY_COUNTS} from "../../supabase/functions/_shared/learn/scorecard.ts";
 import {loadMarket} from "../../supabase/functions/_shared/brain/taager-facts.ts";
@@ -125,6 +126,8 @@ describe("the brain's daily loop",()=>{
   expect(Object.keys(steps).sort()).toEqual(checks.map(x=>x.slice(8)).sort());
   expect(names()).toEqual(expect.arrayContaining([...checks,"nightly price_audit"]));
   expect(names()).not.toContain("nightly checks");
+  // How long each half took, for the warning before the limit (31 Dec 2026).
+  for(const half of ["work","checks"])expect(rows[0].results.filter((x:{name:string})=>x.name==="nightly time_"+half)).toEqual([expect.objectContaining({ok:true,ms:expect.any(Number)})]);
   expect(rows).toHaveLength(1);
   expect(saved.brief.health.notes.length).toBeGreaterThan(before);
   expect(saved.brief.health.notes.join(" ")).toMatch(/Store check: 1 of 3 products need attention/);
@@ -318,6 +321,15 @@ describe("the nightly loop while AI spend is paused",()=>{
   const on={...db,rpc:async(fn:string,args:unknown)=>fn==="brain_ai_paused"?false:db.rpc(fn,args)} as unknown as Db;
   const r=await runDaily(deps(on));
   expect(r.steps["ai"]).toBeUndefined();
+ });
+});
+
+describe("the night's time",()=>{
+ it("names the slowest steps, says when the limit is close, and warns at the figure the database reads",()=>{
+  const took={standing_offers:32_000,daily_offers:26_000,price_audit:10_000,reprice:900};
+  expect(timeLine("work",112_400,took)).toEqual({name:"nightly time_work",ok:true,cost_microusd:0,ms:112_400,detail:"112 of 150 seconds, close to the limit; slowest: standing_offers 32, daily_offers 26, price_audit 10"});
+  expect(timeLine("checks",70_000,{}).detail).toBe("70 of 150 seconds; slowest: ");
+  expect(readFileSync("supabase/migrations/20270128100000_night_time_warning.sql","utf8")).toContain(`v_left > ${NIGHT_WARN_S*1000}`);
  });
 });
 
