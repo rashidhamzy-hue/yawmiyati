@@ -1,4 +1,4 @@
--- Rollback-only test for 20270124090000_catalogue_pause.sql: the night does not start, no message or problem about syncs, nights and lost products, every
+-- Rollback-only test for 20270124090000_catalogue_pause.sql and 20270124092000_pause_stock_stands_still.sql: the night does not start, no message or problem about syncs, nights and lost products, every
 -- product stays, no store opens (customers or test window), the other alarms go on, only the owner ends it, and then everything is as before.
 begin;
 do $$
@@ -14,10 +14,12 @@ begin
   if not exists (select 1 from public.owner_channel_problems where key = 'nightly:sa' and closed_at is null) then raise exception 'a missed night is not noticed without the pause'; end if;
   insert into public.owner_channel_problems(key, kind, store_code, detail, bad, opened_at, seen_at) values ('dry_order:qa', 'dry_order', 'sa', '{}', 2, now(), now());
 
+  -- The gate must refuse by itself: the older guard on offers nobody confirmed is not asked in this test.
+  alter table public.stores disable trigger taager_offer_opening_guard;
   -- Never with an open store.
   alter table public.stores disable trigger user; update public.stores set checkout_enabled = true where code = 'om';
   begin perform public.catalogue_pause_start(); raise exception 'paused with an open store'; exception when invalid_parameter_value then null; end;
-  update public.stores set checkout_enabled = false where code = 'om'; alter table public.stores enable trigger user;
+  update public.stores set checkout_enabled = false where code = 'om'; alter table public.stores enable trigger user; alter table public.stores disable trigger taager_offer_opening_guard;
 
   perform public.catalogue_pause_start();
   if not public.catalogue_paused() then raise exception 'not paused'; end if;
@@ -41,6 +43,12 @@ begin
   r := public.store_state_report('sa'); if r->>'catalogue_paused_since' is null or r->'stores'->'sa'->'night'->>'missed' = 'true' then raise exception 'the report: %', r; end if;
 
   insert into public.stock_rules(store_code, enabled) select code, true from public.stores on conflict (store_code) do update set enabled = true;
+  -- Stock control: a hundred days of pause take no piece away; a count read during the pause is used as it is; without the pause the guess grows.
+  insert into public.stock_counts(store_code, sku, pieces, likely, read_at, others_per_day) values ('sa', 'QA-PAUSE', 100, 100, (select since from public.catalogue_pause) - interval '1 day', 5) on conflict (store_code, sku) do update set pieces = 100, likely = 100, read_at = excluded.read_at, others_per_day = 5;
+  select l.pieces_left into n from public.stock_left('sa', array['QA-PAUSE'], now()) l; if n is null or n < 1 or n > 95 then raise exception 'pieces left when the pause begins: %', n; end if;
+  if (select l.pieces_left from public.stock_left('sa', array['QA-PAUSE'], now() + interval '100 days') l) is distinct from n then raise exception 'the pause takes pieces away'; end if;
+  update public.stock_counts set read_at = now() + interval '1 day' where store_code = 'sa' and sku = 'QA-PAUSE';
+  if (select l.pieces_left from public.stock_left('sa', array['QA-PAUSE'], now() + interval '9 days') l) is distinct from 100 then raise exception 'a count of the pause is not used as it is'; end if;
   foreach s in array array['sa', 'ae', 'om', 'eg', 'iq'] loop
     foreach j in array array[true, false] loop r := public.launch_gate(s, j);
       if (r->>'ready')::boolean or (select count(*) from jsonb_array_elements(r->'lines') l where l->>'why' = 'paused' and l->>'line' in ('taager_file', 'prices_offers', 'night') and not (l->>'ok')::boolean) <> 3 then raise exception 'the gate of % (test %): %', s, j, r; end if; end loop;
@@ -63,6 +71,7 @@ begin
   if public.owner_catalogue_resume()->>'ended' <> 'true' then raise exception 'the button found no pause'; end if;
   if public.catalogue_paused() then raise exception 'the button did not end it'; end if;
   if not (select active from cron.job where jobname = 'yawmiyati-brain-daily') then raise exception 'the night stays off'; end if;
+  if (select l.pieces_left from public.stock_left('sa', array['QA-PAUSE'], now() + interval '9 days') l) >= 100 then raise exception 'after the pause the guess stands still'; end if;
   if public.owner_catalogue_resume()->>'ended' <> 'false' then raise exception 'a second press'; end if;
   if exists (select 1 from public.taager_catalog where market = 'sa') and public.store_sync_step('sa') <> 'closed' then raise exception 'the sync is not old again'; end if;
   update public.catalogue_pause set ended_at = night - interval '10 minutes' where one; perform public.owner_channel_checks(night);
