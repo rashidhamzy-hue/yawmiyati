@@ -197,7 +197,10 @@ export function ShoppingAssistant({market,products,productPage}:{market:MarketCo
      {m.options&&m.options.length>0&&i===messages.length-1&&<div className="mt-3 flex flex-wrap gap-2" data-assistant-options="">{m.options.map(o=><button key={o.label} type="button" disabled={busy} onClick={()=>{scrollRef.current?.focus({preventScroll:true});void send(o.question,"option",o.label);}} className="ym-option ym-option-on h-auto min-h-11 whitespace-normal border-primary/20 bg-card py-2 text-note font-bold hover:border-primary">{o.label}</button>)}</div>}
     </div></div>)}
     {messages.length===1&&<div className="grid gap-2">{startingQuestions(market,listed.map(s=>s.slug)).map(s=><button key={s} type="button" disabled={busy} onClick={()=>{scrollRef.current?.focus({preventScroll:true});void send(s,"suggestion");}} className="ym-option ym-option-on h-auto w-fit justify-start whitespace-normal border-primary/20 py-2 text-start text-note font-bold hover:border-primary">{s}</button>)}</div>}
-    {busy&&<p role="status" className="text-xs text-muted-foreground">{copy.thinking}</p>}
+    {/* The guide thinks while she looks. The picture is asked for when the window opens, so it is there when it is needed. */}
+    <div className={busy?"flex justify-end":"hidden"} data-assistant-thinking=""><div className="flex items-end gap-3 overflow-hidden rounded-card rounded-se-control bg-muted px-4 pt-3">
+     <span className="h-16 shrink-0 overflow-hidden" aria-hidden="true"><PlacePicture id="guide-thinking" sizes="44px" soon className="h-40 w-auto max-w-none"/></span>
+     <p role="status" className="pb-3 text-sm text-muted-foreground">{busy?copy.thinking:""}</p></div></div>
    </div>
    <form onSubmit={submit} className="flex shrink-0 items-center gap-2 border-t bg-card p-3"><input ref={inputRef} aria-label={copy.inputLabel} value={draft} onChange={e=>setDraft(e.target.value)} maxLength={500} placeholder={copy.placeholder} enterKeyHint="send" className="field min-w-0 flex-1 text-base sm:text-sm" readOnly={busy} aria-busy={busy||undefined}/><button type="submit" aria-label={copy.sendLabel} disabled={busy||!draft.trim()} className="btn-icon bg-primary text-primary-foreground hover:bg-primary-hover disabled:opacity-40"><Send className="h-5 w-5 -scale-x-100" aria-hidden="true"/></button></form>
   </section>}
