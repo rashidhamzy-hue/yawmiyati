@@ -29,7 +29,7 @@ python3 scripts/place-picture.py home-hero wide.png --phone phone.png
 
 It writes AVIF and WebP files in several widths and the entry in `src/lib/store/picture-places.json`; `--remove <place>` takes both away. Then one small pull request.
 Words belong in the page, not in the picture. Keep the right half of the home and section pictures calm: the headline stands there.
-All five stores share one picture per place.
+All five stores share one picture per place. Since 31 Dec 2026 three places share one drawing, the delivery van: `step-3`, `info-delivery` and `status-on-the-way` name the same file in `picture-places.json` (the two older files stay in `public/pictures/`). Pictures still to be drawn again, with prompts: `SESSION-J.md`, section 6.
 
 ## How it works
 

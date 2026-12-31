@@ -91,3 +91,21 @@ Switching it on is the owner's decision.
 - Before merging a change to the look: workflow "Lighthouse compare (main vs branch)" (not more than 2 points under main),
   `scripts/in-app-walk.cjs` (0 problems), the CI job `brand-rename` (rename proof, domain move, search check), and pictures at
   360, 390 and 1280 px. Final pictures of every page type: branch `qa-shots`, folder `look-final/`.
+
+## 8. The final look (31 Dec 2026, session J)
+
+What was corrected, what was left and why, the pictures to draw again and the stored texts to correct: `SESSION-J.md`.
+Rules that came out of it, each held by `src/test/final-look.test.tsx`:
+
+- The consent prompt is an ordinary block at the top of every page. It is never fixed over anything.
+- A product title that may be cut (`line-clamp-*`) goes through `whole()` (`src/lib/store/whole-numbers.tsx`): a browser cuts a
+  right-to-left line inside a number, and «1200 واط» became «200 واط».
+- The helper's name is written inside marks, «هنا», wherever a sentence could read it as "here".
+- Section tiles take their columns from `tileColumns(n)`: never one tile alone in a row on a phone or a tablet.
+- The headings of the offer pages come from `offerHeads(market)`: no word for a saving where `saysSaving` is false.
+- The share picture is built by `node scripts/share-picture.cjs` from the owner's own files; its logo and slogan stay inside
+  the middle square, the only part a small preview shows. Run it after a change of logo, slogan or those pictures.
+- One delivery van: the steps, the delivery page and the order's status show the same drawing.
+- Run `scripts/in-app-walk.cjs` on a **built** shop (`wrangler dev --host <the store's domain>`, port 8703): on the development
+  server its "old" and "slow" ways cannot load the page and report problems that are not there.
+
