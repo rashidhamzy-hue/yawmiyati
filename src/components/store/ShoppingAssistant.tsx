@@ -8,6 +8,7 @@ import {Check,MessageCircle,Plus,Send,ShieldCheck,X} from "lucide-react";
 import type {MarketCode} from "@/lib/store/markets";
 import {formatPrice,type PublicListing} from "@/lib/store/public-catalog";
 import {countryName,marketGreeting,nextContext,startingQuestions,type AssistantLink,type AssistantMessage} from "@/lib/store/shop-assistant";
+import {forget,readMemory,remember,startMemory} from "@/lib/store/assistant-memory";
 import {converse,hiddenNumbers,NEW_CONVERSATION,type Conversation} from "@/lib/store/assistant-conversation";
 import {lookupOrder} from "@/lib/store/order-lookup";
 import {fetchCheckoutState,orderingPaused} from "@/lib/store/order-client";
@@ -82,6 +83,8 @@ export function ShoppingAssistant({market,products,productPage}:{market:MarketCo
  const [open,setOpen]=useState(false);
  const [messages,setMessages]=useState<AssistantMessage[]>([{role:"assistant",text:marketGreeting(market)}]);
  const [draft,setDraft]=useState(""),[busy,setBusy]=useState(false);
+ // Memory of an earlier visit: "ask" until a clear yes or no, and only once a product was shown. A "no" is not written down.
+ const [memory,setMemory]=useState<"ask"|"on"|"no"|"gone"|"failed">("ask"),greeted=useRef("");
  const scrollRef=useRef<HTMLDivElement>(null),inputRef=useRef<HTMLInputElement>(null),abortRef=useRef<AbortController|null>(null),queued=useRef("");
  // What a follow-up («والثاني كم سعره؟», «في أرخص؟») is about: the cards last shown and the product question last asked.
  // Kept in this tab only and gone when the page is left. The order number and phone of a support question go to the order
@@ -122,7 +125,24 @@ export function ShoppingAssistant({market,products,productPage}:{market:MarketCo
  },[open]);
  useEffect(()=>()=>abortRef.current?.abort(),[]);
  useEffect(()=>{document.body.classList.toggle("yawmiyati-assistant-open",open);return()=>document.body.classList.remove("yawmiyati-assistant-open");},[open]);
- useEffect(()=>{setMessages([{role:"assistant",text:marketGreeting(market)}]);setDraft("");conversation.current=NEW_CONVERSATION;},[market]);
+ useEffect(()=>{setMessages([{role:"assistant",text:marketGreeting(market)}]);setDraft("");conversation.current=NEW_CONVERSATION;greeted.current="";setMemory("ask");},[market]);
+ // A later visit: what was remembered is read from the store again, with today's prices, and only when she opens the window.
+ useEffect(()=>{
+  if(!open||greeted.current===market)return;
+  greeted.current=market;
+  const kept=readMemory(market);if(!kept)return;
+  setMemory("on");
+  if(kept.voice&&!conversation.current.voice)conversation.current={...conversation.current,voice:kept.voice};
+  if(!kept.slugs.length||previewCatalogActive())return;
+  let left=false;
+  void readCatalogView(market,"rows",{slugs:kept.slugs},{kept:true}).then(v=>{
+   const shown=kept.slugs.map(s=>v.rows.find(r=>r.slug===s)).filter((r):r is PublicListing=>!!r).slice(0,3);
+   if(left||!shown.length||!readMemory(market))return;
+   // Only as the first thing in the window: never in the middle of a conversation.
+   setMessages(prev=>{if(prev.length!==1)return prev;conversation.current={...conversation.current,ctx:{shown}};return [...prev,{role:"assistant",text:assistantCopy(market,kept.voice??market).backAgain,products:shown,links:[]}];});
+  }).catch(()=>{/* nothing remembered is shown */});
+  return()=>{left=true;};
+ },[open,market]);
  async function send(value:string,source:"typed"|"suggestion"|"page"|"option"="typed",shownAs?:string){
   const question=value.trim();
   if(!question||busy||question.length>500)return;
@@ -170,8 +190,13 @@ export function ShoppingAssistant({market,products,productPage}:{market:MarketCo
   // What was asked is never sent to analytics: only the kind of question and whether products were found.
   track("assistant_answer",{market,intent:local.intent,products:answer.products?.length??0,paid,source});
   conversation.current=paid?{...turn.conversation,ctx:nextContext(before.ctx,question,{...local,products:answer.products??[]})}:turn.conversation;
+  if(answer.products?.length)remember(market,answer.products,turn.conversation.voice);
   setMessages(prev=>[...prev.slice(-15),answer]);setBusy(false);
  }
+ const spoken=assistantCopy(market,conversation.current.voice??market);
+ const forgetAll=()=>{forget(market);conversation.current=NEW_CONVERSATION;setMessages([{role:"assistant",text:marketGreeting(market)}]);setMemory("gone");inputRef.current?.focus({preventScroll:true});};
+ const agree=()=>{if(!startMemory(market)){setMemory("failed");return;}remember(market,messages.flatMap(m=>m.products??[]).slice(-6),conversation.current.voice);setMemory("on");inputRef.current?.focus({preventScroll:true});};
+ const showedProducts=messages.some(m=>m.products?.length);
  // Other parts of the page can open the assistant, optionally with a first question (product page, empty search).
  useEffect(()=>{
   const onOpen=(e:Event)=>{const q=String((e as CustomEvent<{question?:string}>).detail?.question??"");setOpen(true);track("assistant_opened",{market,source:q?"page_question":"page"});if(q)queued.current=q;};
@@ -198,6 +223,11 @@ export function ShoppingAssistant({market,products,productPage}:{market:MarketCo
      {m.options&&m.options.length>0&&i===messages.length-1&&<div className="mt-3 flex flex-wrap gap-2" data-assistant-options="">{m.options.map(o=><button key={o.label} type="button" disabled={busy} onClick={()=>{scrollRef.current?.focus({preventScroll:true});void send(o.question,"option",o.label);}} className="ym-option ym-option-on h-auto min-h-11 whitespace-normal border-primary/20 bg-card py-2 text-note font-bold hover:border-primary">{o.label}</button>)}</div>}
     </div></div>)}
     {messages.length===1&&<div className="grid gap-2">{startingQuestions(market,listed.map(s=>s.slug)).map(s=><button key={s} type="button" disabled={busy} onClick={()=>{scrollRef.current?.focus({preventScroll:true});void send(s,"suggestion");}} className="ym-option ym-option-on h-auto w-fit justify-start whitespace-normal border-primary/20 py-2 text-start text-note font-bold hover:border-primary">{s}</button>)}</div>}
+    {/* Asked once, after a product was shown; without an answer nothing is kept. */}
+    {memory==="ask"&&showedProducts&&!busy&&<div className="rounded-card border border-border px-4 py-3 text-note leading-6" data-assistant-memory="ask"><p dir="auto">{spoken.memoryAsk}</p>
+     <div className="mt-2 flex flex-wrap gap-2"><button type="button" onClick={agree} className="btn-outline btn-compact">{spoken.memoryYes}</button><button type="button" onClick={()=>{setMemory("no");inputRef.current?.focus({preventScroll:true});}} className="btn-outline btn-compact">{spoken.memoryNo}</button></div></div>}
+    {memory==="on"&&<p className="flex flex-wrap items-center gap-x-3 text-xs text-muted-foreground" data-assistant-memory="on"><span dir="auto">{spoken.memoryOn}</span><button type="button" onClick={forgetAll} className="ym-link min-h-11 text-xs">{spoken.memoryForget}</button></p>}
+    {(memory==="gone"||memory==="failed")&&<p dir="auto" className="text-xs text-muted-foreground" data-assistant-memory={memory}>{memory==="gone"?spoken.memoryGone:spoken.memoryFailed}</p>}
     {/* The guide thinks while she looks. The picture is asked for when the window opens, so it is there when it is needed. */}
     <div className={busy?"flex justify-end":"hidden"} data-assistant-thinking=""><div className="flex items-end gap-3 overflow-hidden rounded-card rounded-se-control bg-muted px-4 pt-3">
      <span className="h-16 shrink-0 overflow-hidden" aria-hidden="true"><PlacePicture id="guide-thinking" sizes="44px" soon className="h-40 w-auto max-w-none"/></span>

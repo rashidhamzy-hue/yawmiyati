@@ -38,6 +38,8 @@ export function englishService(market:MarketCode):SpokenService{
 }
 /** The words of assistant-copy.ts that an answer can use. */
 export const englishCopy={
+ memoryAsk:"Shall I remember the products I showed you and the way you write, for your next visit? It stays in this browser only, for 30 days at most. I do not keep what you write, your name or your number.",
+ memoryYes:"Yes, remember",memoryNo:"No",memoryOn:"I remember the products I showed you, in this browser.",memoryForget:"Forget it all",memoryGone:"I forgot everything. Nothing from our talk is left in this browser.",memoryFailed:"This browser does not allow anything to be kept, so I will not remember.",
  giftWhoOptions:["For a man","For a woman","For a child","For the home"] as readonly string[],giftAgeOptions:[{label:"Under 3 years",adds:"عمره سنة واحدة"},{label:"3 to 7 years",adds:"عمره 5 سنوات"},{label:"8 to 12 years",adds:"عمره 10 سنوات"}] as readonly {label:string;adds:string}[],
  budgetOption:(amount:string)=>"Under "+amount,priceOf:(title:string,amount:string)=>"“"+title+"”: "+amount+".",
  compareLead:"Here are the two side by side, each at its published price.",compareNote:"The other details are on each product's page, in Arabic.",
@@ -51,6 +53,7 @@ export const englishCopy={
 };
 const on=(day:string)=>day?" on "+day:"";
 export const english:{talk:TalkCopy;support:SupportCopy}={talk:{
+ backAgain:"On your last visit I showed you these. Prices and stock are from the store right now.",
  greeting:country=>`Welcome to ${BRAND.nameLatin}, ${country}. Ask me about a product, a gift or delivery, or about your order.`,
  giftWho:"Who is the gift for?",giftAge:"How old is the child?",giftLead:"These would make a good gift:",giftNothing:"I found no gift here that suits this, and I don't want to show you one that doesn't. Try another budget.",
  pickedLead:"This is the product. Its description and details are on its page.",addLead:"You can add it to the basket here:",cheapestLead:"Among the lowest prices:",cheaperLead:"These cost less:",

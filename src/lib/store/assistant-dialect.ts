@@ -29,7 +29,7 @@ export type SupportCopy={
  o:Readonly<Record<"noNumber"|"case"|"no"|"cancel"|"change"|"call"|"notArrived"|"problem"|"return"|"person"|"retry"|"add"|"faulty"|"wrong"|"mind"|"late"|"status",string>>;
 };
 export type TalkCopy={
- greeting:(country:string)=>string;giftWho:string;giftAge:string;pickedLead:string;addLead:string;cheapestLead:string;cheaperLead:string;noCheaper:string;leastShown:string;moreLead:string;noMore:string;colourAnswer:string;
+ greeting:(country:string)=>string;/** Said on a later visit, above the products remembered (assistant-memory.ts). */ backAgain:string;giftWho:string;giftAge:string;pickedLead:string;addLead:string;cheapestLead:string;cheaperLead:string;noCheaper:string;leastShown:string;moreLead:string;noMore:string;colourAnswer:string;
  compareOne:string;compareNone:string;warrantyAnswer:string;originalAnswer:string;cancelAnswer:string;discountAnswer:string;quantityAnswer:string;quantityThisYes:string;quantityThisNo:string;bestsellersAnswer:string;
  /** Before published facts alone, when the customer wrote in this way: the facts themselves stay word for word. "" where the facts already speak so. */ factLead:string;
  /** Asked whether a product is there, and it is. */ inStock:string;/** Whether a parcel may be opened before paying, where nothing is confirmed. */ openParcel:string;
@@ -40,6 +40,7 @@ const on=(day:string)=>day?" يوم "+day:"";
 // ---- Saudi Arabia, the Emirates, Oman: one Gulf text with each country's own small words --------------------------------
 type Words={want:string;wantIt:string;iWant:string;what:string;hello:string;where:string};
 const gulf=(w:Words):{talk:TalkCopy;support:SupportCopy}=>({talk:{
+ backAgain:"في زيارتك السابقة عرضت عليك هذي. الأسعار والتوفر من المتجر الحين.",
  greeting:country=>`${w.hello} في ${brandStore(country)}`+`. اسألني عن منتج أو هدية أو التوصيل، أو عن طلبك: ${w.where} وصل، تعديله، أو مشكلة فيه.`,
  giftWho:"لمن الهدية؟",giftAge:"كم عمر الطفل؟",giftLead:"هذي هدايا تناسب:",giftNothing:"ما لقيت عندنا هدية تناسب هذا الطلب، وما أحب أعرض عليك شي ما يناسب. جرّب ميزانية ثانية.",
  pickedLead:"هذا هو المنتج. وصفه ومواصفاته في صفحته.",addLead:"تقدر تضيفه للسلة من هنا:",cheapestLead:"من الأقل سعرًا:",cheaperLead:"هذي أرخص:",
@@ -86,6 +87,7 @@ const gulf=(w:Words):{talk:TalkCopy;support:SupportCopy}=>({talk:{
 
 // ---- Egypt ------------------------------------------------------------------------------------------------------------
 const egypt:{talk:TalkCopy;support:SupportCopy}={talk:{
+ backAgain:"في زيارتك اللي فاتت عرضت عليك دول. الأسعار والتوفر من المتجر دلوقتي.",
  greeting:country=>`أهلًا بيك في ${brandStore(country)}`+". اسألني عن منتج أو هدية أو التوصيل، أو عن طلبك: وصل فين، تعديله، أو مشكلة فيه.",
  giftWho:"الهدية لمين؟",giftAge:"الطفل عنده كام سنة؟",giftLead:"دي هدايا مناسبة:",giftNothing:"مالقيتش عندنا هدية تناسب الطلب ده، ومش عايز أعرض عليك حاجة مش مناسبة. جرّب ميزانية تانية.",
  pickedLead:"هو ده المنتج. وصفه ومواصفاته في صفحته.",addLead:"تقدر تضيفه للسلة من هنا:",cheapestLead:"من الأقل سعرًا:",cheaperLead:"دي أرخص:",
@@ -132,6 +134,7 @@ const egypt:{talk:TalkCopy;support:SupportCopy}={talk:{
 
 // ---- Iraq -------------------------------------------------------------------------------------------------------------
 const iraq:{talk:TalkCopy;support:SupportCopy}={talk:{
+ backAgain:"بزيارتك السابقة عرضت عليك هذي. الأسعار والتوفر من المتجر هسه.",
  greeting:country=>`هلا بيك في ${brandStore(country)}`+". اسألني عن منتج أو هدية أو التوصيل، أو عن طلبك: وين وصل، تعديله، أو مشكلة بيه.",
  giftWho:"الهدية المن؟",giftAge:"شكد عمر الطفل؟",giftLead:"هاي هدايا تناسب:",giftNothing:"ما لكيت عدنا هدية تناسب هذا الطلب، وما أريد أعرض عليك شي ما يناسب. جرّب ميزانية ثانية.",
  pickedLead:"هذا هو المنتج. وصفه ومواصفاته بصفحته.",addLead:"تكدر تضيفه للسلة من هنا:",cheapestLead:"من الأقل سعرًا:",cheaperLead:"هاي أرخص:",
