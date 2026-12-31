@@ -46,12 +46,16 @@ order's status answered, and on a busy phone the status flashed before the thank
 - Dry orders through souqhana.com at 15:35 UTC: accepted in all five stores; `orders` holds 0 rows. Nothing went to Taager.
 - Lighthouse, mobile, this morning's version against this one: sa 97 → 98, ae 98 → 98, eg 98 → 98, iq 98 → 99, section page 99 → 99. Oman is not in that comparison.
 - In-app walk on this build (TikTok, Snapchat, Instagram; plain and blocked storage): 504 checks, 0 problems.
-- Unit tests 2,894; helper's exam 328 of 330, 0 unsafe; support talks 315, 0 untrue, 0 unsafe; rename proof and domain proof in CI.
+- **After the logo and the pictures** ([pull request 983](https://github.com/rashidhamzy-hue/yawmiyati/pull/983), 16 of 16 checks green): live check 279 of 279 openings in five
+  stores at 360, 390 and 1280 px, old name 0, other problems 0; a filled cart needed a second opening 7 times because the script left too early (tested apart: 12 of 12 kept).
+  Today's awning ends above the words at all three widths in Saudi Arabia; the other four stores have no offers shelf while the catalogue is paused, the rule is the same for all.
+  Lighthouse, mobile, before → after: sa 98 → 98, ae 98 → 98, eg 99 → 99, iq 99 → 99, section page 99 → 99. In-app walk 1,008 checks, 0 problems. Unit tests 2,898.
+- Before the pictures: unit tests 2,894; helper's exam 328 of 330, 0 unsafe; support talks 315, 0 untrue, 0 unsafe; rename proof and domain proof in CI.
 - Pull request 981 was merged with one red check, by mistake: `order-speed (--speed)`, one Egyptian order of nine took 1.9 s on the test machine (the others about 0.4 s). It changed
   no order code; the same check on `main` afterwards: green, with all 15 others.
 - `ssr-loader-fetch.test.ts` failed about once in fifty runs, by dice: one good read in fifty also writes a health note. The test now fixes the dice.
 - After a move, two tools stood on the old domain and saw only redirects: `search-check.mjs` and "Lighthouse compare" now read the address from `brand-value.cjs`.
-- Pictures of every page type: branch `qa-shots`, folder `souqhana-final`.
+- Pictures of every page type, with the logo: branch `qa-shots`, folder `souqhana-final` (288).
 
 ## 4. What still says the old name, and why
 
