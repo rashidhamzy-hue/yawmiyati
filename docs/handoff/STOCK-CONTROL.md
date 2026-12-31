@@ -108,6 +108,7 @@ Mode `stock`: prices and stock from the main lists only, no product pages, for a
 5. **Owner, with the test order of each store (G1):** write down Taager's number for the product (a) before the order, (b) right after it arrives, (c) after Taager confirms, (d) after it ships. The moment it drops is the answer. Use a product with an exact number and little movement.
 6. **Owner:** `/admin` → Settings → Stock control → Choose a store: say when Taager takes the pieces, then "Switch on". Oman first (small), a day later the others.
    Expected on the first day, from the counts of 30 December: Saudi Arabia about 250 to 290 of 1,246 products low and 210 closed (**those 210 cannot be ordered at Taager today either**; up to 274 closed when the count is two days old). UAE about 48 low, 1 closed. Egypt about 60 low, 2 closed. Oman 29 low, 2 closed. Iraq none, limit of 3.
+   **Done for Saudi Arabia and the UAE on 31 December 2026** (owner's yes; `20270123100000`, `20270123110000`): right after it Saudi Arabia had 20 products fewer on sale (few pieces left), the UAE none.
 7. Ordering opens only after step 6 in that store: the database refuses it before.
 8. The customer's note on the order page ("Show note") is its own switch and can wait. No message is ever sent to a customer: the owner copies it.
 
