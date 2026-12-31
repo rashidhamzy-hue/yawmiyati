@@ -57,7 +57,7 @@ const work = async () => {
       if (shots) await page.addStyleTag({ content: "#main-content > section, #main-content ~ footer { content-visibility: visible !important; }" }).then(() => page.waitForTimeout(250), () => undefined);
       const links = await page.evaluate(() => [...document.querySelectorAll("[data-social]")].map((a) => a.dataset.social).join(","));
       // The accounts stand once on a page, and never where a shopper orders.
-      if (kind !== "not-found" && links !== (/^(cart-full|checkout)$/.test(kind) ? "" : "snapchat,tiktok,instagram,facebook")) fault("social buttons: " + (links || "none"));
+      if (kind !== "not-found" && links !== (/^(cart-|checkout)/.test(kind) ? "" : "snapchat,tiktok,instagram,facebook")) fault("social buttons: " + (links || "none"));
       if (kind === "cart-full" && await page.evaluate((k) => !(localStorage.getItem(k) || "").includes("listing_id"), KEYS.cart + m)) fault("the cart stayed empty");
       const wanted = kind === "not-found" ? 404 : 200; if (answer?.status() !== wanted) fault(`answers ${answer?.status()}`);
       const got = await page.evaluate(() => {
