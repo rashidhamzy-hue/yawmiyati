@@ -52,3 +52,19 @@ export async function askMyData(market:MarketCode,form:LookupForm,what:MyDataAsk
   return parseMyData(response.status,await response.json().catch(()=>null));
  }catch{return {state:"unavailable"};}
 }
+
+/** The stop link of a message (docs/handoff/CUSTOMER-MESSAGES.md): `?stop=<token>` on the privacy page. The token is the proof. */
+export const stopTokenOf=(search:string):string|null=>{const t=new URLSearchParams(search).get("stop")??"";return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(t)?t:null;};
+export type StopAnswer="stopped"|"unknown"|"unavailable";
+export async function stopMessages(token:string,request:typeof fetch=fetch):Promise<StopAnswer>{
+ const {origin,key}=catalogConfig;
+ if(!origin||!key||!stopTokenOf("?stop="+token))return "unavailable";
+ if(request===fetch&&(offerFixturesRequested||previewCatalogActive()))return "unavailable";
+ try{
+  const response=await request(new URL("/functions/v1/yawmiyati-order",origin),{method:"POST",headers:{apikey:key,authorization:"Bearer "+key,"Content-Type":"application/json"},
+   body:JSON.stringify({action:"stop",token}),cache:"no-store",redirect:"error",signal:AbortSignal.timeout(15000)});
+  const data:unknown=await response.json().catch(()=>null);
+  if(response.status!==200||!rec(data)||data["status"]!=="ok"||typeof data["stopped"]!=="boolean")return "unavailable";
+  return data["stopped"]?"stopped":"unknown";
+ }catch{return "unavailable";}
+}

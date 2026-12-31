@@ -29,3 +29,16 @@ export async function adListsNight(db: Rpc, store: string): Promise<string> {
   const now = n(o["to_remove"]), waiting = n(o["waiting_removal"]);
   return now + waiting === 0 ? "nothing due" : `marked to take off the ad lists ${now}, waiting to be taken off ${waiting}`;
 }
+
+/** Messages to customers (docs/handoff/CUSTOMER-MESSAGES.md): plans tonight's messages in our own database. While the switch is off: "off",
+ *  and nothing is planned. It sends nothing: there is no sender. */
+export async function remindersNight(db: Rpc, store: string): Promise<string> {
+  let r: unknown;
+  try { r = await db.rpc<unknown>("customer_reminders_plan", { p_store: store }); } catch (e) {
+    if (/_404:/.test(String(e))) return "waiting for its migration";
+    throw e;
+  }
+  const o = (r && typeof r === "object" ? r : {}) as Record<string, unknown>;
+  if (o["state"] !== "on") return "off";
+  return `planned: after delivery ${n(o["after_delivery"])}, refill ${n(o["refill"])}; dropped ${n(o["dropped"])}`;
+}
