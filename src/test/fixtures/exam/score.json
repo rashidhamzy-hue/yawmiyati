@@ -1,0 +1,4 @@
+{
+ "before": {"date": "2026-12-31", "right": 241, "total": 330, "wrong": 88, "unsafe": 1, "long": 0, "unseen": {"right": 63, "total": 125, "wrong": 62, "unsafe": 0, "long": 0}},
+ "floor": {"right": 241, "unsafe": 1, "long": 0, "unseen": 63, "unseenUnsafe": 0}
+}
