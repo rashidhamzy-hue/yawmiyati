@@ -48,6 +48,7 @@ export function OwnerOrders({ origin, publicKey, token }: OwnerPageProps) {
     <div className="flex items-center justify-between gap-3"><h1 className="text-xl font-extrabold">Orders</h1>
       <button type="button" onClick={() => { void load(); void readDesk(); }} disabled={loading} className="min-h-11 px-2 text-sm font-semibold text-primary underline disabled:opacity-50">{loading ? "Reading…" : "Refresh"}</button></div>
     {note && <p role="status" className="text-sm font-semibold">{note}</p>}
+    <p className="text-sm"><a href="/admin/customers" className="inline-flex min-h-11 items-center font-semibold text-primary underline" data-find-customer="">Find a customer by phone or order number</a></p>
     {nothing && <p className={card + " text-sm"} data-nothing-waiting="">No order and no customer is waiting for you.</p>}
     {desk === "failed" && <p className={card + " text-sm " + muted}>Customer cases could not be read. Press Refresh in a minute.</p>}
     {unread.length > 0 && <p className={card + " text-sm " + muted} data-held-unread="">Held orders: {NOT_AVAILABLE} for {unread.join(", ")}. Press Refresh in a minute.</p>}
