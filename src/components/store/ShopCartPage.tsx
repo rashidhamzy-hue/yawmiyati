@@ -19,6 +19,7 @@ import {deliveryFee} from "@/lib/store/delivery-fees";
 import {freeDeliveryState} from "@/lib/store/free-delivery";
 import {FreeDeliveryBar} from "./FreeDeliveryBar";
 import {SafePart} from "./SafePart";
+import {PicksForYou} from "./PicksForYou";
 import {cartAddOns} from "@/lib/store/recommendations";
 import {customerServiceCopy} from "@/lib/store/customer-service-copy";
 import {shopCopy} from "@/lib/store/shop-copy";
@@ -192,6 +193,8 @@ export function ShopCartPage({market,type}:{market:MarketCode;type:"cart"|"check
  // A second product for less with something already in the cart: before the plain suggestions, and never the same product twice.
  const pairs=type==="cart"&&suggested.current?cartPairs(priced.lines.flatMap(p=>p.available&&p.line.kind==="item"?[p.line.listing_id]:[]),cart.lines.flatMap(l=>l.kind==="bundle"?[l.bundle_id]:[]),offers.bundles,rows):[];
  const plainAdds=addOns.filter(a=>!pairs.some(p=>p.second.listing_id===a.listing_id));
+ // What the cart page already shows is no pick: her lines, the second products and the suggestions.
+ const shownIds=[...priced.lines.flatMap(p=>p.row?[p.row.listing_id]:[]),...pairs.map(p=>p.second.listing_id),...plainAdds.map(a=>a.listing_id)];
  const canSend=canOrder&&!priced.blocked&&!sending;
  const confirmOrder=()=>order.send({lines:cart.lines,total,can:canSend,ownerTest,quantity_offer:usesOffer,set:hasSet});
  const title=(p:PricedLine)=>p.row?.title??p.bundle?.title??p.line.title;
@@ -260,6 +263,8 @@ export function ShopCartPage({market,type}:{market:MarketCode;type:"cart"|"check
      return <AddOnRow key={item.listing_id} item={item} market={market} source={closes?"cart_free_delivery":"cart_add_on"} {...(note?{note:copy.reachesFreeDelivery}:{})}/>;});})()}</ul></section>}
    </div>
   </div>
+  {/* "Picked for you", after everything of the cart itself and never between her and the order button (picks.ts). */}
+  {suggested.current&&<SafePart name="cart_picks"><div className="-mx-4 mt-8 sm:-mx-6 lg:-mx-8"><PicksForYou market={market} skip={shownIds} where="cart"/></div></SafePart>}
   {hasOrderBar&&<div className="ym-order-bar md:hidden" data-order-bar="cart">
    <div className="mx-auto flex max-w-xl items-center gap-3"><div className="min-w-0 flex-1"><p className="text-2xs text-muted-foreground">{copy.totalAtDoor}</p><p className="ym-price text-lg leading-6">{formatPrice(total,market)}</p></div>
     <a href={priced.blocked?undefined:path+"/checkout"} aria-disabled={priced.blocked} className={"btn-primary min-w-[9.5rem] flex-none "+(priced.blocked?"pointer-events-none opacity-50":"")}>{copy.continueToOrder}</a></div>

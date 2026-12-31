@@ -69,9 +69,10 @@ export function GridSkeleton({count=8,market="sa"}:{count?:number;market?:Market
  return <div role="status" aria-live="polite" aria-label={shopCopy(market).loadingProducts} className={gridClass}>{Array.from({length:count},(_,i)=><TileSkeleton key={i}/>)}</div>;
 }
 /** Horizontal rail: thumb-scrollable on phones, a 4–6 column row on wide screens. */
-export function ProductRail({title,href,linkLabel,children,id}:{title:string;href?:string;linkLabel?:string;children:ReactNode;id?:string}){
+/** `hint`: one quiet line under the title; `action`: a quiet control beside it (the forget switch of "picked for you"). */
+export function ProductRail({title,href,linkLabel,children,id,hint,action}:{title:string;href?:string;linkLabel?:string;children:ReactNode;id?:string;hint?:string;action?:ReactNode}){
  return <section aria-label={title} id={id} className="ym-section">
-  <div className="mb-4 flex items-end justify-between gap-3"><h2 className="ym-h2">{title}</h2>{href&&<a href={href} className="ym-link shrink-0">{linkLabel}</a>}</div>
+  <div className="mb-4 flex items-end justify-between gap-3">{hint?<div className="min-w-0"><h2 className="ym-h2">{title}</h2><p className="mt-1 text-xs leading-5 text-muted-foreground">{hint}</p></div>:<h2 className="ym-h2">{title}</h2>}{href&&<a href={href} className="ym-link shrink-0">{linkLabel}</a>}{action}</div>
   <div className="ym-scroller -mx-4 px-4 sm:mx-0 sm:px-0 [&>*]:w-[42%] sm:[&>*]:w-[30%] md:[&>*]:w-[23%] lg:[&>*]:w-[calc((100%-3.75rem)/6)]"><TilePlace.Provider value="rail">{children}</TilePlace.Provider></div>
  </section>;
 }

@@ -28,7 +28,8 @@ export function AnalyticsRoot(){
  },[]);
  useEffect(()=>{trackPageview();},[pathname]);
  if(!askConsent||pathname.startsWith("/admin"))return null;
- const decide=(v:"granted"|"denied")=>{setConsent(v);setAskConsent(false);};
+ // A "no" also empties what "picked for you" kept in this browser after an earlier yes (picks.ts): at once, in every store.
+ const decide=(v:"granted"|"denied")=>{setConsent(v);setAskConsent(false);if(v==="denied")void import("@/lib/store/picks").then(m=>{m.forgetAllPicks();}).catch(()=>undefined);};
  const market=marketFromPath(pathname),copy=chromeCopy(market);
  // Where the bottom edge belongs to the page's own action (the buy bar on a product or set page, the order bar on the cart
  // and the order page, the country list on the store chooser) the question is an ordinary block at the top of the page,
