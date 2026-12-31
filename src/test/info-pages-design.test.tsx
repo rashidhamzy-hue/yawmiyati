@@ -8,7 +8,7 @@ import {customerServiceCopy} from "../lib/store/customer-service-copy";
 it("displays a help page that states each fact once, without decorative photographs, and with a working search action",()=>{
  const {container}=render(<StoreInfoPage market="sa" topic="help"/>);
  expect(screen.getByRole("heading",{level:1,name:"كيف يمكننا مساعدتك؟"})).toBeTruthy();
- expect(container.querySelectorAll("main img")).toHaveLength(0);
+ expect(container.querySelectorAll("main img:not([data-picture-place] img)")).toHaveLength(0);expect(container.querySelectorAll("[data-page-picture] img")).toHaveLength(1);
  // The answers below state the facts: no box says them a second time above (27 Dec 2026).
  expect(container.querySelector("[data-service-facts]")).toBeNull();
  const eventSpy=vi.fn();
@@ -18,7 +18,7 @@ it("displays a help page that states each fact once, without decorative photogra
 });
 it("shows verified-safe Saudi service details and protected navigation",()=>{
  const {container}=render(<StoreInfoPage market="sa" topic="shipping-returns"/>);
- expect(container.querySelectorAll("main img")).toHaveLength(0);
+ expect(container.querySelectorAll("main img:not([data-picture-place] img)")).toHaveLength(0);expect(container.querySelectorAll("[data-page-picture] img")).toHaveLength(1);
  expect(screen.getByRole("link",{name:"الخصوصية"}).getAttribute("href")).toBe("/sa/info/privacy");
  expect(container.textContent).toContain(customerServiceCopy.sa.shipping);
  expect(container.textContent).toContain(customerServiceCopy.sa.payment);

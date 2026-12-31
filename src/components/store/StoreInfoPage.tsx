@@ -49,7 +49,7 @@ export function StoreInfoPage({market,topic}:{market:MarketCode;topic:InfoTopic}
   <div className="mx-auto max-w-6xl px-4 pb-16 pt-3 sm:px-6 lg:px-8" data-info-page={topic}>
    <div className={picture&&placedPicture(picture)?"grid gap-4 md:grid-cols-[minmax(0,1fr)_minmax(0,24rem)] md:items-center md:gap-10":""}>
     <PageHeader market={market} crumbs={[{label:page.title}]} eyebrow={eyebrow} title={icon?<span className="flex items-center gap-3"><PlacePicture id={icon} sizes="48px" soon className="h-12 w-12 shrink-0 object-contain"/>{page.title}</span>:page.title} lead={page.intro}/>
-    {picture&&placedPicture(picture)&&<div className="relative" data-page-picture={topic}><PlacePicture id={picture} sizes="(max-width: 767px) 92vw, 384px" first className="h-36 w-full rounded-media object-cover sm:h-52 md:h-60"/>{topic==="about"&&<GuideTag className="absolute bottom-2 start-3"/>}</div>}
+    {picture&&placedPicture(picture)&&<div className="relative" data-page-picture={topic}><PlacePicture id={picture} sizes="(max-width: 767px) 92vw, 384px" first className={"h-36 w-full rounded-media sm:h-52 md:aspect-video md:h-auto "+(topic==="about"?"object-cover":"object-contain")}/>{topic==="about"&&<GuideTag className="absolute bottom-2 end-[20%]"/>}</div>}
    </div>
    <div className="mt-6 grid gap-8 lg:grid-cols-[minmax(0,1fr)_18rem] lg:gap-12">
     <div className="min-w-0 max-w-2xl">

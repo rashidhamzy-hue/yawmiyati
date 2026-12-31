@@ -3,14 +3,15 @@ import {sharedPageLinks} from "@/lib/seo/site";
 import {editorialSchema,serializeEditorialSchema} from "@/lib/store/editorial-schema";
 import {createFileRoute} from "@tanstack/react-router";
 import {MarketPreview} from "@/components/store/MarketPreview";
-import {img,editorialRemote} from "@/lib/store/images";
+import {img} from "@/lib/store/images";
+import {SHARE_PICTURE} from "@/lib/seo/share-meta";
 import {editorialPreload} from "@/lib/store/editorial-srcset";
 import {HOME_HERO_SIZES,picturePreload} from "@/lib/store/picture-places";
 import {marketExperience} from "@/lib/store/market-experience";
 import {metaCopy} from "@/lib/store/meta-copy";
 import {loadPageSeed} from "@/lib/store/page-seed-loader";
 import {PageSeedProvider} from "@/lib/store/page-seed";
-const meta=metaCopy("iq"),picture=editorialRemote[marketExperience.iq.heroImage];
+const meta=metaCopy("iq"),picture=SHARE_PICTURE;
 export const Route=createFileRoute("/iq/")({
  // The section strip lists only sections with products in them; the counts come with the first HTML. So does the answer to "are there offers today" (30 Dec 2026): the room of today's offers is kept only on a day that has them, so nothing jumps.
  loader:()=>loadPageSeed("iq",{counts:true,home:true,daily:true}),

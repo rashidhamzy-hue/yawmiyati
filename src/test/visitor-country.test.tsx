@@ -44,7 +44,7 @@ describe("root: visitors from our countries go to their store, everyone else and
   expect(container.querySelector('[data-store-link="eg"]')!.textContent).toContain("جنيه مصري");
   expect(container.querySelector('[data-store-link="eg"]')!.textContent).toContain("التوصيل 105 ج.م لكل طلب · الدفع نقدًا عند الاستلام");
   expect(container.textContent).not.toMatch(/[\u{1F1E6}-\u{1F1FF}]/u);
-  expect(container.querySelector("img")!.getAttribute("src")).toMatch(/^\/media\/photo-/);
+   expect(container.querySelector("img")!.getAttribute("src")).toBe("/logo/stacked.svg");
   expect(sharedPageLinks("eg").find(l=>l.hrefLang==="x-default")!.href).toBe("https://souqhana.com/");
   expect(sharedPageLinks("eg","/info/help").find(l=>l.hrefLang==="x-default")!.href).toBe("https://souqhana.com/sa/info/help");
   expect(sharedPageLinks("eg").filter(l=>l.rel==="alternate")).toHaveLength(6);

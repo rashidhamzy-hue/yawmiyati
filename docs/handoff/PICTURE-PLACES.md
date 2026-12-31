@@ -6,7 +6,7 @@ The owner's 42 approved pictures arrived on 30 Dec 2026 (look session). The plac
 |---|---|---|---|
 | `home-hero` (and `--phone`) **filled** | the souq behind the guide's greeting on the home page; a cut of its own below 640 px | nothing | 1600 px wide, phone 720 |
 | `home-hero-ramadan` **filled** | the same place in Ramadan and Eid, by the store's calendar (prepared, off: `ramadan-look.ts`) | the usual picture | 1600 px wide |
-| `offers-top` **filled** | the awning over today's offers on the home page | nothing | 1280 px wide, see-through background |
+| `offers-top` **filled** | the awning over today's offers on the home page; only the awning is shown, the stars and confetti under it are cut because words stand there (`.ym-offers-top`) | nothing | 1280 px wide, see-through background |
 | `section-<name>` **filled, all 11** | the section's tile on the home page, and a tile beside the title of the section page. A drawing is never stretched into a banner | today's photograph, or the best product | 240 px, see-through background |
 | `promise-prices`, `-offers`, `-door`, `-ask` **filled** | the four promises of the home page, in this order | nothing | 128 px, see-through background |
 | `step-1` to `step-4` **filled** | "how to order" on the home page | the row is not there; it needs all four | 240 px, see-through background |
@@ -16,10 +16,10 @@ The owner's 42 approved pictures arrived on 30 Dec 2026 (look session). The plac
 | `no-result`, `not-found` **filled** | a search with no result; a page that does not exist | nothing | 360 px, 720 px |
 | `order-received` **filled** | the thank-you page and the order lookup, on a soft panel | today's photograph | 360 px |
 | `help-button` **filled** | the help button on a computer and in the phone's bottom bar | today's icon | 128 px |
-| `home-hero-eid` | the home hero on the days of both Eids (prepared, off with the Ramadan look) | the Ramadan picture | 1600 px wide |
-| `page-about`, `page-help`, `page-delivery-returns`, `page-choose-country` | the head of that page | no picture, the page as before | 960 px wide |
-| `info-payment`, `-delivery`, `-returns`, `-privacy`, `-terms`, `-contact` | heads of the information pages and the links to them | no drawing | 128 px |
-| `status-received`, `-confirmed`, `-preparing`, `-on-the-way`, `-delivered`, `-cancelled` | order look-up; the road on the thank-you page once the first five are there | the round tick | 240 px |
+| `home-hero-eid` **filled** | the home hero on the days of both Eids (prepared, off with the Ramadan look) | the Ramadan picture | 1600 px wide |
+| `page-about`, `page-help`, `page-delivery-returns`, `page-choose-country` **filled** | the head of that page | no picture, the page as before | 960 px wide |
+| `info-payment`, `-delivery`, `-returns`, `-privacy`, `-terms`, `-contact` **filled** | heads of the information pages and the links to them | no drawing | 128 px |
+| `status-received`, `-confirmed`, `-preparing`, `-on-the-way`, `-delivered`, `-cancelled` **filled** | order look-up; the road on the thank-you page once the first five are there | the round tick | 240 px |
 
 ## Filling one
 
