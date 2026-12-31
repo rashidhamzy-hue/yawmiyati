@@ -9,7 +9,7 @@ import {rememberedStore,storesInOrder} from "../lib/store/chosen-store";
 import {CodCheckoutForm} from "../components/store/CodCheckoutForm";
 
 const UA="Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148 Safari/604.1";
-const req=(path:string,country?:string,ua:string|null=UA)=>new Request("https://yawmiyati.shop"+path,{headers:{...(country?{"cf-ipcountry":country}:{}),...(ua?{"user-agent":ua}:{})}});
+const req=(path:string,country?:string,ua:string|null=UA)=>new Request("https://souqhana.com"+path,{headers:{...(country?{"cf-ipcountry":country}:{}),...(ua?{"user-agent":ua}:{})}});
 
 describe("root: visitors from our countries go to their store, everyone else and bots get the chooser",()=>{
  it("redirects by Cloudflare's country header, uncached, keeping campaign parameters",()=>{
@@ -45,8 +45,8 @@ describe("root: visitors from our countries go to their store, everyone else and
   expect(container.querySelector('[data-store-link="eg"]')!.textContent).toContain("التوصيل 105 ج.م لكل طلب · الدفع نقدًا عند الاستلام");
   expect(container.textContent).not.toMatch(/[\u{1F1E6}-\u{1F1FF}]/u);
   expect(container.querySelector("img")!.getAttribute("src")).toMatch(/^\/media\/photo-/);
-  expect(sharedPageLinks("eg").find(l=>l.hrefLang==="x-default")!.href).toBe("https://yawmiyati.shop/");
-  expect(sharedPageLinks("eg","/info/help").find(l=>l.hrefLang==="x-default")!.href).toBe("https://yawmiyati.shop/sa/info/help");
+  expect(sharedPageLinks("eg").find(l=>l.hrefLang==="x-default")!.href).toBe("https://souqhana.com/");
+  expect(sharedPageLinks("eg","/info/help").find(l=>l.hrefLang==="x-default")!.href).toBe("https://souqhana.com/sa/info/help");
   expect(sharedPageLinks("eg").filter(l=>l.rel==="alternate")).toHaveLength(6);
  });
  it("remembers the store picked on the chooser in this browser and shows it first next time, without redirecting",async()=>{

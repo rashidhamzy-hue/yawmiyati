@@ -9,9 +9,9 @@ on:
       base:
         description: Storefront to measure
         type: choice
-        default: https://yawmiyati.shop # the brand's address
+        default: https://souqhana.com # the brand's address
         options:
-          - https://yawmiyati.shop # the brand's address
+          - https://souqhana.com # the brand's address
           - https://yawmiyati-storefront-staging.rashid-hamzy.workers.dev
       markets:
         description: "Stores, comma separated"

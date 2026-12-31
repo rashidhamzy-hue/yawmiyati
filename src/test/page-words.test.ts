@@ -36,7 +36,7 @@ describe("the words of a search result",()=>{
  it("a set's head: its own canonical, title, description and first picture; an unknown slug has no canonical",()=>{
   const seed={rows:[row("l1","خلاط يدوي","kitchen"),row("l2","ميزان مطبخ","kitchen")],offers:{bundles:[{id:"b",slug:"two-1",title:"خلاط + ميزان",tagline:null,price_minor:5000,items:[{listing_id:"l1",quantity:1},{listing_id:"l2",quantity:1}]}]}} as unknown as PageSeed;
   const h=setHead("ae","two-1",seed);
-  expect(h.links).toEqual([{rel:"canonical",href:"https://yawmiyati.shop/ae/set/two-1"}]);
+  expect(h.links).toEqual([{rel:"canonical",href:"https://souqhana.com/ae/set/two-1"}]);
   expect(h.meta).toContainEqual({title:"خلاط يدوي + ميزان مطبخ | سوق هنا الإمارات"});
   expect(h.meta.find(m=>"property" in m&&m.property==="og:image")).toMatchObject({content:expect.stringContaining("/media/p/11111111")});
   expect(setHead("ae","../x",null).links).toEqual([]);

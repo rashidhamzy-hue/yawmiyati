@@ -11,7 +11,7 @@ on:
         default: https://yawmiyati-storefront-staging.rashid-hamzy.workers.dev
         options:
           - https://yawmiyati-storefront-staging.rashid-hamzy.workers.dev
-          - https://yawmiyati.shop # the brand's address
+          - https://souqhana.com # the brand's address
   push:
     branches: [qa/lighthouse-staging, 'perf/**']
 permissions:
