@@ -246,7 +246,7 @@ export async function submitOrder(input: unknown, d: SubmitDeps): Promise<Submit
   // Her record, beside an order that is already ours: after the answer where the function can work on, and never in the order's way. With it go the consent
   // boxes she ticked, and only those (consent-words.ts): two empty boxes store nothing of the marketing layer. Whatever
   // happens to it, the order goes on (keepCustomer does not throw). The same attempt again writes the same record.
-  const record = keepCustomer({ rpc: d.rpc, key: d.recordKey }, market, phoneKey, orderNumber, { name, phone, region: destination, city, address }, ticksOf(market, input.consent));
+  const record = keepCustomer({ rpc: d.rpc, key: d.recordKey }, market, phoneKey, orderNumber, { name, phone, region: destination, city, address }, ticksOf(market, input["consent"]));
   if (d.later) d.later(record); else await record;
   if (begun.status === "sent") return out(200, done); // the same attempt again: already with the back office
   // Handing it over, by whoever holds the lease: here, or the resender (send-due.ts).
