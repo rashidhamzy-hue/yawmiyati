@@ -30,3 +30,7 @@ The Saudi run by hand (08:11 UTC) did everything, yet its record was red: the li
 work had been finished. Each scheduled call now says what it is for (`scheduled_calls`), and a failed one no longer counts once its work is done: the store has a nightly record from after it, or its syncs are worked through (given up is not done).
 
 The Saudi run needs about 125 of its 150 seconds on a quiet day. The second try is a net, not more room: when Saudi Arabia grows, the first half must be split again or made lighter.
+
+The proof run at 08:33 UTC was cut off too. For about a minute and a half the server answered 7 to 10 times slower (the products of the store: 20 s, usually 3 s; the figures of the last days: 25 s, usually 2 s), with few visitors and no
+other heavy work; five minutes later the same reads took 1 and 2 seconds. So the cause is the server's power, which comes and goes, together with a Saudi run that has only some 25 seconds to spare. The lasting repair is one of two: split
+the Saudi run into three calls, or a larger database server (money, so the owner's decision).
