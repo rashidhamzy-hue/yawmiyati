@@ -39,6 +39,8 @@ const build=(market:MarketCode)=>{
  // A product that cannot be bought now. «غير متوفر حاليًا» are the owner's own words (27 Dec 2026): the one place the store says «متوفر».
  notAvailableNow:"غير متوفر حاليًا",notAvailableChoose:"اختر من المنتجات المتاحة أدناه.",notAvailableAlone:"تصفّح قسمه لترى المنتجات المتاحة.",similarInStock:"منتجات مشابهة متاحة الآن",sectionInStock:"منتجات متاحة من القسم نفسه",
  relatedTitle:"قد يعجبك أيضًا",viewedTitle:"شاهدتها مؤخّرًا",
+ // "Picked for you" (owner, 31 Dec 2026, picks.ts): the heading, one quiet line and the one switch to forget. Never a word that names what she saw or bought.
+ picksTitle:"مختارات لك",picksHint:"بناءً على ما شاهدته في هذا المتصفح.",picksForget:"نسيان مختاراتي",
  cartTitle:"سلتك",cartEmptyTitle:"سلتك فارغة",cartEmptyBody:"تصفّح الأقسام واختر ما يناسبك.",startShopping:"تسوّق الآن",
  remove:"حذف",increase:"زيادة الكمية",decrease:"تقليل الكمية",unavailable:"غير متاح الآن",
  addSecond:(amount:string)=>"أضف قطعة ثانية ووفّر "+amount,youSave:"وفّرت",subtotal:"المنتجات",delivery:"التوصيل",deliveryFree:"مجاني",

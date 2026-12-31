@@ -119,6 +119,9 @@ const shared={
   // Owner, 27 Dec 2026: what the message form keeps, who reads it and for how long (supabase: customer_messages, 90 days).
   ["رسائلك إلينا",`إذا أرسلت إلينا رسالة من نموذج الرسائل، أو سجّل لك ${ASSISTANT} حالة، نحتفظ بنصّها، وبرقم الهاتف أو البريد الذي كتبته، وبرقم الطلب إن وُجد، ومعها رمز مشفّر لعنوان اتصالك لمنع الرسائل المزعجة. نستخدمها للرد عليك فقط، وتصل إلى المسؤول عن المتجر عبر خدمة المراسلة تيليجرام. نحذفها كلها بعد 90 يومًا، ويبقى رقم الحالة وسببها من دون نص رسالتك أو رقمك. وعندما تسأل عن طلبك نقارن رقمه ورقم هاتفك بما سجّلته عند الطلب، ولا نعرض إلا حالة الطلب وتواريخها.`],
   ["قياس التصفّح","نستخدم أدوات قياس لا تكشف هويتك لتحسين المتجر. أما مشاركة أحداث التسوّق مع أدوات القياس من جوجل ومع منصات الإعلان فلا تبدأ إلا بعد موافقتك، ويمكنك الرفض. ونحفظ مع طلبك اسم الموقع أو الإعلان الذي وصلت منه، ومعه رمز النقرة على الإعلان إن لم ترفض."],
+  // Owner, 31 Dec 2026: "picked for you" (picks.ts). It states exactly what the code does: two lists in this browser's own storage, after «أوافق» only;
+  // the picks are chosen in the browser, from the home page's products, and the lists are not sent for it.
+  ["مختارات لك","بعد موافقتك على القياس، يتذكّر هذا المتصفح وحده المنتجات التي شاهدتها والمنتجات التي طلبتها منه. ومنها يختار المتصفح نفسه رف «مختارات لك» في الصفحة الرئيسية وفي السلة، من منتجات الصفحة الرئيسية، دون أن يرسل القائمتين إلينا. لا يدخل في الاختيار أي منتج من قسمَي «الراحة والاسترخاء» و«عناية الرجل»، ولا منتجات الصحة والعناية الشخصية في بقية الأقسام. زر «نسيان مختاراتي» بجانب الرف يمحو القائمتين فورًا."],
   // Owner, 26 Dec 2026: "Hashed phone to ad platforms at purchase: yes, hashed only, and say so on the privacy page."
   // It states exactly what the code does (src/lib/analytics/ads-switch.ts): only with a sent order, only after «أوافق»,
   // only the one-way hash of the phone, to Snapchat, TikTok and Meta. «عندما نعلن»: true today (ads are off) and after switch-on.

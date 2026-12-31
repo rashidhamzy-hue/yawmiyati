@@ -3,6 +3,7 @@ import type {MarketCode} from "./markets";
 import {phoneExample,type CodErrors,type CodForm} from "./cod-checkout";
 import {lineId,type CartLine} from "./shop-cart";
 import {rememberPlacedOrder,submitCodOrder} from "./order-client";
+import {rememberOrdered} from "./picks";
 import type {ClosedLine,ConsentSent,OrderAnswer} from "./order-client";
 import {endOrderAttempt,orderAttempt} from "./order-attempt";
 import {forgetTyped} from "./typed-form";
@@ -92,6 +93,8 @@ export function useOrderSend(market:MarketCode,{active,onPlaced,onClosed,unavail
    // An owner test order is not a sale: no order_submitted, so no Purchase reaches PostHog, the Pixel or the server event.
    quietly(()=>{if(!placed.test){holdPurchaseContact({phone:form.phone,name:form.name});track(COMMERCE_EVENTS.orderSubmitted,{market,event_id:placed.event_id,order_number:placed.order_number,value_minor:String(placed.total_minor),slugs:placed.slugs,quantity:placed.pieces,
     free_delivery:placed.delivery_minor===0,quantity_offer,set,next:placed.next});}});
+   // "Picked for you" leaves out what she ordered: kept in this browser only, after her yes, never for an owner test (picks.ts).
+   quietly(()=>{if(!placed.test)rememberOrdered(market,placed.slugs,lines);});
    quietly(onPlaced);
    window.location.assign("/"+market+"/order/"+placed.order_number);
    return;
