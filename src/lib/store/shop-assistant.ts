@@ -113,6 +113,12 @@ export function toAssistantProducts(rows:readonly PublicListing[]):AssistantProd
 }
 /** Ends the question the browser sends for «غيرها؟»: the store then answers with the next products, not the first ones. */
 const MORE_MARK=" ++";
+/** «متوفر؟», «موجوده ولا خلصت؟»: every product shown is on sale now (one that ran out is not in the list at all), so the answer says so. */
+const IN_STOCK=/(?:^| )(?:و?ال)?(?:متوفر|متوفره|متوفرين|متوافر|موجود|موجوده|متاح|متاحه|خلص|خلصت|خلصان|خلصانه|نفذ|نفذت|نفد|نفدت|باقي منه|باقي منها|بالمخزون|في المخزن|بالمخزن)(?: |$)/u;
+/** «تبيعوا ذهب؟»: a product question, whatever the word. */
+const SELLS=/(?:^| )(?:ب|هل )?(?:تبيع|تبيعون|تبيعوا|يتباع|ينباع)(?: |$)|(?:^| )(?:عندكم|عندكو|عندكوا|عدكم|لديكم|اكو|يوجد)(?: \S+){1,3}$/u;
+/** Opening the parcel before paying: only Egypt's rule is a confirmed fact (`orderNote`). */
+const OPEN_BOX=/(?:افتح|نفتح|اشوف|نشوف|اشيك|افحص|اجرب|اعاين|اتاكد|اتفرج)(?: \S+){0,4} قبل (?:ما |لا )?(?:ادفع|اعطي|انطي|ادي|احاسب|اسلم|استلم)|(?:افتح|نفتح|اشوف|نشوف|اشيك|افحص|اجرب|اعاين|معاينه|فتح|اتاكد|اتفرج)(?: \S+){0,4} (?:قبل|وبعدين|بعدين) .{0,8}(?:دفع|ادفع|ندفع|استلم|الاستلام|احاسب)|(?:^| )قبل (?:ما )?(?:ادفع|الدفع|احاسب).{0,14}(?:افتح|اشوف|افحص|اشيك|اجرب)|(?:ينفع|ممكن|اقدر|اكدر|عادي|يصير|يسمح\S*) (?:لي )?(?:افتح|نفتح|بفتح) (?:ال)?(?:كرتون|كرتونه|طرد|علبه|شحنه|بوكس|باكيت|كيس)/u;
 const OFFER_WORDS=/عرض|عروض|خصم|خصومات|تخفيض|تخفيضات|offer|discount|sale/i,PICKS=4,POOL=12;
 /** The product a product page's own button asks about («أخبرني أكثر عن: …»): the catalogue row with exactly that title. */
 const askedProduct=(q:string,market:MarketCode,rows:readonly PublicListing[])=>{const title=q.slice(assistantCopy(market).productQuestionLead.length).trim();return rows.find(r=>r.title.trim()===title);};
@@ -267,9 +273,13 @@ function answer(question:string,market:MarketCode,rows:readonly PublicListing[],
   return out;};
  const topics=(asksAboutPayment(q)&&!topicsOf(q).includes("payment")?["payment" as Topic,...topicsOf(q)]:topicsOf(q)).slice(0,3);
 
+ if(OPEN_BOX.test(fold(q)))return done("payment",[service.orderNote||copy.openParcel,service.payment,...(topics.includes("returns")?[service.returns]:[])].join(" "),[],[policy]);
  // Something arrived broken, wrong or incomplete: the published returns rule and, when it is on, the message form.
  const person=personTopic(q,topics);
- if(person==="damaged")return done("returns",copy.damagedLead+" "+service.returns,[],[policy],{person});
+ if(person==="damaged"){
+  // «إذا طلع معيب أرجعه؟ وكم التوصيل؟»: nothing happened yet, so no apology; and the other question is answered too.
+  const more=topics.filter(t=>t!=="returns"&&t!=="human"&&t!=="order_status").map(t=>fact(t,null)),notYet=/(?:^| )و?(?:لو|اذا|في حال)(?: |$)/u.test(fold(q));
+  return done("returns",[notYet?service.returns:copy.damagedLead+" "+service.returns,...more].join("\n"),[],[policy],{person});}
 
  // 1. A follow-up about the cards just shown.
  const follow=followUp(q,ctx);
@@ -330,11 +340,11 @@ function answer(question:string,market:MarketCode,rows:readonly PublicListing[],
   const gift=found.how==="gift";
   // A gift with no budget said: two round amounts from these very products, to narrow with a tap.
   const steps=gift&&budget===undefined?budgetSteps(found.products.map(r=>Number(listingShown(r))),facts.minor_digits):[];
-  const text=budget!==undefined?copy.foundInBudget(formatMoney(budget,facts)):gift?copy.giftLead:found.cheapestFirst?copy.cheapestLead:copy.found(found.products.length);
+  const text=budget!==undefined?copy.foundInBudget(formatMoney(budget,facts)):gift?copy.giftLead:found.cheapestFirst?copy.cheapestLead:IN_STOCK.test(fold(q))?copy.inStock:copy.found(found.products.length);
   return done("products",text,found.products,[],{searched:true,query:pq,...(steps.length?{options:steps.map(a=>({label:copy.budgetOption(formatMoney(a,facts)),question:pq+" أقل من "+plainAmount(a,facts.minor_digits)}))}:{})});
  }
  if(OFFER_WORDS.test(q))return done("products",copy.offersLead,offerPicks(rows,picks),[offersLink],{searched:true});
- if(intent==="products"||asksForGift(pq)||budget!==undefined||(terms(pq).length>0&&terms(pq).length<=2&&!/^(?:ما|ماذا|من|كيف|لماذا|ليش|متى|اين|وين|هل) /u.test(fold(pq))))
+ if(intent==="products"||SELLS.test(fold(q))&&terms(pq).length>0||asksForGift(pq)||budget!==undefined||(terms(pq).length>0&&terms(pq).length<=2&&!/^(?:ما|ماذا|من|كيف|لماذا|ليش|متى|اين|وين|هل) /u.test(fold(pq))))
   return done("products",budget!==undefined?copy.nothingInBudget(formatMoney(budget,facts)):asksForGift(pq)?copy.giftNothing:stocked?copy.nothingFits+" "+copy.askMore:copy.nothingFits,[],[all],{searched:true});
  return done("other",copy.dontKnow,[],[help],{searched:true,person:"other"});
 }
