@@ -151,6 +151,8 @@ export function ownerPagesClient(origin: string, publicKey: string, token: strin
     notSentDo: (action: "try" | "stop", store: MarketCode, order: string) => call("yawmiyati-order-send", "owner_orders_waiting", { action, store, order }).then((r) => r.json() as Promise<{ result: NotSentResult }>),
     orderSafety: () => rpc<OrderSafety>("owner_order_safety", {}),
     setOrderSafety: (what: string, value: string) => rpc<boolean>("owner_order_safety_set", { p_what: what, p_value: value }),
+    /** Customer lists for ads (docs/handoff/AD-LISTS.md): figures only. Prepared and off. */
+    adLists: () => rpc<AdLists>("owner_ad_lists", {}),
     /** What refused parcels have in common, by area, section and source: figures only, no group under ten orders (docs/handoff/CUSTOMER-DATA.md). */
     refusedPatterns: (store: MarketCode, days: number) => rpc<RefusedPatterns>("owner_refused_patterns", { p_store: store, p_days: days }),
     refusals: (store: MarketCode, days: number) => rpc<Refusals>("owner_refusals", { p_store: store, p_days: days }),
@@ -172,6 +174,7 @@ export type Recall = { recall: string; at: string; reason: string; ended_at: str
 export type { RecallPerson };
 export type OwnerPages = ReturnType<typeof ownerPagesClient>;
 /** One plain sentence for a page that could not be read. */
+export type AdLists = { enabled: boolean; leave_out_recent: boolean; leave_out_days: number; stores: { store: MarketCode; ticked: number; at_platforms: number; waiting_removal: number }[] };
 export type RefusedGroup = { kind: "area" | "section" | "source"; key: string; door: number; refused: number; refused_share: number; surely_above: number | null };
 export type RefusedPatterns = { store: MarketCode; days: number; least: number; enough: boolean; door: number | null; refused: number | null; groups: RefusedGroup[]; hidden_groups: number };
 export type CustomerOrder = { order: string; at: string; state: string; total_minor: number; finished_at: string | null; pieces: number; gate: string };

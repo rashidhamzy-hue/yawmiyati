@@ -16,3 +16,16 @@ export async function customerRecordsNight(db: Rpc, store: string): Promise<stri
   const d = n(o["deletions"]), m = n(o["marketing"]), g = n(o["records"]);
   return d + m + g === 0 ? "nothing due" : `deletions finished ${d}, customers whose ticks ended after 24 months ${m}, empty records removed ${g}`;
 }
+
+/** Lists for ads (docs/handoff/AD-LISTS.md): whoever took her tick back, was emptied or is too old is marked "take off at the platform".
+ *  It marks rows in our own database; it uploads nothing and calls no platform. While the lists are off and nothing was ever given: "nothing due". */
+export async function adListsNight(db: Rpc, store: string): Promise<string> {
+  let r: unknown;
+  try { r = await db.rpc<unknown>("ad_list_night", { p_store: store }); } catch (e) {
+    if (/_404:/.test(String(e))) return "waiting for its migration";
+    throw e;
+  }
+  const o = (r && typeof r === "object" ? r : {}) as Record<string, unknown>;
+  const now = n(o["to_remove"]), waiting = n(o["waiting_removal"]);
+  return now + waiting === 0 ? "nothing due" : `marked to take off the ad lists ${now}, waiting to be taken off ${waiting}`;
+}
