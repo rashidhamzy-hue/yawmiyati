@@ -5,6 +5,8 @@
 begin;
 -- This test is about something else than the launch gate (docs/launch-gate-test.sql). Undone at the end, like everything here.
 alter table public.stores disable trigger zz_launch_gate_guard;
+-- Stock control may be on in the database this runs on; the test sets its own start.
+update public.stock_rules set enabled = false, customer_note = false where true;
 do $$
 declare u uuid; r uuid; q uuid; n integer; k integer; j jsonb; a jsonb; m text; e uuid := gen_random_uuid(); o text; o2 text; l uuid; tok text; lim integer; got integer := 0;
  img text := 'https://media.taager.com/99000001-2222-3333-4444-555555555555.jpg'; fin jsonb := '{"price":130,"originalPrice":100,"profit":30}';
