@@ -19,7 +19,7 @@ export const HEALTH_PATH="/api/health",HEALTH_ORDERS_PATH="/api/health/orders";
 const MARKETS=["sa","ae","om","eg","iq"] as const,KEEP_MS=30_000,TIMEOUT_MS=5000;
 /** The copy is rebuilt at least every hour; Telegram calls it old after three hours too. */
 export const SNAPSHOT_OLD_MINUTES=180;
-type StoreHealth={shown:boolean;snapshot_minutes:number|null;sync_hours:number|null;sync:"fresh"|"late"|"closed"|"unknown"};
+type StoreHealth={shown:boolean;snapshot_minutes:number|null;sync_hours:number|null;sync:"fresh"|"late"|"closed"|"paused"|"unknown"};
 export type Health={ok:boolean;store:"ok"|"down";database:"ok"|"down";stores:Record<string,StoreHealth>;checked_at:string};
 export type HealthDeps={/** The database itself, no copy. */live:typeof fetch;/** Reads as a visitor's page does: live, else the last good copy. */visitor:typeof fetch;now:()=>number;origin:string;key:string};
 
@@ -34,7 +34,7 @@ export async function readHealth(d:HealthDeps):Promise<Health>{
  for(const m of MARKETS){
   const x=(told?.[m]??{}) as Record<string,unknown>;
   // An answer that names no state is no answer: a store counts as shown until the database says it is hidden.
-  stores[m]={shown:x["shown"]!==false,snapshot_minutes:age(x["snapshot_minutes"]),sync_hours:age(x["sync_hours"]),sync:x["sync"]==="fresh"||x["sync"]==="late"||x["sync"]==="closed"?x["sync"]:"unknown"};
+  stores[m]={shown:x["shown"]!==false,snapshot_minutes:age(x["snapshot_minutes"]),sync_hours:age(x["sync_hours"]),sync:x["sync"]==="fresh"||x["sync"]==="late"||x["sync"]==="closed"||x["sync"]==="paused"?x["sync"]:"unknown"};
  }
  const shown=MARKETS.filter(m=>stores[m]!.shown);
  const works=await Promise.all(shown.map(async m=>{

@@ -70,6 +70,22 @@ describe("the owner's short page (/admin)", () => {
     expect(document.querySelector('a[href*="/admin/details"]')).toBeNull();
   });
 
+  it("while the catalogue work is paused: one calm line, no late sync, no missed night, and one button that ends it (31 Dec 2026)", async () => {
+    let paused: string | null = "2026-12-31T10:00:00Z"; const asked = vi.fn((_: string) => true); vi.stubGlobal("confirm", asked);
+    const calls = stub((m) => home(m, { catalogue_paused_since: paused, sync: { last_sync_at: "2026-12-20T00:00:00Z", max_age_hours: 72, hours_left: null, products: 1 }, health: { checked_at: "2026-12-20T03:30:00Z", trigger: "schedule", ok: false, results: [{ name: "nightly store_check", ok: false, detail: "failed: old" }] } }),
+      { owner_catalogue_resume: () => { paused = null; return { ended: true }; } });
+    await open();
+    const line = document.querySelector<HTMLElement>("[data-catalogue-pause]")!;
+    expect(line.textContent).toContain("Catalogue work is paused."); expect(line.textContent).toContain("run a Taager sync first");
+    expect(screen.getByText("Nothing needs you right now.")).toBeInTheDocument();
+    expect(screen.queryByText(/Claude has something to fix/)).toBeNull(); expect(document.querySelector("[data-task]")).toBeNull();
+    fireEvent.click(within(line).getByRole("button", { name: "End the pause" }));
+    await waitFor(() => expect(screen.getByText(/The pause is over/)).toBeInTheDocument());
+    expect(asked.mock.calls[0]![0]).toContain("Run a Taager sync first."); expect(calls.filter((c) => c.fn === "owner_catalogue_resume")).toHaveLength(1);
+    await waitFor(() => expect(screen.queryByRole("button", { name: "End the pause" })).toBeNull());
+    cleanup(); window.sessionStorage.clear(); stub((m) => home(m)); await open(); expect(document.querySelector("[data-catalogue-pause]")).toBeNull();
+  });
+
   it("one menu of six pages, the open one marked, and every switch only under Settings (30 Dec 2026)", async () => {
     stub((m) => home(m));
     await open();

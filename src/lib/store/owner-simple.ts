@@ -51,6 +51,9 @@ const list = (names: string[]) => (names.length <= 1 ? names.join("") : names.sl
 /** This store's products hide soon, or it never had a sync. An unread store is not "due": nothing is known of it. */
 export const syncDue = (s: StoreRead): boolean => !!s.home && (s.home.sync.last_sync_at === null || (s.home.sync.hours_left !== null && s.home.sync.hours_left <= SYNC_DUE_HOURS));
 
+/** The owner's pause of the catalogue work (docs/handoff/CATALOGUE-PAUSE.md): one for all stores. */
+export const cataloguePaused = (stores: StoreRead[]): boolean => stores.some((s) => !!s.home?.catalogue_paused_since);
+
 /** At most three tasks, most urgent first. `more` counts the tasks left out (they appear once the first are done). */
 export function buildTasks(stores: StoreRead[], cases: Task | null = null, extra: { stock?: readonly StockStore[] | null; checks?: readonly SyncCheck[] | null } = {}): { tasks: Task[]; more: number } {
   const all: Task[] = [];
@@ -160,7 +163,8 @@ export function claudeProblems(stores: StoreRead[], checks: readonly SyncCheck[]
     const name = STORE_NAME[s.market], h = s.home;
     for (const f of s.failed) out.push(`${name}: ${f}`);
     if (!h) continue;
-    if (h.health && !h.health.ok) for (const r of h.health.results.filter((x) => !x.ok)) {
+    // While the catalogue work is paused no night runs: its last record says nothing about today.
+    if (h.health && !h.health.ok && !h.catalogue_paused_since) for (const r of h.health.results.filter((x) => !x.ok)) {
       // Missing products and a broken Taager link are the owner's tasks: never repeated here.
       const detail = r.name === "nightly order_site" ? orderSiteForClaude(r.detail, h) : r.detail;
       if (detail !== null) out.push(`${name}: check "${r.name}" failed: ${detail}`);

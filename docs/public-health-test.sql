@@ -1,5 +1,6 @@
 -- Rollback-only test for 20270107091000_public_health.sql: the public health answer holds ages and nothing else, for every store.
 begin;
+update public.catalogue_pause set since = null where one; -- as without the owner's pause (20270124090000)
 do $$
 declare j jsonb; k text;
 begin

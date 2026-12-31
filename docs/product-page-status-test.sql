@@ -5,6 +5,7 @@
 -- can be read by the order function.
 -- On the UAE store: the test rebuilds its store several times, and one Saudi rebuild takes over 20 seconds on the real database (29 Dec 2026).
 begin;
+update public.catalogue_pause set since = null where one; -- as without the owner's pause (20270124090000)
 -- Pretend data only (29 Dec 2026): the invented products count as having an approved first picture, as every real product on sale has.
 create function pg_temp.picture_approved() returns trigger language plpgsql as $$ begin new.extras := coalesce(new.extras, '{}'::jsonb) || jsonb_build_object('main_picture_ok', new.media->0->>'id'); return new; end $$;
 create trigger a_test_picture_approved before insert or update of media on public.brain_listings for each row execute function pg_temp.picture_approved();

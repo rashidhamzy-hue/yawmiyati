@@ -9,12 +9,13 @@ import { card, copyText, heading, muted, Part, useAct } from "@/components/owner
 import { useDesk } from "@/components/owner/OwnerDesk";
 import { OwnerHeld } from "@/components/owner/OwnerHeld";
 import { OwnerOldRate } from "@/components/owner/OwnerOldRate";
+import { OwnerPause } from "@/components/owner/OwnerPause";
 import { OwnerStop } from "@/components/owner/OwnerStop";
 import { OwnerProblems } from "@/components/owner/OwnerProblems";
 import { OwnerNotSent } from "@/components/owner/OwnerNotSent";
 import { TaagerImport } from "@/components/owner/TaagerImport";
 import { useStoreReads } from "@/components/owner/useStoreReads";
-import { addAllBlocks, buildTasks, caseTask, claudeMessage, claudeProblems, deskTotals, homeLine, NOT_AVAILABLE, STORE_NAME, STORE_ORDER, taagerUrl, type StoreRead, type Task } from "@/lib/store/owner-simple";
+import { addAllBlocks, buildTasks, caseTask, cataloguePaused, claudeMessage, claudeProblems, deskTotals, homeLine, NOT_AVAILABLE, STORE_NAME, STORE_ORDER, taagerUrl, type StoreRead, type Task } from "@/lib/store/owner-simple";
 
 type Props = { origin: string; publicKey: string; token: string };
 
@@ -85,6 +86,7 @@ export function OwnerSimple({ origin, publicKey, token }: Props) {
       {note && <p role="status" className="mt-1 text-sm font-semibold">{note}</p>}
     </section></Part>
 
+    <Part><OwnerPause pages={pages} paused={cataloguePaused(stores)} after={load} /></Part>
     <Part><OwnerProblems pages={pages} /></Part>
     <Part><OwnerNotSent pages={pages} onRows={setNotSent} /></Part>
     <Part><OwnerHeld pages={pages} onRows={setHeld} /></Part>

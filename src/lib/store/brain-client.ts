@@ -36,6 +36,8 @@ export type OrderSiteCheck = { checked_at: string; ok: boolean; missing: string[
 export type OwnerHome = {
   store: MarketCode; visible: boolean; checkout: boolean;
   sync: { last_sync_at: string | null; max_age_hours: number; hours_left: number | null; products: number };
+  /** Since when the owner's pause of the catalogue work runs; null or absent when there is none. */
+  catalogue_paused_since?: string | null;
   on_store: { products: number; visible: number };
   builds: OwnerBuild[]; budget: AiBudget; store_today_microusd: number; store_daily_cap_microusd: number | null; health: AiHealth | null;
   /** Session 7: how the storefront's own reads are doing (null until its migration is applied). */

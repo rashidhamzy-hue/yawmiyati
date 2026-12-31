@@ -26,6 +26,10 @@ describe("Taager sync reminder",()=>{
   issue.comments.push({body:hidden.body!});
   expect(plan(rows(74),issue,NOW).kind).toBe("none");
  });
+ it("asks nothing while the owner paused the catalogue work, and closes an open issue",()=>{
+  const paused=rows(200).map((r)=>({...r,paused:true}));
+  expect(plan(paused,null,NOW).kind).toBe("none");expect(plan(paused,{body:MARK.open,comments:[]},NOW)).toEqual({kind:"close",body:"Catalogue work is paused. Closing."});
+ });
  it("closes the issue after a fresh sync",()=>{
   expect(plan(rows(1),{body:MARK.open,comments:[]},NOW).kind).toBe("close");
  });

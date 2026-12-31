@@ -3,6 +3,7 @@
 -- the Taager sync goes stale, stock runs out, Taager raises its cost above our price, or the owner unpublishes.
 -- Taager's minimum/maximum are references only: picks priced below the minimum or above the maximum are published.
 begin;
+update public.catalogue_pause set since = null where one; -- as without the owner's pause (20270124090000)
 -- Pretend data only (29 Dec 2026): the invented products count as having an approved first picture, as every real product on sale has.
 create function pg_temp.picture_approved() returns trigger language plpgsql as $$ begin new.extras := coalesce(new.extras, '{}'::jsonb) || jsonb_build_object('main_picture_ok', new.media->0->>'id'); return new; end $$;
 create trigger a_test_picture_approved before insert or update of media on public.brain_listings for each row execute function pg_temp.picture_approved();

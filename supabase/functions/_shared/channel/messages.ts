@@ -21,7 +21,7 @@ export type DayStore = { store: string; ordering: boolean; visible: boolean; ord
 /** Ads and posts of the day; absent until the first ad ran or the first post went out. */
 export type AdsDay = { spent: number; orders: number; delivered: number; after_usd: number; running: number; best: { video: string; title: string; store: string; after_usd: number } | null; worst: { video: string; title: string; store: string; after_usd: number } | null; credit: { left: number | null; ends: string | null; over: boolean } | null; advice: string | null };
 export type Day = { day: string; stores: DayStore[]; ads?: AdsDay | null };
-export type Todo = { held: number; messages: number; /** Absent before the update that brought the cases. */ cases?: number; cases_late?: number; moves: number; problems: { kind: string; store: string | null }[]; add: { store: string; products: number }[]; sync: { store: string; hours_left: number | null; hours_since?: number | null }[] };
+export type Todo = { held: number; messages: number; /** Absent before the update that brought the cases. */ cases?: number; cases_late?: number; moves: number; problems: { kind: string; store: string | null }[]; add: { store: string; products: number }[]; sync: { store: string; hours_left: number | null; hours_since?: number | null }[]; /** The owner paused the catalogue work (docs/handoff/CATALOGUE-PAUSE.md). */ catalogue_paused?: boolean };
 
 const ADMIN = BRAND_ORIGIN + "/admin";
 export const store = (s: unknown): string => (isMarket(s) ? STORE_TITLE[s] : String(s ?? "").toUpperCase());
@@ -169,6 +169,7 @@ export function dayLine(s: DayStore, v: Visitors): string {
   if (s.ad_usd) parts.push(`${usd(s.ad_usd)} ads`);
   return `<b>${store(s.store)}</b>: ${parts.filter(Boolean).join(", ")}`;
 }
+const PAUSED = "Catalogue work is paused.";
 export function todoLines(t: Todo): string[] {
   const out: string[] = [], sync = t.sync.filter((s) => (s.hours_left !== null && s.hours_left <= 24) || (typeof s.hours_since === "number" && s.hours_since >= 24)).map((s) => store(s.store)), add = t.add.filter((a) => a.products > 0), has = (k: string) => [...new Set(t.problems.filter((p) => p.kind === k).map((p) => (p.store ? store(p.store) : "the site")))];
   const down = [...has("store_down"), ...has("ordering_down")];
@@ -191,7 +192,7 @@ export function adsLines(a: AdsDay): string[] {
 export function dayMessage(d: Day, v: Visitors, head: string, todo: Todo | null): Out {
   const sum = (f: (s: DayStore) => number) => d.stores.reduce((n, s) => n + f(s), 0), orders = sum((s) => s.orders), delivered = sum((s) => s.delivered), lines = todo ? todoLines(todo) : [];
   return { text: [`<b>${head}</b>`, ...d.stores.map((s) => dayLine(s, v)), ...(orders + delivered ? [`<b>All</b>: ${many(orders, "order")}, ${delivered} delivered, ${usd(sum((s) => s.profit_usd))} profit`] : []), ...(v ? [] : ["Visitors are not available just now."]),
-    ...(d.ads ? ["", ...adsLines(d.ads)] : []), ...(todo ? ["", ...(lines.length ? ["<b>To do</b>", ...lines.map((x, i) => `${i + 1}. ${x}`)] : ["Nothing to do today."])] : [])].join("\n") };
+    ...(d.ads ? ["", ...adsLines(d.ads)] : []), ...(todo ? ["", ...(lines.length ? ["<b>To do</b>", ...lines.map((x, i) => `${i + 1}. ${x}`)] : ["Nothing to do today."]), ...(todo.catalogue_paused ? ["", PAUSED] : [])] : [])].join("\n") };
 }
 
 // ---- answers to commands ------------------------------------------------------------------------------------------------
@@ -202,10 +203,10 @@ export function ordersMessage(o: { last: Card[]; held: number; week: number }): 
   return { text: [`<b>${many(o.week, "order")} in the last 7 days</b>`, ...o.last.map((c) => `${esc(c.order)}, ${store(c.store)}${amount(c)}: ${STATE[c.state ?? ""] ?? "placed"} (${when(c.at!)})`), ...(o.held > 5 ? ["", `${o.held} are waiting for you. Decide the ones below, then type orders again.`] : [])].join("\n") };
 }
 export const storesMessage = (s: { store: string; visible: boolean; ordering: boolean; products: number; linked: boolean }[]): Out => ({ text: ["<b>Stores</b>", ...s.map((x) => `<b>${store(x.store)}</b>: ${x.visible ? many(x.products, "product") : "hidden"}, ordering ${x.ordering ? "on" : "off"}${x.linked ? "" : ", Taager not linked"}`)].join("\n") });
-export function stockMessage(s: { store: string; last_sync: string | null; max_hours: number; shown: number; out: number; gone: number; old: number }[], now: number): Out {
+export function stockMessage(s: { store: string; last_sync: string | null; max_hours: number | null; shown: number; out: number; gone: number; old: number }[], now: number): Out {
   return { text: ["<b>Stock and Taager sync</b>", ...s.map((x) => {
-    const left = x.last_sync ? Math.round(x.max_hours - (now - Date.parse(x.last_sync)) / 3600_000) : null;
-    return `<b>${store(x.store)}</b>: ${x.shown} shown, ${x.out} out of stock${x.gone ? `, ${x.gone} gone from Taager` : ""}${x.old ? `, ${x.old} waiting for a sync` : ""}. ${left === null ? "Never synced." : left <= 0 ? "Sync now: products are hiding." : `Sync within ${many(left, "hour")}.`}`;
+    const left = x.last_sync && x.max_hours !== null ? Math.round(x.max_hours - (now - Date.parse(x.last_sync)) / 3600_000) : null;
+    return `<b>${store(x.store)}</b>: ${x.shown} shown, ${x.out} out of stock${x.gone ? `, ${x.gone} gone from Taager` : ""}${x.old ? `, ${x.old} waiting for a sync` : ""}. ${x.max_hours === null ? PAUSED : left === null ? "Never synced." : left <= 0 ? "Sync now: products are hiding." : `Sync within ${many(left, "hour")}.`}`;
   })].join("\n") };
 }
 export function productMessage(market: Market, fact: ProductFact, freeFrom: number | null, ctx: RowContext = {}): Out {
