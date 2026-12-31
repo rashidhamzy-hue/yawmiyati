@@ -45,6 +45,9 @@ She appears only in these moments, never on every screen, never over a button:
 | Page not found | `not-found` | `EmptyState` |
 | How to order | `step-1` … `step-4` | `HomeParts.tsx` `OrderSteps` |
 | Help button, chat header (smiling; thinking while an answer is on its way) | `help-button`, `guide-face-happy`, `guide-face-thinking` | `ShoppingAssistant.tsx`, `StoreChrome.tsx` |
+| Order status, once the order is confirmed, on its way or delivered | `guide-delivery` | `StoreCommerceGuard.tsx` |
+| "How to order" on the home page | `guide-phone` | `OrderSteps.tsx` |
+| The helper looks for an answer | `guide-thinking` | `ShoppingAssistant.tsx` |
 | Ramadan and Eid (off) | `guide-ramadan`, `home-hero-ramadan` | see section 6 |
 
 Phones get a smaller file: every place has several widths and a `sizes` that says how large it is really drawn.
