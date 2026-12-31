@@ -14,6 +14,7 @@ export function GuideSays({children,className=""}:{children:ReactNode;className?
 export function GuideMoment({id,sizes,says,first=false,className="",figure}:{id:PictureId;sizes:string;says?:string|undefined;first?:boolean;className?:string;/** The picture's own height. */figure:string}){
  return <div className={"flex items-end justify-center gap-3 "+className} data-guide-moment={id}>
   {says&&<GuideSays className="mb-auto mt-3 max-w-[11.5rem] text-start">{says}</GuideSays>}
-  <span className="relative inline-flex shrink-0 justify-center"><PlacePicture id={id} sizes={sizes} first={first} className={figure}/><GuideTag className="absolute bottom-2"/></span>
+  {/* Her name stands under her feet, never on them, and never on the line of her sentence (it read «هنا ضاعت هذه الصفحة»). */}
+  <span className="inline-flex shrink-0 flex-col items-center gap-1"><PlacePicture id={id} sizes={sizes} first={first} className={figure}/><GuideTag/></span>
  </div>;
 }

@@ -1,4 +1,5 @@
 import {PlacePicture} from "./PlacePicture";
+import {whole} from "@/lib/store/whole-numbers";
 import {formatShown,listingShown} from "@/lib/store/delivered-prices";
 import {assistantPage} from "@/lib/store/assistant-page";
 import {offerFixturesRequested,previewCatalogActive} from "@/lib/store/offer-source";
@@ -56,7 +57,7 @@ function ProductCard({item,market,primary}:{item:PublicListing;market:MarketCode
  const hint=item.offer?copy.offerHint:item.kind==="bundle"?copy.setHint:item.is_new?copy.newHint:"";
  return <li className="flex items-center gap-3 rounded-card border border-border bg-card p-2" data-assistant-product={item.slug}>
   <a href={`/${market}/p/${encodeURIComponent(item.slug)}`} className="h-14 w-14 flex-none overflow-hidden rounded-card bg-surface" tabIndex={-1} aria-hidden="true">{item.image&&<img src={productMediaPath(item.image,360)} alt="" width={56} height={56} loading="lazy" decoding="async" className="h-full w-full bg-card object-contain"/>}</a>
-  <div className="min-w-0 flex-1"><a href={`/${market}/p/${encodeURIComponent(item.slug)}`} className="flex min-h-11 items-center text-note font-medium leading-5 hover:underline"><span className="line-clamp-2">{item.title}</span></a>
+  <div className="min-w-0 flex-1"><a href={`/${market}/p/${encodeURIComponent(item.slug)}`} className="flex min-h-11 items-center text-note font-medium leading-5 hover:underline"><span className="line-clamp-2">{whole(item.title)}</span></a>
    <p className="mt-0.5 text-xs"><span className="ym-price text-sm">{formatShown(item.price_minor,market)}</span></p>{hint&&<p className="text-2xs leading-4 text-muted-foreground">{hint}</p>}</div>
   <button type="button" onClick={add} disabled={added} aria-label={(added?copy.added:copy.addToCart)+": "+item.title} className={"btn-icon disabled:opacity-100 "+(added?"bg-success/10 text-success hover:bg-success/10":primary?"bg-primary text-primary-foreground hover:bg-primary-hover":"border border-border")}>{added?<Check className="h-5 w-5" aria-hidden="true"/>:<Plus className="h-5 w-5" strokeWidth={2.2} aria-hidden="true"/>}</button>
  </li>;
@@ -72,7 +73,7 @@ function CompareCard({item,market,priceLabel}:{item:PublicListing;market:MarketC
   track("add_to_cart",{market,slug:item.slug,quantity:1,value_minor:String(listingShown(item)),source:"assistant"});};
  return <li className="flex min-w-0 flex-col rounded-card border border-border bg-card p-2" data-assistant-product={item.slug}>
   <a href={href} className="block aspect-square overflow-hidden rounded-card bg-surface" tabIndex={-1} aria-hidden="true">{item.image&&<img src={productMediaPath(item.image,360)} alt="" width={160} height={160} loading="lazy" decoding="async" className="h-full w-full bg-card object-contain"/>}</a>
-  <a href={href} className="mt-2 flex min-h-11 items-start text-note font-medium leading-5 hover:underline"><span className="line-clamp-3">{item.title}</span></a>
+  <a href={href} className="mt-2 flex min-h-11 items-start text-note font-medium leading-5 hover:underline"><span className="line-clamp-3">{whole(item.title)}</span></a>
   <p className="mb-2 mt-1 text-xs text-muted-foreground">{priceLabel}: <span className="ym-price text-sm text-foreground">{formatShown(item.price_minor,market)}</span></p>
   <button type="button" onClick={add} disabled={added} className={"btn-compact mt-auto w-full gap-1 whitespace-nowrap px-1 text-xs disabled:opacity-100 "+(added?"btn-outline text-success":"btn-primary")}>{added?<Check className="h-4 w-4" aria-hidden="true"/>:<Plus className="h-4 w-4" aria-hidden="true"/>}{added?copy.added:copy.addToCart}</button>
  </li>;
@@ -107,7 +108,9 @@ export function ShoppingAssistant({market,products,productPage}:{market:MarketCo
   const said=el.querySelectorAll<HTMLElement>("[data-assistant-message=assistant]"),reply=said[said.length-1];
   if(!busy&&last&&reply&&el.clientHeight<220&&last.compareDocumentPosition(reply)&Node.DOCUMENT_POSITION_FOLLOWING){el.scrollTo({top:reply.getBoundingClientRect().top-el.getBoundingClientRect().top+el.scrollTop-4,behavior:scrollBehavior()});return;}
   const from=last?last.getBoundingClientRect().top-el.getBoundingClientRect().top+el.scrollTop-8:0;
-  el.scrollTo({top:last&&el.scrollHeight-from>el.clientHeight?from:el.scrollHeight,behavior:scrollBehavior()});},[messages,busy]);
+  // Nothing asked yet: her greeting is read from its first word (it was cut where the suggestions below it need more room than the window has).
+  if(!last){el.scrollTo({top:0});return;}
+  el.scrollTo({top:el.scrollHeight-from>el.clientHeight?from:el.scrollHeight,behavior:scrollBehavior()});},[messages,busy]);
  // Focus goes into the sheet when it opens and back to where it was (the tab-bar button, the product link) when it closes.
  const opener=useRef<HTMLElement|null>(null),sheetRef=useRef<HTMLElement>(null);
  useEffect(()=>{
@@ -124,7 +127,7 @@ export function ShoppingAssistant({market,products,productPage}:{market:MarketCo
   if(!el||!vv)return;
   const fit=()=>{el.style.setProperty("--ym-vvh",Math.round(vv.height)+"px");el.style.setProperty("--ym-vvt",Math.round(vv.offsetTop)+"px");
    el.toggleAttribute("data-tight",vv.height<400);
-   const box=scrollRef.current;if(box)box.scrollTop=box.scrollHeight;};
+   const box=scrollRef.current;if(box)box.scrollTop=box.querySelector("[data-assistant-message=visitor]")?box.scrollHeight:0;};
   fit();vv.addEventListener("resize",fit);vv.addEventListener("scroll",fit);
   return()=>{vv.removeEventListener("resize",fit);vv.removeEventListener("scroll",fit);};
  },[open]);

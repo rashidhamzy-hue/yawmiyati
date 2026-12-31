@@ -1,4 +1,5 @@
 import {Check,Plus} from "lucide-react";
+import {whole} from "@/lib/store/whole-numbers";
 import type {MarketCode} from "@/lib/store/markets";
 import {formatPrice} from "@/lib/store/public-catalog";
 import {formatShown,shownMinor} from "@/lib/store/delivered-prices";
@@ -19,9 +20,9 @@ export function PairRow({market,pair,source,named=false,reason}:{market:MarketCo
  return <li className="ym-card flex flex-wrap items-center gap-3 p-2.5" data-pair={bundle.slug}>
   <a href={productHref(market,second.slug)} className="h-16 w-16 shrink-0 overflow-hidden rounded-card bg-surface" tabIndex={-1} aria-hidden="true">{image&&<img src={image.url} alt="" width={64} height={64} loading="lazy" decoding="async" className="h-full w-full bg-card object-contain"/>}</a>
   <div className="min-w-0 flex-1">
-   <a href={productHref(market,second.slug)} className="flex min-h-11 items-center text-note font-medium leading-5 hover:underline"><span className="line-clamp-2">{second.title}</span></a>
+   <a href={productHref(market,second.slug)} className="flex min-h-11 items-center text-note font-medium leading-5 hover:underline"><span className="line-clamp-2">{whole(second.title)}</span></a>
    {reason&&<p className="text-xs font-semibold text-success" data-pair-reason="">{reason}</p>}
-   {named&&<p className="line-clamp-1 text-2xs text-muted-foreground">{copy.withProduct(main.title)}</p>}
+   {named&&<p className="line-clamp-1 text-2xs text-muted-foreground">{whole(copy.withProduct(main.title))}</p>}
    <p className="mt-0.5 flex flex-wrap items-baseline gap-x-2"><span className="ym-price text-sm" data-pair-add="">{copy.addFor(formatPrice(pair.add_minor,market))}</span>{saysSaving(market)&&<span className="text-xs text-muted-foreground">{copy.insteadOf(formatShown(second.price_minor,market))}</span>}</p>
    {saysSaving(market)&&<p className="text-xs font-semibold text-sale" data-pair-saving="">{copy.save(formatSaving(pair.saving,market))}</p>}
   </div>

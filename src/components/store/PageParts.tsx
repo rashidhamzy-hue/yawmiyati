@@ -92,8 +92,10 @@ export function EmptyState({title,body,children,level="h2",status=true,picture,s
  const Heading=level;
  return <div className={"ym-card mx-auto max-w-2xl px-5 py-10 text-center sm:py-12 "+className} {...(status?{role:"status" as const}:{})} {...rest}>
   {/* The guide stands whole above the words; the one picture that is a scene (not found) lies wide. */}
-  {picture==="not-found"?<div className="relative mx-auto mb-5 w-full max-w-sm"><PlacePicture id={picture} sizes="(max-width: 639px) 90vw, 420px" className="aspect-[4/3] w-full rounded-card object-cover"/>{placedPicture(picture)&&says&&<p className="mt-2 flex items-center justify-center gap-2 text-sm font-semibold" data-guide-says=""><GuideTag/>{says}</p>}</div>
+  {picture==="not-found"?<div className="relative mx-auto mb-5 w-full max-w-sm"><PlacePicture id={picture} sizes="(max-width: 639px) 90vw, 420px" className="aspect-[4/3] w-full rounded-card object-cover"/>{/* Her name stands on the picture beside her, her sentence under it: on one line they read «هنا ضاعت هذه الصفحة», "here this page got lost". */}{placedPicture(picture)&&<GuideTag className="absolute bottom-3 start-3"/>}</div>
+   
    :picture&&placedPicture(picture)&&<GuideMoment id={picture} sizes="120px" says={says} className="mb-4" figure="h-52 w-auto max-w-full object-contain sm:h-60"/>}
+  {picture==="not-found"&&placedPicture(picture)&&says&&<p className="mb-3 text-sm font-semibold text-muted-foreground" data-guide-says="">{says}</p>}
   <Heading className={level==="h1"?"ym-h2":"ym-h3"}>{title}</Heading>
   {body&&<p className="ym-body mx-auto mt-2 max-w-md">{body}</p>}
   {children&&<div className="mt-6 flex flex-wrap items-center justify-center gap-3">{children}</div>}

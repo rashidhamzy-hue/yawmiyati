@@ -32,7 +32,7 @@ const fill=async(p,f,m)=>{await f.locator("textarea").fill("وصلني المص�
 async function store(browser,m){
  await shop(browser,m,390,1300,async({p,sent,go,shot,wide,set})=>{
   await go("/info/help","#message [data-customer-message=idle]");const f=p.locator("#message [data-customer-message]");await fill(p,f,m);await wide("help");if(m==="sa"||m==="eg")await shot("help-"+m,p.locator("#message"));
-  await f.locator("[data-message-submit]").click();await p.getByText("وصلتنا رسالتك، وسنتواصل معك قريبًا.").waitFor({timeout:10000});if(m==="sa")await shot("sent",p.locator("#message"));
+  await f.locator("[data-message-submit]").click();await p.getByText("وصلتنا رسالتك، وسنردّ عليك.").waitFor({timeout:10000});if(m==="sa")await shot("sent",p.locator("#message"));
   if(sent.length!==1||sent[0].market!==m||sent[0].website!=="")problems.push(m+": the help page sent "+JSON.stringify(sent));
   await go("/info/shipping-returns","[data-info-message] [data-customer-message=folded]");await wide("returns");const s=p.locator("[data-info-section]").filter({has:p.locator("[data-info-message]")});if(m==="ae")await shot("returns-folded",s);
   await p.locator("[data-customer-message=folded]").click();await wide("returns open");if(m==="ae"){await p.locator("[data-message-submit]").click();await shot("mistakes",s);set({status:429,json:{status:"limited"}});await fill(p,p.locator("[data-info-message] [data-customer-message]"),m);await p.locator("[data-message-submit]").click();await p.locator("[data-message-problem=limited]").waitFor({timeout:10000});}

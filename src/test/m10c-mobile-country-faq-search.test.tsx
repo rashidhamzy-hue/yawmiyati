@@ -65,7 +65,7 @@ describe("M10C mobile storefront details",()=>{
   expect(category.container.textContent).not.toMatch(/لا يدّعي تصنيف|معلومات معتمدة/);
   category.unmount();
   const guard=render(<StoreCommerceGuard market={market} type="checkout"/>);
-  expect(guard.container.textContent).toContain(pageCopy(market).browseHint); // from the dictionary
+  expect(guard.container.textContent).toContain(pageCopy(market).policiesLink); // from the dictionary
   expect(guard.container.textContent).not.toMatch(/بناءً على بيانات معتمدة/);
  });
  it("assistant visibility moves composer above mobile nav and removes global state on close/unmount",async()=>{
@@ -75,7 +75,7 @@ describe("M10C mobile storefront details",()=>{
   fireEvent.click(button);
   await waitFor(()=>expect(document.body.classList.contains("yawmiyati-assistant-open")).toBe(true));
   expect(screen.getByRole("dialog",{name:"هنا"})).toBeTruthy();
-  fireEvent.click(screen.getByRole("button",{name:"إغلاق محادثة هنا"}));
+  fireEvent.click(screen.getByRole("button",{name:"إغلاق المحادثة مع «هنا»"}));
   await waitFor(()=>expect(document.body.classList.contains("yawmiyati-assistant-open")).toBe(false));
   unmount();
   expect(document.body.classList.contains("yawmiyati-assistant-open")).toBe(false);

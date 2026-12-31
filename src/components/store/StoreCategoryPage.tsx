@@ -1,4 +1,5 @@
 import {pageCopy} from "@/lib/store/page-copy";
+import {tileStyle} from "@/lib/store/tile-columns";
 import {useState} from "react";
 import {PUBLIC_CATEGORY_SLUGS,type PublicCategorySlug} from "@/lib/store/public-catalog";
 import {SECTION_DRAWING_SIZES,SECTION_PHOTOS,storeSection} from "@/lib/store/sections";
@@ -44,7 +45,7 @@ export function StoreCategoryPage({market,slug,page=1}:{market:MarketCode;slug:s
    </section>
    {/* The other sections, each with its drawing: one way to move on, at the end of the page. */}
    <section aria-labelledby="other-sections" className="mt-12"><h2 id="other-sections" className="ym-h3">{pc.otherSections}</h2>
-    <nav data-section-switch="" aria-label={pc.switchSections} className="ym-section-tiles mt-3">{listed.filter(x=>x.slug!==slug).map((c,i)=><SectionTile key={c.slug} market={market} section={c} tint={i}/>)}</nav>
+    <nav data-section-switch="" aria-label={pc.switchSections} style={tileStyle(listed.length-1)} className="ym-section-tiles mt-3">{listed.filter(x=>x.slug!==slug).map((c,i)=><SectionTile key={c.slug} market={market} section={c} tint={i}/>)}</nav>
    </section>
   </div>
  </StoreFrame>;

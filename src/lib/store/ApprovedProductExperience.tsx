@@ -120,7 +120,7 @@ export function ApprovedCatalogBrowser({market,products,images={},initialQuery="
       <input type="search" aria-label={pc.searchBox} maxLength={120} value={query} onChange={e=>{typed.current=true;setQuery(e.target.value);setPage(1);}} placeholder={pc.searchByName} enterKeyHint="search" className="field min-h-12 w-full"/>
       {availableCategories.length>0&&<nav aria-label={pc.filterBySection} className="ym-scroller -mx-4 px-4 pb-1 sm:mx-0 sm:px-0">{["all",...availableCategories].map(slug=><button key={slug} type="button" aria-pressed={category===slug} onClick={()=>{setCategory(slug);setPage(1);}} className={"ym-option shrink-0 text-xs font-bold "+(category===slug?"ym-option-on":"")}>{slug==="all"?pc.allSections:categoryNames[slug]}</button>)}</nav>}
       <div className="flex flex-wrap items-center gap-2">
-        <select aria-label={pc.sortLabel} value={sort} onChange={e=>{setSort(e.target.value as ApprovedSort);setPage(1);}} className="field min-h-11 min-w-0 flex-1 text-base sm:max-w-xs sm:text-sm">
+        <select aria-label={pc.sortLabel} value={sort} onChange={e=>{setSort(e.target.value as ApprovedSort);setPage(1);}} className="field min-h-11 min-w-[11.5rem] flex-1 text-base sm:max-w-xs sm:text-sm">
           <option value="default">{pc.sortRelevance}</option><option value="price_asc">{pc.sortLow}</option><option value="price_desc">{pc.sortHigh}</option><option value="title">{pc.sortName}</option>
         </select>
         <button type="button" aria-expanded={filtersOpen||Boolean(min||max)} aria-controls="catalog-price-filter" onClick={()=>setFiltersOpen(v=>!v)} className="btn-quiet shrink-0">{shopCopy(market).filter}{(min||max)?" •":""}</button>
@@ -139,12 +139,12 @@ export function ApprovedCatalogBrowser({market,products,images={},initialQuery="
     {failed&&waiting&&<div role="alert" className="rounded-card border p-4 text-sm"><p>{pc.refreshFailed}</p><button type="button" className="btn-outline btn-compact mt-3" onClick={()=>setAttempt(n=>n+1)}>{pc.retry}</button></div>}
     {invalidRange?<Notice alert>{pc.priceRangeError}</Notice>:total===0?
       <div data-search-none="" aria-busy={waiting||undefined}>
-        <EmptyState status={false} picture="no-result" says={pc.guideMoments.none} title={counted?pc.noMatchFor(counted):pc.noMatchTitle} body={pc.tryOtherWord}>
+        <EmptyState status={false} picture="no-result" says={pc.guideMoments.none} title={counted?pc.noMatchFor(counted):pc.noMatchTitle}>
           <button type="button" onClick={reset} className="btn-primary">{pc.showAll}</button>
           <button type="button" className="btn-outline" onClick={()=>openAssistant(q)} data-ask-assistant=""><MessageCircle className="h-4 w-4" aria-hidden="true"/>{assistantCopy(market).openLabel}</button>
         </EmptyState>
         {q&&suggestedSections.length>0&&<div className="mt-6 text-center"><h2 className="text-sm font-bold">{pc.tryTheseSections}</h2><SectionLinks market={market} label={pc.tryTheseSections} className="mt-2" sections={suggestedSections.map(slug=>({slug,name:categoryNames[slug]??slug}))}/></div>}
-        {mayLike.length>0&&<section className="mt-8" aria-labelledby="search-may-like"><h2 id="search-may-like" className="ym-h3 mb-3">{pc.youMayLike}</h2><div className={gridClass}>{mayLike.map(row=><ProductTile key={row.listing_id} item={row} market={market} {...(images[row.listing_id]?{image:images[row.listing_id]!}:{})}/>)}</div></section>}
+        {mayLike.length>0&&<section className="mt-8" aria-labelledby="search-may-like"><h2 id="search-may-like" className="ym-h3 mb-3">{pc.youMayLike}</h2><div className={mayLike.length===4?gridClass.replace("sm:grid-cols-3 ",""):gridClass}>{mayLike.map(row=><ProductTile key={row.listing_id} item={row} market={market} {...(images[row.listing_id]?{image:images[row.listing_id]!}:{})}/>)}</div></section>}
       </div>:
       <div className={gridClass+(waiting?" opacity-60":"")} data-search-results="" aria-busy={waiting||undefined}>
         {/* The store's one card (ProductTile): the whole picture, the offer price, the add button. The first row is on

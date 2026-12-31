@@ -25,7 +25,7 @@ import {askQuestion} from "../../supabase/functions/_shared/channel/questions";
 import {telegram} from "../../supabase/functions/_shared/channel/telegram";
 
 const PHONE:Record<MarketCode,string>={sa:"0501234576",ae:"0501234576",om:"91234576",eg:"01012345687",iq:"07701234576"};
-const all=Object.keys(markets) as MarketCode[],SENT="وصلتنا رسالتك، وسنتواصل معك قريبًا.";
+const all=Object.keys(markets) as MarketCode[],SENT="وصلتنا رسالتك، وسنردّ عليك.";
 beforeEach(()=>{form.on=true;Element.prototype.scrollTo??=(()=>{}) as never;});
 afterEach(()=>{cleanup();vi.restoreAllMocks();});
 const type=(label:string,value:string)=>fireEvent.change(screen.getByLabelText(label),{target:{value}});

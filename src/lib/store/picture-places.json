@@ -209,13 +209,14 @@
   ]
  },
  "info-delivery": {
-  "name": "info-delivery-9dace829",
-  "width": 256,
-  "height": 256,
+  "name": "status-on-the-way-88aacba5",
+  "width": 480,
+  "height": 480,
   "widths": [
-   64,
-   128,
-   256
+   96,
+   160,
+   240,
+   480
   ]
  },
  "info-payment": {
@@ -599,7 +600,7 @@
   ]
  },
  "step-3": {
-  "name": "step-3-5dab8f60",
+  "name": "status-on-the-way-88aacba5",
   "width": 480,
   "height": 480,
   "widths": [

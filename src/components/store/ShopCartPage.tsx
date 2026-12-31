@@ -1,4 +1,5 @@
 import {saysSaving} from "@/lib/store/pair-reason";
+import {whole} from "@/lib/store/whole-numbers";
 import {AmountOff} from "./AmountOff";
 import {deliveredOn,deliveredTotals,formatShown} from "@/lib/store/delivered-prices";
 import {CatalogUnavailable} from "./CatalogUnavailable";
@@ -226,7 +227,7 @@ export function ShopCartPage({market,type}:{market:MarketCode;type:"cart"|"check
    <a href={p.line.kind==="item"?productHref(market,p.line.slug):path+"/set/"+encodeURIComponent(p.line.slug)} className="h-20 w-20 shrink-0 overflow-hidden rounded-card bg-surface" tabIndex={-1} aria-hidden="true">{img&&<img src={productMediaPath(img,360)} alt="" width={80} height={80} loading="lazy" decoding="async" className="h-full w-full bg-card object-contain"/>}</a>
    <div className="min-w-0 flex-1">
     {p.line.kind==="bundle"&&<span className="ym-chip ym-chip-ink mb-1">{copy.setChip}</span>}
-    <p className={(p.bundle?"line-clamp-4":"line-clamp-2")+" text-sm font-medium leading-6"}>{title(p)}</p>
+    <p className={(p.bundle?"line-clamp-4":"line-clamp-2")+" text-sm font-medium leading-6"}>{whole(title(p))}</p>
     {!p.available?<p className="mt-1 text-xs font-semibold text-destructive">{copy.unavailable}</p>:<p className="mt-0.5 flex flex-wrap items-baseline gap-x-2"><span className="ym-price text-body" data-line-price="">{formatShown(p.total,market)}</span>{p.saving>0n&&saysSaving(market)&&<span className="text-xs font-medium text-sale">{copy.save(formatSaving(p.saving,market))}</span>}</p>}
     <div className="mt-2 flex items-center justify-between gap-2">
      {type==="cart"&&p.available?<div className="inline-flex items-center rounded-full border border-border" role="group" aria-label={copy.chooseQuantity}>

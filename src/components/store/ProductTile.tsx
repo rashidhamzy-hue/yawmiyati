@@ -1,4 +1,5 @@
 import {formatSaving} from "@/lib/store/piece-price";
+import {whole} from "@/lib/store/whole-numbers";
 import {deliveredOn,formatShown,listingShown} from "@/lib/store/delivered-prices";
 import {Check,Layers,Plus,Tag} from "lucide-react";
 import {createContext,useContext,useState,type ReactNode} from "react";
@@ -47,7 +48,7 @@ export function ProductTile({item,market,image,eager=false,lead=false,showOffer=
    </div>
    <div className="flex flex-1 flex-col px-0.5 pt-2.5">
     {/* Up to three lines: every title in the five stores (35 to 66 letters, 13 Dec 2026) is read whole on a 360 px phone; two lines cut 10 of the first 12 Saudi cards. The height is kept, so prices in a row line up. */}
-    <h3 className="line-clamp-3 min-h-[4.2rem] font-sans text-sm font-medium leading-[1.4rem] text-foreground group-hover:underline sm:min-h-[2.8rem]">{item.title}</h3>
+    <h3 className="line-clamp-3 min-h-[4.2rem] font-sans text-sm font-medium leading-[1.4rem] text-foreground group-hover:underline sm:min-h-[2.8rem]">{whole(item.title)}</h3>
     <p className="mt-1 flex flex-wrap items-baseline gap-x-2"><span className={"ym-price text-base sm:text-lg "+(item.sale?"text-sale":"")}>{formatShown(item.price_minor,market)}</span>{deliveredOn(market)&&<span className="text-2xs font-medium text-muted-foreground" data-with-delivery="">{copy.withDelivery}</span>}
      {was&&<s className="text-xs text-muted-foreground">{formatPrice(was,market)}</s>}</p>
     {/* One line under the price: the saving in money when there is a usual price to compare with, else that this is today's price. */}

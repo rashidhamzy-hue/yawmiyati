@@ -54,7 +54,7 @@ const build=(market:MarketCode):MarketExperience=>{
   footerDescription:"للبيت والمطبخ والعناية والعائلة… كل ما تحتاج إليه في مكان واحد، والدفع نقدًا عند الاستلام.",
   categoryCaptions:{home:"لمسات تمنح البيت دفئًا",kitchen:"للقهوة والتحضير والتقديم",beauty:"عناية يومية للجميع",wellness:"راحة ولياقة في البيت",organize:"فوضى أقل وراحة أكثر",kids:"لراحة الصغار ولعبهم",cleaning:"بيت نظيف بجهد أقل",appliances:"أجهزة تسهّل أعمال البيت",grooming:"حلاقة وعناية للرجل",tools:"لإصلاحات البيت الصغيرة",car:"إضافات صغيرة لسيارتك"},
   questions:[
-   {question:"كيف أجد ما يناسبني؟",answer:`استخدم البحث، أو تصفّح الأقسام، أو اضغط زر «اسأل ${ASSISTANT}» أسفل الشاشة لتقترح عليك من المنتجات المتاحة.`},
+   {question:"كيف أجد ما يناسبني؟",answer:`استخدم البحث، أو تصفّح الأقسام، أو اضغط زر «اسأل ${ASSISTANT}» أسفل الشاشة، فتقترح عليك مساعدتنا الذكية «${ASSISTANT}» ما يناسبك من المنتجات المتاحة.`},
    {question:"كيف أدفع؟",answer:service.payment},
    {question:"هل الأسعار ب"+local.currencyDefinite+"؟",answer:"نعم، جميع الأسعار في متجر "+local.name+" ب"+local.currencyDefinite+"."},
    {question:"كم رسوم التوصيل ومتى يصل الطلب؟",answer:service.shipping+" "+service.delivery},

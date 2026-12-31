@@ -38,7 +38,8 @@ export function StoreChooser(){
    <h2 className="mt-5 text-sm font-bold">{copy.chooserTitle}</h2>
    <ul className="mt-3 grid grid-cols-1 gap-2.5 md:grid-cols-2" aria-label={copy.chooserStoresLabel}>{storesInOrder(CHOOSER_ORDER,last).map(m=>{
     const name=marketExperience[m].regionName,remembered=last===m;
-    return <li key={m}>
+    // Five stores in two columns leave one alone at the end: the first one takes the whole row instead.
+    return <li key={m} className="md:first:col-span-2">
      <a href={"/"+m} hrefLang={markets[m].locale} lang={markets[m].locale} onClick={()=>choose(m)} data-store-link={m} data-remembered={remembered?"":undefined}
       className={"group flex min-h-[4.5rem] flex-wrap items-center gap-x-3 rounded-card border bg-card px-4 py-3 transition-[border-color,box-shadow,transform] duration-200 hover:border-foreground hover:shadow-soft active:scale-[.99] "+(remembered?"border-foreground":"border-border")}>
       <Flag code={m} size={30}/>
