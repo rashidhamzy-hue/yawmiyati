@@ -22,6 +22,7 @@ import { addressProblem, cityProblem, nameProblem, oneDigitPhone, unrealName, un
 import { robotState, type checkRobot } from "./robot-check.ts";
 import { sealOrderCopy } from "./safe-copy.ts";
 import { keepCustomer } from "../customer/record.ts";
+import { ticksOf } from "../customer/consent-words.ts";
 import { basedCatalogue, closedLines, linesHolding, quoteOrder, requiredRegions, type CatalogRow, type OfferBundle, type OrderLineIn, type OrderOffers, type Quote } from "./price-order.ts";
 import { handOver } from "./hand-over.ts";
 import type { Connector, OrderSource } from "./woo-order.ts";
@@ -242,9 +243,10 @@ export async function submitOrder(input: unknown, d: SubmitDeps): Promise<Submit
     return out(200, { status: "dry_ok", action, copy: begun["copy"] === true, total_minor: quote.total_minor });
   }
   const done = { status: "ok", order_number: orderNumber, event_id: eventId, next: action === "allow" ? "call" : "review", ...publicQuote(quote), slugs: quote.slugs.slice(0, 20), pieces: quote.pieces };
-  // Her record, beside an order that is already ours: after the answer where the function can work on, and never in the order's way. Whatever
+  // Her record, beside an order that is already ours: after the answer where the function can work on, and never in the order's way. With it go the consent
+  // boxes she ticked, and only those (consent-words.ts): two empty boxes store nothing of the marketing layer. Whatever
   // happens to it, the order goes on (keepCustomer does not throw). The same attempt again writes the same record.
-  const record = keepCustomer({ rpc: d.rpc, key: d.recordKey }, market, phoneKey, orderNumber, { name, phone, region: destination, city, address });
+  const record = keepCustomer({ rpc: d.rpc, key: d.recordKey }, market, phoneKey, orderNumber, { name, phone, region: destination, city, address }, ticksOf(market, input.consent));
   if (d.later) d.later(record); else await record;
   if (begun.status === "sent") return out(200, done); // the same attempt again: already with the back office
   // Handing it over, by whoever holds the lease: here, or the resender (send-due.ts).

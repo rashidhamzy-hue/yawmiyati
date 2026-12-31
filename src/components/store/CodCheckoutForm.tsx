@@ -8,6 +8,8 @@ import {track} from "@/lib/analytics/analytics";
 import {keepTyped,typedBefore} from "@/lib/store/typed-form";
 import {chromeCopy} from "@/lib/store/chrome-copy";
 import {customerServiceCopy} from "@/lib/store/customer-service-copy";
+import type {ConsentSent} from "@/lib/store/order-client";
+import {CONSENT_KINDS,CONSENT_VERSION,consentShown,type ConsentKind} from "../../../supabase/functions/_shared/customer/consent-words";
 
 const empty:CodForm={name:"",phone:"",city:"",address:"",notes:""};
 
@@ -16,7 +18,9 @@ const empty:CodForm={name:"",phone:"",city:"",address:"",notes:""};
  * clear Arabic errors. Values live in this page, and with `keep` in this tab for two hours at most (typed-form.ts), so a call in the
  * middle loses nothing. They are sent once, when she confirms the order and order submission is switched on for the market.
  */
-export function CodCheckoutForm({market,onValidityChange,onChange,serverErrors,basket,region,reveal=0,oneStep,keep=false}:{market:MarketCode;
+export function CodCheckoutForm({market,onValidityChange,onChange,onConsent,serverErrors,basket,region,reveal=0,oneStep,keep=false}:{market:MarketCode;
+ /** The real order forms only: the two consent boxes under the fields, both empty at the start, in the stores that show them. */
+ onConsent?:(consent:ConsentSent)=>void;
  /** The real order form: what she typed comes back after a call, in this tab only. Never the preview's form. */
  keep?:boolean;onValidityChange?:(valid:boolean)=>void;
  /** The region choice (a fixed list the order page owns): drawn between the mobile number and the city, where an address is read. */
@@ -38,6 +42,9 @@ export function CodCheckoutForm({market,onValidityChange,onChange,serverErrors,b
  const [touched,setTouched]=useState<Partial<Record<CodField,boolean>>>({});
  const started=useRef(false),reported=useRef(new Set<string>());
  const [second,setSecond]=useState(""),[secondTouched,setSecondTouched]=useState(false),secondError=!!oneStep&&secondPhoneBad(market,second);
+ // Never read back from the tab's storage: after a reload both boxes are empty again, and only a tick she sets herself counts.
+ const [ticks,setTicks]=useState<Record<ConsentKind,boolean>>({offers:false,ads:false});
+ const tick=(k:ConsentKind,on:boolean)=>{const next={...ticks,[k]:on};setTicks(next);onConsent?.({version:CONSENT_VERSION,...next});};
  const errors:CodErrors=validateCod(market,form);
  const show=(f:CodField)=>touched[f]&&errors[f]?errors[f]:serverErrors?.[f];
  const start=()=>{
@@ -94,5 +101,12 @@ export function CodCheckoutForm({market,onValidityChange,onChange,serverErrors,b
    <textarea id="cod-address" className={field+" min-h-20 py-3"} name="address" autoComplete="street-address" required aria-required="true" rows={2} placeholder={copy.formAddressHint} value={form.address} onChange={e=>update("address",e.target.value)} onBlur={()=>blur("address")} {...described("address")}/>{err("address")}</div>
   {!oneStep&&<div><label htmlFor="cod-notes" className="block text-sm font-bold text-muted-foreground">{copy.formNote}</label>
    <input id="cod-notes" className={field} name="notes" autoComplete="off" enterKeyHint="done" value={form.notes} maxLength={200} onChange={e=>update("notes",e.target.value)} onBlur={()=>blur("notes")} {...described("notes")}/>{err("notes")}</div>}
+  {/* Below every field, small and quiet, and nothing of the order waits for them: an order with two empty boxes is the same order. */}
+  {onConsent&&consentShown(market)&&<div role="group" aria-labelledby="cod-consent-title" className="space-y-2.5 border-t border-border pt-3" data-consent-boxes="">
+   <p id="cod-consent-title" className="text-xs font-bold text-muted-foreground">{copy.consentBoxesTitle}</p>
+   {CONSENT_KINDS.map(k=><label key={k} className="flex min-h-11 cursor-pointer items-start gap-2.5 text-xs leading-6 text-muted-foreground">
+    <input type="checkbox" name={"consent-"+k} className="mt-0.5 h-5 w-5 shrink-0" checked={ticks[k]} onChange={e=>tick(k,e.target.checked)} data-consent-box={k}/><span>{copy.consentBoxes[k]}</span></label>)}
+   <p className="text-xs leading-6 text-muted-foreground" data-consent-free="">{copy.consentBoxesFree}</p>
+  </div>}
  </form>;
 }

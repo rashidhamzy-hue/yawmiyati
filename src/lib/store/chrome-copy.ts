@@ -1,6 +1,7 @@
 import type {MarketCode} from "./markets";
 import {marketLocal} from "./market-local";
 import {BRAND,brandStore} from "../brand";
+import {consentWords} from "../../../supabase/functions/_shared/customer/consent-words";
 /** The brand word, written into each phrase below: `${B}` is the name (src/lib/brand.ts). */
 const B=BRAND.nameAr;
 /**
@@ -45,6 +46,9 @@ const build=(market:MarketCode)=>{
  errorTitle:"حدث خطأ غير متوقع",errorBody:"تعذّر عرض الصفحة الآن. حاول مرة أخرى أو عد إلى الرئيسية.",errorRetry:"إعادة المحاولة",errorHome:`العودة إلى ${B}`,
  formTitle:"بيانات التوصيل",formCod:"الدفع نقدًا عند الاستلام",formCall:"اتصال لتأكيد طلبك قبل الشحن",formNoCard:"لا حاجة إلى بطاقة أو حساب",
  formName:"الاسم الكامل",formPhone:"رقم "+phone,formCity:"المدينة",formAddress:"العنوان بالتفصيل",formAddressHint:"الحي، الشارع، رقم المبنى أو أقرب معلم",formNote:"ملاحظة لمندوب التوصيل (اختيارية)",
+ // The two consent boxes under the order form's fields (owner, 31 Dec 2026). Their sentences live in ONE place with a version number
+ // (supabase/functions/_shared/customer/consent-words.ts): a change there is a new version, never an edit here.
+ consentBoxesTitle:"اختياري",consentBoxes:consentWords(),consentBoxesFree:"يُقبل طلبك بالطريقة نفسها إن تركت المربعين فارغين.",
  // The form on the product page only (one-step-order.ts): a second number, sent to the courier at the end of the address.
  formPhone2:"رقم "+bare+" آخر (اختياري)",errPhone2:"اكتب رقمًا صحيحًا أو اترك هذه الخانة فارغة",phone2InAddress:(n:string)=>"رقم آخر: "+n,
  errName:"اكتب الاسم الكامل",errNameDigits:"اكتب الاسم بالحروف فقط، دون أرقام",errNameReal:"اكتب اسم مَن سيستلم الطلب كما يُنادى به",errPhoneRequired:"نحتاج إلى رقم "+phone+" لتأكيد الطلب",errPhone:(example:string)=>"رقم "+phone+" غير صحيح. مثال: "+example,

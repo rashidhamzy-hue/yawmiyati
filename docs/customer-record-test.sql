@@ -15,8 +15,8 @@ begin
   if public.customer_record_keep('ae', repeat('a', 64), 'SA-9100001', box1)->>'why' <> 'no_order' then raise exception 'kept in another store'; end if;
   if exists (select 1 from public.customer_records) then raise exception 'a refused keep wrote something'; end if;
   -- Two orders of one phone are one customer; the newest details stand, the first day stays.
-  if public.customer_record_keep('sa', repeat('a', 64), 'SA-9100001', box1, t) <> '{"kept":true}' then raise exception 'first keep'; end if;
-  if public.customer_record_keep('sa', repeat('a', 64), 'SA-9100002', box2) <> '{"kept":true}' then raise exception 'second keep'; end if;
+  if public.customer_record_keep('sa', repeat('a', 64), 'SA-9100001', box1, p_now => t)->>'kept' <> 'true' then raise exception 'first keep'; end if;
+  if public.customer_record_keep('sa', repeat('a', 64), 'SA-9100002', box2)->>'kept' <> 'true' then raise exception 'second keep'; end if;
   select * into r from public.customer_records c where c.store_code = 'sa';
   if (select count(*) from public.customer_records) <> 1 or r.service_box <> box2 or r.first_order_at <> t or r.last_order_at <= t then raise exception 'one customer, newest details: %', r; end if;
   -- The same phone in another store is another customer.
@@ -29,7 +29,7 @@ begin
   begin insert into public.customer_records(store_code, phone_hash) values ('sa', '966512345678'); raise exception 'a raw phone was taken as the key'; exception when check_violation then null; end;
   -- Closed to a visitor, to a signed-in stranger and to the website's keys; the old plain list is gone.
   if has_table_privilege('anon', 'public.customer_records', 'select,insert,update,delete') or has_table_privilege('authenticated', 'public.customer_records', 'select,insert,update,delete')
-     or has_function_privilege('anon', 'public.customer_record_keep(text,text,text,text,timestamptz)', 'execute') or has_function_privilege('authenticated', 'public.customer_record_keep(text,text,text,text,timestamptz)', 'execute')
+     or has_function_privilege('anon', 'public.customer_record_keep(text,text,text,text,text,jsonb,timestamptz)', 'execute') or has_function_privilege('authenticated', 'public.customer_record_keep(text,text,text,text,text,jsonb,timestamptz)', 'execute')
      or not (select c.relrowsecurity from pg_class c where c.oid = 'public.customer_records'::regclass) then raise exception 'the record is open to visitors'; end if;
   if to_regclass('public.customers') is not null or exists (select 1 from information_schema.columns c where c.table_schema = 'public' and c.table_name = 'orders' and c.column_name = 'customer_id') then raise exception 'the old list is still there'; end if;
   -- No column of the record can hold a name, a phone or an address outside a box.

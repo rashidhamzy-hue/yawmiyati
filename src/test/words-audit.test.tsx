@@ -29,7 +29,7 @@ describe("the general address, in nouns too",()=>{
  it("the dictionaries hold no feminine noun, no bare «المساعدة», no «حكاية», no tatweel",()=>{
   for(const m of MARKETS){
    const d=marketDictionary(m);
-   expect(d.pages.termsNote).toContain("بصفتك مستهلكًا");expect(d.pages.privacyGroups[2]![1]).toContain("لجميع العملاء");
+   expect(d.pages.termsNote).toContain("بصفتك مستهلكًا");expect(d.pages.privacyGroups[3]![1]).toContain("لجميع العملاء");
    expect(d.assistant.waHumanWord).toBe("موظف");expect(d.assistant.closeDialog).toBe("إغلاق مساعدة يومياتي");
    expect(d.pages.noMatchFor("كوب")).toBe("لم نجد منتجات تطابق «كوب»");
    expect(d.shop.sectionNames["kids"]).toBe("الأطفال والرضّع");
