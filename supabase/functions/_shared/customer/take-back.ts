@@ -61,3 +61,11 @@ export async function takeBack(input: unknown, d: LookupDeps): Promise<LookupRes
   const seen = publicHeld(answer);
   return seen ? out(200, { status: "ok", what, result: answer["result"], ...seen }) : out(503, { status: "try_again", reason: "unavailable" });
 }
+
+/** The stop link of a message (docs/handoff/CUSTOMER-MESSAGES.md): the token in the link is the proof, so nothing else is asked.
+ *  Her tick for messages ends in the database (customer_reminder_stop). The answer says only whether the link was one of ours. */
+export async function stopMessages(input: unknown, d: Pick<LookupDeps, "rpc">): Promise<LookupResult> {
+  if (!rec(input) || typeof input["token"] !== "string" || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(input["token"])) return out(400, { status: "invalid" });
+  try { return out(200, { status: "ok", stopped: await d.rpc("customer_reminder_stop", { p_token: input["token"] }) === true }); }
+  catch { return out(503, { status: "try_again", reason: "unavailable" }); }
+}

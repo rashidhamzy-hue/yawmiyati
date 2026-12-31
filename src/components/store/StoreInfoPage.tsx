@@ -1,4 +1,5 @@
 import {MyDataForm} from "./MyDataForm";
+import {StopMessages} from "./StopMessages";
 import {oneStepOn} from "@/lib/store/one-step-order";
 import {pageCopy} from "@/lib/store/page-copy";
 import {orderDetailsSection,sellerShown} from "@/lib/store/seller";
@@ -60,6 +61,7 @@ export function StoreInfoPage({market,topic}:{market:MarketCode;topic:InfoTopic}
          {formOn&&topic==="shipping-returns"&&text===returns&&<div className="mt-3" data-info-message=""><CustomerMessageForm market={market} topic="return" folded/></div>}
         </section>)}</div>
        </>}
+     {topic==="privacy"&&<StopMessages market={market}/>}
      {topic==="privacy"&&<MyDataForm market={market}/>}
      {(topic==="privacy"||topic==="terms")&&sellerShown()&&<section className="mt-8" aria-labelledby="info-seller" data-info-seller=""><h2 id="info-seller" className="ym-h3">{pc.sellerTitle}</h2><SellerLine className="ym-body mt-2 text-foreground"/></section>}
      {(topic==="privacy"||topic==="terms")&&<p className="mt-8 flex items-start gap-3 rounded-card bg-surface p-4 text-sm leading-7 text-muted-foreground" data-info-note=""><ShieldCheck className="mt-1 h-5 w-5 shrink-0 text-primary" aria-hidden="true"/>{topic==="privacy"?pc.privacyNote:pc.termsNote}</p>}

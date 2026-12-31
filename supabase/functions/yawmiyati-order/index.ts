@@ -13,6 +13,7 @@
 // A second kind of request, {"action":"status"}: one order's status for the customer on any device, by order number AND
 // the phone the order was placed with (_shared/order/status-lookup.ts). It reads; it never places or changes an order.
 // A third kind, {"action":"mine"}: with the same two, what we hold about her, a tick taken back, or deletion (_shared/customer/take-back.ts).
+// A fourth, {"action":"stop","token"}: the stop link of a message to a customer; her tick for messages ends (take-back.ts, stopMessages).
 // Deployed with JWT verification on: the storefront calls it with the project's publishable key, like the catalogue.
 import { BRAND_ORIGIN, BRAND_WWW_HOST } from "../_shared/brand.ts";
 import { sealingKey } from "../_shared/crypto/sealed.ts";
@@ -21,7 +22,7 @@ import type { Market } from "../_shared/brain/markets.ts";
 import { callLimit, callerAddress } from "../_shared/order/caller.ts";
 import { submitOrder } from "../_shared/order/submit.ts";
 import { lookupOrderStatus } from "../_shared/order/status-lookup.ts";
-import { takeBack } from "../_shared/customer/take-back.ts";
+import { stopMessages, takeBack } from "../_shared/customer/take-back.ts";
 import { wooConnector } from "../_shared/order/woo-order.ts";
 import { same } from "../_shared/owner/auth.ts";
 
@@ -71,6 +72,7 @@ Deno.serve(async (req) => {
       return json(done.body, done.http);
     } catch { return json({ status: "try_again", reason: "unavailable" }, 503); }
   }
+  if (input && typeof input === "object" && (input as { action?: unknown }).action === "stop") { const done = await stopMessages(input, { rpc }); return json(done.body, done.http); }
   const connector = wooConnector((m: Market) => vaultWoo(url, service, m));
   // Owner test orders: the request's own bearer token is put to the database as that user. Only a signed-in member of the
   // store's dashboard gets a user id back; the publishable key and any visitor get null.
