@@ -108,6 +108,18 @@ function PairCards({market,offers,rows,limit}:{market:MarketCode;offers:StoreOff
   <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">{sets.map(s=><SetCard key={s.bundle.id} market={market} set={s}/>)}</div>
  </div></section>;
 }
+const namesClass="mt-1 grid gap-x-6 sm:grid-cols-2 lg:grid-cols-3";
+const SetName=({market,set}:{market:MarketCode;set:Resolved})=><li><a href={setHref(market,set.bundle.slug)} className="ym-link inline-flex min-h-11 items-center">{set.bundle.title}</a></li>;
+/**
+ * "Show more" (owner, 31 Dec 2026: the Saudi page listed 59 pairs). Closed, it is one button; the sets not drawn yet, and the two-part sets shown
+ * without a card (no reason to say), stand inside it by name: each set has its own page, and a page nothing links to is not found by a
+ * search engine. While there are cards left a tap draws the next twelve; without JavaScript, and for the names alone, it opens the list.
+ */
+function SetNames({market,sets,onMore}:{market:MarketCode;sets:readonly Resolved[];onMore?:()=>void}){
+ if(!sets.length)return null;
+ return <details className="mt-6 text-center" data-set-names=""><summary className="btn-outline inline-flex cursor-pointer list-none [&::-webkit-details-marker]:hidden" data-more-sets="" onClick={e=>{if(onMore){e.preventDefault();onMore();}}}>{shopCopy(market).loadMore}</summary>
+  <ul className={namesClass+" text-start"}>{sets.map(s=><SetName key={s.bundle.id} market={market} set={s}/>)}</ul></details>;
+}
 /** Landing page for everything that raises order value: two products together, Taager's ready-made sets, quantity prices. */
 export function StoreOffersPage({market}:{market:MarketCode}){
  // The page reads the products it shows (the sets' pieces, the first ready-made sets, the first deals), not the catalogue.
@@ -126,12 +138,11 @@ export function StoreOffersPage({market}:{market:MarketCode}){
    {catalog.state==="loading"&&<div className="mt-8"><GridSkeleton count={8}/></div>}
    {catalog.state==="error"&&<CatalogUnavailable market={market} onRetry={catalog.retry}/>}
    {nothing&&<EmptyState className="mt-8" title={copy.offersEmptyTitle} body={copy.offersEmptyBody} data-offers-empty=""><a href={"/"+market+"/search"} className="btn-primary">{copy.allProducts}</a><a href={"/"+market+"#discover"} className="btn-outline">{pageCopy(market).browseSections}</a></EmptyState>}
-   {sets.length>0&&<section aria-label={copy.ourSetsTitle} className="mt-10"><h2 className="ym-h2 mb-4">{copy.ourSetsTitle}</h2><div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">{sets.slice(0,shownSets).map(s=><SetCard key={s.bundle.id} market={market} set={s}/>)}</div>{sets.length>shownSets&&<div className="mt-6 text-center"><button type="button" className="btn-outline" onClick={()=>setShownSets(n=>n+SETS_PAGE)} data-more-sets="">{copy.loadMore}</button></div>}
-    {/* The sets not drawn yet, and the two-part sets shown without a card (no reason to say), by name: each set has its own page, and a page nothing links to is not found by a search engine. When no card is drawn at all they stand as a quiet list at the page's end. */}
-    {(sets.length>shownSets||rest.length>0)&&<ul className="mt-4 grid gap-x-6 sm:grid-cols-2 lg:grid-cols-3" data-set-names="">{[...sets.slice(shownSets),...rest].map(s=><li key={s.bundle.id}><a href={setHref(market,s.bundle.slug)} className="ym-link inline-flex min-h-11 items-center">{s.bundle.title}</a></li>)}</ul>}</section>}
+   {sets.length>0&&<section aria-label={copy.ourSetsTitle} className="mt-10"><h2 className="ym-h2 mb-4">{copy.ourSetsTitle}</h2><div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">{sets.slice(0,shownSets).map(s=><SetCard key={s.bundle.id} market={market} set={s}/>)}</div>
+    <SetNames market={market} sets={[...sets.slice(shownSets),...rest]} {...(sets.length>shownSets?{onMore:()=>setShownSets(n=>n+SETS_PAGE)}:{})}/></section>}
    {ready.length>0&&<section aria-label={copy.readySetsTitle} className="mt-12"><h2 className="ym-h2 mb-4">{copy.readySetsTitle}</h2><div className={gridClass}>{ready.slice(0,8).map(item=><ProductTile key={item.listing_id} item={item} market={market}/>)}</div>{ready.length>8&&<div className="mt-6 text-center"><a href={"/"+market+"/search"} className="btn-outline">{copy.seeAll}</a></div>}</section>}
    {deals.length>0&&<section aria-label={copy.quantityDealsTitle} className="mt-12"><h2 className="ym-h2 mb-4">{copy.quantityDealsTitle}</h2><div className={gridClass}>{deals.slice(0,12).map(item=><ProductTile key={item.listing_id} item={item} market={market} showOffer/>)}</div></section>}
-   {sets.length===0&&rest.length>0&&<nav aria-label={copy.ourSetsTitle} className="mt-12 border-t pt-4" data-set-names=""><h2 className="text-sm font-bold text-muted-foreground">{copy.ourSetsTitle}</h2><ul className="mt-1 grid gap-x-6 sm:grid-cols-2 lg:grid-cols-3">{rest.map(s=><li key={s.bundle.id}><a href={setHref(market,s.bundle.slug)} className="ym-link inline-flex min-h-11 items-center">{s.bundle.title}</a></li>)}</ul></nav>}
+   {sets.length===0&&rest.length>0&&<nav aria-label={copy.ourSetsTitle} className="mt-12 border-t pt-4" data-set-names=""><h2 className="text-sm font-bold text-muted-foreground">{copy.ourSetsTitle}</h2><ul className={namesClass}>{rest.slice(0,SETS_PAGE).map(s=><SetName key={s.bundle.id} market={market} set={s}/>)}</ul><SetNames market={market} sets={rest.slice(SETS_PAGE)}/></nav>}
   </div>
  </StoreFrame>;
 }
