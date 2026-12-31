@@ -1,0 +1,26 @@
+# A second try for a store's night (31 December 2026)
+
+## What happened
+On 31 December at 03:20 UTC Saudi Arabia's nightly run was cut off after its 150 seconds. Prices, offers and the day's offer were saved; the price audit and the store's checks were not. The other four stores were good.
+
+From the database's own log:
+
+| Time (UTC) | What | Usual | That night |
+|---|---|---|---|
+| 03:21:35 | offers by the rules, Saudi Arabia | 13 to 16 s | 18 s |
+| 03:21:54 | suspect supplier data, Saudi Arabia | 6 s | 28 s |
+| 03:22:02 | the pages of Saudi Arabia are rebuilt, started by the prices just saved | 10 to 15 s | 105 s |
+| 03:22 to 03:23 | eight small questions, also from visitors, reach their time limit | none | 8 |
+
+The disk was quick (every write was confirmed within hundredths of a second), nothing waited in the log for a lock, and there were few visitors. Even the smallest questions could not start. So the server had no computing power left:
+the two heaviest jobs of the store ran at the same time on a small shared server. The same two jobs side by side took their usual time on 30 December (07:47), so the server also gave us less power that night; at 14:52 on 30 December
+one rebuild took 52 s with little beside it. How much power the server gives is not visible to us: this part is the likely reason, not proven.
+
+## What changed (`20270120090000_second_try.sql`)
+1. **One second try.** The night has ten calls, one every four minutes; five are first tries. The others now go to the stores whose night left no record or a red one, at the earliest eight minutes after their first try. Never a third.
+2. **Never both at once.** The pages of a store are not rebuilt in the middle of its own run; the change waits for the run's record, 150 seconds at most. A copy about to lapse is rebuilt all the same.
+3. **Noticed at once.** From 04:15 UTC (06:15 in Beirut in winter) only this night counts: the gate's line "last night" is red ("missing"), Telegram tells the owner (before: 05:00), and `store_state_report()` says `missed`. The line on
+   prices keeps yesterday's reading for its own time, so one missed night stops no ads and closes no store.
+4. A run by hand, `brain_daily_rerun(store)`, counts as the day's second try.
+
+Test: `docs/second-try-test.sql`. Undo: `docs/handoff/undo/second-try-undo.sql`.
