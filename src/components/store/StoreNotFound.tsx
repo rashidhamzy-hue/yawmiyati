@@ -20,7 +20,7 @@ export function StoreNotFound({market,kind}:{market:MarketCode;kind:"product"|"s
  const sections=seeded?listed:[];
  return <StoreFrame market={market}>
   <section data-store-not-found={kind} {...(kind==="page"?{"data-not-found":"store"}:{})} className="mx-auto max-w-3xl px-4 py-10 sm:py-16">
-   <EmptyState level="h1" status={false} picture="not-found" title={kind==="product"?pc.notInStoreTitle:kind==="section"?pc.sectionNotFound:cc.notFoundTitle} body={kind==="product"?pc.notInStoreText:cc.notFoundBody}>
+   <EmptyState level="h1" status={false} picture="not-found" says={pc.guideMoments.lost} title={kind==="product"?pc.notInStoreTitle:kind==="section"?pc.sectionNotFound:cc.notFoundTitle} body={kind==="product"?pc.notInStoreText:cc.notFoundBody}>
     <a href={path} className="btn-primary">{kind==="page"?cc.notFoundHome:pc.backToStore}<ArrowLeft className="h-4 w-4" aria-hidden="true"/></a>
     <a href={path+"/search"} className="btn-outline"><Search className="h-4 w-4" aria-hidden="true"/>{pc.allProducts}</a>
     <a href={path+"/info/help"} className="ym-link">{pc.linkHelp}</a>

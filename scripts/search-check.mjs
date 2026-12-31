@@ -16,8 +16,11 @@
  */
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { ROOT, storeCopy } from "./store-copy.mjs";
+import { storeCopy } from "./store-copy.mjs";
+import { createRequire } from "node:module";
 
+// The address the store has now: after a domain move, the new one.
+const brand = createRequire(import.meta.url)("./brand-value.cjs");
 const STORES = (process.env.STORES || "sa,ae,om,eg,iq").split(","), LOCALE = { sa: "ar-SA", ae: "ar-AE", om: "ar-OM", eg: "ar-EG", iq: "ar-IQ" };
 const LIVE = process.env.LIVE === "1", MAX = Number(process.env.PAGES || (LIVE ? 25 : 1e9)), DEPTH = 3;
 const PRICE_PROMISE = /(?:^|[\s«(])(?:و|ب|بال|ال|لل)?(?:أرخص|ارخص|خصم|خصومات|تخفيض|تخفيضات|تنزيلات|أقل سعر|أفضل سعر|أفضل الأسعار|بأقل|عرض خاص)|\d[\d.,]*\s*(?:ريال|درهم|جنيه|دينار|ر\.س|د\.إ|ر\.ع|ج\.م|د\.ع|SAR|AED|OMR|EGP|IQD)/;
@@ -29,8 +32,7 @@ const all = (html, re) => [...html.matchAll(re)].map((m) => plain(m[1]));
 async function many(list, work, at = LIVE ? 3 : 12) { const q = [...list]; await Promise.all(Array.from({ length: at }, async () => { while (q.length) await work(q.shift()); })); }
 
 async function check(base) {
-  const origin = "https://" + /domain: "([^"]+)"/.exec(readFileSync(join(ROOT, "supabase/functions/_shared/brand.ts"), "utf8"))[1];
-  const name = /nameAr: "([^"]+)"/.exec(readFileSync(join(ROOT, "supabase/functions/_shared/brand.ts"), "utf8"))[1];
+  const { origin, nameAr: name } = brand;
   const get = async (path) => {
     for (let i = 0; ; i++) { const r = await fetch(base + path, { redirect: "manual" }), html = await r.text(); if (r.status < 500 || i === 2) return { status: r.status, html, headers: r.headers }; await new Promise((x) => setTimeout(x, 1500)); }
   };
@@ -134,6 +136,6 @@ try {
   const file = join(store.copy, "src/lib/seo/indexing-switch.ts"), text = readFileSync(file, "utf8"), on = text.replace(/INDEXING_LIVE(: ?boolean)? ?= ?false/, "INDEXING_LIVE$1=true");
   if (on === text) throw new Error("the indexing switch was not found");
   writeFileSync(file, on); store.run("node", ["scripts/local-shop/make-case-fixtures.mjs"]); store.build(); store.standIn();
-  await store.serve(8791); failed = await check("http://127.0.0.1:8791");
+  await store.serve(8791, brand.domain); failed = await check("http://127.0.0.1:8791");
 } finally { store.stop(); }
 process.exit(failed ? 1 : 0);

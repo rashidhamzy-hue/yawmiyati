@@ -8,7 +8,7 @@
 // imports nothing and uses no runtime API. `scripts/check-brand.ts --check` fails when the name, the Latin name or the
 // domain is written as a literal anywhere else in the code that customers, search engines or the owner read.
 
-/** A social account. Empty today: nothing is rendered and nothing is sent to search engines until one is added. */
+/** A social account: a round button (SocialButtons.tsx) and `sameAs` in the structured data. An empty list shows nothing. */
 export type SocialNetwork = "instagram" | "tiktok" | "snapchat" | "facebook" | "x" | "youtube" | "whatsapp";
 export type SocialLink = {
   network: SocialNetwork;
@@ -31,17 +31,17 @@ type StoreCode = "sa" | "ae" | "om" | "eg" | "iq";
 /** THE CONFIGURATION. Everything below this block is derived from it. */
 const CONFIG = {
   /** The name customers read, in Arabic. */
-  nameAr: "يومياتي",
+  nameAr: "سوق هنا",
   /** The name in Latin letters: Organization `alternateName`, llms.txt, robots.txt, the owner pages, AI prompts. */
-  nameLatin: "Yawmiyati",
-  /** The wordmark is text, not a picture: the name set in the heading font, followed by this mark (a full stop). "" removes the mark. */
-  wordmarkMark: ".",
+  nameLatin: "SouqHana",
+  /** A mark after the written name (a full stop, say). Empty: the name stands alone (owner, 31 Dec 2026). */
+  wordmarkMark: "",
   /** The bare domain. The origin (https://…), the www host and the staging host are derived from it below. */
   domain: "yawmiyati.shop",
   /** THE ONE SETTING of a move to another domain. `domain` above keeps the old address until the move is finished for good. */
-  move: { to: "", stage: "off" } as DomainMove,
+  move: { to: "souqhana.com", stage: "moved" } as DomainMove,
   /** Names this store had before, newest first. Empty: it never had another. On a rename today's three values are added here. */
-  former: [] as FormerName[],
+  former: [{ nameAr: "يومياتي", nameLatin: "Yawmiyati", domain: "" }] as FormerName[],
   /** Other domains the brand owns. Any host under them counts as the real store (the sample catalogue never opens there). */
   otherDomains: ["yawmiyati.com"] as string[],
   /**
@@ -49,14 +49,18 @@ const CONFIG = {
    * rename they keep working on the old domain. Change this only once the sites themselves have moved (BRAND-RENAME.md).
    */
   connectorDomain: "yawmiyati.shop",
-  /** The slogan: the store chooser's headline and the root page's title («يومياتي — …»). It plays on «يوم»: reread it on a rename. */
-  slogan: "تفاصيل صغيرة تجمّل يومك",
-  /** The assistant's name. «مساعدة» is "help", so it agrees with nothing in the name. */
-  assistant: (name: string): string => "مساعدة " + name,
-  /** The guide's own name: the woman in the store's pictures, an AI helper who never pretends to be a person. Empty: she speaks without a name. */
-  guideName: "",
-  /** The address customers may write to. Empty: none is shown anywhere (it is drawn only with the seller line, src/lib/store/seller.ts). */
-  contact: "",
+  /** The slogan: the store chooser's headline and the root page's title. It plays on the name («هنا» is also "here"): reread it on a rename. */
+  slogan: "هنا… السعر أحلى",
+  /** The second line, only where offers are shown. */
+  offersSlogan: "كل يوم عرض جديد",
+  /** The helper's name: the woman in the pictures and the helper are one. `name` is the store's, for a brand whose helper is named after it. */
+  assistant: (_name: string): string => "هنا",
+  /** The helper's name in Latin letters, for her English answers. */
+  assistantLatin: "Hana",
+  /** The guide's own name: the woman in the store's pictures, an AI helper who never pretends to be a person. Empty: she speaks without a name. The same as `assistant`. */
+  guideName: "هنا",
+  /** The address customers may write to: help, privacy and About pages and the footer (StoreEmail.tsx). Empty: none is shown anywhere. */
+  contact: "hi@souqhana.com",
   /** One-sentence description for search results and share cards of pages without their own. `name` is nameAr. */
   description: (name: string): string => name + ": متجر للبيت والمطبخ والعناية لكل العائلة، والدفع نقدًا عند الاستلام.",
   /** The same, in English, for llms.txt (AI search). `name` is nameLatin. */
@@ -102,8 +106,13 @@ const CONFIG = {
     rose: { hex: "#e8a3ae", css: "oklch(0.785 0.083 9)" },
     gold: { hex: "#e4ac59", css: "oklch(0.78 0.12 75)" },
   } satisfies Record<string, BrandColour>,
-  /** Social accounts. When filled: a row of links in the footer and `sameAs` in the Organization structured data. */
-  social: [] as SocialLink[],
+  /** Social accounts, in the order they are shown (owner, 31 Dec 2026). */
+  social: [
+    { network: "snapchat", url: "https://www.snapchat.com/@souq_hana", label: "سناب شات" },
+    { network: "tiktok", url: "https://www.tiktok.com/@souq_hana", label: "تيك توك" },
+    { network: "instagram", url: "https://www.instagram.com/souqhana", label: "إنستغرام" },
+    { network: "facebook", url: "https://www.facebook.com/souqhanafb", label: "فيسبوك" },
+  ] as SocialLink[],
 };
 
 export type Brand = typeof CONFIG;
@@ -130,14 +139,14 @@ export function brandFrom(config: Brand) {
     BRAND_OWNER_ORIGINS: both.flatMap((d) => ["https://" + d, "https://www." + d, "https://staging." + d]) as readonly string[],
     /** The move, as the storefront needs it: which hosts are the old address, and where the new one is. Null while it is off. */
     BRAND_MOVE: moving ? { stage: move.stage, oldHosts: [from, "www." + from] as readonly string[], to: move.to } : null,
-    /** "Yawmiyati (يومياتي)": how documents for machines and for the page writer introduce the store. */
+    /** "SouqHana (سوق هنا)": how documents for machines and for the page writer introduce the store. */
     BRAND_BOTH: brand.nameLatin + " (" + brand.nameAr + ")",
-    /** The assistant's name: «مساعدة يومياتي». */
+    /** The helper's name: «هنا». */
     BRAND_ASSISTANT: brand.assistant(brand.nameAr),
     /** A text kept in the database, with today's name: a page written under a former name never shows it (the text itself is not changed). */
     brandText: (text: string): string => brand.former.reduce((t, old) =>
       ([[old.domain, brand.domain], [old.nameAr, brand.nameAr], [old.nameLatin, brand.nameLatin]] as const).reduce((x, [from, to]) => (from ? x.split(from).join(to) : x), t), text),
-    /** The store of one country: «يومياتي السعودية». A proper name followed by the country; no article, no agreement. */
+    /** The store of one country: «سوق هنا السعودية». A proper name followed by the country; no article, no agreement. */
     brandStore: (country: string): string => brand.nameAr + " " + country,
     /** True for the store's domain, the other domains the brand owns and every name under them. `host` is lowercase. */
     brandHost: (host: string): boolean => [...both, ...brand.otherDomains].some((d) => host === d || host.endsWith("." + d)),

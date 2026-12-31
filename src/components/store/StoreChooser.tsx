@@ -11,6 +11,9 @@ import {markets,type MarketCode} from "@/lib/store/markets";
 import {track} from "@/lib/analytics/analytics";
 import {customerServiceCopy} from "@/lib/store/customer-service-copy";
 import { Flag } from "./Flag";
+import {PlacePicture} from "./PlacePicture";
+import {SocialButtons} from "./SocialButtons";
+import {StoreEmail} from "./StoreEmail";
 
 export const CHOOSER_ORDER:readonly MarketCode[]=["sa","ae","om","eg","iq"];
 /** The chooser's one photograph (the licensed neutral interior): a side panel from 1024 px. A phone gets no photograph
@@ -20,7 +23,7 @@ export const CHOOSER_PHOTO_SIZES="44vw";
 /** The photograph is requested only where it is drawn. */
 export const CHOOSER_PHOTO_MEDIA="(min-width: 1024px)";
 /**
- * Yawmiyati's front door: the root page for visitors outside our five countries, for unknown countries and for
+ * The store's front door: the root page for visitors outside our five countries, for unknown countries and for
  * search engines (x-default). Brand mark, one warm line, five stores. Each store row states its
  * own market's facts (currency, cash on delivery, the delivery fee); the page's own words are plain standard Arabic. The store picked here is remembered in this
  * browser and shown first next time; nobody is redirected because of it.
@@ -42,7 +45,8 @@ export function StoreChooser(){
   <main id="main-content" className="mx-auto flex w-full max-w-xl flex-col px-4 pb-12 pt-6 sm:px-8 lg:max-w-[38rem] lg:justify-center lg:pb-28 lg:pt-8">
    <h1 className="ym-h1">{copy.chooserHeadline}</h1>
    <p className="ym-body mt-2 max-w-[34rem] lg:mt-4 lg:text-base">{copy.chooserLead}</p>
-   <h2 className="mt-6 text-sm font-bold lg:mt-10">{copy.chooserTitle}</h2>
+   <PlacePicture id="page-choose-country" sizes="(max-width: 639px) 92vw, 576px" first className="mt-4 h-32 w-full rounded-media object-cover sm:h-44"/>
+   <h2 className="mt-5 text-sm font-bold lg:mt-8">{copy.chooserTitle}</h2>
    <ul className="mt-3 grid gap-2.5" aria-label={copy.chooserStoresLabel}>{storesInOrder(CHOOSER_ORDER,last).map(m=>{
     const name=marketExperience[m].regionName,remembered=last===m;
     return <li key={m}>
@@ -61,6 +65,8 @@ export function StoreChooser(){
       <span className="mt-1 basis-full whitespace-nowrap text-xs leading-5 text-muted-foreground" data-store-strip="">{customerServiceCopy[m].topStripShort}</span>
      </a></li>;})}</ul>
    <p className="mt-6 text-xs leading-6 text-muted-foreground">{copy.chooserHint}</p>
+   <SocialButtons market="sa" className="mt-6"/>
+   <StoreEmail market="sa" className="mt-2 justify-center text-sm text-muted-foreground"/>
   </main>
  </div>;
 }

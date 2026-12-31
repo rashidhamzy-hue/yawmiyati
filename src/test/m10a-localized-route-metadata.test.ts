@@ -13,7 +13,7 @@ describe("M10A localized prelaunch route metadata",()=>{
    categoryPageMetadata(market,"kitchen"),categoryPageMetadata(market,"beauty"),
    productPageMetadata(market)
   ];
-  expect(pages.every(m=>m.title.includes("يومياتي "+name)&&m.robots==="noindex,nofollow"&&!!m.description)).toBe(true);
+  expect(pages.every(m=>m.title.includes("سوق هنا "+name)&&m.robots==="noindex,nofollow"&&!!m.description)).toBe(true);
   expect(new Set(pages.map(p=>p.title)).size).toBe(pages.length);
   expect(pages.every(p=>!/\|\s*(SA|AE|OM|EG|IQ)\b/.test(p.title))).toBe(true);
   expect(categoryPageMetadata(market,"kitchen").title).toContain("المطبخ");

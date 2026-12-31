@@ -6,13 +6,13 @@ import {BRAND,BRAND_ASSISTANT as ASSISTANT,brandStore} from "../brand";
 /** The brand word, written into each phrase below: `${B}` is the name, `${ASSISTANT}` the assistant's name (src/lib/brand.ts). */
 const B=BRAND.nameAr;
 /**
- * Words of the Yawmiyati assistant (part of the market dictionary). One standard text for all five markets
+ * Words of the store's assistant (part of the market dictionary). One standard text for all five markets
  * (docs/ARABIC-STYLE.md), except the answers it speaks in the country's dialect (assistant-dialect.ts). Service facts (payment, delivery fee and time, returns) are never written here: the
  * assistant quotes customer-service-copy.ts word for word. Nothing in this file states a price, a fee or a promise.
  */
 const base={
- title:ASSISTANT,subtitle:(country:string)=>`أساعدك في الاختيار من منتجات ${brandStore(country)}`,
- openLabel:`اسأل ${ASSISTANT}`,closeLabel:"إخفاء المحادثة",closeDialog:`إغلاق ${ASSISTANT}`,inputLabel:`اكتب سؤالك ل${ASSISTANT}`,placeholder:"بماذا أساعدك؟",sendLabel:"إرسال السؤال",
+ title:ASSISTANT,subtitle:`مساعدتك الذكية في ${B}`,
+ openLabel:`اسأل ${ASSISTANT}`,closeLabel:"إخفاء المحادثة",closeDialog:`إغلاق محادثة ${ASSISTANT}`,inputLabel:`اكتب سؤالك إلى ${ASSISTANT}`,placeholder:"بماذا أساعدك؟",sendLabel:"إرسال السؤال",
  privacy:"أجيب من معلومات المتجر فقط. لا تكتب رقم طلبك وجوالك إلا إذا سألت عن طلبك، ولا تكتب بيانات بطاقة أبدًا.",thinking:"أبحث لك…",
  // Memory (assistant-memory.ts, 31 Dec 2026): what is kept, where and for how long, before the yes.
  memoryAsk:"هل تريد أن أتذكر المنتجات التي عرضتها عليك وطريقة كلامك لزيارتك القادمة؟ يبقى ذلك في هذا المتصفح فقط، 30 يومًا على الأكثر. لا أحفظ ما تكتبه ولا اسمك ولا رقمك.",
@@ -68,10 +68,10 @@ const base={
  pageLink:"صفحة المنتج",pageBoxLead:"تحتوي العلبة على:",pageUseLead:"طريقة الاستخدام:",pageSpec:(label:string,value:string)=>label+": "+value+".",
  pageUnknown:"لا تذكر صفحة المنتج هذه المعلومة، ولا أريد أن أخمّن. تجد كل ما نعرفه عنه في صفحته، ويمكنني إجابتك عن الدفع والتوصيل والاسترجاع.",
  productQuestionLead:"أخبرني أكثر عن: ",aboutThisProduct:"تجد وصف هذا المنتج ومواصفاته وأسئلته الشائعة في صفحته. اسألني عن الدفع أو التوصيل أو الاسترجاع.",
- greeting:(country:string)=>`أهلًا بك في ${brandStore(country)}`+". اسألني عن منتج، أو عن الدفع والتوصيل والاسترجاع.",
+ greeting:(country:string)=>`أهلًا بك في ${brandStore(country)}! أنا ${ASSISTANT}، مساعدتك الذكية`+". اسألني عن منتج، أو عن الدفع والتوصيل والاسترجاع.",
  emptyQuestion:"اكتب سؤالك لأساعدك.",
  // The same assistant on WhatsApp (one number for the five stores). Service facts still come from customer-service-copy.ts.
- waGreeting:`أهلًا بك في ${B}. اسألني عن منتج أو عن الدفع والتوصيل، أو اكتب رقم طلبك لمعرفة حالته.`,
+ waGreeting:`أهلًا بك في ${B}. أنا ${ASSISTANT}، مساعدتك الذكية. اسألني عن منتج أو عن الدفع والتوصيل، أو اكتب رقم طلبك لمعرفة حالته.`,
  waWhichCountry:"إلى أي بلد تريد التوصيل؟ اكتب: السعودية، الإمارات، عُمان، مصر أو العراق.",
  waOrderAsk:"اكتب رقم الطلب كما وصلك بعد إرساله.",
  waOrderNotFound:"لم أجد طلبًا بهذا الرقم مرتبطًا برقمك. تأكّد من رقم الطلب، أو اكتب «موظف» لنساعدك.",

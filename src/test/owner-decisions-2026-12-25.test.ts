@@ -166,7 +166,7 @@ describe("decision 3: every sentence that explains payment says cash",()=>{
 });
 
 describe("decision 6: no brand unless the product page confirms the maker",()=>{
- const feedRows:PublicListing[]=[rows[0]!,{...rows[1]!,brand_verified:"Philips"},{...rows[2]!,brand_verified:"يومياتي"},{...rows[3]!,brand_verified:"Yawmiyati Home"}];
+ const feedRows:PublicListing[]=[rows[0]!,{...rows[1]!,brand_verified:"Philips"},{...rows[2]!,brand_verified:"سوق هنا"},{...rows[3]!,brand_verified:"SouqHana Home"}];
  it("the feed carries no g:brand for an unconfirmed product, never the store's name, and says identifier_exists: no there",async()=>{
   for(const feed of [merchantFeedXml,metaFeedXml]){
    const xml=await feed("sa",async()=>feedRows,async()=>null,async()=>[]);
@@ -177,7 +177,7 @@ describe("decision 6: no brand unless the product page confirms the maker",()=>{
    expect(items[2]).not.toContain("<g:brand>");expect(items[3]).not.toContain("<g:brand>");
    // "No identifier" beside a named maker is a contradiction every platform warns about (30 Dec 2026): it is said only without one.
    for(const [i,item] of items.entries())expect(item.includes("<g:identifier_exists>no</g:identifier_exists>")).toBe(i!==1);
-   expect(xml).not.toMatch(/<g:brand>[^<]*(يومياتي|yawmiyati)/i);
+   expect(xml).not.toMatch(/<g:brand>[^<]*(سوق هنا|yawmiyati)/i);
    // Today's catalogue has no such field: a feed of ordinary rows has no brand at all.
    expect(await feed("sa",async()=>rows,async()=>null,async()=>[])).not.toContain("g:brand");
   }
@@ -190,7 +190,7 @@ describe("decision 6: no brand unless the product page confirms the maker",()=>{
  });
  it("the hook refuses the store's own name and anything that is not a name",()=>{
   expect(verifiedBrand({})).toBeNull();expect(verifiedBrand({brand_verified:null})).toBeNull();expect(verifiedBrand({brand_verified:" "})).toBeNull();
-  expect(verifiedBrand({brand_verified:"يومياتي"})).toBeNull();expect(verifiedBrand({brand_verified:"YAWMIYATI"})).toBeNull();
+  expect(verifiedBrand({brand_verified:"سوق هنا"})).toBeNull();expect(verifiedBrand({brand_verified:"SOUQHANA"})).toBeNull();
   expect(verifiedBrand({brand_verified:"  Tefal "})).toBe("Tefal");
  });
 });

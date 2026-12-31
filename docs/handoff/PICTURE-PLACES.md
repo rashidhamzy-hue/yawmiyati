@@ -16,6 +16,10 @@ The owner's 42 approved pictures arrived on 30 Dec 2026 (look session). The plac
 | `no-result`, `not-found` **filled** | a search with no result; a page that does not exist | nothing | 360 px, 720 px |
 | `order-received` **filled** | the thank-you page and the order lookup, on a soft panel | today's photograph | 360 px |
 | `help-button` **filled** | the help button on a computer and in the phone's bottom bar | today's icon | 128 px |
+| `home-hero-eid` | the home hero on the days of both Eids (prepared, off with the Ramadan look) | the Ramadan picture | 1600 px wide |
+| `page-about`, `page-help`, `page-delivery-returns`, `page-choose-country` | the head of that page | no picture, the page as before | 960 px wide |
+| `info-payment`, `-delivery`, `-returns`, `-privacy`, `-terms`, `-contact` | heads of the information pages and the links to them | no drawing | 128 px |
+| `status-received`, `-confirmed`, `-preparing`, `-on-the-way`, `-delivered`, `-cancelled` | order look-up; the road on the thank-you page once the first five are there | the round tick | 240 px |
 
 ## Filling one
 

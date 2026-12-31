@@ -23,7 +23,7 @@ describe("M9 consistent five-market customer language",()=>{
  it.each(markets)("%s: homepage shipping, payments, FAQ and highlights use evergreen copy",market=>{
   const {container}=render(<MarketPreview market={market}/>);
   const text=container.textContent??"";
-  expect(text).toContain("يومياتي");
+  expect(text).toContain("سوق هنا");
   expect(container.querySelector("#questions")?.textContent).toContain(customerServiceCopy[market].payment);
   expect(text).not.toMatch(banned);
   expect(text).toContain(fees[market]);

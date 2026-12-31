@@ -40,7 +40,7 @@ const strings=(value:unknown,out:string[]=[]):string[]=>{
  return out;
 };
 // The origin story and everything that was derived from it: the claim, its headings, its links.
-const ORIGIN=/قصتنا|قصة يومياتي|كيف بدأت|بدأت يومياتي|بدأنا نحكي|مساحةً? للمحتوى|للمحتوى والأفكار|البداية فكرة|من الإلهام إلى الاختيار|أين أجد ما أعجبني|Our story|began as|content space/;
+const ORIGIN=/قصتنا|قصة سوق هنا|كيف بدأت|بدأت سوق هنا|بدأنا نحكي|مساحةً? للمحتوى|للمحتوى والأفكار|البداية فكرة|من الإلهام إلى الاختيار|أين أجد ما أعجبني|Our story|began as|content space/;
 const reader=async()=>[];
 afterEach(cleanup);
 
@@ -78,10 +78,10 @@ describe("A. the brand story is removed",()=>{
   expect(llms).toContain("cash on delivery");
   for(const m of MARKETS){
    const xml=await marketSitemapXml(m,reader,reader);
-   expect(xml).not.toMatch(/story/);expect(xml).toContain(`<loc>https://yawmiyati.shop/${m}/info/help</loc>`);
+   expect(xml).not.toMatch(/story/);expect(xml).toContain(`<loc>https://souqhana.com/${m}/info/help</loc>`);
    expect(JSON.stringify(storeFacts(m))).not.toMatch(ORIGIN);
    expect(JSON.stringify(websiteNode(m))).not.toMatch(ORIGIN);
-   for(const q of ["ما قصة يومياتي؟","كيف بدأت يومياتي؟","من أنتم؟","حدثني عن قصتكم"])expect(assistantAnswer(q,m,[]).text,q).not.toMatch(ORIGIN);
+   for(const q of ["ما قصة سوق هنا؟","كيف بدأت سوق هنا؟","من أنتم؟","حدثني عن قصتكم"])expect(assistantAnswer(q,m,[]).text,q).not.toMatch(ORIGIN);
    // "Your store" from an old story address leads to that store's home, and analytics has no story page type.
    expect(sameSpotIn(m,"/sa/story")).toBe("/"+m);expect(pageContext("/"+m+"/story").page_type).toBe("other");
   }

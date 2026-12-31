@@ -97,7 +97,7 @@ describe("free local answers: published text only",()=>{
   expect(f.sections.length).toBeGreaterThanOrEqual(6);expect(JSON.stringify(f)).not.toMatch(/taager|cost|profit/i);
   const res=await handleSeoRequest(new Request("https://yawmiyati.shop/api/store-facts/iq.json"));
   expect((await res!.json()).market).toBe("iq");
-  for(const m of ["sa","ae","om","eg","iq"] as const)expect(JSON.stringify(marketExperience[m])).toContain("مساعدة يومياتي");
+  for(const m of ["sa","ae","om","eg","iq"] as const)expect(JSON.stringify(marketExperience[m])).toContain("«اسأل هنا»");
  });
 });
 
@@ -105,7 +105,7 @@ describe("the assistant on the page",()=>{
  afterEach(()=>{cleanup();clearCart("sa");vi.mocked(track).mockClear();});
  it("answers with product cards, adds to the cart on tap, and never sends the question text to analytics",async()=>{
   render(<ShoppingAssistant market="sa" products={rows}/>);
-  fireEvent.click(screen.getByRole("button",{name:"اسأل مساعدة يومياتي"}));
+  fireEvent.click(screen.getByRole("button",{name:"اسأل هنا"}));
   fireEvent.change(screen.getByLabelText(assistantCopy("sa").inputLabel),{target:{value:"أبغى خلاط للعصير"}});
   fireEvent.submit(screen.getByLabelText(assistantCopy("sa").inputLabel).closest("form")!);
   await waitFor(()=>expect(document.querySelector("[data-assistant-product=blender]")).toBeTruthy());
@@ -119,6 +119,6 @@ describe("the assistant on the page",()=>{
   render(<ShoppingAssistant market="eg" products={rows}/>);
   openAssistant("الدفع إزاي؟");
   await waitFor(()=>expect(screen.getByText(customerServiceCopy.eg.payment)).toBeTruthy());
-  expect(screen.getByRole("dialog",{name:"مساعدة يومياتي"})).toBeTruthy();
+  expect(screen.getByRole("dialog",{name:"هنا"})).toBeTruthy();
  });
 });

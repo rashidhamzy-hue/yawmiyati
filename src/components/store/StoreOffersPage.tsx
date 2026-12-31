@@ -137,7 +137,7 @@ export function StoreOffersPage({market}:{market:MarketCode}){
  const nothing=catalog.state==="ready"&&!sets.length&&!rest.length&&!ready.length&&!deals.length&&!offers.free_delivery;
  return <StoreFrame market={market}>
   <div className="mx-auto max-w-7xl px-4 pb-16 pt-3 sm:px-6 lg:px-8" data-offers-page="">
-   <PageHeader market={market} crumbs={[{label:copy.offersNav}]} title={copy.offersTitle} lead={copy.offersIntro}/>
+   <PageHeader market={market} crumbs={[{label:copy.offersNav}]} eyebrow={copy.offersSlogan} title={copy.offersTitle} lead={copy.offersIntro}/>
    {/* The free-delivery amount is in the strip right above: not said again here. */}
    <div className="-mx-4 sm:-mx-6 lg:-mx-8"><DailyOffersSection market={market} lead/></div>
    {catalog.state==="loading"&&<div className="mt-8"><GridSkeleton count={8}/></div>}

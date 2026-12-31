@@ -1,16 +1,20 @@
 // @vitest-environment jsdom
 import {beforeEach,describe,expect,it} from "vitest";
 import {CARRY_COOKIE,handleMove,movedAddress,moveScript} from "../lib/domain-move";
-import {BRAND,BRAND_MOVE,brandFrom} from "../lib/brand";
-/** The move to another domain, prepared and off (owner, 30 Dec 2026, docs/handoff/DOMAIN-MOVE.md). The whole walk: scripts/domain-move-proof.mjs. */
+import {BRAND,BRAND_MOVE,brandConnectorOrigin,brandFrom} from "../lib/brand";
+/** The move to another domain (owner, 30 and 31 Dec 2026, docs/handoff/DOMAIN-MOVE.md). The whole walk: scripts/domain-move-proof.mjs. */
 const on=(stage:"answers"|"moved")=>brandFrom({...BRAND,domain:"first.example",former:[],otherDomains:[],move:{to:"second.example",stage}});
 const ask=(url:string,stage:"answers"|"moved",init?:RequestInit)=>handleMove(new Request(url,init),on(stage).BRAND_MOVE);
 describe("a move to another domain",()=>{
- it("is off: no request is touched and no script is added",()=>{
-  expect(BRAND.move).toEqual({to:"",stage:"off"});expect(BRAND_MOVE).toBeNull();
-  expect(moveScript()).toBe("");expect(handleMove(new Request("https://"+BRAND.domain+"/sa"))).toBeNull();
+ it("goes from the first domain to souqhana.com, and the order sites stay",()=>{
+  expect(BRAND.move.to).toBe("souqhana.com");expect(["answers","moved"]).toContain(BRAND.move.stage);
+  expect(BRAND_MOVE?.oldHosts).toEqual(["yawmiyati.shop","www.yawmiyati.shop"]);expect(brandConnectorOrigin("https://ops-sa.yawmiyati.shop")).toBe(true);
+ });
+ it("off: no request is touched and no script is added",()=>{
+  const off=brandFrom({...BRAND,domain:"first.example",former:[],move:{to:"",stage:"off"}});
+  expect(off.BRAND_MOVE).toBeNull();expect(handleMove(new Request("https://first.example/sa"),off.BRAND_MOVE)).toBeNull();
   // Half a setting does nothing either.
-  expect(brandFrom({...BRAND,move:{to:"second.example",stage:"off"}}).BRAND_ORIGIN).toBe("https://"+BRAND.domain);
+  expect(brandFrom({...BRAND,domain:"first.example",move:{to:"second.example",stage:"off"}}).BRAND_ORIGIN).toBe("https://first.example");
   expect(brandFrom({...BRAND,move:{to:"",stage:"moved"}}).BRAND_MOVE).toBeNull();
  });
  it("step 1 keeps the old address as the real one and lets the owner's pages work on both",()=>{

@@ -73,7 +73,7 @@ function spiceRack(market: MarketCode): OwnerOfferInput {
     // Same two units sold as a quantity tier of the single SKU; competes with the two-pack for the same slot.
     pack({ pack_id: "pair-tier", label: "حاملان", kind: "quantity_tier", selectable: true, shipping: "zone_rate", components: rack(2),
       price_minor: pct(177), floor_minor: pct(152), cost_minor: pct(89), stock: 12, comparable: d => pct(180) + d }),
-    // Yawmiyati kit reachable only as an add-on to the single rack.
+    // SouqHana kit reachable only as an add-on to the single rack.
     pack({ pack_id: "rack-hook-kit", label: "حامل مع خطّاف تنظيم", kind: "merchant_kit", selectable: false, shipping: "zone_rate",
       components: [...rack(1), { id: "fixture-organiser-hook", quantity: 1 }],
       price_minor: pct(137), floor_minor: pct(105), cost_minor: market === "ae" ? pct(92) : pct(64), stock: 6, comparable: d => pct(145) + d }),

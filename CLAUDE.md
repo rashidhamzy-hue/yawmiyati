@@ -1,9 +1,10 @@
-# CLAUDE.md: Yawmiyati (current guide, rewritten 10 Dec 2026, last brought up to date 31 Dec 2026, session 35)
+# CLAUDE.md: SouqHana, سوق هنا (Yawmiyati until 31 Dec 2026; current guide, rewritten 10 Dec 2026, last brought up to date 31 Dec 2026, session 35)
 
-Yawmiyati (يومياتي) is one Arabic cash-on-delivery store per country (Saudi Arabia, UAE, Oman, Egypt, Iraq) on
-`yawmiyati.shop/sa|ae|om|eg|iq`. Claude is the only builder of this repository and its database. This file is the
+SouqHana (سوق هنا) is one Arabic cash-on-delivery store per country (Saudi Arabia, UAE, Oman, Egypt, Iraq) on
+`souqhana.com/sa|ae|om|eg|iq`. The old address yawmiyati.shop redirects there page by page (`move` in `_shared/brand.ts`: leave it; the order sites live on the old domain). Claude is the only builder of this repository and its database. This file is the
 whole current picture; the dated notes it replaced are in `docs/archive/CLAUDE-HISTORY.md` (history only).
-This is Yawmiyati only: never touch Kabsi or any other project or account.
+The repository, the edge functions, the tables, the browser keys and the order sites keep the old name «yawmiyati»: no customer sees them.
+This is this store only: never touch Kabsi or any other project or account.
 
 ## 1. Architecture
 
@@ -30,7 +31,7 @@ Shopper → Cloudflare Worker (TanStack Start storefront, this repo, deployed fr
 
 | | State |
 |---|---|
-| All five stores shown on yawmiyati.shop | ON (noindex) |
+| All five stores shown on souqhana.com | ON (noindex) |
 | Ordering / checkout | **OFF** in every store (owner switch) |
 | Indexing by search engines | **OFF** (`INDEXING_LIVE`, owner switch) |
 | Paid Anthropic API | **PAUSED** until the owner says the credit is back (planned 16 Dec). The switch is cron job 4 (`yawmiyati-brain-smoke`) off ⇒ `public.brain_ai_paused()`; jobs 8 and 9 are off too |
@@ -282,8 +283,9 @@ store; `brain_budget.monthly_limit_microusd` to $60.
 | **The look** (30 Dec 2026): colours, fonts, buttons, awning, the guide's moments, logo places, Ramadan look | `docs/handoff/LOOK.md`; `src/styles.css`, `HomeParts.tsx`, `BrandLogo.tsx`, `ramadan-look.ts`, `pair-reason.ts`; what was weak before: `LOOK-WALK.md` |
 | Places for our own pictures (filled 30 Dec 2026 with the owner's approved pictures; the table in `PICTURE-PLACES.md` says which): home, sections, promises, steps, the guide, empty cart, no result, thank-you, 404, help button | `src/lib/store/picture-places.{ts,json}`, `PlacePicture.tsx`; filled with `scripts/place-picture.py`; `docs/handoff/PICTURE-PLACES.md` |
 | Inside TikTok, Snapchat and Instagram (30 Dec 2026): the walk, what was repaired, what the order path still needs | `scripts/in-app-walk.cjs` (local shop, no order is ever sent; run it after a change to the product page, the cart, the order form or the bars), `src/lib/store/early-tap.ts`, `src/test/in-app.test.ts`, `docs/handoff/IN-APP-BROWSERS.md` |
+| After a change of name, domain or picture: every page type of the live site, five stores, 360, 390 and 1280 px | `node scripts/live-name-check.mjs` (counts the old name, broken pictures, sideways scroll) |
 | **The name in one place** (30 Dec 2026): name, domain, slogan, helper's name, contact, logo files, colours | `supabase/functions/_shared/brand.ts`, the only file that may write them; files that cannot import it: `scripts/brand-files.ts`. A rename is `bun scripts/check-brand.ts --rename`, then `--write`; proven on every pull request by the CI job `brand-rename` (`scripts/brand-rename-proof.mjs`); `docs/handoff/BRAND-RENAME.md` |
-| A move to another domain (30 Dec 2026, prepared, OFF) | one line, `move` in `_shared/brand.ts`; `src/lib/domain-move.ts`; run sheet and way back `docs/handoff/DOMAIN-MOVE.md`; proof `scripts/domain-move-proof.mjs` (CI) |
+| The move from yawmiyati.shop to souqhana.com (done 31 Dec 2026) | one line, `move` in `_shared/brand.ts`; `src/lib/domain-move.ts`; run sheet and way back `docs/handoff/DOMAIN-MOVE.md`; proof `scripts/domain-move-proof.mjs` (CI) |
 | Language rules and style | `supabase/functions/_shared/brain/language-rules.ts`, `docs/ARABIC-STYLE.md` |
 | Design tokens and rules | `src/styles.css`, `docs/DESIGN-SYSTEM.md`, `scripts/contrast.cjs` |
 | Brain: selection, pricing, writer, offers | `supabase/functions/_shared/brain/` |
@@ -330,7 +332,7 @@ store; `brain_budget.monthly_limit_microusd` to $60.
 | Runbooks | `docs/handoff/OPERATIONS-RUNBOOKS.md` |
 | AI cost rules | `docs/AI-COSTS.md` |
 | SQL tests (rollback-only) | `docs/*-test.sql`, run by `scripts/local-db/run.sh test <name>` and CI job `database`; before one goes to the real database, run it on a practice copy made like the live store (`scripts/local-db/like-live.sql`) |
-| Latest session handoffs | **`docs/handoff/SESSION-36.md`** (the helper: exam, dialects, memory, weekly lists, what was applied, the double tap in Telegram), **`docs/handoff/SESSION-35.md`** (the customer record, consent, picks, the catalogue pause), **`docs/handoff/SESSION-33.md`** (old phones, the watcher, the launch gate, big stop, recall, order copy, message limits), **`docs/handoff/SESSION-34.md`** (the new look on every page type; what waits for the name), **`docs/handoff/SESSION-32.md`** (the name in one place, domain move, search, places for pictures, inside the apps; three points for the order path), **`docs/handoff/SESSION-31.md`** (wrong files, one rate, one calendar, quantity prices, page figures, state report), **`docs/handoff/SESSION-30.md`** (no order lost, doubled or cancelled in silence), **`docs/handoff/SESSION-29.md`** (the owner's pages, message form, Telegram), **`docs/handoff/SESSION-28.md`** (cart suggestions, season, end of a product page; the tools only `/admin/details` has), **`docs/handoff/SESSION-27.md`** (stock control applied, off), `SESSION-26.md` (the pictures applied, what came back), `SESSION-25.md` (the six pieces on main, everything still open), `SESSION-24.md` (833 live, first full sync), `SESSION-20.md` (database diet, ads readiness, Iraq pass), `SESSION-19.md` |
+| Latest session handoffs | **`docs/handoff/SESSION-37.md`** (the name سوق هنا, Hana, the domain, mail and accounts), **`docs/handoff/SESSION-36.md`** (the helper: exam, dialects, memory, weekly lists, what was applied, the double tap in Telegram), **`docs/handoff/SESSION-35.md`** (the customer record, consent, picks, the catalogue pause), **`docs/handoff/SESSION-33.md`** (old phones, the watcher, the launch gate, big stop, recall, order copy, message limits), **`docs/handoff/SESSION-34.md`** (the new look on every page type; what waits for the name), **`docs/handoff/SESSION-32.md`** (the name in one place, domain move, search, places for pictures, inside the apps; three points for the order path), **`docs/handoff/SESSION-31.md`** (wrong files, one rate, one calendar, quantity prices, page figures, state report), **`docs/handoff/SESSION-30.md`** (no order lost, doubled or cancelled in silence), **`docs/handoff/SESSION-29.md`** (the owner's pages, message form, Telegram), **`docs/handoff/SESSION-28.md`** (cart suggestions, season, end of a product page; the tools only `/admin/details` has), **`docs/handoff/SESSION-27.md`** (stock control applied, off), `SESSION-26.md` (the pictures applied, what came back), `SESSION-25.md` (the six pieces on main, everything still open), `SESSION-24.md` (833 live, first full sync), `SESSION-20.md` (database diet, ads readiness, Iraq pass), `SESSION-19.md` |
 | Orders by product (owner report) | `brain_order_report(store, days)`, `/admin/details`; `/admin` → Orders → "Orders by product" reads `brain_order_status_report` |
 | Ads: Pixel and Conversions API | `src/lib/analytics/`; the Pixel ID is public, the access token (`META_CAPI_TOKEN`) is a Cloudflare secret, never in the repo |
 | Section page sort, on-offer filter, paging | `src/lib/store/section-browse.ts`, `src/components/store/ApprovedCategoryProductGrid.tsx` |

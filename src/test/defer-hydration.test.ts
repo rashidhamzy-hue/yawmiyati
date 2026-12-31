@@ -2,7 +2,7 @@ import {describe,expect,it} from "vitest";
 import {readFileSync} from "node:fs";
 import {deferHydration,deferHydrationText,loaderScript} from "@/lib/defer-hydration";
 
-const page=`<!DOCTYPE html><html lang="ar"><head><link rel="preload" as="image" href="/media/x?w=768"/><link rel="modulepreload" href="/assets/index-A.js"/><link rel="modulepreload" href="/assets/route-B.js"/><link rel="preload" as="font" href="/assets/f.woff2"/></head><body><main>يومياتي — منتجات</main><script>x()</script><script type="module" async="" src="/assets/index-A.js"></script><script>document.currentScript.remove();</script></body></html>`;
+const page=`<!DOCTYPE html><html lang="ar"><head><link rel="preload" as="image" href="/media/x?w=768"/><link rel="modulepreload" href="/assets/index-A.js"/><link rel="modulepreload" href="/assets/route-B.js"/><link rel="preload" as="font" href="/assets/f.woff2"/></head><body><main>سوق هنا — منتجات</main><script>x()</script><script type="module" async="" src="/assets/index-A.js"></script><script>document.currentScript.remove();</script></body></html>`;
 const stream=async(html:string,size:number)=>{
  const bytes=new TextEncoder().encode(html);let i=0;
  const body=new ReadableStream<Uint8Array>({pull(c){if(i>=bytes.length){c.close();return;}c.enqueue(bytes.slice(i,i+size));i+=size;}});
@@ -17,7 +17,7 @@ describe("page code starts after the first paint (5 Dec: Lighthouse LCP 2.9-4.6 
   expect(out).toContain(loaderScript(["/assets/index-A.js","/assets/route-B.js"],"/assets/index-A.js"));
   // Pictures, fonts and the page itself are untouched, and the code is still loaded as a module.
   expect(out).toContain('<link rel="preload" as="image" href="/media/x?w=768"/>');
-  expect(out).toContain('as="font"');expect(out).toContain("يومياتي — منتجات");
+  expect(out).toContain('as="font"');expect(out).toContain("سوق هنا — منتجات");
   expect(loaderScript(["/a.js"],"/e.js")).toContain('s.type="module"');
   const l=loaderScript(["/a.js"],"/e.js");
   expect(l).toContain("setTimeout(g,1500)");expect(l).toContain('addEventListener("load",a');expect(l).toContain('"pointerdown"');

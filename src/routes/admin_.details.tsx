@@ -136,7 +136,7 @@ function OwnerDashboard(){
  return <main dir="ltr" className="min-h-screen bg-background pb-20 text-foreground">
   <header className="border-b border-border bg-card/95">
    <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-4 md:px-8">
-    <a href="/sa" className="text-xl font-extrabold tracking-tight text-primary">{BRAND.nameLatin.toLowerCase()}<span className="text-gold">{BRAND.wordmarkMark}</span><span className="ml-2 rounded-full bg-primary-soft px-2.5 py-1 align-middle text-2xs font-bold uppercase tracking-wider text-primary">Owner details</span></a>
+    <a href="/sa" className="text-xl font-extrabold tracking-tight text-primary">{BRAND.nameLatin}<span className="text-gold">{BRAND.wordmarkMark}</span><span className="ml-2 rounded-full bg-primary-soft px-2.5 py-1 align-middle text-2xs font-bold uppercase tracking-wider text-primary">Owner details</span></a>
     {signedIn?<span className="flex items-center gap-2"><a href="/admin" className="btn-outline btn-compact">Back to the short page</a><button type="button" onClick={signOut} className="btn-outline btn-compact gap-2"><LogOut className="h-4 w-4" aria-hidden="true"/>Sign out</button></span>
      :<span className="inline-flex items-center gap-2 text-xs font-semibold text-muted-foreground"><LockKeyhole className="h-4 w-4 text-primary" aria-hidden="true"/>Private</span>}
    </div>

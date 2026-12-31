@@ -7,6 +7,7 @@ import {MarketPreview} from "../components/store/MarketPreview";
 import {marketExperience} from "../lib/store/market-experience";
 import {saudiHomeQuestions} from "../lib/store/saudi-commerce-content";
 import {customerServiceCopy} from "../lib/store/customer-service-copy";
+import {BRAND} from "../lib/brand";
 import {chromeCopy} from "../lib/store/chrome-copy";
 
 const stores=["sa","ae","om","eg","iq"] as const;
@@ -17,7 +18,7 @@ describe("footer on phones",()=>{
   const footer=container.querySelector("footer")!;
   const hrefs=Array.from(footer.querySelectorAll("a")).map(a=>a.getAttribute("href"));
   const p="/"+market;
-  expect(hrefs).toEqual([p,p+"#discover",p+"/search",p+"/offers",p+"/info/help",p+"/info/about",p+"/info/shipping-returns",p+"/info/privacy",p+"/info/terms","/sa","/ae","/om","/eg","/iq"]);
+  expect(hrefs).toEqual([p,p+"#discover",p+"/search",p+"/offers",p+"/info/help",p+"/info/about",p+"/info/shipping-returns",p+"/info/privacy",p+"/info/terms","/sa","/ae","/om","/eg","/iq",...BRAND.social.map(s=>s.url),"mailto:"+BRAND.contact]);
   const groups=Array.from(footer.querySelectorAll<HTMLDetailsElement>("details[data-footer-group]"));
   expect(groups).toHaveLength(2);
   expect(groups.every(g=>!g.open&&!g.hasAttribute("open"))).toBe(true);

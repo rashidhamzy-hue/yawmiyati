@@ -16,11 +16,13 @@ OUT, SETTING = ROOT / "public/pictures", ROOT / "src/lib/store/picture-places.js
 # place -> (widths, least width of the source, widest : highest allowed as width/height)
 BIG, ICON, SCENE = [480, 768, 1080, 1440, 1920], [64, 128, 256], [240, 480, 720]
 TILE, FIGURE, FACE = [96, 160, 240, 480], [120, 180, 240, 360, 480], [48, 96, 160, 256]
-RULES = [(r"home-hero(-ramadan)?", BIG, 1600), (r"offers-top", [480, 768, 1080, 1440, 1920], 1280),
+RULES = [(r"home-hero(-ramadan|-eid)?", BIG, 1600), (r"offers-top", [480, 768, 1080, 1440, 1920], 1280),
          (r"section-(kids|home|kitchen|beauty|wellness|organize|cleaning|appliances|grooming|tools|car)", TILE, 240),
          (r"promise-(prices|offers|door|ask)", ICON, 128), (r"step-[1-4]", TILE, 240),
          (r"guide-(standing|waving|showing|thinking|phone|delivery|sorry|ramadan)", FIGURE, 360), (r"guide-face-(happy|laughing|sorry|surprised|thinking|wink)", FACE, 160),
-         (r"empty-cart|order-received|no-result", FIGURE, 360), (r"not-found", [480, 768, 1080, 1440], 720), (r"help-button", FACE, 128)]
+         (r"empty-cart|order-received|no-result", FIGURE, 360), (r"not-found", [480, 768, 1080, 1440], 720), (r"help-button", FACE, 128),
+         (r"page-(about|help|delivery-returns|choose-country)", [480, 768, 1080, 1440], 960),
+         (r"info-(payment|delivery|returns|privacy|terms|contact)", ICON, 128), (r"status-(received|confirmed|preparing|on-the-way|delivered|cancelled)", TILE, 240)]
 
 
 def files(place, source, least, widths):

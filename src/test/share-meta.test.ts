@@ -17,7 +17,7 @@ describe("every page has its own share card",()=>{
    for(const [suffix,m,section] of pages){
     const meta=shareMeta(market,m,suffix,section) as Record<string,string>[];
     expect(get(meta,"og:title")).toBe(m.title);expect(get(meta,"og:description")).toBe(m.description);
-    expect(get(meta,"og:url")).toBe("https://yawmiyati.shop/"+market+suffix);
+    expect(get(meta,"og:url")).toBe("https://souqhana.com/"+market+suffix);
     expect(get(meta,"og:image")).toMatch(/^https:\/\//);expect(get(meta,"twitter:image")).toBe(get(meta,"og:image"));
     expect(get(meta,"twitter:card")).toBe("summary_large_image");expect(get(meta,"og:locale")).toBe("ar_"+market.toUpperCase());
     expect(m.title.length).toBeGreaterThan(5);expect(m.description.length).toBeGreaterThan(20);
@@ -28,9 +28,9 @@ describe("every page has its own share card",()=>{
  it("a section page shares its own photo, not the home picture",()=>{expect(sharePicture("sa","kitchen")).not.toBe(sharePicture("sa"));});
  it("Product JSON-LD lists every verified gallery picture once, https only",()=>{
   const listing={listing_id:"l",slug:"abc-123",title:"خلاط",price_minor:"9900",currency:markets.sa.currency} as unknown as PublicListing;
-  const node=productNode("sa",listing,[{url:"https://yawmiyati.shop/m/1"},{url:"https://yawmiyati.shop/m/2"},{url:"https://yawmiyati.shop/m/1"},{url:"http://plain/x"}]) as {image?:string[]}|null;
-  expect(node?.image).toEqual(["https://yawmiyati.shop/m/1","https://yawmiyati.shop/m/2"]);
-  expect((productNode("sa",listing,{url:"https://yawmiyati.shop/m/1"}) as {image?:string[]}).image).toEqual(["https://yawmiyati.shop/m/1"]);
+  const node=productNode("sa",listing,[{url:"https://souqhana.com/m/1"},{url:"https://souqhana.com/m/2"},{url:"https://souqhana.com/m/1"},{url:"http://plain/x"}]) as {image?:string[]}|null;
+  expect(node?.image).toEqual(["https://souqhana.com/m/1","https://souqhana.com/m/2"]);
+  expect((productNode("sa",listing,{url:"https://souqhana.com/m/1"}) as {image?:string[]}).image).toEqual(["https://souqhana.com/m/1"]);
   expect((productNode("sa",listing,null) as {image?:string[]}).image).toBeUndefined();
  });
 });

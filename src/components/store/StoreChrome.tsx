@@ -2,6 +2,8 @@ import {BrandLogo} from "./BrandLogo";
 import {watchTyped} from "@/lib/store/typed-form";
 import {PlacePicture} from "./PlacePicture";
 import {SellerLine} from "./SellerLine";
+import {SocialButtons} from "./SocialButtons";
+import {StoreEmail} from "./StoreEmail";
 import {useStoreOffers} from "@/lib/store/store-offers";
 import {Fragment,lazy,Suspense,useEffect,useRef,useState} from "react";
 import {COUNTRY_SLOT_CLASS} from "@/lib/store/visitor-country";
@@ -144,7 +146,7 @@ function FooterGroup({title,children}:{title:string;children:ReactNode}){
 }
 /** `here`: which tab of the phone tab bar is the page she is on (7 Dec 2026: «الرئيسية» was lit on every page). */
 export type StoreTab="home"|"sections"|"cart";
-/** `followed`: the page itself already shows the social accounts (the thank-you page), so the footer does not repeat them. */
+/** `followed`: the footer leaves the social accounts out, because the page shows them itself (About, thank-you) or because nothing may lead away from the order (cart, order form). */
 export function StoreFooter({market,here=null,followed=false}:{market:MarketCode;here?:StoreTab|null;followed?:boolean}){
  const path="/"+market,identity=marketIdentity[market],copy=chromeCopy(market);
  const [menuOpen,setMenuOpen]=useState(false);
@@ -157,15 +159,15 @@ export function StoreFooter({market,here=null,followed=false}:{market:MarketCode
    <nav aria-label={copy.footerLinks}><FooterGroup title={copy.footerDiscover}><a href={path+"#discover"} className="hover:text-primary">{copy.footerBySection}</a><a href={path+"/search"} className="hover:text-primary">{copy.navAll}</a><a href={path+"/offers"} className="hover:text-primary">{copy.footerOffers}</a><a href={path+"/info/help"} className="hover:text-primary">{copy.footerHelp}</a></FooterGroup></nav>
    <nav aria-label={copy.footerPolicies}><FooterGroup title={copy.footerInfo}><a href={path+"/info/about"} className="hover:text-primary">{copy.footerAbout}</a><a href={path+"/info/shipping-returns"} className="hover:text-primary">{copy.footerShipping}</a><a href={path+"/info/privacy"} className="hover:text-primary">{copy.footerPrivacy}</a><a href={path+"/info/terms"} className="hover:text-primary">{copy.footerTerms}</a></FooterGroup><div data-footer-stores="" className="flex flex-wrap items-center justify-between gap-x-2 gap-y-0 border-t border-foreground/10 min-[400px]:justify-start min-[400px]:gap-x-4 sm:mt-5 sm:border-0">{countryCodes.map(code=><a key={code} href={"/"+code} aria-label={copy.storeOf(marketIdentity[code].fullName)} aria-current={market===code?"page":undefined} className={"inline-flex min-h-11 min-w-11 items-center justify-center text-sm transition-colors hover:text-primary focus-visible:outline-offset-2 sm:min-w-0 "+(market===code?"font-bold text-primary underline underline-offset-8":"text-muted-foreground")}>{marketIdentity[code].name}</a>)}</div></nav>
   </div>
-  {/* Social accounts: nothing is drawn while the brand configuration lists none (src/lib/brand.ts: `social`). */}
-  {BRAND.social.length>0&&!followed&&<nav aria-label={copy.footerSocial} data-footer-social="" className="flex flex-wrap justify-center gap-x-4 border-t border-foreground/10 px-4 text-sm">{BRAND.social.map(s=><a key={s.url} href={s.url} target="_blank" rel="me noopener noreferrer" data-social={s.network} className="inline-flex min-h-11 items-center transition-colors hover:text-primary">{s.label}</a>)}</nav>}
+  {/* The store's accounts and its address (brand.ts). The thank-you, About and country pages show the accounts themselves. */}
+  <div className="flex flex-col items-center gap-1 border-t border-foreground/10 px-4 pb-1 pt-4">{!followed&&<SocialButtons market={market} data-footer-social=""/>}<StoreEmail market={market} className="justify-center text-sm text-muted-foreground"/></div>
   <div className="border-t border-foreground/10 px-4 py-3 text-center text-xs text-muted-foreground sm:py-5"><SellerLine className="mb-1 leading-6"/>{copy.rights}</div>
  </footer><nav aria-label={copy.quickNav} data-tab-bar="" className="store-mobile-nav fixed inset-x-0 bottom-0 z-[55] grid grid-cols-5 border-t border-border bg-background pb-[env(safe-area-inset-bottom)] shadow-bar md:hidden">
   <a href={path} aria-current={here==="home"?"page":undefined} className={tab+(here==="home"?" text-primary":" text-muted-foreground hover:text-primary")}><Home className="h-5 w-5" aria-hidden="true"/>{copy.tabHome}</a>
   <a href={path+"#discover"} onClick={e=>{e.preventDefault();document.dispatchEvent(new CustomEvent("yawmiyati:open-menu"));}} data-tab-sections="" aria-expanded={menuOpen} aria-controls="mobile-yawmiyati-menu" aria-current={here==="sections"?"page":undefined} className={tab+(here==="sections"?" text-primary":" text-muted-foreground hover:text-primary")}><LayoutGrid className="h-5 w-5" aria-hidden="true"/>{copy.tabSections}</a>
   <button type="button" onClick={()=>document.dispatchEvent(new CustomEvent("yawmiyati:open-search"))} className={tab+" text-muted-foreground hover:text-primary"}><Search className="h-5 w-5" aria-hidden="true"/>{copy.tabSearch}</button>
   {/* On phones the assistant has no floating bubble: it opens from here as a full-screen sheet. */}
-  <button type="button" onClick={()=>openAssistant()} className={tab+" text-muted-foreground hover:text-primary"} data-tab-ask=""><PlacePicture id="help-button" sizes="32px" className="-my-1.5 h-8 w-8 rounded-full bg-blush object-cover object-top ring-1 ring-border"><MessageCircle className="h-5 w-5" aria-hidden="true"/></PlacePicture>{copy.tabAsk}</button>
+  <button type="button" onClick={()=>openAssistant()} className={tab+" text-muted-foreground hover:text-primary"} data-tab-ask=""><PlacePicture id="help-button" sizes="32px" className="-mb-0.5 -mt-2.5 h-8 w-8 rounded-full bg-blush object-cover object-top ring-1 ring-border"><MessageCircle className="h-5 w-5" aria-hidden="true"/></PlacePicture>{copy.tabAsk}</button>
   <MobileCart market={market} here={here==="cart"}/>
  </nav>
  {/* One assistant per page, wherever the tab bar is (its «اسأل» opens it). The order page has neither. */}
