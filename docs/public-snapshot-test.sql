@@ -4,6 +4,9 @@
 -- sync does not push visitors to the slow path; a store that is switched off answers nothing at once; an expired time
 -- limit falls back to live; stock movement is precomputed; visitors cannot read the tables or the live functions.
 begin;
+-- Just before midnight in Riyadh the end of the store's day, a moment at which the answers change, is minutes away, and the times below would mean
+-- something else. The test then reads the day in UTC, where it is still evening (31 Dec 2026). Rolled back.
+update public.store_commerce_facts set time_zone = 'UTC' where (now() at time zone time_zone)::time > time '22:00';
 -- This test is about the sums, with invented names: here every product counts as one people buy several of (the rule itself: quantity-and-lists-test.sql). Rolled back.
 create or replace function public.bought_in_several(p_store text, p_title text, p_price_minor bigint) returns boolean language sql immutable set search_path to '' as 'select true';
 -- Pretend data only (29 Dec 2026): the invented products count as having an approved first picture, as every real product on sale has.

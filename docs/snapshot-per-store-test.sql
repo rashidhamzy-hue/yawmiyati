@@ -1,6 +1,9 @@
 -- Rollback-only test for 20261211430000_snapshot_changes_per_store.sql.
 -- A change in one store makes only that store's snapshot stand aside and rebuild; the others keep serving untouched.
 begin;
+-- Just before midnight in Riyadh the end of the store's day, a moment at which the answers change, is minutes away, and the times below would mean
+-- something else. The test then reads the day in UTC, where it is still evening (31 Dec 2026). Rolled back.
+update public.store_commerce_facts set time_zone = 'UTC' where (now() at time zone time_zone)::time > time '22:00';
 do $$
 declare u uuid; r uuid; res jsonb; l uuid; ae_built timestamptz; sa_built timestamptz; out jsonb;
   fin jsonb := '{"price":30,"originalPrice":20,"profit":10}';
