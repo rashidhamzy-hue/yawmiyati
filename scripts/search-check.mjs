@@ -48,7 +48,7 @@ async function check(base) {
     return { status, title: all(head, /<title[^>]*>(.*?)<\/title>/gs), description: metas("name", "description"), robots: metas("name", "robots"), og: metas("property", "og:title"),
       canonical: links.filter((t) => attr(t, "rel") === "canonical").map((t) => attr(t, "href")), alternates: Object.fromEntries(links.filter((t) => attr(t, "rel") === "alternate" && attr(t, "hreflang")).map((t) => [attr(t, "hreflang"), attr(t, "href")])),
       ld, links: [...new Set(all(body, /<a\b[^>]*?\bhref="([^"#]*)[^"]*"/g).map(path).filter(Boolean))],
-      text: flat(body.replace(/<script\b.*?<\/script>|<style\b.*?<\/style>|<template\b.*?<\/template>/gs, " ").replace(/<[^>]+>/g, " ")), priced: /data-price=/.test(body), noAlt: [...body.matchAll(/<img\b[^>]*>/g)].filter((m) => !/\balt=/.test(m[0])).length };
+      text: flat(body.replace(/<script\b.*?<\/script>|<style\b.*?<\/style>|<template\b.*?<\/template>/gs, " ").replace(/<\/?bdi\b[^>]*>/g, "").replace(/<[^>]+>/g, " ")), priced: /data-price=/.test(body), noAlt: [...body.matchAll(/<img\b[^>]*>/g)].filter((m) => !/\balt=/.test(m[0])).length };
   };
 
   for (const store of STORES) {
