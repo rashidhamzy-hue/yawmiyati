@@ -97,7 +97,8 @@ export function checkedReply(raw: string, o: { facts: StoreFacts; shortlist: rea
   if (o.voice === "en") for (const m of text.matchAll(/[a-z,](?= ([A-Z][A-Za-z0-9-]{2,}))/g)) if (!known.includes(fold(m[1]!)) && !/^(?:Riyadh|Jeddah|Dammam|Dubai|Muscat|Cairo|Baghdad|Saudi|Arabia|Emirates|Oman|Egypt|Iraq|Arabic|English|Eid|Ramadan)$/.test(m[1]!)) return no("unknown_name:" + m[1]);
   const heads = new Set(o.all.map((p) => HEAD(p.title)).filter((h) => h.length >= 4 && !PLAIN.has(h)));
   for (const w of t.split(" ")) { const bare = w.replace(/^(?:وال|بال|فال|لل|ال|و|ب|ف)(?=\S{4})/, ""); if (heads.has(bare) && !known.includes(bare)) return no("unknown_product:" + bare); }
-  const language = o.language?.(text) ?? null;
+  // The marks without the spaces put round them above: «{c1}.» is not a space before a full stop.
+  const language = o.language?.(raw.replace(/\{[pc]\d{1,3}\}/g, "¤")) ?? null;
   if (language) return no("language:" + language);
   const reply = raw.replace(/\{p(\d+)\}/g, (_, n) => "«" + o.shortlist[Number(n) - 1]!.title.trim() + "»").replace(/\{c(\d+)\}/g, (_, n) => formatMoney(o.shortlist[Number(n) - 1]!.price_minor, f)).replace(/[ \t]+/g, " ").trim();
   return reply.length > 900 ? no("too_long") : { ok: true, reply };

@@ -43,3 +43,7 @@ it("the paid door stays shut: three switches in the function, the database's yes
  expect(fs.readFileSync("src/components/store/ShoppingAssistant.tsx","utf8")).toContain("apiEnabled&&turn.unsure");
  expect(englishService("sa").payment.length).toBeGreaterThan(5);
 });
+it("a mark right before a full stop is no stray space for the language check",()=>{
+ let seen="";const c=checkedReply("هذا يناسبك: {p1} بسعر {c1}.",{facts,shortlist,all,question:"أبي شي للعصير",voice:"sa",language:t=>{seen=t;return null;}});
+ expect(c.ok).toBe(true);expect(seen).toBe("هذا يناسبك: ¤ بسعر ¤.");
+});
