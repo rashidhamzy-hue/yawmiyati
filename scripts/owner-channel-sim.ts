@@ -114,8 +114,23 @@ await minute(); const held = (n: number) => [...chat.values()].findLast((m) => m
 await onUpdate(d, tap(a, /Send to Taager/, 666)); ok(held(2000001).text === a.text && toasts.length === 0, "a button pressed by another account does nothing");
 await onUpdate(d, tap(a, /Send to Taager/)); ok(/⚠️/.test(a.text) && a.keys.flat().some((k) => /^Yes/.test(k.text)) && site.get(2000001)!.status === "on-hold", "it asks first", a); shot("05-order-ask", "It asks before it acts", a);
 await onUpdate(d, tap(a, /go back/)); ok(!/⚠️/.test(a.text) && a.keys.length === 2, "back restores the message", a);
-await onUpdate(d, tap(a, /Send to Taager/)); const yes = tap(a, /^Yes/), twice = { ...yes, update_id: update++ }; await Promise.all([onUpdate(d, yes), onUpdate(d, twice)]);
-ok(site.get(2000001)!.status === "processing" && a.keys.length === 0 && (await sql("select count(*)::int as n from public.owner_channel_log where subject = 'AE-2000001'"))[0]!.n === 1 && (a.text.match(/✓|Already decided/g) ?? []).length === 1, "double tap: one decision, one log line", a);
+// Stock control is on in the UAE and nothing of this product is left. Two taps on the first "Yes" in the same moment never send it: they show the figures once.
+const both = async (m: Msg, label: RegExp) => { const one = tap(m, label), two = { ...one, update_id: update++ }; await Promise.all([onUpdate(d, one), onUpdate(d, two)]); };
+const logged = async (n: string) => (await sql("select count(*)::int as n from public.owner_channel_log where subject = $1", [n]))[0]!.n, asksAnyway = (m: Msg) => (m.text.match(/⚠️ Only 0 of \d+ pieces are left/g) ?? []).length === 1 && m.keys.flat().some((k) => k.text === "Yes: Send it anyway");
+await onUpdate(d, tap(a, /Send to Taager/)); const first = tap(a, /^Yes/); await both(a, /^Yes/);
+ok(site.get(2000001)!.status === "on-hold" && await logged("AE-2000001") === 0 && asksAnyway(a), "double tap on the first yes: not sent, the figures are shown", a); shot("06-order-short", "Too few pieces are left", a);
+await onUpdate(d, { ...first, update_id: update++ }); ok(site.get(2000001)!.status === "on-hold" && asksAnyway(a), "the old button again changes nothing", a);
+await both(a, /^Yes/);
+ok(site.get(2000001)!.status === "processing" && a.keys.length === 0 && await logged("AE-2000001") === 1 && (a.text.match(/✓|Already decided/g) ?? []).length === 1, "double tap on send anyway: one decision, one log line", a);
+await onUpdate(d, { ...first, update_id: update++ }); ok(await logged("AE-2000001") === 1 && a.keys.length === 0 && /✓/.test(a.text), "the old button after the decision changes nothing", a);
+// The same two taps on thirty other orders: which tap comes first may never matter. Their messages are put into the chat directly (the hour has its limit).
+for (let n = 2000101; n <= 2000130; n++) {
+  const number = await order("ae", n, { held: ["duplicate_order"], quantity: 2 }), id = (await sql("select public.owner_action_new($1::timestamptz, 'order_held', 'ae', $2, jsonb_build_object('queue', (select q.id from public.order_quality_queue q where q.order_ref = $2))) as id", [iso(), number]))[0]!.id;
+  const token = (await sql("select token from public.owner_actions where id = $1", [id]))[0]!.token;
+  const m: Msg = { id: nextId++, chat: ME, text: "Order waiting for you\n" + number, entities: [], keys: [[{ text: "Send to Taager", callback_data: `p:${token}:released` }]] }; chat.set(m.id, m);
+  await onUpdate(d, tap(m, /Send to Taager/)); await both(m, /^Yes/); ok(site.get(n)!.status === "on-hold" && await logged(number) === 0 && asksAnyway(m), `two taps at once, ${number}: still waiting, with the figures`, m); chat.delete(m.id);
+}
+for (const [table, column] of [["owner_actions", "subject"], ["order_quality_queue", "order_ref"], ["store_orders", "order_number"]]) await sql(`delete from public.${table} where ${column} like 'AE-20001%'`);
 ok(/passes it to Taager/.test(a.text), "the answer says what the order site did", a); shot("06-order-sent", "After \"Send to Taager\"", a);
 const b = held(2000002); await rpcAs(OWNER)("brain_order_queue_decide", { p_store: "ae", p_id: (await sql("select id from public.order_quality_queue where order_ref = 'AE-2000002'"))[0]!.id, p_decision: "cancelled" }); await onUpdate(d, tap(b, /Send to Taager/)); ok(/Already decided: Cancel, in the admin page/.test(b.text), "decided in the admin page first", b); shot("07-order-already", "Already decided in the admin page", b);
 await minute(); ok(site.get(2000002)!.status === "cancelled", "the admin page's decision reaches the order site too");

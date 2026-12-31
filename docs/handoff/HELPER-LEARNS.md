@@ -8,15 +8,15 @@ Each week the owner gets two lists in `/admin` → Settings → "What the helper
 
 On Mondays one Telegram message says how many lines wait. Lines older than eight weeks are deleted by themselves.
 
-## State: OFF, SOURCE-ONLY on the real database
+## State (31 December 2026): ready, waiting for the owner's "Switch on"
 
 | Switch | Where | Now |
 |---|---|---|
-| Database update `20270125100000_helper_learns.sql` | Staging SQL, only after the owner writes "apply now" | not applied (DATABASE-TESTED on the practice copy) |
-| `HELPER_LEARNS` | `src/lib/store/helper-learns.ts` | `false`: no browser asks or sends anything |
-| The owner's switch | the card in `/admin` | off; the card is not there before the database update |
+| Database update `20270125100000_helper_learns.sql` | Staging SQL | applied 31 Dec 2026, its test passed there |
+| `HELPER_LEARNS` | `src/lib/store/helper-learns.ts` | `true` |
+| The owner's switch | the card in `/admin` | off until the owner presses it |
 
-Order: apply the update, set `HELPER_LEARNS` to `true` and merge, then the owner presses "Switch on".
+Back: the owner's switch off. To take it out: `HELPER_LEARNS` to `false`, deploy, then `docs/handoff/undo/helper-learns-undo.sql`.
 
 ## Rules
 

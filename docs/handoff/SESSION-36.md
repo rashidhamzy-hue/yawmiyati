@@ -1,7 +1,7 @@
 # Session 36 (31 December 2026): the helper becomes a real assistant
 
 Read `CLAUDE.md` first. Session 35 (the real database, the order form, the order functions, the privacy page) ran beside this one.
-**Nothing here was written to the real database.** Paid AI, ordering, ads, posts and indexing are still off, and no paid test was made.
+What was written to the real database, and when: section 3. Paid AI, ordering, ads, posts and indexing are still off, and no paid test was made.
 
 ## 1. The exam
 
@@ -31,27 +31,37 @@ read. About three in ten new questions still get no good free answer: that is wh
 | 4 | The domain-move test and two SQL tests are steady, with the same checks | `scripts/domain-move-proof.mjs`, `docs/*-test.sql` |
 | 5 | The guide's three waiting pictures: order status, how to order, thinking | `picture-places.json` |
 | 6 | She understands need, age, price, occasion, comparison, spelling faults, Arabizi and several questions at once | `customer-language.ts`, `finder.ts`, `core.ts` |
-| 7 | Paid answers only when the rules are not sure, at most one dollar a day for all five stores, with a hard stop in the database before each call | migration `20270125090000`, off |
+| 7 | Paid answers only when the rules are not sure, at most one dollar a day for all five stores, with a hard stop in the database before each call | migration `20270125090000`, applied; paid answers off |
 | 8 | A paid answer is checked before it leaves: the model never writes a name or a price itself, and any figure, promise or product the store did not state throws it away | `_shared/assistant/reply-check.ts` |
 | 9 | Gulf, Egyptian, Iraqi, simple standard Arabic and English, as she is asked. 25 sentences a dialect for a native speaker | `HELPER-SENTENCES.md` |
 | 10 | Memory only after a clear yes, 30 days at most, one button to forget: products shown and the way of speaking, nothing else | `assistant-memory.ts` |
 | 11 | A person takes over: anger, injury, fire, money back, a legal question, or two answers that did not help. Telegram says the need in one sentence | `support-flow.ts`, `told-words.ts`, `_shared/channel/cases.ts` |
 | 12 | 130 attempts at what she must not do | `guard-words.ts`, `fixtures/exam/attacks.ts` |
-| 13 | Two weekly lists for the owner | `HELPER-LEARNS.md`, off |
+| 13 | Two weekly lists for the owner | `HELPER-LEARNS.md`, waits for the owner's "Switch on" |
 | 14 | The exam | section 1 |
 | 15 | The window at the smallest phones, inside Snapchat, TikTok and Instagram, with the keyboard open: 216 checks, 0 problems | `scripts/helper-window-walk.cjs` |
 
 **She gives no hour for a person's answer**, because the store publishes none. When the owner publishes one, it goes into `noHour` in the talk copy.
 
-## 3. What waits for "apply now"
+## 3. Done on the real database (31 December 2026, the owner's "apply now")
 
-The owner writes it after `SESSION-35.md` is on main. In this order, with Staging SQL:
+| Step | Result |
+|---|---|
+| Workflow "Database backup", before the first change | Done: 244 tables, 42 MB, compared with the original: the same |
+| `20270125090000_helper_one_dollar.sql` | Applied 11:10 UTC. Tests `helper-dollar` and `assistant-budget` passed there (rolled back). The paid helper stays off |
+| `20270125100000_helper_learns.sql` | Applied 11:11 UTC. Tests `helper-learns` and `access-closed` passed there (rolled back) |
+| `HELPER_LEARNS` is `true` | In the same pull request as the repair below. Nothing is asked or kept until the owner presses "Switch on" in `/admin` → Settings → "What the helper learns" |
 
-1. `20270125090000_helper_one_dollar.sql`: the daily dollar and its hard stop. Changes nothing a shopper sees.
-2. `20270125100000_helper_learns.sql`: the weekly lists. Then set `HELPER_LEARNS` to `true` (`src/lib/store/helper-learns.ts`), merge, and the owner presses
-   "Switch on" in `/admin` → Settings → "What the helper learns".
+### The double tap on a held order (a fault older than this session)
 
-Both are DATABASE-TESTED on the practice copy (`helper-dollar`, `helper-learns`, `access-closed`), not on the real database.
+Found by a test that failed now and then. A held order in Telegram asks "Send it?"; with too few pieces left it asks again, with the figures. Two very quick taps on
+the first "Yes" counted as the answer to both questions, so an order could go before the owner had seen the warning.
+
+- Now the question with the figures has a button of its own (`released_anyway`), and only that button sends the order anyway. The first button pressed again within ten seconds
+  changes nothing; pressed later, it only asks again with the figures of that moment. "Go back" starts anew.
+- Migration `20270125110000_held_second_yes.sql`, undo `held-second-yes-undo.sql`; the bot takes the button's answer from the database (`_shared/channel/bot.ts`).
+- Tests: `scripts/owner-channel-sim.ts` presses twice at the same moment on 31 orders (it fails without the migration), `docs/held-no-stock-test.sql`.
+- `/admin` had no such gap: "anyway" is sent only by the answer to the question with the figures. A test with two presses at once keeps it so (`order-quality.test.tsx`).
 
 ## 4. The paid test: NOT run (owner, 31 December 2026)
 

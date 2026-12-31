@@ -216,7 +216,7 @@ export function productMessage(market: Market, fact: ProductFact, freeFrom: numb
 }
 
 // ---- after a button -----------------------------------------------------------------------------------------------------
-export type Pressed = { state: "stranger" | "unknown" | "open" | "ask" | "done" | "already" | "expired" | "case_no"; type?: string; store?: string; subject?: string; choices?: Choice[]; choice?: string; label?: string; ask?: string; at?: string; via?: string; note?: string | null };
+export type Pressed = { state: "stranger" | "unknown" | "open" | "ask" | "done" | "already" | "expired" | "case_no" | "repeat"; type?: string; store?: string; subject?: string; choices?: Choice[]; choice?: string; label?: string; ask?: string; at?: string; via?: string; note?: string | null };
 const NOTE: Record<string, string> = {
   ok: "The ad is being switched on inside your limits.", clicked: "Thank you, I count it from now.", posting: "I post it now, or send you the files here.", declined: "But this ad was already refused.", unknown: "But I no longer know this ad.", not_higher: "But it already runs at this budget or higher.", under_platform_minimum: "But the platform does not accept a budget this small.",
   ad_rule: "But the product no longer passes the ad rule, so nothing was started.", not_an_ad_video: "But this video is not made for ads, so nothing was started.", one_change_a_day: "But this product already had its one change today. I ask again tomorrow.", over_first_budget: "But that is above the first budget, so nothing changed.", over_30_percent: "But that is more than 30% in one day, so nothing changed.", over_double: "But it stays under double until deliveries prove it.",
