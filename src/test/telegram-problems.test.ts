@@ -45,7 +45,7 @@ describe("the night",()=>{
 describe("every other problem",()=>{
  const CASES:[string,unknown,string|null][]=[
   ["store_down",{stores:[]},null],["store_down",{stores:[{store:"eg",why:"empty"}]},null],["store_down",{stores:[{store:"eg",why:"old"},{store:"iq",why:"unreachable"}]},null],["store_down",{stores:[{store:"eg",why:"something_new"}]},null],
-  ["store_hidden",{stores:[{store:"iq"}]},null],["ordering_down",{stores:[{store:"sa",why:"not_linked"},{store:"ae",why:"went_off"}]},null],["sync_late",{stores:[{store:"sa",hours_left:22}]},null],
+  ["store_hidden",{stores:[{store:"iq"}]},null],["night_long",{stores:[{store:"sa",n:112}]},null],["ordering_down",{stores:[{store:"sa",why:"not_linked"},{store:"ae",why:"went_off"}]},null],["sync_late",{stores:[{store:"sa",hours_left:22}]},null],
   ["products_lost",{store:"eg",lost:46,was:410,now:371,why:{out_of_stock:31,stale_sync:2},after_sync:true},"eg"],["products_lost",{store:"eg",lost:46,was:410,now:371,why:{stale_sync:31}},"eg"],
   ["checks_failed",{error:"x"},null],["order_failed",{store:"sa",order:"SA-1000001",usd:20,items:[]},"sa"],["orders_waiting",{orders:12,rows:[{store:"sa",order:"SA-1000001",at:"2026-12-30T08:00:00Z",ends_at:"2027-01-06T08:00:00Z"}]},null],["orders_ending",{orders:1,rows:[{store:"sa",order:"SA-1000001",at:"2026-12-30T08:00:00Z",ends_at:"2027-01-06T08:00:00Z"}]},null],["orders_failed",{orders:6,stores:[{store:"ae",orders:6,usd:null}]},null],["move_failed",{store:"om",order:"OM-1000001",wanted:"cancelled",trying:true},"om"],["move_failed",{store:"om",order:"OM-1000001",wanted:"released"},"om"],
  ];
@@ -55,6 +55,9 @@ describe("every other problem",()=>{
  it("says exactly who is affected",()=>{
   expect(text("store_down",{stores:[]})).toContain("Customers: cannot open any store.");expect(text("store_down",{stores:[{store:"eg",why:"empty"}]})).toContain("Customers: see an empty store.");
   const o=text("ordering_down",{stores:[{store:"sa",why:"not_linked"},{store:"ae",why:"went_off"}]});expect(o).toContain("Saudi Arabia: the order site is not linked to Taager.\nCustomers: can still order, but the orders do not reach Taager.");expect(o).toContain("UAE: ordering went off, and not by your switch.\nCustomers: can look, but cannot order.");
+ });
+it("a long night names the store and its seconds, and does not say that it failed (31 Dec 2026)",()=>{
+  const t=text("night_long",{stores:[{store:"sa",n:112},{store:"eg",n:101}]});expect(t).toContain("Saudi Arabia: 112 of the 150 seconds it has. All of it finished.");expect(t).toContain("Egypt: 101 of");expect(t).not.toMatch(FAILED);
  });
  it("an unknown kind still says something",()=>expect(text("brand_new",{},"sa")).toBe("Something new\nSaudi Arabia: brand new.\nTo do: send this message to Claude."));
  it("the morning's list does not call the run failed when only the kind is known",()=>{

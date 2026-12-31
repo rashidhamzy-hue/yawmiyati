@@ -30,6 +30,8 @@ const fixtures=join(process.cwd(),"scripts/local-shop/fixtures");
 /** The store's one parser, a database page (100 rows) at a time. */
 const parseAll=(raw:unknown[]):PublicListing[]=>Array.from({length:Math.ceil(raw.length/100)},(_,i)=>parsePublicListings(raw.slice(i*100,i*100+100),"sa")).flat();
 const real=parseAll([0,100].flatMap(o=>JSON.parse(readFileSync(join(fixtures,`public_catalog.sa.${o}.json`),"utf8")) as unknown[]).map(r=>({...(r as object),sale_ends_at:null,sale_price_minor:null})));
+/** A sale that is still on whenever the tests run: a fixed day here made them fail from 31 Dec 2026, 21:00 UTC. */
+const SALE_ENDS=new Date(Date.now()+7*86_400_000).toISOString();
 const COLOURS=["الأسود","الأبيض","الرمادي","البيج","الأزرق","الأخضر","الوردي","الذهبي"];
 function store(n:number):PublicListing[]{
  const out:PublicListing[]=[];
@@ -39,7 +41,7 @@ function store(n:number):PublicListing[]{
   const {sale:_s,...plain}=base;
   out.push({...plain,listing_id:base.listing_id.slice(0,24)+String(100000+i).padStart(12,"0"),slug:base.slug.replace(/-(\d+)$/,"")+"-v"+round+"-"+(100000+i),
    title:base.title+" باللون "+COLOURS[round%COLOURS.length],rank:1000+((i*7919)%9973),
-   ...(i%11===0?{not_featured:true as const}:{}),...(i%13===0?{price_minor:String(Number(base.price_minor)-1000),sale:{ends_at:"2026-12-31T21:00:00Z",list_price_minor:base.price_minor}}:{}),...(i%17===0?{is_new:true}:{})});
+   ...(i%11===0?{not_featured:true as const}:{}),...(i%13===0?{price_minor:String(Number(base.price_minor)-1000),sale:{ends_at:SALE_ENDS,list_price_minor:base.price_minor}}:{}),...(i%17===0?{is_new:true}:{})});
  }
  // The database's order: slug, then listing id.
  return out.sort((a,b)=>a.slug<b.slug?-1:a.slug>b.slug?1:a.listing_id<b.listing_id?-1:1);
