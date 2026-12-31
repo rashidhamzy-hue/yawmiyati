@@ -1,6 +1,6 @@
 # E-mails to the store become cases, with a drafted answer (Session H, 31 Dec 2026)
 
-Status: code and tests, nothing applied, nothing deployed, every switch off. It goes live only after the owner writes "G is finished".
+Status, 31 Dec 2026: **steps 1 to 3 and 11 are done** (merged, backup, migration with its test, key). Step 4, the functions, is open: the first deploy was refused, the repair is in pull request 986. All three switches are off, so no e-mail becomes a case yet. Then steps 5 to 10, done by the coordination chat with the Cloudflare account.
 
 ## What it does
 
@@ -32,13 +32,13 @@ Rules that hold:
 - Texts are sealed with a key outside the database and emptied after 90 days, in the database and in the Telegram chat. Two things we cannot empty: the owner's own typed message in Telegram (a bot cannot delete it after 48 hours) and Gmail.
 - A failure is written to the log as one word, never with a sender, a subject or a text.
 
-## Going live, in this order (after "G is finished")
+## Going live, in this order
 
-1. **Take in main.** Merge the newest main into the branch, then `npx --yes bun@1.3.14 scripts/mail/build.ts --write`: the name, the address and the helper's sentences come from `brand.ts` and the helper, so the three built files change with G. Checks green, merge.
+1. **Take in main. Done 31 Dec 2026.** Merge the newest main into the branch, then `npx --yes bun@1.3.14 scripts/mail/build.ts --write`: the name, the address and the helper's sentences come from `brand.ts` and the helper, so the three built files change with G. Checks green, merge.
    Any later change to the brand or to the helper's words needs the same command and a new upload of the mail program; CI fails until it was run (`build.ts --check`).
-2. **Migration** `20270127090000_case_mails.sql` with Staging SQL. Undo: `docs/handoff/undo/case-mails-undo.sql`.
-3. **Key of the texts**: workflow "Case e-mail key", once. It makes `CASE_MAIL_KEY` at random; nobody sees it.
-4. **Functions**: workflow "Deploy e-mail functions" (`yawmiyati-mail` and `yawmiyati-telegram`).
+2. **Migration** `20270127090000_case_mails.sql` with Staging SQL. **Done 31 Dec 2026**, after a full database backup; `case-mails-test.sql` and `access-closed-test.sql` passed on the real database. Undo: `docs/handoff/undo/case-mails-undo.sql`.
+3. **Key of the texts**: workflow "Case e-mail key", once. **Done 31 Dec 2026: do not run it again.** It makes `CASE_MAIL_KEY` at random; nobody sees it.
+4. **Functions**: workflow "Deploy e-mail functions" (`yawmiyati-mail` and `yawmiyati-telegram`). **Open.** Until step 5 `yawmiyati-mail` refuses everybody, because `MAIL_SECRET` does not exist.
 5. **Shared secret**: make one random text of at least 32 characters. Save it as `MAIL_SECRET` in Supabase (edge function secrets) and in the mail program (step 6). Never in GitHub, a chat or a file.
 6. **Mail program** in the store's Cloudflare account, from `workers/mail/built/`: `mail.js` (one ready file) and `wrangler.json` (its exact settings).
    - `cd workers/mail/built && npx wrangler deploy --config wrangler.json`
