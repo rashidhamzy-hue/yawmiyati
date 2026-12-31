@@ -21,6 +21,7 @@ import { connectionOf } from "./caller.ts";
 import { addressProblem, cityProblem, nameProblem, oneDigitPhone, unrealName, unrealPhone } from "./form-text.ts";
 import { robotState, type checkRobot } from "./robot-check.ts";
 import { sealOrderCopy } from "./safe-copy.ts";
+import { keepCustomer } from "../customer/record.ts";
 import { basedCatalogue, closedLines, linesHolding, quoteOrder, requiredRegions, type CatalogRow, type OfferBundle, type OrderLineIn, type OrderOffers, type Quote } from "./price-order.ts";
 import { handOver } from "./hand-over.ts";
 import type { Connector, OrderSource } from "./woo-order.ts";
@@ -40,6 +41,8 @@ export type SubmitDeps = {
   hashKey: string | null;
   /** Key of the safe copy (sealed.ts). Absent: no copy is kept and the order goes straight to the order site, as before. */
   copyKey?: Uint8Array | null;
+  /** Key of the customer record (customer/record.ts), a secret of its own. Absent: no record is kept; the order is taken all the same. */
+  recordKey?: Uint8Array | null;
   /** Lets work go on after the answer (EdgeRuntime.waitUntil). Absent: she waits for the order site. */
   later?: (work: Promise<unknown>) => void;
   /** Something stable about the caller that is not stored raw (address + browser), for the attempts-per-hour rule. */
@@ -239,6 +242,10 @@ export async function submitOrder(input: unknown, d: SubmitDeps): Promise<Submit
     return out(200, { status: "dry_ok", action, copy: begun["copy"] === true, total_minor: quote.total_minor });
   }
   const done = { status: "ok", order_number: orderNumber, event_id: eventId, next: action === "allow" ? "call" : "review", ...publicQuote(quote), slugs: quote.slugs.slice(0, 20), pieces: quote.pieces };
+  // Her record, beside an order that is already ours: after the answer where the function can work on, and never in the order's way. Whatever
+  // happens to it, the order goes on (keepCustomer does not throw). The same attempt again writes the same record.
+  const record = keepCustomer({ rpc: d.rpc, key: d.recordKey }, market, phoneKey, orderNumber, { name, phone, region: destination, city, address });
+  if (d.later) d.later(record); else await record;
   if (begun.status === "sent") return out(200, done); // the same attempt again: already with the back office
   // Handing it over, by whoever holds the lease: here, or the resender (send-due.ts).
   const handItOver = async (): Promise<"sent" | "busy" | "failed" | "unavailable"> => {

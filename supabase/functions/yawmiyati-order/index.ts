@@ -5,6 +5,7 @@
 //   SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY   provided by Supabase
 //   BLACKLIST_HASH_KEY                         key of the one-way phone hash (shared with the daily loop)
 //   ORDER_COPY_KEY                             key of the encrypted safe copy (_shared/crypto/sealed.ts), made by the workflow "Order copy key"
+//   CUSTOMER_RECORD_KEY                        key of the customer record (_shared/customer/record.ts), made by the workflow "Customer record key"; absent = no record
 //   TURNSTILE_SECRET_KEY                       Cloudflare's robot check (robot-check.ts); absent = the check says nothing
 //   The market's WooCommerce key comes from Vault (one-click link); absent = orders are not accepted
 //   YAWMIYATI_ALLOWED_ORIGINS                  comma-separated storefront origins allowed to call (defaults below)
@@ -74,7 +75,7 @@ Deno.serve(async (req) => {
     return who && who.owner === true && who.market === m && typeof who.user_id === "string" && /^[0-9a-f-]{36}$/i.test(who.user_id) ? who.user_id : null;
   } : undefined;
   try {
-    const result = await submitOrder(input, { rpc, connector, hashKey: key.length >= 32 ? key : null, dry: cron !== null, copyKey: sealingKey(Deno.env.get("ORDER_COPY_KEY")), ...(later ? { later } : {}), caller, address, ownerOf,
+    const result = await submitOrder(input, { rpc, connector, hashKey: key.length >= 32 ? key : null, dry: cron !== null, copyKey: sealingKey(Deno.env.get("ORDER_COPY_KEY")), recordKey: sealingKey(Deno.env.get("CUSTOMER_RECORD_KEY")), ...(later ? { later } : {}), caller, address, ownerOf,
       robot: { secret: Deno.env.get("TURNSTILE_SECRET_KEY") || null, hosts: list.map((o) => new URL(o).hostname) } });
     // Something behind us does not answer: counted, so that the owner hears of it (error_note keeps only how many).
     if (result.http >= 500 && cron === null) await rpc("error_note", { p_place: "order" }).catch(() => null);
