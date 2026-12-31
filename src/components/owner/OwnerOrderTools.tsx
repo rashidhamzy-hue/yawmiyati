@@ -10,7 +10,7 @@ import { card, heading, muted, type useAct } from "@/components/owner/owner-part
 type Brain = ReturnType<typeof brainClient>;
 type Act = Pick<ReturnType<typeof useAct>, "act" | "busy">;
 /** Our eight states in plain words. */
-export const STATUS_WORDS: Record<OrderStatusName, string> = { placed: "Placed, not confirmed yet", confirmed: "Confirmed by the customer", shipped: "On the way", delivered: "Delivered and paid", refused: "Refused at the door", returned: "Came back after delivery", unreachable: "Customer did not answer", cancelled: "Cancelled before shipping" };
+export const STATUS_WORDS: Record<OrderStatusName, string> = { placed: "Placed, not confirmed yet", confirmed: "Confirmed by the customer", shipped: "On the way", delivered: "Delivered and paid", refused: "Refused at the door", returned: "Came back after delivery", unreachable: "Did not answer the confirmation call", cancelled: "Cancelled before shipping" };
 const field = "mt-1 block h-11 w-full rounded-control border bg-background px-3 text-base";
 const Options = () => <>{ORDER_STATUSES.map((x) => <option key={x} value={x}>{STATUS_WORDS[x]}</option>)}</>;
 
