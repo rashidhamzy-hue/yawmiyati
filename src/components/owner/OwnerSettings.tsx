@@ -15,6 +15,7 @@ import type { Gate } from "../../../supabase/functions/_shared/watch/gate-words"
 import { OwnerStockSettings } from "@/components/owner/OwnerStock";
 import { OwnerTelegram } from "@/components/owner/OwnerTelegram";
 import { OwnerAds, OwnerRates } from "@/components/owner/OwnerAds";
+import { OwnerHelperLearns } from "@/components/owner/OwnerHelperLearns";
 import { OwnerCalendar } from "@/components/owner/OwnerCalendar";
 import { OwnerTracking } from "@/components/owner/OwnerTracking";
 import { OwnerOrderSafety } from "@/components/owner/OwnerOrderSafety";
@@ -62,6 +63,7 @@ export function OwnerSettings(signIn: OwnerPageProps) {
       <Part><OwnerStockSettings pages={pages} /></Part>
       <Part><OwnerOrderSafety pages={pages} /></Part>
       <Part><OwnerTelegram pages={pages} /></Part>
+      <Part><OwnerHelperLearns pages={pages} /></Part>
       <Part><OwnerAds pages={pages} /></Part>
       <Part><OwnerTracking pages={pages} /></Part>
       <Part><OwnerRates pages={pages} /></Part>

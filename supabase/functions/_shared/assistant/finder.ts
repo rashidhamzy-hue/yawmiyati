@@ -284,11 +284,11 @@ const PERSON: readonly (readonly [who: "child" | "man" | "woman" | "home", re: R
   ["child", new RegExp("(?:^| )(?:ل|لل|ال)?(?:" + KIDS_WORDS + "|حفيدي|حفيدتي|ابن اختي|ابن اخوي|بنت اختي|بنت اخوي|مولود|رضيع|مواليد|نونو)(?: |$)", "u")],
   ["home", /(?:^| )(?:للبيت|بيته|بيتها|بيتهم|لبيته|لبيتها|لبيت جديد|لبيت يديد|بيت يديد|سكن جديد|بيت جديد|عرسان|عروسين|زواج|عرس|عايله|عاءله|عاءليه|اهلي|جيران|جاري|منزل جديد|شقه جديده)(?: |$)|(?:انتقل|انتقلت|انتقلوا|نقل|نقلت|نقلوا) .{0,12}(?:بيت|شقه|سكن)/u],
   ["man", /(?:^| )(?:ل|لل|ال)?(?:خويي|خوي|ابويه|ربعي|جدو|اب|ابوك|والد|يدي|ربيعي|رفيجي|رفيقي|الحجي|زوجي|جوزي|رجلي|ريلي|بعلي|ابوي|ابويا|والدي|بابا|الوالد|ابي الغالي|اخوي|اخويا|اخي|صديقي|صاحبي|خطيبي|رجل|رجال|رجالي|شاب|مديري|خالي|عمي|جدي|حبيبي|زميلي|ولد عمي)(?: |$)/u],
-  ["woman", /(?:^| )(?:ل|لل|ال)?(?:ربيعتي|رفيجتي|رفيقتي|حبوبتي|امايه|اميه|ام|امي|امك|يدتي|جدتي|ستي|تيتا|بيبي الحجيه|الحجيه|ماما|والدتي|الوالده|امها|زوجتي|مرتي|مراتي|حرمتي|مدامتي|اختي|صديقتي|صاحبتي|خطيبتي|حماتي|خالتي|عمتي|جدتي|عروس|عروسه|مره|حرمه|امراه|مراه|سيده|ست|بنت كبيره|حبيبتي|زميلتي|ربه بيت|ربه منزل|مدام)(?: |$)/u],
+  ["woman", /(?:^| )(?:ل|لل|ال)?(?:ربيعتي|رفيجتي|رفيقتي|حبوبتي|بيبيتي|امايه|اميه|ام|امي|امك|يدتي|جدتي|ستي|تيتا|بيبي الحجيه|الحجيه|ماما|والدتي|الوالده|امها|زوجتي|مرتي|مراتي|حرمتي|مدامتي|اختي|صديقتي|صاحبتي|خطيبتي|حماتي|خالتي|عمتي|جدتي|عروس|عروسه|مره|حرمه|امراه|مراه|سيده|ست|بنت كبيره|حبيبتي|زميلتي|ربه بيت|ربه منزل|مدام)(?: |$)/u],
 ];
 // Kinds that suit each person, in groups: the list takes the best-ranked of each group in turn, so it is varied.
 // An older person: comfort and warmth first, never a styling tool or a gadget.
-const ELDER = /(?:^| )(?:ل|لل|ال)?(?:جدتي|جدي|جده|جد|يدتي|يدي|يدوه|ستي|تيتا|جدو|حبوبتي|العود|العوده|شايب|شيبه|عجوز|مسن|مسنه|الحجي|الحجيه)(?: |$)|كبير(?:ه)? (?:بالسن|في السن|بالعمر)|ست كبيره|راجل كبير|رجال كبير/u;
+const ELDER = /(?:^| )(?:ل|لل|ال)?(?:جدتي|جدي|جده|جد|يدتي|يدي|يدوه|ستي|تيتا|جدو|حبوبتي|بيبيتي|العود|العوده|شايب|شيبه|عجوز|مسن|مسنه|الحجي|الحجيه)(?: |$)|كبير(?:ه)? (?:بالسن|في السن|بالعمر)|ست كبيره|راجل كبير|رجال كبير/u;
 const ELDER_GIFTS = ["^(?:جهاز|مدلك|وساده) (?:مساج|تدليك)|^مدلك", "^(?:بطانيه|لحاف|مدفاه|دفايه)", "^(?:فواحه|مبخره)", "^(?:سجاده صلاه|مسبحه|حامل مصحف)|قران", "^(?:ترمس|حافظه|غلايه)", "^(?:مصباح|اباجوره)"];
 // What the person loves («يموت في سيارته», «غاوي تصليح», «تحب المكياج»): presents from that side of the store.
 const INTERESTS: readonly (readonly [re: RegExp, section: string | null, want: string | null, avoid: string | null])[] = [
@@ -298,7 +298,7 @@ const INTERESTS: readonly (readonly [re: RegExp, section: string | null, want: s
   [/(?:^| )[بلفو]?(?:ال|لل)?(?:مكياج|ميكب|ميك اب|تجميل|عنايه|بشرتها|بشره)(?: |$)/u, "beauty", null, "ازاله|رجالي"],
   [/(?:^| )[بلفو]?(?:ال|لل)?(?:قهوه|كهوه)(?: |$)/u, null, "^(?:ماكينه|صانعه|محضر|مطحنه|دله|ترمس) .*(?:قهوه|اسبريسو)", null],
   [/(?:^| )[بلفو]?(?:ال|لل)?(?:طبخ|مطبخ|تطبخ|يطبخ)(?: |$)/u, "kitchen", null, null],
-  [/(?:^| )[بلفو]?(?:ال|لل)?(?:رحلات|كشتات|تخييم|البر|صيد|سفر)(?: |$)/u, null, "رحلات|تخييم|^خيمه|^ترمس|كشاف|^فانوس", "لعبه|اطفال"],
+  [/(?:^| )[بلفو]?(?:ال|لل)?(?:رحلات|كشتات|تخييم|البر|صيد|سفر|طلعات|جبال|كشته|مكشات|بحر|مغامرات)(?: |$)/u, null, "رحلات|تخييم|^خيمه|^ترمس|كشاف|^فانوس", "لعبه|اطفال"],
   [/(?:^| )[بلفو]?(?:ال|لل)?(?:رياضه|جيم|تمارين|يتمرن|تتمرن)(?: |$)/u, null, "تمارين|تمرين|مقاومه|ملاكمه|مساج|تدليك", "اطفال"],
 ];
 const GIFTS: Record<"man" | "woman" | "home", readonly string[]> = {
@@ -320,13 +320,41 @@ export function giftPerson(question: string): "child" | "man" | "woman" | "home"
   const q = fold(question);
   return PERSON.find(([, re]) => re.test(q))?.[0] ?? null;
 }
-export const asksForGift = (question: string) => GIFT.test(fold(question));
+export const asksForGift = (question: string) => isGift(fold(question));
+
+/**
+ * An occasion told without the word «هدية» (31 Dec 2026): somebody's day («انخطبت», «عيد ميلادها», «خلص الجامعة») and a wish to
+ * bring or give. What suits a home is shown when the person is not said: a guest and a new flat need the same things.
+ */
+const OCCASION = /عيد ميلاد|ميلاد(?:ه|ها)(?: |$)|انخطب|انخطبت|خطوبه|خطوبت|نيشان|ملكه|شبكه بنت|فرح(?:ه|ها)(?: |$)|تزوج|اتجوز|عرس|زواج|تخرج|خلص (?:ال)?(?:جامعه|دراسه|ثانويه)|نجح|نجحت|نجاح|عيد (?:ال)?(?:ام|اب|معلم)|(?:رجع|رجعت|راجع|راجعه) من (?:ال)?(?:حج|عمره|سفر)|اخر يوم|ينقل|بينقل|يتقاعد|تقاعد|معزوم|معزومين|ابارك|نبارك|نهني|سكن جديد|بيت جديد|اخذ (?:له )?(?:بيت|شقه)|سابوع|مولود|عقيقه|عيديه|العيد/u;
+const GIVE = /(?:^| )(?:و)?(?:ا|ن|ه|هن|ب|حن)?(?:جيب|ييب|اييب|شتري|هدي|هديله|هديلها|عطي|عطيه|عطيها|عطيهم|نطي|نطيه|نطيها|نطيهم|ودي|وديله|فاجي|فاجءه|فاجءها|فاجاه|فاجاها|شكر|شكره|شكرها|نقط|نقطه|رضي|رضيه|رضيها|فرح|فرحه|فرحها)(?:ل|له|لها|لهم|ه|ها|هم)?(?: |$)|اجيب(?:ل)?(?:ه|ها|هم)|شاشتري\S*|اشتري(?:ل)?(?:ه|ها|هم)|اييب|انطيها|انطيه|نعطيها|نعطيه|افاجيها?|افاجاه|افاجءه|اشكرها|اشكره|انقطه|انقطها|اوديله|يفرحون|يفرحهم|يعجبها|يعجبه|تنفعه|تنفعها|يناسبه|يناسبها|يستفيد منه|ذكري|تذكار|(?:ايدنا|ايدي|يدنا|يدي) فاضيه|بدل (?:ال)?عيديه|(?:يبيض|ابيض|تبيض) (?:ال)?(?:وجهي|ويهي|وجه|ويه)|عطونا فكره|اعطوني فكره|ايش رايك|شو تنصح\S*|انقذوني/u;
+const RELATION = /(?:^| )(?:ام|ابو|اخت|اخو|بنت|ولد|ابن|عيال|اولاد|ولاد|زوج|مرت) (?:زوجتي|زوجي|مرتي|ريلي|خالتي|عمتي|خالي|عمي|اخوي|اخويا|اخواني|اختي|عمي)(?: |$)|(?:^| )(?:حماتي|حماي|نسيبي|نسيبتي|سلفتي|بيبيتي|بيبي|زميلتي|زميلي|مديرنا|مديري|مديرتي|معلمه|معلم|استاذ|الاستاذ|مس|مدرسه بنتي|الوالده|الوالد|صاحبي|صديقي|صديقتي|صاحبتي|اخوي|اختي|رفيجتي|ربيعي)(?: |$)|واحد صاحبي|وحده صديقتي/u;
+/** Whom an occasion's present is for: a wedding, a new flat, a teacher, a manager or a hostess get something for the home. */
+function occasionPerson(q: string): "child" | "man" | "woman" | "home" | "grad" {
+  if (/(?:^| )و?(?:ال)?(?:عيال|اولاد|ولاد|اطفال|بزران|جهال|صغار|يهال)(?: |$)/u.test(q) && !/معلم|استاذ|مدرس|(?:^| )مس(?: |$)/u.test(q)) return "child";
+  if (/(?:^| )(?:ل)?(?:زوجي|زوجتي|جوزي|مراتي|مرتي|ريلي|خطيبي|خطيبتي)(?: |$)/u.test(q)) return giftPerson(q) === "man" ? "man" : "woman";
+  if (/معلم|استاذ|مدرس|(?:^| )مس(?: |$)|مدير|زميل/u.test(q)) return "grad";
+  if (/انخطب|خطوب|نيشان|ملكه|فرح(?:ه|ها)(?: |$)|تزوج|اتجوز|عرس|زواج|شقه|بيت|سكن|معزوم|ايدنا|ينقل|يتقاعد|تتغدي|جايه|جايين|نسيب|حما|(?:^| )(?:ام|ابو) (?:زوج|مرت|ريل)/u.test(q)) return "home";
+  if (/خلص|تخرج|نجح/u.test(q)) return "grad";
+  const who = giftPerson(q);
+  return who === "child" && /خالتي|عمتي|عمي|خالي|ولدي الكبير|بنتي الكبيره/u.test(q) ? "home" : who ?? "home";
+}
+const isGift = (q: string) => GIFT.test(q) || OCCASION.test(q) && (GIVE.test(q) || RELATION.test(q)) || GIVE.test(q) && RELATION.test(q);
+/** The table and the house before guests or Ramadan: what helps to host. */
+const HOSTING = /(?:جاي\S*|جايي\S*|عندنا|عندي|يجوني|ياينا|يايين\S*|يجينا) (?:\S+ ){0,2}(?:ضيوف|خطار|عزومه|معازيم|عزايم|ناس)|(?:ضيوف|خطار|عزومه|معازيم) (?:جاي|ياي|علي|عندنا|عندي)|(?:نجهز|اجهز|نحضر|احضر|تجهيز) (?:\S+ )?(?:ال)?(?:بيت|سفره|مطبخ|مجلس)|(?:رمضان).{0,40}(?:نجهز|اجهز|سفره|تجهيز|استعد|نستعد)/u;
+/** Somebody who starts a job or a study. */
+const GRADUATE = ["^(?:سماعه|سماعات)", "^(?:باور|بنك طاقه)", "^ساعه (?!حايط|منبه|اذان)", "^(?:ماكينه|صانعه|محضر) (?:قهوه|اسبريسو)|^مطحنه قهوه", "^(?:مصباح مكتب|حامل (?:لابتوب|هاتف)|طاوله لابتوب)", "^(?:حقيبه ظهر|حقيبه سفر|مكبر صوت)"];
+const HOST_KINDS = ["^(?:ترمس|دله|حافظه|غلايه)", "^(?:طقم|صحن|صحون|صواني|صينيه|سيرفيس|كاسات|اكواب|فناجين) .*(?:تقديم|ضيافه|قهوه|شاي|سفره|طعام|عصير|حلويات|مكسرات|زجاج)", "^(?:فواحه|مبخره)", "^(?:ماكينه|صانعه|محضر) (?:قهوه|لقيمات|ثلج)", "^(?:قلايه هواييه|شوايه|محضره|خلاط|طباخ|قدر)", "^(?:موزع (?:مياه|ماء|مشروبات)|مفرش|فانوس)"];
 
 // Section words: «ماذا عندكم للمطبخ؟» is answered by the store's first picks of that section.
 const SECTION_WORDS: Record<string, readonly string[]> = {
   kids: ["اطفال", "طفل", "رضع", "رضيع", "بيبي"], kitchen: ["مطبخ"], beauty: ["جمال", "تجميل", "عنايه", "بشره", "مكياج"], organize: ["تنظيم", "ترتيب", "تخزين"],
   cleaning: ["تنظيف", "نظافه"], appliances: ["اجهزه"], grooming: ["رجالي", "رجال"], tools: ["ادوات", "عده"], car: ["سياره", "سيارات"], home: ["منزل", "بيت", "ديكور"], wellness: ["استرخاء", "راحه"],
 };
+
+/** A need told as a story («كفر السيارة ينقص هواه كل كم يوم»): its everyday words are no question about delivery or returns. */
+const STORY_NEEDS = SITUATIONS_MORE.slice(SITUATIONS_MORE.findIndex(([when]) => when[0]!.startsWith("خرفشه"))).map(([when]) => when.map((g) => new RegExp(W(g), "u")));
+export const tellsNeed = (question: string): boolean => { const q = fold(question); return !/وصلني|استلمت|جاني|جالي|طلبت|طلبي|اشتريت|منكم|عندكم من|توصيل|اوردر/u.test(q) && STORY_NEEDS.some((when) => when.every((re) => re.test(q))); };
 
 const KID = new RegExp(KIDS, "u");
 const BRAND_WORD = /^(?:سامسونج|سامسونغ|ايفون|ايباد|هواوي|شاومي|ريدمي|اوبو|نوكيا|ريلمي|انفينكس|تكنو|بلايستيشن|اكسبوكس|تويوتا|هيونداي|نيسان|كيا|iphone|samsung|huawei|xiaomi|ps5|ps4|[a-z0-9]{3,})$/;
@@ -350,7 +378,7 @@ export function findProducts<P extends FinderProduct>(question: string, products
   const want = terms(q);
 
   // For a child of a known age, said without «هدية» («شي لبنت عمرها 8 شهور»): what suits the age, unless a product is named.
-  const age0 = GIFT.test(q) ? null : childAge(q);
+  const gift = isGift(q), age0 = gift ? null : childAge(q);
   if (age0 !== null && age0 < 13 && (KID.test(q) || giftPerson(q) === "child")) {
     const own = want.filter((w) => !KID.test(w) && !/^(?:رضيع|بيبي|مولود|لعبه|لعب|العاب|العوبه|يلعب|تلعب)$/.test(w)), hit = own.length ? byName(own) : null;
     if (hit?.products.length) return hit;
@@ -359,8 +387,10 @@ export function findProducts<P extends FinderProduct>(question: string, products
   }
 
   // 1. A gift: for the person, the age and the budget. Never a "not featured" product.
-  if (GIFT.test(q)) {
-    const who = giftPerson(question), named = want.filter((w) => !PERSON.some(([, re]) => re.test(w)) && !/^(?:سنوات|سنين|سنه|عمره|عمرها|عمر|شهور|عيد|ميلاد|مناسبه|نجاح|تخرج|زواج|بسيطه|حلوه|مميزه)$/.test(w));
+  if ((!gift || !giftPerson(q)) && !GIFT.test(q) && HOSTING.test(q) && !situations.some((s) => s.groups >= 2 && s.when.every((re) => re.test(q)))) { const list = pickGroups(rows.filter((x) => x.p.not_featured !== true), HOST_KINDS, limit); if (list.length) return done("gift", list, true); }
+  if (gift) {
+    // Told as an occasion: nobody is asked back who the present is for when a home present suits.
+    const told = !GIFT.test(q), person = OCCASION.test(q) || told || RELATION.test(q) ? occasionPerson(q) : giftPerson(question), who = person === "grad" ? "man" : person, named = want.filter((w) => !PERSON.some(([, re]) => re.test(w)) && !/^(?:سنوات|سنين|سنه|عمره|عمرها|عمر|شهور|عيد|ميلاد|مناسبه|نجاح|تخرج|زواج|بسيطه|حلوه|مميزه)$/.test(w));
     if (!who && (!named.length || !INTERESTS.some(([re]) => re.test(q)) && !byName(named)?.products.length)) return { products: [], how: "none", ask: "gift_person" };
     const featured = rows.filter((x) => x.p.not_featured !== true);
     // What the person loves comes before who they are; a child is still answered by age.
@@ -374,10 +404,11 @@ export function findProducts<P extends FinderProduct>(question: string, products
     if (who) {
       if (who === "child") {
         const age = childAge(q);
-        if (age === null) return { products: [], how: "none", ask: "gift_age" };
+        if (age === null) { if (told || OCCASION.test(q)) return done("gift", forChild(featured, 6)); return { products: [], how: "none", ask: "gift_age" }; }
         if (age >= 13) return done("gift", pickGroups(featured, GIFTS[/بنت|بنتي|طفله|ابنتي/.test(q) ? "woman" : "man"], limit), true);
         return done("gift", forChild(featured, age));
       }
+      if (person === "grad") { const list = pickGroups(featured, GRADUATE, limit); if (list.length) return done("gift", list, true); }
       return done("gift", pickGroups(featured, GIFTS[who], limit), true);
     }
   }

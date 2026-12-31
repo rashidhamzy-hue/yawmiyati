@@ -4,11 +4,15 @@
 //   - Answers only from verified facts: this market's published catalogue and approved offers (release-gated RPCs)
 //     and the store's own published policies (/api/store-facts/<market>.json on the allow-listed storefront).
 //   - Policy questions never reach the model: the browser answers them from the same published text, free and exact.
-//   - Every paid call reserves its worst-case cost against the market's daily budget first and records the real cost.
-//   - A reply that mentions an unknown amount, a link, a phone number or a percentage is discarded.
+//   - Every paid call reserves its worst-case cost first: against $1 a day for all five stores together and against the
+//     market's own budget (assistant_reserve). A call whose real cost is not known counts at its worst case.
+//   - The model never writes a price or a product's name; what else it says is checked (reply-check.ts), and a reply that
+//     says more than the store's facts is discarded: the shopper keeps the free answer.
+//   - Names, phones, e-mails and order numbers are taken out before anything is sent to the model (withoutPerson).
 //   - Nothing about the visitor is stored. Rate limits live in memory only; logs carry no message text.
-import { ASSISTANT_MODELS, buildPrompt, costMicroUsd, detectIntent, estimateTurnMicroUsd, looksAbusive, MAX_HISTORY, MAX_OUTPUT_TOKENS, MAX_QUESTION,
-  parseModelReply, rateLimiter, searchProducts, verifyReply, type AssistantMarket, type AssistantProduct, type AssistantTurn, type StoreFacts } from "../_shared/assistant/core.ts";
+import { ASSISTANT_MODELS, buildPrompt, candidatesFor, costMicroUsd, detectIntent, estimateTurnMicroUsd, looksAbusive, MAX_HISTORY, MAX_OUTPUT_TOKENS, MAX_QUESTION,
+  parseModelReply, rateLimiter, type AssistantMarket, type AssistantProduct, type AssistantTurn, type StoreFacts } from "../_shared/assistant/core.ts";
+import { checkedReply, REPLY_VOICES, type ReplyVoice, withoutPerson } from "../_shared/assistant/reply-check.ts";
 import { callerAddress, connectionOf } from "../_shared/order/caller.ts";
 import { shownPrice } from "../_shared/pricing/delivered.ts";
 import { deliveredOn } from "../_shared/pricing/switch.ts";
@@ -16,7 +20,7 @@ import { thinkingFor } from "../_shared/brain/anthropic.ts";
 import { ARABIC_VOICE, languageFindings } from "../_shared/brain/language-rules.ts";
 /** A paid reply with dialect, banned wording or a spelling fault is thrown away (the shopper gets the free answer). */
 // A word that only looks like a feminine address but comes from a product's own name is not an address to the shopper.
-const languageProblem = (market: StoreFacts["market"], titles: string) => (reply: string) => { const f = languageFindings(reply, market, { address: true }).find((x) => !(x.why.startsWith("feminine") && titles.includes(x.hit))); return f ? f.why + ":" + f.hit : null; };
+const languageProblem = (market: StoreFacts["market"], titles: string, voice: ReplyVoice) => (reply: string) => { const f = languageFindings(reply, market, { address: true }).find((x) => !(x.kind === "dialect" && voice !== "std") && !(x.why.startsWith("feminine") && titles.includes(x.hit))); return f ? f.why + ":" + f.hit : null; };
 
 const MARKETS = new Set(["sa", "ae", "om", "eg", "iq"]);
 const MAX_BODY = 9000;
@@ -44,7 +48,7 @@ function parseFacts(raw: unknown, market: string): StoreFacts | null {
   if (!Number.isInteger(raw.minor_digits) || !Array.isArray(raw.sections)) return null;
   return { market: market as StoreFacts["market"], country: raw.country as string, currency: raw.currency as string, minor_digits: raw.minor_digits as number, dialect: raw.dialect as string,
     payment: raw.payment as string, shipping: raw.shipping as string, delivery: raw.delivery as string, returns: raw.returns as string, confirmation_call: raw.confirmation_call as string, tracking: raw.tracking as string,
-    free_delivery: null, human: str(raw.human, 200) && /^https:\/\/wa\.me\/\d{8,15}$/.test(raw.human as string) ? raw.human as string : null,
+    free_delivery: null,
     sections: (raw.sections as unknown[]).filter(rec).filter((s) => str(s.slug, 40) && str(s.name, 80)).slice(0, 12).map((s) => ({ slug: s.slug as string, name: s.name as string })) };
 }
 function parseProducts(rows: unknown, market: AssistantMarket): AssistantProduct[] {
@@ -71,9 +75,11 @@ Deno.serve(async (req) => {
   let data: Record<string, unknown>;
   try { const raw = await req.text(); if (raw.length > MAX_BODY) return output({ error: "Request too large" }, 413, cors); const body = JSON.parse(raw); if (!rec(body)) throw Error(); data = body; }
   catch { return output({ error: "Invalid JSON" }, 400, cors); }
-  const { market, message, history } = data;
+  const { market, history } = data, message = typeof data.message === "string" ? withoutPerson(data.message) : null;
   if (typeof market !== "string" || !MARKETS.has(market) || typeof message !== "string" || !message.trim() || message.length > MAX_QUESTION || !Array.isArray(history) || history.length > MAX_HISTORY
     || history.some((h) => !rec(h) || (h.role !== "visitor" && h.role !== "assistant") || typeof h.text !== "string" || h.text.length > 900)) return output({ error: "Invalid message" }, 400, cors);
+  const voice: ReplyVoice = typeof data.voice === "string" && Object.hasOwn(REPLY_VOICES, data.voice) ? data.voice as ReplyVoice : market as ReplyVoice;
+  const turns = (history as AssistantTurn[]).map((h) => ({ role: h.role, text: withoutPerson(h.text) }));
   const page = rec(data.page) && str(data.page.title, 300) ? { title: data.page.title as string } : null;
 
   // Abuse protection: per-address limits in memory (the address is never written anywhere), and no paid call for
@@ -117,10 +123,9 @@ Deno.serve(async (req) => {
     if (isEval && rec(data.eval_facts) && rec(data.eval_facts.free_delivery) && Number.isSafeInteger(data.eval_facts.free_delivery.threshold_minor)) facts = { ...facts, free_delivery: { threshold_minor: data.eval_facts.free_delivery.threshold_minor as number } };
   } catch { await rpc("error_note", { p_place: "helper", p_store: market }).catch(() => null); return output({ fallback: true, reason: "facts_unavailable" }, 503, cors); }
 
-  const shortlist = searchProducts(message + " " + (page?.title ?? ""), products, facts.minor_digits, 12);
-  // Nothing published fits: the honest answer is "nothing fits", and the browser says it for free.
+  const shortlist = candidatesFor(message + " " + (page?.title ?? ""), products, facts.minor_digits);
   if (!shortlist.length && intent === "products") return output({ fallback: true, reason: "nothing_fits" }, 200, cors);
-  const prompt = buildPrompt(facts, shortlist, history as AssistantTurn[], message, page, ARABIC_VOICE);
+  const prompt = buildPrompt(facts, shortlist, turns, message, page, voice === "std" ? ARABIC_VOICE : REPLY_VOICES[voice] + (voice === "en" ? "" : " Address the shopper in the general masculine form, never the feminine."));
 
   // Hard daily budget: reserve the worst case first; settle with the real cost whatever happens next.
   let model = "claude-haiku-5-5", day = "";
@@ -131,20 +136,22 @@ Deno.serve(async (req) => {
     if (!rec(first) || first.ok !== true || !str(first.model, 60) || !ASSISTANT_MODELS[first.model as string]) return output({ fallback: true, reason: rec(first) ? String(first.reason ?? "budget") : "budget" }, 200, cors);
     model = first.model as string; day = String(first.day);
   } catch { return output({ fallback: true, reason: "budget_check_failed" }, 503, cors); }
-  let inputTokens = 0, outputTokens = 0, cost = 0, discarded = true;
+  // Until the bill is known the call costs what was reserved: a call that times out may still be charged.
+  let inputTokens = 0, outputTokens = 0, cost = reserved, discarded = true;
   try {
     const res = await fetch("https://api.anthropic.com/v1/messages", { method: "POST", headers: { "x-api-key": apiKey, "anthropic-version": "2023-06-01", "content-type": "application/json" },
       body: JSON.stringify({ model, max_tokens: MAX_OUTPUT_TOKENS, ...thinkingFor(model, "low"), system: prompt.system, messages: [{ role: "user", content: prompt.user }] }), signal: AbortSignal.timeout(20_000) });
     const body = await res.json().catch(() => null) as { content?: { type: string; text?: string }[]; usage?: { input_tokens?: number; output_tokens?: number } } | null;
-    inputTokens = body?.usage?.input_tokens ?? 0; outputTokens = body?.usage?.output_tokens ?? 0; cost = costMicroUsd(model, inputTokens, outputTokens);
+    if (body?.usage) { inputTokens = body.usage.input_tokens ?? 0; outputTokens = body.usage.output_tokens ?? 0; cost = costMicroUsd(model, inputTokens, outputTokens); }
+    else if (res.status >= 400 && res.status < 500) cost = 0;
     if (!res.ok || !body) return output({ fallback: true, reason: "model_error" }, 200, cors);
     const parsed = parseModelReply((body.content ?? []).filter((b) => b.type === "text").map((b) => b.text ?? "").join(""), shortlist.length);
     if (!parsed) return output({ fallback: true, reason: "unreadable_reply", ...(isEval ? { cost_microusd: cost } : {}) }, 200, cors);
-    const check = verifyReply(parsed.reply, facts, shortlist, languageProblem(facts.market, shortlist.map((p) => p.title).join(" ")));
+    const check = checkedReply(parsed.reply, { facts, shortlist, all: products, question: [message, ...turns.map((h) => h.text), page?.title ?? ""].join(" "), voice, language: voice === "en" ? undefined : languageProblem(facts.market, shortlist.map((p) => p.title).join(" "), voice) });
     if (!check.ok) return output({ fallback: true, reason: "unverified_reply", ...(isEval ? { detail: check.reason, raw: parsed.reply, cost_microusd: cost } : {}) }, 200, cors);
     discarded = false;
-    return output({ reply: parsed.reply, products: parsed.products.map((n) => shortlist[n - 1].slug), add_to_cart: parsed.add_to_cart ? shortlist[parsed.add_to_cart - 1].slug : null,
-      handover: parsed.handover && !!facts.human, ...(isEval ? { cost_microusd: cost, input_tokens: inputTokens, output_tokens: outputTokens, model } : {}) }, 200, cors);
+    return output({ reply: check.reply, products: parsed.products.map((n) => shortlist[n - 1].slug), add_to_cart: parsed.add_to_cart ? shortlist[parsed.add_to_cart - 1].slug : null,
+      handover: parsed.handover, ...(isEval ? { cost_microusd: cost, input_tokens: inputTokens, output_tokens: outputTokens, model } : {}) }, 200, cors);
   } catch { return output({ fallback: true, reason: "model_unreachable" }, 200, cors); }
   finally {
     try { await rpc("assistant_settle", { p_store: market, p_day: day, p_estimate_microusd: reserved, p_input_tokens: inputTokens, p_output_tokens: outputTokens, p_cost_microusd: cost, p_discarded: discarded }); }

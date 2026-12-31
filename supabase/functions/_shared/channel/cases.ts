@@ -31,11 +31,29 @@ export function caseFacts(c: CaseCard): string[] {
   return out;
 }
 export const caseHead = (c: CaseCard): string => c.state === "refund" ? "Money must go back" : c.title;
+// ---- What the customer needs, in one sentence (31 Dec 2026) ---------------------------------------------------------------
+const plain = (t: string): string => t.replace(/[\u064b-\u0652\u0640]/g, "").replace(/[أإآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي").toLowerCase();
+const WISH: Record<string, string> = {
+  damaged: "a broken or faulty product put right", wrong: "the product that was ordered: another one came", missing_item: "the missing piece", return: "to send the product back", refund: "money back",
+  warranty: "help with a product that stopped working after some time", late: "the parcel, which is late", lost_parcel: "the parcel: it is marked as delivered, but the customer says it never came", cancel: "the order cancelled",
+  change: "a change to the order or the address", call_again: "another confirmation call", person: "to speak to a person", complaint: "an answer to a complaint", other: "an answer from a person",
+};
+/** Most serious first: these come before the wish itself. */
+const URGENT: readonly (readonly [RegExp, string])[] = [
+  [/حريق|حريقه|احترق|انحرق|ولع|دخان|شرار|شياط|انفجر|فرقع|\b(?:fire|smoke|burn(?:t|ed|ing)?|spark(?:s|ed)?|explod)/u, "Fire or smoke is mentioned."],
+  [/كهربني|كهربتني|تكهرب|اتكهرب|صعق|جرح|انجرح|مستشفي|تورم|انتفخ|نزيف|(?:^| )الدم|حساسيه|تسمم|\b(?:shock(?:ed)?|injur|hurt|bleed|hospital)/u, "Somebody may be hurt."],
+  [/محامي|محكمه|قضيه|بلاغ|شرطه|نيابه|حمايه المستهلك|وزاره التجاره|الامن الاقتصادي|\b(?:lawyer|court|police|sue|legal)\b/u, "A legal step is mentioned."],
+  [/نصاب|حرامي|احتيال|كذاب|حسبي الله|فضيحه|افضح|اسوا(?!ن)|زعلان|قهر|\b(?:scam|fraud|thie(?:f|ves)|angry|furious|worst)\b/u, "The customer is angry."],
+];
+export function caseNeed(kind: string, text?: string | null): string {
+  const t = plain(text ?? ""), first = URGENT.find(([re]) => re.test(t))?.[1];
+  return `${first ? first + " " : ""}The customer wants ${WISH[kind] ?? WISH["other"]}.`;
+}
 export function caseMessage(c: CaseCard, m?: CustomerMessage | null): string {
   const why = c.why === "reminder" ? "Reminder: " : c.why === "news" ? "Customer wrote again: " : "", head = caseHead(c);
   const todo = c.state === "refund" ? "Make sure the customer gets the money, then press what was paid back." : c.todo;
   return [`<b>${why}${esc(why ? head.charAt(0).toLowerCase() + head.slice(1) : head)}</b>`, `${store(c.store)}, case ${esc(c.case)}${c.order ? ", order " + esc(c.order) : ""}${typeof c.usd === "number" ? ", " + usd(c.usd) : ""}`, "",
-    ...(m ? [esc(m.text), "Answer: " + esc(m.contact), ""] : []), ...caseFacts(c).map(esc), ...(caseFacts(c).length ? [""] : []), `<b>To do</b>: ${esc(todo)}`, c.late ? `Late since ${when(c.due_at)}.` : `By ${when(c.due_at)}.`].join("\n");
+    ...(m && c.state !== "refund" ? [esc(caseNeed(c.kind, m.text)), ""] : []), ...(m ? [esc(m.text), "Answer: " + esc(m.contact), ""] : []), ...caseFacts(c).map(esc), ...(caseFacts(c).length ? [""] : []), `<b>To do</b>: ${esc(todo)}`, c.late ? `Late since ${when(c.due_at)}.` : `By ${when(c.due_at)}.`].join("\n");
 }
 const NO: Record<string, string> = { closed: "This case is already closed.", not_a_step: "This case has moved on. Type cases for its new buttons.", shipped: "The order already left, so it cannot be cancelled. Press “Too late, already shipped”.", no_order: "No order is linked to this case, so I cannot do that here.",
   no_amount: "The amount does not fit what was paid for this order.", not_paid: "This order was not paid: it is not marked as delivered. Nothing can go back." };

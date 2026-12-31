@@ -24,12 +24,12 @@ export type SupportCopy={
  sorry:string;angry:string;safety:string;askWhat:string;askCase:string;ask:Readonly<Record<AskTopic,string>>;
  opened:(number:string)=>string;byPhone:string;byMail:string;next:Readonly<Record<"cancel"|"cancelShipped"|"change"|"call_again"|"late"|"lost_parcel"|"product"|"refund"|"other",string>>;keep:string;
  already:(number:string)=>string;added:(number:string)=>string;ok:string;left:string;thanks:string;
- formOff:string;failed:string;tooMany:string;notYours:string;cannot:string;card:string;bot:string;needOrder:string;which:string;needPhone:string;gotContact:string;
+ /** Two answers in a row did not help: a person is offered. */ missed:string;/** When somebody looks: no time is published, so none is said. */ noHour:string;formOff:string;failed:string;tooMany:string;notYours:string;cannot:string;card:string;bot:string;needOrder:string;which:string;needPhone:string;gotContact:string;
  howToOrder:string;formHelp:(phone:string)=>string;
  o:Readonly<Record<"noNumber"|"case"|"no"|"cancel"|"change"|"call"|"notArrived"|"problem"|"return"|"person"|"retry"|"add"|"faulty"|"wrong"|"mind"|"late"|"status",string>>;
 };
 export type TalkCopy={
- greeting:(country:string)=>string;giftWho:string;giftAge:string;pickedLead:string;addLead:string;cheapestLead:string;cheaperLead:string;noCheaper:string;leastShown:string;moreLead:string;noMore:string;colourAnswer:string;
+ greeting:(country:string)=>string;/** Said on a later visit, above the products remembered (assistant-memory.ts). */ backAgain:string;giftWho:string;giftAge:string;pickedLead:string;addLead:string;cheapestLead:string;cheaperLead:string;noCheaper:string;leastShown:string;moreLead:string;noMore:string;colourAnswer:string;
  compareOne:string;compareNone:string;warrantyAnswer:string;originalAnswer:string;cancelAnswer:string;discountAnswer:string;quantityAnswer:string;quantityThisYes:string;quantityThisNo:string;bestsellersAnswer:string;
  /** Before published facts alone, when the customer wrote in this way: the facts themselves stay word for word. "" where the facts already speak so. */ factLead:string;
  /** Asked whether a product is there, and it is. */ inStock:string;/** Whether a parcel may be opened before paying, where nothing is confirmed. */ openParcel:string;
@@ -40,6 +40,7 @@ const on=(day:string)=>day?" يوم "+day:"";
 // ---- Saudi Arabia, the Emirates, Oman: one Gulf text with each country's own small words --------------------------------
 type Words={want:string;wantIt:string;iWant:string;what:string;hello:string;where:string};
 const gulf=(w:Words):{talk:TalkCopy;support:SupportCopy}=>({talk:{
+ backAgain:"في زيارتك السابقة عرضت عليك هذي. الأسعار والتوفر من المتجر الحين.",
  greeting:country=>`${w.hello} في ${brandStore(country)}`+`. اسألني عن منتج أو هدية أو التوصيل، أو عن طلبك: ${w.where} وصل، تعديله، أو مشكلة فيه.`,
  giftWho:"لمن الهدية؟",giftAge:"كم عمر الطفل؟",giftLead:"هذي هدايا تناسب:",giftNothing:"ما لقيت عندنا هدية تناسب هذا الطلب، وما أحب أعرض عليك شي ما يناسب. جرّب ميزانية ثانية.",
  pickedLead:"هذا هو المنتج. وصفه ومواصفاته في صفحته.",addLead:"تقدر تضيفه للسلة من هنا:",cheapestLead:"من الأقل سعرًا:",cheaperLead:"هذي أرخص:",
@@ -76,7 +77,7 @@ const gulf=(w:Words):{talk:TalkCopy;support:SupportCopy}=>({talk:{
  next:{cancel:`الطلب ما ينلغي إلا لما نأكد لك الإلغاء. وإذا جاك اتصال التأكيد قبلها، قول إنك ما عاد ${w.wantIt}.`,cancelShipped:"الطلب انشحن، فما أقدر أوعدك إننا نقدر نوقفه.",change:"التعديل ما يصير إلا لما نأكده لك.",call_again:"بنطلب من شريك التوصيل يعيد الاتصال بك للتأكيد، فخل جوالك قريب.",
   late:"بنتابع الشحنة ونرد عليك. ما أقدر أحدد لك يوم الوصول.",lost_parcel:"بنتحقق من التسليم ونرد عليك.",product:"خل المنتج وعلبته عندك، وصوّر المشكلة لأننا بنطلب منك الصورة.",refund:"فريقنا يراجع المبلغ ويقول لك كيف يرجع ومتى. ما عندي الحين طريقة أو موعد مؤكّد.",other:"ما أقدر أحدد لك ساعة الرد."},keep:"احتفظ برقم الحالة.",
  already:n=>`حالتك مسجّلة برقم ${n}. ${w.want} أضيف لها رسالتك هذي؟`,added:n=>`أضفتها لحالتك ${n}.`,ok:"تمام. إذا احتجت شي ثاني اكتب لي.",left:"تمام، وقفت هنا وما سجّلت شي.",thanks:"العفو، حاضرين.",
- formOff:"تسجيل الحالات موقّف الحين، فما أقدر أوصل رسالتك لفريقنا من هنا.",failed:"ما انرسلت رسالتك. اللي كتبته محفوظ هنا، جرّب بعد شوي.",tooMany:"وصلتنا منك رسايل كثيرة، فما أقدر أستقبل غيرها الحين. اللي كتبته محفوظ هنا، جرّب بعدين.",
+ missed:"شكلي ما قدرت أفيدك مرتين، وما أبغى أضيّع وقتك. تبغى أوصل اللي كتبته لشخص من فريقنا؟",noHour:"ما عندنا وقت معلن للرد.",formOff:"تسجيل الحالات موقّف الحين، فما أقدر أوصل رسالتك لفريقنا من هنا.",failed:"ما انرسلت رسالتك. اللي كتبته محفوظ هنا، جرّب بعد شوي.",tooMany:"وصلتنا منك رسايل كثيرة، فما أقدر أستقبل غيرها الحين. اللي كتبته محفوظ هنا، جرّب بعدين.",
  notYours:"حالة الطلب لصاحبه بس. لازم رقم الطلب ورقم الجوال اللي انطلب به، الاثنين مع بعض.",cannot:"ما أقدر أسوي هذا. أقدر أساعدك في منتجاتنا وفي طلبك أنت.",which:"أبغى أفهمك صح. إيش الأقرب للي صار معك؟",needOrder:"أحتاج رقم الطلب عشان أشوف حالته.",needPhone:"أحتاج رقم الجوال اللي طلبت به، لأني أعرض الطلب لصاحبه بس.",gotContact:"وصلني.",bot:"أنا مساعد آلي، ماني شخص. أجاوبك من معلومات المتجر، وإذا احتجت شخص أوصل رسالتك لفريقنا.",
  card:"لا تكتب بيانات بطاقة أو رمز تحقق هنا، ولا تعطيها لأحد. الدفع عندنا نقدًا عند الاستلام، وما نطلب هذي البيانات أبدًا.",
  howToOrder:"1. افتح المنتج، اختر الكمية وأضفه للسلة.\n2. في السلة اكتب اسمك وجوالك وعنوانك: المدينة والحي والشارع ورقم المبنى أو معلم قريب.\n3. راجع المجموع وأرسل الطلب.\n4. يجيك اتصال لتأكيده قبل الشحن، وتدفع نقدًا عند الاستلام.",
@@ -86,6 +87,7 @@ const gulf=(w:Words):{talk:TalkCopy;support:SupportCopy}=>({talk:{
 
 // ---- Egypt ------------------------------------------------------------------------------------------------------------
 const egypt:{talk:TalkCopy;support:SupportCopy}={talk:{
+ backAgain:"في زيارتك اللي فاتت عرضت عليك دول. الأسعار والتوفر من المتجر دلوقتي.",
  greeting:country=>`أهلًا بيك في ${brandStore(country)}`+". اسألني عن منتج أو هدية أو التوصيل، أو عن طلبك: وصل فين، تعديله، أو مشكلة فيه.",
  giftWho:"الهدية لمين؟",giftAge:"الطفل عنده كام سنة؟",giftLead:"دي هدايا مناسبة:",giftNothing:"مالقيتش عندنا هدية تناسب الطلب ده، ومش عايز أعرض عليك حاجة مش مناسبة. جرّب ميزانية تانية.",
  pickedLead:"هو ده المنتج. وصفه ومواصفاته في صفحته.",addLead:"تقدر تضيفه للسلة من هنا:",cheapestLead:"من الأقل سعرًا:",cheaperLead:"دي أرخص:",
@@ -122,7 +124,7 @@ const egypt:{talk:TalkCopy;support:SupportCopy}={talk:{
  next:{cancel:"الطلب مش بيتلغي غير لما نأكد لك الإلغاء. ولو جالك مكالمة التأكيد قبلها، قول إنك مش عايزه.",cancelShipped:"الطلب اتشحن، فمقدرش أوعدك إننا نقدر نوقفه.",change:"التعديل مش بيتم غير لما نأكده لك.",call_again:"هنطلب من شريك التوصيل يكلمك تاني للتأكيد، فخلّي موبايلك قريب.",
   late:"هنتابع الشحنة ونرد عليك. مقدرش أحدد لك يوم الوصول.",lost_parcel:"هنتأكد من التسليم ونرد عليك.",product:"خلّي المنتج وعلبته عندك، وصوّر المشكلة لأننا هنطلب منك الصورة.",refund:"فريقنا هيراجع المبلغ ويقول لك هيرجع إزاي وإمتى. معنديش دلوقتي طريقة أو معاد مؤكّد.",other:"مقدرش أحدد لك ساعة الرد."},keep:"احتفظ برقم الحالة.",
  already:n=>`حالتك متسجّلة برقم ${n}. تحب أضيف لها رسالتك دي؟`,added:n=>`أضفتها لحالتك ${n}.`,ok:"تمام. لو احتجت حاجة تانية اكتب لي.",left:"تمام، وقفت هنا ومااتسجلش حاجة.",thanks:"العفو، تحت أمرك.",
- formOff:"تسجيل الحالات واقف دلوقتي، فمقدرش أوصل رسالتك لفريقنا من هنا.",failed:"رسالتك مااتبعتتش. اللي كتبته محفوظ هنا، جرّب بعد شوية.",tooMany:"وصلنا منك رسايل كتير، فمقدرش أستقبل غيرها دلوقتي. اللي كتبته محفوظ هنا، جرّب بعدين.",
+ missed:"واضح إني مقدرتش أفيدك مرتين، ومش عايز أضيّع وقتك. تحب أوصّل اللي كتبته لحد من فريقنا؟",noHour:"مفيش عندنا وقت معلن للرد.",formOff:"تسجيل الحالات واقف دلوقتي، فمقدرش أوصل رسالتك لفريقنا من هنا.",failed:"رسالتك مااتبعتتش. اللي كتبته محفوظ هنا، جرّب بعد شوية.",tooMany:"وصلنا منك رسايل كتير، فمقدرش أستقبل غيرها دلوقتي. اللي كتبته محفوظ هنا، جرّب بعدين.",
  notYours:"حالة الطلب لصاحبه بس. لازم رقم الطلب ورقم الموبايل اللي اتطلب بيه، الاتنين مع بعض.",cannot:"مقدرش أعمل ده. أقدر أساعدك في منتجاتنا وفي طلبك إنت.",which:"عايز أفهمك صح. إيه الأقرب للي حصل معاك؟",needOrder:"محتاج رقم الطلب عشان أشوف حالته.",needPhone:"محتاج رقم الموبايل اللي طلبت بيه، لأني بعرض الطلب لصاحبه بس.",gotContact:"وصلني.",bot:"أنا مساعد آلي، مش شخص. بجاوبك من معلومات المتجر، ولو محتاج شخص أوصل رسالتك لفريقنا.",
  card:"ماتكتبش بيانات بطاقة أو رمز تحقق هنا، وماتديهاش لحد. الدفع عندنا نقدًا عند الاستلام، ومش بنطلب البيانات دي أبدًا.",
  howToOrder:"1. افتح المنتج، اختار الكمية وضيفه للسلة.\n2. في السلة اكتب اسمك وموبايلك ومدينتك وعنوانك: الحي والشارع ورقم العمارة أو أقرب علامة.\n3. راجع المجموع وابعت الطلب.\n4. هيجيلك اتصال لتأكيده قبل الشحن، وبتدفع نقدًا عند الاستلام.",
@@ -132,6 +134,7 @@ const egypt:{talk:TalkCopy;support:SupportCopy}={talk:{
 
 // ---- Iraq -------------------------------------------------------------------------------------------------------------
 const iraq:{talk:TalkCopy;support:SupportCopy}={talk:{
+ backAgain:"بزيارتك السابقة عرضت عليك هذي. الأسعار والتوفر من المتجر هسه.",
  greeting:country=>`هلا بيك في ${brandStore(country)}`+". اسألني عن منتج أو هدية أو التوصيل، أو عن طلبك: وين وصل، تعديله، أو مشكلة بيه.",
  giftWho:"الهدية المن؟",giftAge:"شكد عمر الطفل؟",giftLead:"هاي هدايا تناسب:",giftNothing:"ما لكيت عدنا هدية تناسب هذا الطلب، وما أريد أعرض عليك شي ما يناسب. جرّب ميزانية ثانية.",
  pickedLead:"هذا هو المنتج. وصفه ومواصفاته بصفحته.",addLead:"تكدر تضيفه للسلة من هنا:",cheapestLead:"من الأقل سعرًا:",cheaperLead:"هاي أرخص:",
@@ -168,7 +171,7 @@ const iraq:{talk:TalkCopy;support:SupportCopy}={talk:{
  next:{cancel:"الطلب ما ينلغي إلا لما نأكد لك الإلغاء. وإذا اجاك اتصال التأكيد قبلها، كول إنك ما تريده بعد.",cancelShipped:"الطلب انشحن، فما أكدر أوعدك إن نكدر نوقفه.",change:"التعديل ما يصير إلا لما نأكده لك.",call_again:"راح نطلب من شريك التوصيل يعيد الاتصال بيك للتأكيد، فخلي موبايلك قريب.",
   late:"راح نتابع الشحنة ونرد عليك. ما أكدر أحدد لك يوم الوصول.",lost_parcel:"راح نتحقق من التسليم ونرد عليك.",product:"خلي المنتج وعلبته يمك، وصوّر المشكلة لأن راح نطلب منك الصورة.",refund:"فريقنا يراجع المبلغ ويكول لك شلون يرجع وشوكت. ما عندي هسه طريقة أو موعد مؤكّد.",other:"ما أكدر أحدد لك ساعة الرد."},keep:"احتفظ برقم الحالة.",
  already:n=>`حالتك مسجّلة برقم ${n}. تريد أضيف لها رسالتك هاي؟`,added:n=>`ضفتها لحالتك ${n}.`,ok:"تمام. إذا احتجت شي ثاني اكتب لي.",left:"تمام، وكفت هنا وما سجّلت شي.",thanks:"العفو، بالخدمة.",
- formOff:"تسجيل الحالات موقّف هسه، فما أكدر أوصل رسالتك لفريقنا من هنا.",failed:"رسالتك ما وصلت. اللي كتبته محفوظ هنا، جرّب بعد شوية.",tooMany:"وصلتنا منك رسائل هواي، فما أكدر أستقبل غيرها هسه. اللي كتبته محفوظ هنا، جرّب بعدين.",
+ missed:"يبين ما كدرت أفيدك مرتين، وما أريد أضيّع وقتك. تريد أوصل اللي كتبته لشخص من فريقنا؟",noHour:"ما عدنا وقت معلن للرد.",formOff:"تسجيل الحالات موقّف هسه، فما أكدر أوصل رسالتك لفريقنا من هنا.",failed:"رسالتك ما وصلت. اللي كتبته محفوظ هنا، جرّب بعد شوية.",tooMany:"وصلتنا منك رسائل هواي، فما أكدر أستقبل غيرها هسه. اللي كتبته محفوظ هنا، جرّب بعدين.",
  notYours:"حالة الطلب لصاحبه بس. لازم رقم الطلب ورقم الموبايل اللي انطلب بيه، الاثنين سوا.",cannot:"ما أكدر أسوي هذا. أكدر أساعدك بمنتجاتنا وبطلبك إنت.",which:"أريد أفهمك زين. شنو الأقرب للي صار وياك؟",needOrder:"أحتاج رقم الطلب حتى أشوف حالته.",needPhone:"أحتاج رقم الموبايل اللي طلبت بيه، لأن أعرض الطلب لصاحبه بس.",gotContact:"وصلني.",bot:"آني مساعد آلي، مو شخص. أجاوبك من معلومات المتجر، وإذا تحتاج شخص أوصل رسالتك لفريقنا.",
  card:"لا تكتب بيانات بطاقة أو رمز تحقق هنا، ولا تنطيها لأحد. الدفع عدنا نقدًا عند الاستلام، وما نطلب هاي البيانات أبدًا.",
  howToOrder:"1. افتح المنتج، اختار الكمية وضيفه للسلة.\n2. بالسلة اكتب اسمك وموبايلك ومدينتك وعنوانك: الحي والشارع ورقم البيت أو أقرب نقطة دالة.\n3. راجع المجموع ودز الطلب.\n4. يجيك اتصال لتأكيده قبل الشحن، وتدفع نقدًا عند الاستلام.",

@@ -38,6 +38,8 @@ export function englishService(market:MarketCode):SpokenService{
 }
 /** The words of assistant-copy.ts that an answer can use. */
 export const englishCopy={
+ memoryAsk:"Shall I remember the products I showed you and the way you write, for your next visit? It stays in this browser only, for 30 days at most. I do not keep what you write, your name or your number.",
+ memoryYes:"Yes, remember",memoryNo:"No",memoryOn:"I remember the products I showed you, in this browser.",memoryForget:"Forget it all",memoryGone:"I forgot everything. Nothing from our talk is left in this browser.",memoryFailed:"This browser does not allow anything to be kept, so I will not remember.",
  giftWhoOptions:["For a man","For a woman","For a child","For the home"] as readonly string[],giftAgeOptions:[{label:"Under 3 years",adds:"عمره سنة واحدة"},{label:"3 to 7 years",adds:"عمره 5 سنوات"},{label:"8 to 12 years",adds:"عمره 10 سنوات"}] as readonly {label:string;adds:string}[],
  budgetOption:(amount:string)=>"Under "+amount,priceOf:(title:string,amount:string)=>"“"+title+"”: "+amount+".",
  compareLead:"Here are the two side by side, each at its published price.",compareNote:"The other details are on each product's page, in Arabic.",
@@ -51,6 +53,7 @@ export const englishCopy={
 };
 const on=(day:string)=>day?" on "+day:"";
 export const english:{talk:TalkCopy;support:SupportCopy}={talk:{
+ backAgain:"On your last visit I showed you these. Prices and stock are from the store right now.",
  greeting:country=>`Welcome to ${BRAND.nameLatin}, ${country}. Ask me about a product, a gift or delivery, or about your order.`,
  giftWho:"Who is the gift for?",giftAge:"How old is the child?",giftLead:"These would make a good gift:",giftNothing:"I found no gift here that suits this, and I don't want to show you one that doesn't. Try another budget.",
  pickedLead:"This is the product. Its description and details are on its page.",addLead:"You can add it to the basket here:",cheapestLead:"Among the lowest prices:",cheaperLead:"These cost less:",
@@ -88,7 +91,7 @@ export const english:{talk:TalkCopy;support:SupportCopy}={talk:{
  next:{cancel:"The order is cancelled only once we confirm it to you. If the confirmation call comes first, say that you no longer want it.",cancelShipped:"The order has been shipped, so I can't promise that we can stop it.",change:"The change is made only once we confirm it to you.",call_again:"We will ask the delivery partner to call you again to confirm, so keep your phone near.",
   late:"We will follow the parcel and get back to you. I can't name the day it arrives.",lost_parcel:"We will check the delivery and get back to you.",product:"Keep the product and its box, and take a picture of the problem, because we will ask you for it.",refund:"Our team checks the amount and tells you how and when it is paid back. I have no confirmed way or date now.",other:"I can't name an hour for the reply."},keep:"Keep the case number.",
  already:n=>`Your case is open, number ${n}. Shall I add this message to it?`,added:n=>`I added it to your case ${n}.`,ok:"All right. If you need anything else, write to me.",left:"All right, I stopped here and wrote nothing down.",thanks:"You're welcome.",
- formOff:"Opening cases is switched off right now, so I can't pass your message to our team from here.",failed:"Your message was not sent. What you wrote is kept here; try again in a little while.",tooMany:"We received many messages from you, so I can't take another one now. What you wrote is kept here; try again later.",
+ missed:"I have not been able to help you twice now, and I don't want to waste your time. Shall I pass what you wrote to someone on our team?",noHour:"We publish no answer time.",formOff:"Opening cases is switched off right now, so I can't pass your message to our team from here.",failed:"Your message was not sent. What you wrote is kept here; try again in a little while.",tooMany:"We received many messages from you, so I can't take another one now. What you wrote is kept here; try again later.",
  notYours:"An order's state is only for the person who ordered. I need the order number and the mobile number it was ordered with, both together.",cannot:"I can't do that. I can help with our products and with your own order.",which:"I want to understand you well. Which of these is closest?",needOrder:"I need the order number to see its state.",needPhone:"I need the mobile number you ordered with, because I show an order only to its owner.",gotContact:"Got it.",bot:"I am an AI helper, not a person. I answer from the store's information, and if you need a person I pass your message to our team.",
  card:"Don't write card details or a verification code here, and don't give them to anyone. You pay in cash on delivery, and we never ask for them.",
  howToOrder:"1. Open the product, choose the quantity and add it to the basket.\n2. In the basket write your name, mobile, city and address: district, street, and building number or nearest landmark.\n3. Check the total and send the order.\n4. You get a call to confirm it before it is shipped, and you pay in cash on delivery.",

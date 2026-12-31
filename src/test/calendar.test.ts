@@ -54,7 +54,8 @@ describe("the one list of dates (docs/handoff/CALENDAR.md)",()=>{
   // A town of Egypt, the word that marks a product, the sentence of the days themselves, and what the helper understands in a question.
   // 30 Dec 2026: and the guide's greeting of the Ramadan look (ramadan-look.ts, switched off; shown from the first day only: ramadan-look.test.tsx).
   // 31 Dec 2026: customer-language.ts and product-words.ts only read a question («Ramadan» typed in Latin letters); nothing in them is ever shown.
-  expect(naming.sort()).toEqual(["src/lib/store/calendar.ts","src/lib/store/customer-language.ts","src/lib/store/egypt-shipping-evidence.ts","src/lib/store/page-copy.ts","src/lib/store/product-words.ts","src/lib/store/season.ts","src/lib/store/support-flow.ts"]);
+  // The same day: assistant-memory.ts leaves such products OUT of what the helper remembers (nothing about religion is kept).
+  expect(naming.sort()).toEqual(["src/lib/store/assistant-memory.ts","src/lib/store/calendar.ts","src/lib/store/customer-language.ts","src/lib/store/egypt-shipping-evidence.ts","src/lib/store/page-copy.ts","src/lib/store/product-words.ts","src/lib/store/season.ts","src/lib/store/support-flow.ts"]);
   expect([...files("public"),...files("src")].filter(f=>/\.(webp|png|jpe?g|avif|svg)$/i.test(f)&&/ramadan|hilal|crescent/i.test(f)&&!/^public\/pictures\/(home-hero|guide)-ramadan-[0-9a-f]{8}-\d+\.(avif|webp)$/.test(f))).toEqual([]);
  });
  it("an order is not late because of the days couriers rest",()=>{
