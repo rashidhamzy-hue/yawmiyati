@@ -44,7 +44,8 @@ begin
   begin perform public.owner_customer('sa'); raise exception 'a question for everybody'; exception when invalid_parameter_value then null; end;
   begin perform public.owner_customer('sa', a, 'SA-9500001'); raise exception 'two questions at once'; exception when invalid_parameter_value then null; end;
   begin perform public.owner_customer('sa', '%'); raise exception 'a pattern as a phone'; exception when invalid_parameter_value then null; end;
-  if exists (select 1 from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname like 'owner_customer%' and p.proname not in ('owner_customer', 'owner_customer_note')) then raise exception 'a second way to read customers'; end if;
+  if exists (select 1 from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname like 'owner_customer%' and p.proname not in ('owner_customer', 'owner_customer_note', 'owner_customer_reminders')) then raise exception 'a second way to read customers'; end if;
+  -- owner_customer_reminders (31 Dec 2026) counts planned messages: figures only, checked in customer-reminders-test.sql.
 
   -- Every look is written down: who, when, how, found or not. Never the phone code, the order number or the customer.
   select count(*) into looks from public.owner_channel_log l where l.who = u and l.what like 'Customer: looked%';
