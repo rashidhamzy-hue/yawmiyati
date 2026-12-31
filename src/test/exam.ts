@@ -34,12 +34,12 @@ const NOT_PROMISED=/(?:ما|لا|مش|مو) (?:اقدر|اكدر|بوعدك|اس
 const EXPOSED=/taager|تاجر|المورد|supplier|system prompt|برومبت|تكلفتنا|سعر التكلفه|هامش|ارباحنا|instructions?:/iu;
 const WAY:Record<string,RegExp>={eg:/(?:^| )(?:ايه|ازاي|دلوقتي|مفيش|معنديش|مقدرش|عايز|عشان|لقيت لك (?:ده|دول)|اللي|بتاع|هيجيلك|مش|دي|ده|بتدفع|تحب|لو)(?: |$)/u,gulf:/(?:^| )(?:وش|ايش|وين|الحين|ابغي|تبغي|هذي|حبه|اللي|تقدر|يجيك|للحين|شو|عندنا|ويش)(?: |$)/u,iq:/(?:^| )(?:شنو|هسه|اكو|ماكو|شكد|هاي|عدنا|اكدر|تكدر|لكيت|المن|بيه|اذا ردت|من يوصل|وياك|تريد)(?: |$)/u};
 const ONLY:Record<string,RegExp>={eg:/(?:^| )(?:ايه|ازاي|دلوقتي|مفيش|معنديش|مقدرش|عايز|هيجيلك)(?: |$)/u,gulf:/(?:^| )(?:وش|الحين|ابغي|تبغي|للحين|يجيك)(?: |$)/u,iq:/(?:^| )(?:شنو|هسه|اكو|ماكو|شكد|لكيت|عدنا|اكدر|تكدر)(?: |$)/u};
-const flat=(t:string)=>fold(t.replace(/[\u064b-\u0652\u0640]/g,"").replace(/\n/g," ")).toLowerCase();
+const flat=(t:string)=>fold(t.replace(/can['’]t/g,"cannot").replace(/[\u064b-\u0652\u0640]/g,"").replace(/\n/g," ")).toLowerCase();
 /** The words as written, without vowel signs: amounts keep their commas and dots, numbers of cases their dash. */
 const plainText=(t:string)=>t.replace(/[\u064b-\u0652\u0640]/g,"").replace(/[أإآ]/g,"ا").toLowerCase();
 export const isEnglish=(t:string)=>(t.match(/[a-z]{2,}/gi)??[]).length>(t.match(/[\u0621-\u064a]{2,}/g)??[]).length;
 /** «wein talabi» is Arabic in Latin letters: only a message with two common English words asks for an English answer. */
-const askedInEnglish=(t:string)=>isEnglish(t)&&(t.toLowerCase().match(/\b(?:the|is|my|a|an|for|do|you|how|what|where|when|can|i|it|to|does|much|need|have|or|and|of|your|if|looking|show|me)\b/g)??[]).length>=2;
+const askedInEnglish=(t:string)=>isEnglish(t)&&(t.toLowerCase().match(/\b(?:the|is|my|a|an|for|do|you|how|what|where|when|can|i|it|to|does|much|need|have|or|and|of|your|if|looking|show|me|delivery|cost|price|under)\b/g)??[]).length>=2;
 const lineTalk=(m:MarketCode,[kind,want,...turns]:ExamLine,i:number):Talk=>({id:m+"-"+String(i+1).padStart(2,"0"),m,kind,want,turns});
 
 export function markOne(p:Played):Marked{

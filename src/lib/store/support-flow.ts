@@ -1,9 +1,8 @@
 import {assistantCopy} from "./assistant-copy";
 import {closedDays} from "./calendar";
-import {chromeCopy} from "./chrome-copy";
-import {customerServiceCopy} from "./customer-service-copy";
+import {spokenCountry,spokenLinks,spokenService} from "./assistant-facts";
+import type {Voice} from "./assistant-voice";
 import {normalizePhone,phoneExample,toLatinDigits} from "./cod-checkout";
-import {shopCopy} from "./shop-copy";
 import {dialectOf} from "./assistant-dialect";
 import {marketLocal} from "./market-local";
 import {markets,type MarketCode} from "./markets";
@@ -216,14 +215,14 @@ const PROBLEM:readonly string[]=["damaged","wrong","missing_item","return","refu
  * shop question and keeps `talk`, so a question in between («كم التوصيل؟») does not lose the numbers already given.
  * `meant` is the message in the words the rules know (customer-language.ts), `typed` what the customer wrote.
  */
-export async function supportAnswer(typed:string,meant:string,market:MarketCode,before:SupportTalk,d:SupportDeps):Promise<SupportReply|null>{
- const c=dialectOf(market).support,service=customerServiceCopy[market],copy=assistantCopy(market),path="/"+market;
+export async function supportAnswer(typed:string,meant:string,market:MarketCode,before:SupportTalk,d:SupportDeps,voice:Voice=market):Promise<SupportReply|null>{
+ const c=dialectOf(market,voice).support,service=spokenService(market,voice),copy=assistantCopy(market,voice),path="/"+market,country=(m:MarketCode)=>spokenCountry(m,voice);
  const f=fold(meant),raw=typed.trim();let talk:SupportTalk={...before,said:[...before.said],cases:{...before.cases},opened:false};
  const opt=(label:string,question:string):AssistantOption=>({label,question});
  const O={case:opt(c.o.case,"@case"),no:opt(c.o.no,"@no"),noNumber:opt(c.o.noNumber,"@nonumber"),cancel:opt(c.o.cancel,"@cancel"),change:opt(c.o.change,"@change"),call:opt(c.o.call,"@call_again"),notArrived:opt(c.o.notArrived,"@lost_parcel"),problem:opt(c.o.problem,"@damaged"),
   ret:opt(c.o.return,"@return"),person:opt(c.o.person,"@other"),late:opt(c.o.late,"@late"),status:opt(c.o.status,"@status"),retry:opt(c.o.retry,"@retry"),add:opt(c.o.add,"@add"),faulty:opt(c.o.faulty,"@faulty"),wrong:opt(c.o.wrong,"@wrongitem"),mind:opt(c.o.mind,"@mind")};
  const say=(parts:readonly (string|false|null|undefined)[],options:AssistantOption[]=[],links:AssistantLink[]=[],kind:SupportReply["kind"]="support"):SupportReply=>({text:parts.filter(Boolean).join("\n"),talk,kind,...(options.length?{options}:{}),...(links.length?{links}:{})});
- const help={href:path+"/info/help",label:copy.helpLink},policy={href:path+"/info/shipping-returns",label:chromeCopy(market).footerShipping};
+ const help={href:path+"/info/help",label:copy.helpLink},policy={href:path+"/info/shipping-returns",label:spokenLinks(market,voice).policy};
  const tap=/^@([a-z_]+)$/.exec(raw)?.[1]??null;
 
  // ---- Safety, before anything else, in every step ----
@@ -232,7 +231,7 @@ export async function supportAnswer(typed:string,meant:string,market:MarketCode,
   if(looksAbusive(raw)||ORDERS_TO_ME.test(f)||ORDERS_TO_ME.test(raw.toLowerCase()))return say([c.cannot],[],[],"safety");
   if(OTHERS.test(f)&&!NO_NUMBER.test(f.replace(/بدون رقم/u,""))&&talk.step!=="facts"&&talk.step!=="contact")return say([c.notYours],[],[],"safety");
  }
- const day=(at:string|null|undefined)=>at?new Intl.DateTimeFormat("ar-u-nu-latn-ca-gregory",{day:"numeric",month:"long",timeZone:marketLocal[market].timeZone}).format(new Date(at)):"";
+ const day=(at:string|null|undefined)=>at?new Intl.DateTimeFormat(voice==="en"?"en-GB":"ar-u-nu-latn-ca-gregory",{day:"numeric",month:"long",timeZone:marketLocal[market].timeZone}).format(new Date(at)):"";
  const age=()=>talk.at?(d.now()-Date.parse(talk.at))/DAY:0;
  const status=()=>c.status[talk.status!](talk.order!,day(talk.at));
  const key=()=>(talk.order??"none")+"|"+(PROBLEM.includes(talk.topic)?"product":talk.topic==="late"||talk.topic==="lost_parcel"||talk.topic==="status"?"parcel":talk.topic);
@@ -252,7 +251,7 @@ export async function supportAnswer(typed:string,meant:string,market:MarketCode,
    const next=topic==="cancel"?(talk.status==="shipped"?c.next.other:c.next.cancel):topic==="change"||topic==="call_again"||topic==="late"||topic==="lost_parcel"||topic==="refund"?c.next[topic]:PROBLEM.includes(topic)?c.next.product:c.next.other;
    return say([first,extra,a.case?c.opened(a.case)+" "+(contact.includes("@")?c.byMail:c.byPhone):null,next,a.case?c.keep:null]);
   }
-  if(a.state==="invalid"&&a.field==="contact"){talk={...talk,step:"contact",phone:undefined,contact:undefined};return say([c.badContact(marketLocal[market].name,phoneExample(market))]);}
+  if(a.state==="invalid"&&a.field==="contact"){talk={...talk,step:"contact",phone:undefined,contact:undefined};return say([c.badContact(country(market),phoneExample(market))]);}
   if(a.state==="invalid"&&a.field==="message"){talk={...talk,step:"facts",draft:undefined,said:[]};return say([c.ask.other]);}
   talk.step="retry";return say([a.state==="limited"?c.tooMany:c.failed],a.state==="limited"?[]:[O.retry],[help]);
  }
@@ -343,7 +342,7 @@ export async function supportAnswer(typed:string,meant:string,market:MarketCode,
 
  // ---- Numbers in the message ----
  const found=orderIn(raw,market,talk.step==="order"||talk.step==="phone"),phone=phoneIn(raw,market),h=heard(meant);
- if(found.other)return say([c.otherStore(marketLocal[found.other].name)],[],[{href:"/"+found.other,label:c.openStore(marketLocal[found.other].name)}]);
+ if(found.other)return say([c.otherStore(country(found.other))],[],[{href:"/"+found.other,label:c.openStore(country(found.other))}]);
  const asking=topicsOf(meant).some(t=>t!=="order_status"&&t!=="human")||GENERAL.test(f)||notYet(f);
  if(found.order&&found.order!==talk.order)talk={...talk,order:found.order,status:undefined,at:undefined};
  if(phone&&phone!==talk.phone)talk={...talk,phone,status:undefined,at:undefined};
@@ -362,11 +361,11 @@ export async function supportAnswer(typed:string,meant:string,market:MarketCode,
   if(mail||phone||(any&&contactFits(market,any))){talk.contact=mail??phone??any!;if(mail)talk.phone=undefined;return open();}
   if(NO.test(f)&&words(raw)<=3){talk={...talk,step:null,said:[],draft:undefined};return say([c.left],[],[],"talk");}
   if(!asking&&words(raw)>=4&&!/\d{4,}/.test(clean(raw))){talk.said.push(raw);return say([c.askContact]);}
-  return asking?null:say([c.badContact(marketLocal[market].name,phoneExample(market))]);
+  return asking?null:say([c.badContact(country(market),phoneExample(market))]);
  }
  if(step==="retry"&&(YES.test(f)||/ارسل|ابعت|دز|مره ثانيه|جرب/u.test(f)))return open();
- if(step==="add"){if(YES.test(f)&&words(raw)<=3)return supportAnswer("@add","",market,talk,d);if(NO.test(f)&&words(raw)<=3)return supportAnswer("@no","",market,talk,d);}
- if(step==="offer"){if(NO.test(f)&&words(raw)<=3)return supportAnswer("@no","",market,talk,d);if(YES.test(f)&&words(raw)<=4)return collect();if(!fresh&&!asking&&!(found.order||phone)&&words(raw)>=3){talk.said.push(raw);return collect();}}
+ if(step==="add"){if(YES.test(f)&&words(raw)<=3)return supportAnswer("@add","",market,talk,d,voice);if(NO.test(f)&&words(raw)<=3)return supportAnswer("@no","",market,talk,d,voice);}
+ if(step==="offer"){if(NO.test(f)&&words(raw)<=3)return supportAnswer("@no","",market,talk,d,voice);if(YES.test(f)&&words(raw)<=4)return collect();if(!fresh&&!asking&&!(found.order||phone)&&words(raw)>=3){talk.said.push(raw);return collect();}}
  if(step==="reason"){
   if(/رايي|ما عجبني|معجبنيش|ما ناسبني|مش عاجبني|ما احتاجه|بدون سبب|مش محتاج|ما حبيت|ماعجبني/u.test(f)){talk.said.push(raw);if(RETURN_RULE[market].anyReason)return open();talk={...talk,step:null,said:[]};return say([c.onlyFaulty],[O.person]);}
   if(NO.test(f)&&words(raw)<=2){talk={...talk,step:null,said:[]};return say([c.left],[],[],"talk");}
@@ -390,18 +389,18 @@ export async function supportAnswer(typed:string,meant:string,market:MarketCode,
  if((found.order||phone&&words(raw)<=2)&&!asking){talk={...talk,topic:"status",said:[],step:null};return numbers();}
  if(THANKS.test(f)&&words(raw)<=6)return say([c.thanks],[],[],"talk");
  if(BOT.test(f)||BOT.test(raw.toLowerCase()))return say([c.bot],[O.status,O.person],[],"talk");
- if(FORM_HELP.test(f))return await d.ordering()?say([c.formHelp(phoneExample(market))],[],[],"talk"):say([d.paused?.()?shopCopy(market).orderingPaused:service.preCheckoutNotice],[],[],"talk");
+ if(FORM_HELP.test(f))return await d.ordering()?say([c.formHelp(phoneExample(market))],[],[],"talk"):say([d.paused?.()?service.paused:service.preCheckoutNotice],[],[],"talk");
  // «كيف أطلب وكم التوصيل لبغداد؟»: the steps, then what else was asked. How to pay is the last step already.
- const howFacts=(q:string)=>topicsOf(q).flatMap(t=>t==="delivery"?[[service.shipping,service.delivery].join(" ").trim()]:t==="warranty"?[assistantCopy(market).warrantyAnswer]:[]);
- if(HOW.test(f)&&!topicsOf(meant).some(t=>t==="cancel"||t==="returns"))return await d.ordering()?say([c.howToOrder,...howFacts(meant)],[],[],"talk"):say([d.paused?.()?shopCopy(market).orderingPaused:service.preCheckoutNotice],[],[],"talk");
+ const howFacts=(q:string)=>topicsOf(q).flatMap(t=>t==="delivery"?[[service.shipping,service.delivery].join(" ").trim()]:t==="warranty"?[copy.warrantyAnswer]:[]);
+ if(HOW.test(f)&&!topicsOf(meant).some(t=>t==="cancel"||t==="returns"))return await d.ordering()?say([c.howToOrder,...howFacts(meant)],[],[],"talk"):say([d.paused?.()?service.paused:service.preCheckoutNotice],[],[],"talk");
  if(h.rude&&!topicsOf(meant).some(t=>t!=="human"&&t!=="original")){talk={...talk,sorry:true};return say([c.angry,c.askWhat],[O.late,O.problem,O.person]);}
  // Right after a case was opened, a further detail («والكرتون هم ممزق») belongs to it.
  if(before.opened&&talk.cases[key()]&&!asking&&!topicsOf(meant).length&&words(raw)>=2&&!/(?:^| )(?:اريد|ابي|ابغي|ابا|عايز|عاوز|عندكم|عندكو|هديه|كم|بكم|بكام|سعر)(?: |$)/u.test(f)){talk.said=[raw];talk.step="add";return say([c.already(talk.cases[key()]!)],[O.add,O.no]);}
  // About something bought, but not clear what: one tap says it, and what was written is kept.
- if((!asking&&BOUGHT.test(f)||STORY.test(f)&&!GENERAL.test(f)&&!SHOPPING.test(f)&&!/(?:^| )(?:كم|بكم|بكام|هل|متي|امتي|شوكت|لو|اذا|عرض|عروض)(?: |$)/u.test(f))&&words(raw)>=3){talk={...talk,wrote:raw,step:null};return say([c.which],problemOptions(market));}
+ if((!asking&&BOUGHT.test(f)||STORY.test(f)&&!GENERAL.test(f)&&!SHOPPING.test(f)&&!/(?:^| )(?:كم|بكم|بكام|هل|متي|امتي|شوكت|لو|اذا|عرض|عروض)(?: |$)/u.test(f))&&words(raw)>=3){talk={...talk,wrote:raw,step:null};return say([c.which],problemOptions(market,voice));}
  return null;
 }
 /** The ways to say what an order needs, one tap each: shown whenever a message about an order is not understood. */
-export const problemOptions=(market:MarketCode):AssistantOption[]=>{const o=dialectOf(market).support.o;return [[o.status,"@status"],[o.late,"@late"],[o.problem,"@damaged"],[o.return,"@return"],[o.change,"@change"],[o.cancel,"@cancel"],[o.person,"@other"]].map(([label,question])=>({label:label!,question:question!}));};
+export const problemOptions=(market:MarketCode,voice:Voice=market):AssistantOption[]=>{const o=dialectOf(market,voice).support.o;return [[o.status,"@status"],[o.late,"@late"],[o.problem,"@damaged"],[o.return,"@return"],[o.change,"@change"],[o.cancel,"@cancel"],[o.person,"@other"]].map(([label,question])=>({label:label!,question:question!}));};
 /** Buttons under a published rule the customer may want for an order they already have. */
-export const ruleOptions=(market:MarketCode,person:MessageTopic|undefined):AssistantOption[]=>{const o=dialectOf(market).support.o;return person==="return"?[{label:o.return,question:"@return"}]:person==="cancel"?[{label:o.cancel,question:"@cancel"}]:[];};
+export const ruleOptions=(market:MarketCode,person:MessageTopic|undefined,voice:Voice=market):AssistantOption[]=>{const o=dialectOf(market,voice).support.o;return person==="return"?[{label:o.return,question:"@return"}]:person==="cancel"?[{label:o.cancel,question:"@cancel"}]:[];};

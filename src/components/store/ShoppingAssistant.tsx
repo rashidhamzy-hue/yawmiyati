@@ -138,7 +138,7 @@ export function ShoppingAssistant({market,products,productPage}:{market:MarketCo
   const turn=await converse(question,market,before,{products,freeDeliveryMinor:offers.free_delivery?.threshold_minor??null,page:onPage,listed:listed.map(s=>s.name),
    read:async q=>{if(previewCatalogActive())return {rows:[],stocked:false};const v=await readCatalogView(market,"assistant",{q},{kept:true});return {rows:v.rows,stocked:v.stocked};},
    related:async slug=>products.length?products:previewCatalogActive()?[]:(await readCatalogView(market,"related",{slug},{kept:true})).rows,
-   lookup:f=>lookupOrder(market,f),send:(id,topic,m)=>sendMessage(market,id,topic,m),formOn:customerFormOn,ordering:()=>fetchCheckoutState(market),paused:()=>orderingPaused(market),now:()=>Date.now(),id:()=>crypto.randomUUID()});
+   lookup:f=>lookupOrder(market,f),send:(id,topic,m)=>sendMessage(market,id,topic,m),formOn:customerFormOn,ordering:()=>fetchCheckoutState(market),paused:()=>orderingPaused(market),now:()=>Date.now(),id:()=>crypto.randomUUID()},source!=="typed");
   if(controller.signal.aborted){
    // A case that was opened is remembered even when the sheet was closed meanwhile, so asking again does not open another.
    if(turn.support)conversation.current=turn.conversation;
@@ -189,7 +189,7 @@ export function ShoppingAssistant({market,products,productPage}:{market:MarketCo
    <div className="flex items-center gap-2 border-b px-4 py-3 text-2xs leading-5 text-muted-foreground [@media(max-height:560px)]:hidden"><ShieldCheck className="h-4 w-4 shrink-0 text-primary" aria-hidden="true"/>{copy.privacy}</div>
    <div ref={scrollRef} tabIndex={-1} aria-live="polite" aria-relevant="additions" className="flex-1 space-y-4 overflow-y-auto px-4 py-5">
     {messages.map((m,i)=><div key={i} data-assistant-message={m.role} className={"flex "+(m.role==="visitor"?"justify-start":"justify-end")}><div className={"max-w-[92%] rounded-card px-4 py-3 text-sm leading-7 "+(m.role==="visitor"?"rounded-ss-control bg-primary text-primary-foreground":"rounded-se-control bg-muted text-foreground")}>
-     <p className="whitespace-pre-wrap">{m.text}</p>
+     <p dir="auto" className="whitespace-pre-wrap">{m.text}</p>
      {m.compare&&m.compare.length===2&&<Compare pair={m.compare} market={market}/>}
      {m.products&&m.products.length>0&&!(m.compare&&m.compare.length===2)&&<ul className="mt-3 space-y-2">{m.products.map(p=><ProductCard key={p.listing_id} item={p} market={market} primary={m.addSlug===p.slug||m.products!.length===1}/>)}</ul>}
      {m.links&&m.links.length>0&&<Links links={m.links}/>}
