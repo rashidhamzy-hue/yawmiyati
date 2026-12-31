@@ -15,7 +15,7 @@ import {lazy,Suspense,useEffect,useState} from "react";
 import {fetchCheckoutState,orderingPaused,placedOrder,type PlacedOrder} from "@/lib/store/order-client";
 import {shopCopy} from "@/lib/store/shop-copy";
 import {formatPrice} from "@/lib/store/public-catalog";
-import {fetchOrderStatus,orderKey,orderNumberOf,type OrderStatusAnswer} from "@/lib/store/order-status";
+import {fetchOrderStatus,orderKey,orderNumberOf,type OrderStatusAnswer,type PublicStatus} from "@/lib/store/order-status";
 import {OrderStatusTimeline} from "./OrderStatusTimeline";
 import {OrderLookupForm} from "./OrderLookupForm";
 import {Crumbs,Notice} from "./PageParts";
@@ -31,6 +31,7 @@ const ShopCartPage=lazy(()=>import("./ShopCartPage").then(m=>({default:m.ShopCar
 const cartFallback=<div className="mx-auto min-h-[calc(100svh-4rem)] max-w-3xl px-4 py-8" aria-busy="true" data-cart-skeleton=""><div className="ym-skeleton h-8 w-32"/><div className="ym-skeleton mt-6 h-64 sm:h-[480px]"/><div className="ym-skeleton mt-6 h-24"/></div>;
 import {readCart,useShopCart} from "@/lib/store/shop-cart";
 const content={cart:{image:CART_PHOTO,icon:ShoppingBag},checkout:{image:img["cat-kitchen"],icon:ShieldCheck},order:{image:img["cat-organize"],icon:PackageSearch}} as const;
+const ON_ITS_WAY:ReadonlySet<PublicStatus>=new Set(["confirmed","shipped","delivered"]);
 export function StoreCommerceGuard({market,type}:{market:MarketCode;type:keyof typeof content}){
  // Approved offer versions (isolated fixture mode only, for now) replace the empty
  // state when this market's cart holds selections. Orders are never submitted.
@@ -41,6 +42,8 @@ export function StoreCommerceGuard({market,type}:{market:MarketCode;type:keyof t
  const [placed,setPlaced]=useState<PlacedOrder|null>(null),[checkoutOn,setCheckoutOn]=useState(false),[paused,setPaused]=useState(false);
  // The order's status, for the browser that placed it (it holds the order's event id). Nothing to show: today's page.
  const [tracked,setTracked]=useState<OrderStatusAnswer|null>(null);
+ // The status the look-up form found, on any other device.
+ const [lookedUp,setLookedUp]=useState<PublicStatus|null>(null);
  // The order number in the address, when it is one of this store's: the look-up form starts with it.
  const [addressNumber,setAddressNumber]=useState("");
  // The id only this browser holds: a delivered order is rated with it (OrderRating).
@@ -73,7 +76,9 @@ export function StoreCommerceGuard({market,type}:{market:MarketCode;type:keyof t
  const entry=content[type],Icon=entry.icon,path="/"+market,pc=pageCopy(market);
  const words={cart:{eyebrow:pc.cartEyebrow,title:pc.cartTitle,alt:pc.cartAlt},checkout:{eyebrow:pc.checkoutEyebrow,title:pc.checkoutTitle,alt:pc.checkoutAlt},order:{eyebrow:pc.orderEyebrow,title:pc.orderTitle,alt:pc.orderAlt}}[type];
  const copy=customerServiceCopy[market],shop=shopCopy(market);
- const figure:PictureId=placed?"order-received":type==="cart"?"empty-cart":"guide-standing";
+ const status=tracked?.status??lookedUp;
+ // An order on its way (or arrived): the guide with the parcel. A cancelled, refused or lost order keeps the plain picture.
+ const figure:PictureId=status&&ON_ITS_WAY.has(status)&&placedPicture("guide-delivery")?"guide-delivery":placed?"order-received":type==="cart"?"empty-cart":"guide-standing";
  const page=<section className="mx-auto max-w-6xl px-4 pb-16 pt-3 sm:px-6 lg:px-8">
    <Crumbs market={market} crumbs={[{label:words.eyebrow}]} className="mb-2 sm:mb-4"/>
    <div className="grid overflow-hidden rounded-media border bg-card shadow-soft md:grid-cols-2">
@@ -83,7 +88,7 @@ export function StoreCommerceGuard({market,type}:{market:MarketCode;type:keyof t
     <div className="flex flex-col justify-center p-5 sm:p-12">
      <span className="mb-5 hidden h-14 w-14 place-items-center rounded-card bg-primary-soft text-primary sm:grid" aria-hidden="true"><Icon className="h-7 w-7"/></span>
      <p className="ym-eyebrow">{words.eyebrow}</p>
-     <h1 className="ym-h1 mt-1.5">{placed?shop.orderThanksTitle:words.title}</h1>
+     <h1 className="ym-h1 mt-1.5">{placed?shop.orderThanksTitle:status?shop.orderStatusTitle:words.title}</h1>
      {placed&&<div className="mt-5 rounded-card border border-border bg-surface p-4" data-order-placed="">
       <p className="text-sm text-muted-foreground">{shop.orderNumberLabel}</p><p className="mt-1 font-display text-2xl font-extrabold tracking-wide"><bdi dir="ltr">{placed.order_number}</bdi></p>
       <p className="mt-3 flex items-baseline justify-between gap-3 border-t border-border pt-3 text-sm"><span>{shop.totalAtDoor}</span><span className="ym-price text-lg">{formatPrice(BigInt(placed.total_minor),market)}</span></p>
@@ -101,7 +106,7 @@ export function StoreCommerceGuard({market,type}:{market:MarketCode;type:keyof t
      {/* The "not open yet" line is for a market whose order submission is still switched off. */}
      {!placed&&!tracked&&(type==="order"||!checkoutOn)&&<p className="mt-3 text-sm leading-7 text-muted-foreground sm:mt-5 sm:text-base sm:leading-8">{type==="order"?copy.tracking:paused?shop.orderingPaused:copy.preCheckoutNotice}</p>}
      {/* A pause for new orders (a late sync) never hides the orders that were placed. */}
-     {type==="order"&&(checkoutOn||paused)&&!placed&&!tracked&&<OrderLookupForm market={market} initialNumber={addressNumber} key={addressNumber}/>}
+     {type==="order"&&(checkoutOn||paused)&&!placed&&!tracked&&<OrderLookupForm market={market} initialNumber={addressNumber} onStatus={setLookedUp} key={addressNumber}/>}
      {type!=="order"&&<p className="mt-2 text-sm">{copy.payment}</p>}
      <div className="mt-6 flex flex-wrap gap-3 sm:mt-8">
       <a href={path+"#discover"} className="btn-primary">{pc.browseSections} <ArrowLeft className="h-4 w-4" aria-hidden="true"/></a>
