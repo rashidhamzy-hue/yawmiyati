@@ -117,6 +117,9 @@ export function ownerPagesClient(origin: string, publicKey: string, token: strin
     recallFind: (store: MarketCode, sku: string) => rpc<RecallChoice[]>("owner_recall_find", { p_store: store, p_sku: sku }),
     recall: (items: { store: MarketCode; sku: string }[], reason: string) => rpc<{ recall: string; stopped: number }>("owner_recall", { p_items: items, p_reason: reason }),
     recallEnd: (recall: string) => rpc<number>("owner_recall_end", { p_recall: recall }),
+    /** One customer, by her phone or by an order number (docs/handoff/CUSTOMER-DATA.md). Every look is written down; there is no list. */
+    customer: (store: MarketCode, by: { phone: string } | { order: string }) => call("yawmiyati-order-send", "owner_recalls", { action: "customer", store, ...by }).then((r) => r.json() as Promise<CustomerPage>),
+    customerNote: (store: MarketCode, record: string, note: string) => call("yawmiyati-order-send", "owner_recalls", { action: "customer_note", store, record, note }).then((r) => r.json() as Promise<{ saved: boolean }>),
     recallPeople: (recall: string) => call("yawmiyati-order-send", "owner_recalls", { action: "recall", recall }).then((r) => r.json() as Promise<{ people: RecallPerson[] }>),
     launchCheck: (store: MarketCode) => rpc<unknown>("launch_check_now", { p_store: store }),
     testWindow: (store: MarketCode, minutes: number) => rpc<{ ends_at: string }>("launch_window_open", { p_store: store, p_minutes: minutes }),
@@ -148,6 +151,10 @@ export function ownerPagesClient(origin: string, publicKey: string, token: strin
     notSentDo: (action: "try" | "stop", store: MarketCode, order: string) => call("yawmiyati-order-send", "owner_orders_waiting", { action, store, order }).then((r) => r.json() as Promise<{ result: NotSentResult }>),
     orderSafety: () => rpc<OrderSafety>("owner_order_safety", {}),
     setOrderSafety: (what: string, value: string) => rpc<boolean>("owner_order_safety_set", { p_what: what, p_value: value }),
+    /** Customer lists for ads (docs/handoff/AD-LISTS.md): figures only. Prepared and off. */
+    adLists: () => rpc<AdLists>("owner_ad_lists", {}),
+    /** What refused parcels have in common, by area, section and source: figures only, no group under ten orders (docs/handoff/CUSTOMER-DATA.md). */
+    refusedPatterns: (store: MarketCode, days: number) => rpc<RefusedPatterns>("owner_refused_patterns", { p_store: store, p_days: days }),
     refusals: (store: MarketCode, days: number) => rpc<Refusals>("owner_refusals", { p_store: store, p_days: days }),
     adsSettings: () => rpc<AdsSettings>("owner_ads_settings", {}),
     setAds: (what: string, key: string, value: string) => rpc<boolean>("owner_ads_set", { p_what: what, p_key: key, p_value: value }),
@@ -167,4 +174,13 @@ export type Recall = { recall: string; at: string; reason: string; ended_at: str
 export type { RecallPerson };
 export type OwnerPages = ReturnType<typeof ownerPagesClient>;
 /** One plain sentence for a page that could not be read. */
+export type AdLists = { enabled: boolean; leave_out_recent: boolean; leave_out_days: number; stores: { store: MarketCode; ticked: number; at_platforms: number; waiting_removal: number }[] };
+export type RefusedGroup = { kind: "area" | "section" | "source"; key: string; door: number; refused: number; refused_share: number; surely_above: number | null };
+export type RefusedPatterns = { store: MarketCode; days: number; least: number; enough: boolean; door: number | null; refused: number | null; groups: RefusedGroup[]; hidden_groups: number };
+export type CustomerOrder = { order: string; at: string; state: string; total_minor: number; finished_at: string | null; pieces: number; gate: string };
+export type CustomerCase = { number: string; kind: string; state: string; reason: string | null; order: string | null; opened_at: string; due_at: string };
+export type CustomerTick = { kind: "offers" | "ads"; version: number; wording: string; given_at: string; ended_at: string | null; ended_why: string | null };
+export type CustomerPage = { found: false } | { found: true; record: string | null; details: { name: string; phone: string; region: string | null; city: string; address: string } | null; details_why: "emptied" | "unreadable" | null;
+  note: string | null; first_order_at: string | null; last_order_at: string | null; delete_asked_at: string | null; emptied_at: string | null; marketing_phone: boolean;
+  orders: CustomerOrder[]; cases: CustomerCase[]; ticks: CustomerTick[]; refused_90d: number; under_way: number; let_order_again_at: string | null };
 export const pageProblem = (e: unknown): string => isNotReady(e) ? NOT_READY + "." : e instanceof OwnerPageError && e.kind === "signed_out" ? e.message : "This could not be read just now. Try again in a minute; if it stays, tell Claude.";

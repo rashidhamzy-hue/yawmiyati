@@ -1,6 +1,7 @@
 // "Ads and posts" and "Dollar rates" in the owner's Settings (docs/handoff/ADS-SOCIAL-2026-12-28.md). Everything is off, and
 // every amount is empty, until the owner fills it in here: an empty amount means no spending.
 import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { OwnerAdLists } from "@/components/owner/OwnerAdLists";
 import { isNotReady, NOT_READY, OwnerPageError, type AdLevel, type AdsChannel, type AdsMode, type AdsSettings, type DollarRate, type OwnerPages, type PostNetwork } from "@/lib/store/owner-pages-client";
 import { STORE_NAME } from "@/lib/store/owner-simple";
 import { DangerZone, SettingCard } from "@/components/owner/SettingCard";
@@ -62,6 +63,7 @@ export function OwnerAds({ pages }: { pages: OwnerPages }) {
       {g.state === "stopped" && <button type="button" disabled={busy} className="btn-outline btn-compact mt-1 block" onClick={() => set("gate", g.store, "checking", `${STORE_NAME[g.store]} starts small again.`)}>It is put right: start small again</button>}</p>)}
     <details className="mt-2"><summary className="flex min-h-11 cursor-pointer items-center">Lists of past visitors</summary><p className={muted}>For videos about the shop: at most 15% of the budget, shown only to people who visited and accepted cookies. Claude gives you the number.</p>
       {s.platforms.filter((p) => p.channel !== "tiktok").map((p) => <form key={p.channel + p.visitors} className="mt-2 flex items-end gap-2" onSubmit={(e: FormEvent<HTMLFormElement>) => { e.preventDefault(); set("visitors", p.channel, text(e.currentTarget, "list"), "List saved."); }}><label className="min-w-0 flex-1 text-xs font-semibold">{p.channel === "meta" ? "Meta" : "Snapchat"}<input name="list" defaultValue={p.visitors ?? ""} maxLength={60} autoComplete="off" spellCheck={false} className={field} /></label><button disabled={busy} className="btn-outline btn-compact">Save</button></form>)}</details>
+    <OwnerAdLists pages={pages} />
     <DangerZone id="ads" title={s.live ? "Stop all ads" : "Start ads"} says={s.live ? (s.platforms.some((p) => p.mode === "creatify" || p.mode === "clicks") ? "Every ad stops. For ads that run through Creatify or by your clicks, Telegram sends you the clicks to pause them." : "Every ad stops at once.")
       : "Ads can then spend real money, never more than your amounts above. I still ask you on Telegram before an ad starts or its budget rises."}>
       <div data-ads-switch="live" className="flex flex-wrap items-center justify-between gap-2"><span><b>Ads</b>: <b>{s.live ? "on" : "off"}</b></span>

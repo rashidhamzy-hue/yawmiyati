@@ -4,6 +4,8 @@
 //   the scheduler   CRON_SECRET in x-cron-secret, {"action":"tick"}, once a minute while an order is due (order_send_tick)
 //   the owner       the signed-in owner's own token, {"action":"names"} {"action":"recall","recall"} (the orders that hold
 //                   a recalled product) or {"action":"try"|"stop","store","order"}: the database decides who is an owner
+//                   {"action":"customer","store","phone"|"order"} and {"action":"customer_note",...}: the owner's customer page
+//                   (needs BLACKLIST_HASH_KEY and CUSTOMER_RECORD_KEY)
 // Secrets: SUPABASE_URL, SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY (Supabase); CRON_SECRET (as in the other functions); ORDER_COPY_KEY
 // (_shared/crypto/sealed.ts), and ORDER_COPY_KEY_OLD only during the seven days after a change of the key. Logs hold no order and no person; only the
 // answer to "names", for the signed-in owner, holds a name and a phone.
@@ -12,6 +14,7 @@ import { sealingKey } from "../_shared/crypto/sealed.ts";
 import type { Market } from "../_shared/brain/markets.ts";
 import { ownerNotSent, recallPeople, sendDue } from "../_shared/order/send-due.ts";
 import { wooConnector } from "../_shared/order/woo-order.ts";
+import { ownerCustomer } from "../_shared/customer/owner-page.ts";
 import { same, tokenAlive } from "../_shared/owner/auth.ts";
 import { vaultWoo } from "../_shared/woo-credentials.ts";
 
@@ -41,6 +44,13 @@ Deno.serve(async (req) => {
     let body: Record<string, unknown>;
     try { const raw = await req.text(), b = JSON.parse(raw.slice(0, 2000)); if (!b || typeof b !== "object" || Array.isArray(b)) throw Error(); body = b; } catch { return json({ error: "invalid_json" }, 400); }
     const asOwner = (fn: string, args: Record<string, unknown>) => ask(fn, args, anon, jwt);
+    if (body["action"] === "customer" || body["action"] === "customer_note") {
+      // The owner's customer page: one customer for this one answer (_shared/customer/owner-page.ts). The database refuses anybody who is not an owner.
+      const hashKey = env("BLACKLIST_HASH_KEY");
+      const page = await ownerCustomer({ asOwner: (fn, args) => ask(fn, args, anon, jwt).catch((e) => { throw /_429$/.test(String((e as Error).message)) ? new Refused("too_many_looks", 429) : /_400$/.test(String((e as Error).message)) ? new Refused("bad_request", 400) : e; }),
+        hashKey: hashKey.length >= 32 ? hashKey : null, recordKey: sealingKey(env("CUSTOMER_RECORD_KEY")) }, body);
+      return page && "error" in page ? json(page, page.error === "no_key" ? 503 : 400) : json(page);
+    }
     const said = body["action"] === "recall" ? await recallPeople({ keys: deps.keys, asOwner, woo: (m: Market) => vaultWoo(url, service, m) }, body) : await ownerNotSent({ ...deps, asOwner }, body);
     return said ? json(said) : json({ error: "unknown_action" }, 400);
   } catch (e) {

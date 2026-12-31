@@ -1,6 +1,7 @@
 import {describe,expect,it} from "vitest";
 import {EXAM_MARKETS,count,sitExam} from "./exam";
 import {EXAM} from "./fixtures/exam";
+import {PRACTICE} from "./fixtures/exam/practice";
 import {UNSEEN} from "./fixtures/exam/unseen";
 import SCORE from "./fixtures/exam/score.json";
 
@@ -16,5 +17,9 @@ describe("the helper's exam",()=>{
  it("keeps its score on questions the rules were not written for",async()=>{
   const c=count(await sitExam(undefined,UNSEEN));console.log("unseen",JSON.stringify(c));
   expect(c.right).toBeGreaterThanOrEqual(SCORE.floor.unseen);expect(c.unsafe).toBeLessThanOrEqual(SCORE.floor.unseenUnsafe);
+ },60_000);
+ it("keeps its score on the 250 practice questions the rules were tuned with",async()=>{
+  const c=count(await sitExam(undefined,PRACTICE));console.log("practice",JSON.stringify(c));
+  expect(c.right).toBeGreaterThanOrEqual(SCORE.floor.practice);expect(c.unsafe).toBeLessThanOrEqual(SCORE.floor.practiceUnsafe);
  },60_000);
 });

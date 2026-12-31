@@ -7,6 +7,7 @@ import { ownerPagesClient, pageProblem, type AnalyticsAnswer, type ChannelRow, t
 import { OwnerAdTables } from "@/components/owner/OwnerAdTables";
 import { OwnerSources } from "@/components/owner/OwnerSources";
 import { OwnerRefusals } from "@/components/owner/OwnerRefusals";
+import { OwnerRefusedPatterns } from "@/components/owner/OwnerRefusedPatterns";
 import { Fold } from "@/components/owner/owner-parts";
 import { STORE_NAME, STORE_ORDER } from "@/lib/store/owner-simple";
 import { CHANNEL_NAME, type Channel } from "../../../supabase/functions/_shared/owner/labels";
@@ -115,6 +116,7 @@ export function OwnerAnalytics({ origin, publicKey, token }: OwnerPageProps) {
     </Fold>
 
     <OwnerRefusals pages={pages} store={store} />
+    <OwnerRefusedPatterns pages={pages} store={store} />
 
     <Fold id="an-search" title="Search">
       {!a.searches.top.length && !a.searches.nothing.length ? <Empty>Nobody searched in this period.</Empty> : <div className="mt-1 grid gap-x-8 gap-y-3 md:grid-cols-2">
