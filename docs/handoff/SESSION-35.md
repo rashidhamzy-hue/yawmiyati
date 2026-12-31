@@ -4,9 +4,8 @@ Read `CLAUDE.md` first. **Ordering, ads, posts, paid AI and indexing are off in 
 anybody. Taager was not contacted. No test order. Nothing was opened or bought.**
 Session F worked beside this one on the helper (its migrations are 20270125 and later).
 
-**The real database was not touched in this session.** The owner wrote that another session still works on it, and that nothing may be
-done there until the words "database free". So every migration below is proven on the practice copy and in CI only. Section 5 is the
-exact list of what is still to do on the real database, in order. No figure of `store_state_report()` was read for the same reason.
+**On the real database since 31 Dec 2026, 09:17 to 10:09 UTC** (after the owner's "database free"): the backup, the key, the eight customer migrations with
+their tests, and the catalogue pause. Section 5 is the list with its results.
 
 ## 1. What was built
 
@@ -29,11 +28,11 @@ Undo files in `docs/handoff/undo/` (`customer-record`, `customer-consent`, `cust
 
 | | State |
 |---|---|
-| The customer record | Code merged. It keeps nothing until migration `20270119090000` is applied and the secret `CUSTOMER_RECORD_KEY` exists; and no record is made while ordering is off |
+| The customer record | Applied, and the key exists. No record is made while ordering is off |
 | The two boxes | Shown in Saudi Arabia and the UAE wherever the order form shows (ordering is off, so nobody sees them yet). Not in Oman, Egypt, Iraq |
-| "Your data with us" on the privacy page | Shown in all five stores. Until its migration is applied it answers "unavailable" |
+| "Your data with us" on the privacy page | Shown in all five stores, and its migration is applied |
 | Emptying after 180 days, also on the order site | OFF (`customer_data_rule.enabled`), until one real order was cleared by hand without Taager's plugin reacting |
-| Ticks end after 24 months; waiting deletions are finished | On with their migration: our own database only |
+| Ticks end after 24 months; waiting deletions are finished | On since 31 Dec 2026: our own database only |
 | Lists for ads | OFF (`ad_list_rule.enabled`). No code talks to a platform |
 | Messages | OFF (`reminder_rule.enabled`). No sender, no channel |
 | «مختارات لك» | On after its pull request, only for a browser that said yes to the measuring question |
@@ -49,7 +48,7 @@ Undo files in `docs/handoff/undo/` (`customer-record`, `customer-consent`, `cust
 | An order never fails because the record fails, and does not wait for it | `customer-record.test.ts`: the record is kept after the order is safe; every failure is swallowed. CI jobs `order-speed` (four) on every pull request | CI-PASSED |
 | The emptying can never send or change an order at Taager | `customer-emptying.test.ts`, `forget-customers.test.ts`: only reads and a change of personal fields on our own order site; it stops if anything there listens to changed orders | CI-PASSED. **Not yet proven on a real order site** |
 | Order, stock, gate, safety and in-app tests | The whole CI of each pull request | CI-PASSED per pull request |
-| The live check of the five stores | **Not run**: it comes after the pull requests are merged and deployed | open |
+| The live check of the five stores | See section 5 | see section 5 |
 
 In-app walk on the built local shop with everything of this session: see section 6.
 
@@ -70,16 +69,17 @@ In-app walk on the built local shop with everything of this session: see section
    request carries no product and no person.
 8. **The privacy page does not say "180 days" yet**, because that emptying is off. The sentence goes in with the switch, the same day.
 
-## 5. To do on the real database, after "database free" (in this order; not between 05:00 and 06:15 Beirut, not during a Taager sync)
+## 5. Done on the real database (31 December 2026)
 
-1. Workflow "Database backup".
-2. Workflow "Customer record key" (makes the secret `CUSTOMER_RECORD_KEY`; the value is shown to nobody).
-3. Staging SQL, one by one, each followed by its test as kind `test`: `20270119090000` (customer-record), `20270119100000` (customer-consent),
-   `20270119110000` (customer-take-back), `20270120090000` (customer-emptying), `20270120100000` (customer-page), `20270120110000`
-   (refused-patterns), `20270120120000` (ad-lists), `20270121090000` (customer-reminders). Then `access-closed`.
-4. Workflow "Deploy owner pages function" is not needed; `yawmiyati-order-send` and `yawmiyati-order` deploy on merge. Check that both are deployed.
-5. `select public.store_state_report();`, workflow "Staging storefront QA (live)", then the Lighthouse staging audit.
-6. Then write: "The database is free for session F."
+| Step | Result |
+|---|---|
+| Workflow "Database backup", before the first change | Done: 236 tables, 42 MB, checked as the same |
+| Workflow "Customer record key" | The key was made and saved; nobody saw it |
+| `20270119090000`, `20270119100000`, `20270119110000`, `20270120090000`, `20270120100000`, `20270120110000`, `20270120120000`, `20270121090000` | Applied in this order, each with its test (rolled back), then `access-closed`: all passed. The test `customer-record` needs `20270119100000` as well: it describes the function as that one leaves it |
+| `yawmiyati-order`, `yawmiyati-order-send`, `yawmiyati-daily` | Deployed. The folder `_shared/customer` did not start a deploy by itself: added to `deploy-brain.yml` |
+| Catalogue pause `20270124090000`, on with `20270124091000` | Applied, ON since 10:09 UTC. `docs/handoff/CATALOGUE-PAUSE.md` |
+| Stock control stands still during the pause, `20270124092000` | Pending: pull request 973 |
+| Live check of the five stores, Lighthouse | Pending: running |
 
 ## 6. Checks of the look
 
@@ -99,7 +99,6 @@ In-app walk on the built local shop with everything of this session: see section
 
 ## 8. Only the owner can
 
-- Say "database free".
 - Give the seller's legal name and contact for the page (both Saudi laws ask for them), before the store opens: `src/lib/store/seller.ts`.
 - Clear one real order by hand on an order site and see that Taager's plugin does not react; then say yes to the 180-day switch.
 - Later, and only then: accept each ad platform's customer-list terms; open a message channel.
