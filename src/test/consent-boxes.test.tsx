@@ -102,7 +102,7 @@ describe("what the server keeps of a tick",()=>{
  });
  it("with a tick keeps the server's sentence and the phone alone in a box of its own",async()=>{
   const w=world(),r=await submitOrder(order({version:1,offers:true,ads:false}),w.deps);
-  expect(r.body.status).toBe("ok");
+  expect(r.body["status"]).toBe("ok");
   const k=w.kept[0];
   expect(k.p_ticks).toEqual([{kind:"offers",version:1,wording:CONSENT_WORDS[1]!.offers}]);
   expect(JSON.stringify(k)).not.toContain("512345678");
@@ -112,7 +112,7 @@ describe("what the server keeps of a tick",()=>{
  });
  it("takes no tick in a store whose form shows no box",async()=>{
   const w=world(),r=await submitOrder(order({version:1,offers:true,ads:true},"om",{destination:undefined,form:{...form,phone:"92123456"}}),w.deps);
-  if(r.body.status==="ok"){expect(w.kept[0].p_ticks).toEqual([]);expect(w.kept[0].p_marketing_box).toBeNull();}
+  if(r.body["status"]==="ok"){expect(w.kept[0].p_ticks).toEqual([]);expect(w.kept[0].p_marketing_box).toBeNull();}
   else expect(w.kept).toHaveLength(0);
  });
 });

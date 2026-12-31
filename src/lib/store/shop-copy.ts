@@ -123,6 +123,17 @@ const build=(market:MarketCode)=>{
  lookupNotFound:"لم نجد طلبًا بهذا الرقم ورقم "+phone+". تأكّد من الرقمين وحاول مرة أخرى.",
  lookupLimited:"محاولات كثيرة في وقت قصير. حاول مرة أخرى بعد ساعة تقريبًا.",
  lookupUnavailable:"تعذّر عرض حالة الطلب الآن. حاول مرة أخرى بعد قليل.",
+ // "Your data with us" on the privacy page (my-data.ts; owner, 31 Dec 2026): with the same two, what the store holds, a tick taken
+ // back, deletion. Kinds and dates only: the page never shows a name, a phone or an address. Each sentence states what happened.
+ mineTitle:"بياناتك لدينا",mineIntro:"اكتب رقم الطلب ورقم "+phone+" الذي طلبت به لمعرفة ما نحفظه عنك، أو لسحب موافقتك، أو لطلب حذف بياناتك.",
+ mineButton:"عرض ما نحفظه",mineLoading:"جارٍ البحث…",mineUnavailable:"تعذّر تنفيذ الطلب الآن. حاول مرة أخرى بعد قليل.",
+ mineDetails:"نحفظ اسمك ورقم هاتفك ومنطقتك ومدينتك وعنوانك، لتوصيل طلباتك وخدمتها فقط.",mineNoDetails:"لا نحفظ اسمك ولا رقم هاتفك ولا عنوانك.",
+ mineOrders:(n:number)=>"عدد طلباتك المسجّلة: "+n,
+ mineTicksTitle:"ما وافقت عليه",mineNoTicks:"لم توافق على رسائل العروض ولا على الإعلانات.",mineTickOn:(day:string)=>"بتاريخ "+day,
+ mineStop:"سحب الموافقة",mineStopped:"أُوقفت موافقتك من اليوم.",
+ mineDelete:"احذف بياناتي",mineDeleteAsk:"تُحذف بياناتك من سجلّ العملاء وتُسحب موافقاتك، ولا يمكن التراجع عن ذلك.",mineDeleteYes:"نعم، احذفها",mineDeleteNo:"إلغاء",
+ mineDeleted:"حذفنا بياناتك من سجلّ العملاء اليوم وسحبنا موافقاتك. تبقى أرقام الطلبات دون اسم أو عنوان، وقد تبقى نسخة من بيانات الطلب نفسه في نظام الطلبات ولدى شركة الشحن.",
+ mineWaiting:"سحبنا موافقاتك من اليوم. لديك طلب لم يكتمل، لذلك تبقى بيانات التوصيل حتى ينتهي الطلب، ثم تُحذف تلقائيًا.",
  orderPriceChanged:"تغيّر مجموع الطلب. راجع المجموع الجديد ثم أرسل الطلب.",orderTryAgain:"لم نتمكن من إرسال الطلب الآن. حاول مرة أخرى بعد قليل.",
  orderItemUnavailable:"أحد منتجات طلبك لم يعد متاحًا. عدّل السلة ثم أكمل الطلب.",
  // A basket with closed products names them and offers to go on without them (docs/handoff/ORDER-NEVER-LOST.md, section 5).
