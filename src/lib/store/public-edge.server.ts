@@ -283,18 +283,112 @@ export const readPublicQuick=(plan:Plan,d:EdgeDeps,budgetMs:number):Promise<Resp
  * is at most CATALOG_MEMO_MS older than they are. A failed read is not kept.
  */
 export const CATALOG_MEMO_MS=20_000;
+/** How long a cold Worker waits for the store's version before the kept copies go by age, and how many pages of 100 are read side by side. */
+const WHOLE_VERSION_MS=400,PAGES_AHEAD=4;
 const catalogMemo=new Map<string,{at:number;rows:PublicListing[];v:string|null}>();
 const catalogReads:Slots<PublicListing[]>=new Map();
-export async function edgeCatalog(market:MarketCode,request:typeof fetch,now:()=>number=Date.now,ctx?:unknown):Promise<PublicListing[]>{
+/** `kept`: where the store's whole catalogue is kept in one piece; without it (tests, no bucket) it is read page by page, as before. */
+export async function edgeCatalog(market:MarketCode,request:typeof fetch,now:()=>number=Date.now,ctx?:unknown,kept?:EdgeDeps):Promise<PublicListing[]>{
  const hit=catalogMemo.get(market);
  if(hit&&now()-hit.at<CATALOG_MEMO_MS&&sameVersion(hit.v,versions.get(market)?.v??null))return hit.rows;
  const {origin,key}=publicBrowserConfig(import.meta.env["VITE_YAWMIYATI_SUPABASE_URL"],import.meta.env["VITE_YAWMIYATI_SUPABASE_PUBLISHABLE_KEY"]);
  return sharedRead(catalogReads,market,{waitMs:3000,waitUntil:untilOf(ctx),owner:ctx,read:async()=>{
   if(!origin||!key)throw Error("Catalog unavailable");
-  const rows=await fetchPublicCatalog(origin,key,market,request);
-  catalogMemo.set(market,{at:now(),rows,v:versions.get(market)?.v??null});
+  const whole=kept?await readWhole(market,kept).catch(()=>null):null;
+  let rows=whole?.rows??null;
+  if(!rows){
+   const pages=besideEachOther(request,whole?.count??0);
+   rows=await fetchPublicCatalog(origin,key,market,pages.request);
+   if(kept)keepWhole(market,rows,pages,kept);
+  }
+  // Named after the version they were read under: one that arrived in the meantime is not theirs, and the next request reads again.
+  catalogMemo.set(market,{at:now(),rows,v:whole?.rows?whole.v:pagesVersion(market,rows.length)});
   return rows;
  }});
+}
+/**
+ * The whole catalogue in ONE piece (31 Dec 2026). A Worker that had just started read a store's catalogue as eleven pages of
+ * 100, two at a time: a search page then took 1.2 to 2 seconds, and up to 9 on a busy evening. Now the first Worker that has
+ * read them keeps them together, at this Cloudflare location and in the bucket, and the next one reads one piece.
+ * The rules are those of every copy here: it answers only while it is under FRESH_MS old AND of the version of the store's
+ * prices and stock now; its age is the age of the oldest page in it; a page served from a "last good" copy is never kept in it.
+ */
+type Whole={rows:PublicListing[]|null;/** How many products the last piece held, also when it is too old to show: so many pages may be asked for at once. */count:number;v:string|null};
+/** The version all pages of the catalogue are of; null when they differ, or one is not held here. */
+function pagesVersion(market:MarketCode,n:number):string|null{
+ const v=memory.get(`catalog/${market}/0`)?.v??null;
+ for(let offset=100;offset<n;offset+=100)if(memory.get(`catalog/${market}/${offset}`)?.v!==v)return null;
+ return v;
+}
+const wholeId=(market:string)=>`whole/${market}`;
+const wholeKey=(market:string)=>new Request("https://public-copy.yawmiyati.invalid/"+wholeId(market));
+function wholeRows(text:string,market:MarketCode):PublicListing[]{
+ const raw:unknown=JSON.parse(text);
+ if(!Array.isArray(raw)||!raw.length||raw.length>CATALOG_MAX)throw Error("Invalid kept catalogue");
+ const rows:PublicListing[]=[];
+ for(let i=0;i<raw.length;i+=100)rows.push(...parsePublicListings(raw.slice(i,i+100),market));
+ return rows;
+}
+async function readWhole(market:MarketCode,d:EdgeDeps):Promise<Whole>{
+ const id=wholeId(market);
+ const known=Promise.race([storeVersion(market,d),new Promise<string|null>(r=>setTimeout(()=>r(versions.get(market)?.v??null),WHOLE_VERSION_MS))]);
+ let count=0;
+ const use=async(text:()=>Promise<string>,at:number,cv:string|null):Promise<PublicListing[]|null>=>{
+  if(!at||d.now()-at>=FRESH_MS||!cv||!sameVersion(cv,await known))return null;
+  const body=await text(),rows=wholeRows(body,market);
+  remember(id,at,body,cv);
+  return rows;
+ };
+ const held=memory.get(id);
+ if(held){const rows=await use(async()=>held.body,held.at,held.v).catch(()=>null);if(rows)return {rows,count:rows.length,v:held.v};}
+ if(d.cache){
+  const c=await d.cache.match(wholeKey(market)).catch(()=>undefined);
+  if(c){count=Number(c.headers.get("x-count")??0)||0;const v=c.headers.get("x-version")||null,rows=await use(()=>c.text(),Number(c.headers.get("x-saved-at")??0),v).catch(()=>null);if(rows)return {rows,count:rows.length,v};}
+ }
+ if(d.bucket){
+  const o=await d.bucket.get("public-copy/"+id+".json").catch(()=>null);
+  if(o){
+   count=Number(o.customMetadata?.["n"]??0)||count;
+   const at=Number(o.customMetadata?.["at"]??0),v=o.customMetadata?.["v"]||null,rows=await use(()=>o.text(),at,v).catch(()=>null);
+   if(rows){if(d.cache)d.waitUntil(putWhole(d.cache,market,memory.get(id)!.body,at,v!,rows.length));return {rows,count:rows.length,v};}
+  }
+ }
+ return {rows:null,count,v:null};
+}
+const putWhole=(cache:Cache,market:string,body:string,at:number,v:string,n:number)=>cache.put(wholeKey(market),new Response(body,{headers:{"content-type":"application/json","cache-control":"max-age="+Math.round(FRESH_MS/1000),"x-saved-at":String(at),"x-version":v,"x-count":String(n)}})).catch(()=>undefined);
+type Pages={request:typeof fetch;/** The age of the oldest page, in seconds; null when one of them may not be kept. */oldest:()=>number|null};
+/** Reads the pages of 100 side by side when it is known how many there are, and notes how old they were. */
+function besideEachOther(request:typeof fetch,count:number):Pages{
+ const asked=new Map<number,Promise<Response>>();
+ let oldest:number|null=0;
+ return {oldest:()=>oldest,request:async(input,init)=>{
+  const body=JSON.parse(String(init?.body??"{}")) as Record<string,unknown>,offset=Number(body["p_offset"]??0);
+  const ask=(at:number)=>{const p=request(input,{...init,body:JSON.stringify({...body,p_offset:at})});p.catch(()=>undefined);asked.set(at,p);return p;};
+  const mine=asked.get(offset)??ask(offset);
+  for(let at=offset+100;at<offset+PAGES_AHEAD*100&&at<=count;at+=100)if(!asked.has(at))ask(at);
+  const r=await mine,copy=r.headers.get("x-yawmiyati-copy");
+  oldest=oldest===null||!r.ok||(copy!=="fresh"&&copy!=="database")?null:Math.max(oldest,Number(r.headers.get("x-yawmiyati-age")??0));
+  return r;
+ }};
+}
+function keepWhole(market:MarketCode,rows:PublicListing[],pages:Pages,d:EdgeDeps){
+ // Every page must be of one version: it may have changed while they were read.
+ const age=pages.oldest(),v=pagesVersion(market,rows.length),id=wholeId(market);
+ if(age===null||!v||!rows.length)return;
+ const at=d.now()-age*1000,body=JSON.stringify(rows.map(rawListing));
+ remember(id,at,body,v);
+ if(d.cache)d.waitUntil(putWhole(d.cache,market,body,at,v,rows.length));
+ if(d.bucket)d.waitUntil(d.bucket.put("public-copy/"+id+".json",body,{httpMetadata:{contentType:"application/json"},customMetadata:{v,at:String(at),n:String(rows.length)}}).catch(()=>undefined));
+}
+/** Where this Worker keeps its copies, for the request in hand; undefined when the store's public address is not set. */
+export function edgeKept(env:unknown,ctx?:unknown):EdgeDeps|undefined{
+ const {origin,key}=publicBrowserConfig(import.meta.env["VITE_YAWMIYATI_SUPABASE_URL"],import.meta.env["VITE_YAWMIYATI_SUPABASE_PUBLISHABLE_KEY"]);
+ if(!origin||!key)return undefined;
+ const media=env&&typeof env==="object"?(env as {MEDIA?:unknown}).MEDIA:null;
+ const bucket=media&&typeof (media as Bucket).get==="function"&&typeof (media as Bucket).put==="function"?media as Bucket:null;
+ const until=untilOf(ctx),plain:typeof fetch=(input,init)=>{const {cache:_c,redirect:_r,...rest}=init??{};return fetch(input,rest);};
+ return {request:plain,bucket,cache:(globalThis as {caches?:{default?:Cache}}).caches?.default??null,
+  waitUntil:p=>{if(until)until(p);else void p.catch(()=>undefined);},now:Date.now,origin,key,owner:ctx};
 }
 /** The request's own `waitUntil`: work it started goes on for a while after its visitor has left. */
 function untilOf(ctx:unknown):((p:Promise<unknown>)=>void)|undefined{
@@ -327,7 +421,7 @@ async function databaseSearch(market:MarketCode,q:string,limit:number,request:ty
  *   400: the address asks for something that is not allowed. 503: the catalogue could not be read (the page then reads it
  *   itself, as before). Never an empty 200 for a failed read.
  */
-export async function handlePublicView(kindName:string,q:URLSearchParams,d:{request:typeof fetch;plain:typeof fetch;origin:string;key:string;now?:()=>number;ctx?:unknown}):Promise<Response>{
+export async function handlePublicView(kindName:string,q:URLSearchParams,d:{request:typeof fetch;plain:typeof fetch;origin:string;key:string;now?:()=>number;ctx?:unknown;kept?:EdgeDeps|undefined}):Promise<Response>{
  const store=q.get("store")??"";
  const kind:ViewKind|null=isViewKind(kindName)?kindName:null,query=kind?parseViewParams(kind,q):null;
  if(!kind||!query||!(MARKETS as readonly string[]).includes(store))return json({error:"invalid"},400);
@@ -336,7 +430,7 @@ export async function handlePublicView(kindName:string,q:URLSearchParams,d:{requ
  // The search sheet's list: the store's ranking and the database's search are asked at the same moment.
  const extra=search?.quick&&(search.q??"").trim().length>=2?databaseSearch(market,search.q??"",40,d.plain,d.origin,d.key):null;
  let rows:PublicListing[]|null=null;
- try{rows=await edgeCatalog(market,d.request,d.now,d.ctx);}catch{rows=null;}
+ try{rows=await edgeCatalog(market,d.request,d.now,d.ctx,d.kept);}catch{rows=null;}
  if(!rows){
   // No catalogue here: the database's search can still answer the sheet. Anything else is a failed read.
   const found=extra?await extra:null;
@@ -375,7 +469,7 @@ export async function handlePublicRead(request:Request,env:unknown,ctx:unknown):
   const {origin,key}=publicBrowserConfig(import.meta.env["VITE_YAWMIYATI_SUPABASE_URL"],import.meta.env["VITE_YAWMIYATI_SUPABASE_PUBLISHABLE_KEY"]);
   if(!origin||!key)return json({error:"unavailable"},503);
   const plain:typeof fetch=(input,init)=>{const {cache:_c,redirect:_r,...rest}=init??{};return fetch(input,rest);};
-  return handlePublicView(url.pathname.slice("/api/public/view/".length),url.searchParams,{request:edgePublicRequest(env,{ctx}),plain,origin,key,ctx}).catch((error:unknown)=>{reportFault(error,"view");return unavailable();});
+  return handlePublicView(url.pathname.slice("/api/public/view/".length),url.searchParams,{request:edgePublicRequest(env,{ctx}),plain,origin,key,ctx,kept:edgeKept(env,ctx)}).catch((error:unknown)=>{reportFault(error,"view");return unavailable();});
  }
  const plan=planFor(url.pathname.slice("/api/public/".length),url.searchParams);
  if(!plan)return new Response(JSON.stringify({error:"invalid"}),{status:400,headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store"}});
