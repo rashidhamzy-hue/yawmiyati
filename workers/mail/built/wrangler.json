@@ -1,0 +1,27 @@
+{
+  "name": "store-mail",
+  "main": "mail.js",
+  "no_bundle": true,
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "triggers": {
+    "crons": [
+      "* * * * *"
+    ]
+  },
+  "observability": {
+    "enabled": true
+  },
+  "send_email": [
+    {
+      "name": "EMAIL",
+      "allowed_sender_addresses": [
+        "hi@souqhana.com"
+      ]
+    }
+  ],
+  "vars": {
+    "FUNCTION_URL": "https://skhtunkknshvolturqlm.supabase.co/functions/v1/yawmiyati-mail"
+  }
+}

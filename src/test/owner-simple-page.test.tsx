@@ -120,12 +120,12 @@ describe("the owner's short page (/admin)", () => {
     confirm.mockRestore();
   });
 
-  it("Settings: nine cards, each with one status, one sentence and one main button; nothing else until it is opened (30 Dec 2026)", async () => {
-    const mock = (await import("../../scripts/owner-settings-mock.cjs")).default as (fn: string, on?: boolean) => unknown, answers = (on: boolean) => Object.fromEntries(["owner_order_safety", "owner_tracking_settings", "owner_channel_status", "owner_alert_status", "owner_ads_settings", "owner_rates", "owner_calendar", "owner_stock_block"].map((fn) => [fn, () => mock(fn, on)]));
-    const ids = ["stores", "stock", "protection", "telegram", "ads", "tracking", "rates", "dates", "sync"], states = () => Object.fromEntries(ids.map((id) => [id, cardState(id)]));
+  it("Settings: ten cards, each with one status, one sentence and one main button; nothing else until it is opened (30 Dec 2026)", async () => {
+    const mock = (await import("../../scripts/owner-settings-mock.cjs")).default as (fn: string, on?: boolean) => unknown, answers = (on: boolean) => Object.fromEntries(["owner_order_safety", "owner_tracking_settings", "owner_channel_status", "owner_alert_status", "owner_ads_settings", "owner_rates", "owner_calendar", "owner_stock_block", "yawmiyati-mail"].map((fn) => [fn, () => mock(fn, on)]));
+    const ids = ["stores", "stock", "protection", "telegram", "mail", "ads", "tracking", "rates", "dates", "sync"], states = () => Object.fromEntries(ids.map((id) => [id, cardState(id)]));
     stub((m) => home(m), answers(false)); await open("settings");
-    await waitFor(() => expect(states()).toEqual({ stores: "Off", stock: "Off", protection: "On", telegram: "Off", ads: "Off", tracking: "Off", rates: "On", dates: "On", sync: "On" }));
-    expect(screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent)).toEqual(["Stores and ordering", "Stock control", "Order protection", "Telegram and messages", "Ads", "Tracking", "Dollar rates", "Dates", "Taager sync"]);
+    await waitFor(() => expect(states()).toEqual({ stores: "Off", stock: "Off", protection: "On", telegram: "Off", mail: "Off", ads: "Off", tracking: "Off", rates: "On", dates: "On", sync: "On" }));
+    expect(screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent)).toEqual(["Stores and ordering", "Stock control", "Order protection", "Telegram and messages", "E-mails to the store", "Ads", "Tracking", "Dollar rates", "Dates", "Taager sync"]);
     for (const id of ids) {
       const box = document.querySelector(`[data-setting=${id}]`)!, seen = [...box.querySelectorAll("button, a, input, select")].filter((e) => !e.closest("[hidden]"));
       expect(seen.length, id).toBeLessThanOrEqual(2); expect(box.querySelectorAll(".btn-primary, .btn-outline").length - box.querySelectorAll("[hidden] :is(.btn-primary, .btn-outline)").length, id).toBe(1);
@@ -134,7 +134,7 @@ describe("the owner's short page (/admin)", () => {
     expect(document.querySelector("[data-ordering],[data-ads-switch],[data-stock-switch]")).toBeNull();
     cleanup(); vi.unstubAllGlobals(); window.sessionStorage.clear();
     stub((m) => home(m, m === "sa" ? { checkout: true } : m === "iq" ? { sync: { last_sync_at: null, max_age_hours: 72, hours_left: null, products: 0 } } : {}), answers(true)); await open("settings");
-    await waitFor(() => expect(states()).toEqual({ stores: "On", stock: "On", protection: "On", telegram: "On", ads: "On", tracking: "On", rates: "On", dates: "On", sync: "Needs you" }));
+    await waitFor(() => expect(states()).toEqual({ stores: "On", stock: "On", protection: "On", telegram: "On", mail: "On", ads: "On", tracking: "On", rates: "On", dates: "On", sync: "Needs you" }));
     expect(document.querySelector("[data-setting=stores] [data-says]")!.textContent).toBe("Customers can order in Saudi Arabia.");
     cleanup(); vi.unstubAllGlobals(); window.sessionStorage.clear();
     stub(() => null); await open("settings");

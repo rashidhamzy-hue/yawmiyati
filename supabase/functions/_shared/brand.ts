@@ -67,22 +67,22 @@ const CONFIG = {
   descriptionEn: (name: string): string =>
     name + " is an Arabic online lifestyle store for home, kitchen and coffee, cleaning, home appliances, beauty and personal care for women and men, mother and kids, wellness and smart organizing. It sells no fashion. It runs one store per country — Saudi Arabia, United Arab Emirates, Oman, Egypt and Iraq — with local prices, local delivery fees and cash on delivery.",
   /**
-   * Places for a drawn logo, all empty today: while `file` is "" the written name above stands in that place. To fill one, put an
+   * Places for a drawn logo (filled 31 Dec 2026 with the owner's drawings): while `file` is "" the written name above stands in that place. To fill one, put an
    * SVG in `public/` and write its address and its own width and height here (the page keeps its room, so nothing moves).
    * `wide`: one line, the header and the footer. `stacked`: taller, the store chooser. `symbol`: the sign alone, the header of a
    * phone narrower than 360 px. A slot left empty falls back to `wide`, then to the written name.
    */
   logo: {
-    wide: { file: "", width: 0, height: 0 },
-    stacked: { file: "", width: 0, height: 0 },
-    symbol: { file: "", width: 0, height: 0 },
+    wide: { file: "/logo/wide.svg", width: 1406, height: 500 },
+    stacked: { file: "/logo/stacked.svg", width: 1006, height: 940 },
+    symbol: { file: "/logo/symbol.svg", width: 448, height: 474 },
   },
   /**
-   * Logo and icon files, all in `public/`. The mark is drawn (the first letter on the brand colour); on a rename replace
+   * Logo and icon files, all in `public/`. The mark is the logo's sign; on a rename replace
    * each file with the same name, size and format (docs/handoff/BRAND-RENAME.md, step 2).
    */
   assets: {
-    /** SVG, square viewBox (512×512): browser tab. */
+    /** SVG, square viewBox: browser tab. */
     faviconSvg: "/favicon.svg",
     /** ICO holding 16, 32 and 48 px: old browsers. */
     faviconIco: "/favicon.ico",
@@ -91,6 +91,8 @@ const CONFIG = {
     /** PNG 192×192 and 512×512: Android home screen (listed in the manifest). */
     icon192: "/icon-192.png",
     icon512: "/icon-512.png",
+    /** JPEG 1200×630: the share picture of every page without one of its own (src/lib/seo/share-meta.ts). */
+    share: "/share.jpg",
     /** Written from this file by `bun scripts/check-brand.ts --write`; never edited by hand. */
     manifest: "/site.webmanifest",
   },

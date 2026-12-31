@@ -17,17 +17,24 @@ Read `CLAUDE.md` first. Session H (e-mail) follows this one. Ordering, ads, post
 
 `/api/*` and `/i/*` go on answering on the old address on purpose: a page still open there goes on working.
 
-## 2. Not done: the logo and the new pictures
+## 2. The logo and the pictures
 
-`SouqHana-G.zip` (16 MB) is over the 10 MB limit of the Google Drive connection, so nothing in it was used. Its sharing was not changed. Until the files arrive:
+The owner's small zip arrived the same evening; everything in it is placed as drawn, nothing redrawn.
 
-- the logo is the written name; the browser and app icons are the earlier ones, without a name;
-- the share picture is the earlier photograph; the cart, order form, order look-up and 404 pages have none;
-- About, help, delivery and returns, the country page, Eid, the six information icons and the six order steps stand without their pictures. Every place is prepared and
-  empty (`PICTURE-PLACES.md`: `page-*`, `info-*`, `status-*`, `home-hero-eid`), so nothing looks broken.
+| What | Where |
+|---|---|
+| Logo beside its name | header and footer, 404 outside the stores, owner's pages; one size larger than the written name was. The symbol alone under 360 px, stacked on the country page |
+| Browser and app icons, manifest | `favicon.svg`, `favicon.ico`, 180, 192 and 512 px |
+| Share picture | `/share.jpg`: home pages, country page, information pages, and now also cart, order form, order look-up and 404, which had none. Sections and products keep their own |
+| Page pictures | About, help, payment and delivery, country page (above the five stores; the old living-room photograph is gone) |
+| Information icons, order steps | heads and links of the information pages; the order's status; the road on the thank-you page |
+| Eid | the home hero in both Eids, seen by forcing the day; off with the Ramadan look (owner's switch) |
 
-With the files: `scripts/place-picture.py` for the pictures; `logo` and `assets` in `brand.ts`; `BrandLogo.tsx`, `src/routes/__root.tsx`, `src/lib/error-page.ts`,
-`OwnerShell.tsx`; the share picture in `src/lib/seo/share-meta.ts`.
+The error page the server writes when the shop cannot answer keeps the written name on purpose: it may ask nothing of another address (test in `owner-decisions-2026-12-25.test.ts`).
+
+**Decoration touched text** in three places, all put right and tested (`brand-logo.test.tsx`): the stars and confetti under today's awning (the two the owner saw); at 640 to 1100 px
+the stall in the home picture ran behind the headline, every day; the Eid balloons would have done the same. Also found: the order steps on the thank-you page vanished as soon as the
+order's status answered, and on a busy phone the status flashed before the thank-you; the country page was 3 px too wide at 320 px.
 
 ## 3. Proof
 
@@ -39,12 +46,16 @@ With the files: `scripts/place-picture.py` for the pictures; `logo` and `assets`
 - Dry orders through souqhana.com at 15:35 UTC: accepted in all five stores; `orders` holds 0 rows. Nothing went to Taager.
 - Lighthouse, mobile, this morning's version against this one: sa 97 → 98, ae 98 → 98, eg 98 → 98, iq 98 → 99, section page 99 → 99. Oman is not in that comparison.
 - In-app walk on this build (TikTok, Snapchat, Instagram; plain and blocked storage): 504 checks, 0 problems.
-- Unit tests 2,894; helper's exam 328 of 330, 0 unsafe; support talks 315, 0 untrue, 0 unsafe; rename proof and domain proof in CI.
+- **After the logo and the pictures** ([pull request 983](https://github.com/rashidhamzy-hue/yawmiyati/pull/983), 16 of 16 checks green): live check 279 of 279 openings in five
+  stores at 360, 390 and 1280 px, old name 0, other problems 0; a filled cart needed a second opening 7 times because the script left too early (tested apart: 12 of 12 kept).
+  Today's awning ends above the words at all three widths in Saudi Arabia; the other four stores have no offers shelf while the catalogue is paused, the rule is the same for all.
+  Lighthouse, mobile, before → after: sa 98 → 98, ae 98 → 98, eg 99 → 99, iq 99 → 99, section page 99 → 99. In-app walk 1,008 checks, 0 problems. Unit tests 2,898.
+- Before the pictures: unit tests 2,894; helper's exam 328 of 330, 0 unsafe; support talks 315, 0 untrue, 0 unsafe; rename proof and domain proof in CI.
 - Pull request 981 was merged with one red check, by mistake: `order-speed (--speed)`, one Egyptian order of nine took 1.9 s on the test machine (the others about 0.4 s). It changed
   no order code; the same check on `main` afterwards: green, with all 15 others.
 - `ssr-loader-fetch.test.ts` failed about once in fifty runs, by dice: one good read in fifty also writes a health note. The test now fixes the dice.
 - After a move, two tools stood on the old domain and saw only redirects: `search-check.mjs` and "Lighthouse compare" now read the address from `brand-value.cjs`.
-- Pictures of every page type: branch `qa-shots`, folder `souqhana-final`.
+- Pictures of every page type, with the logo: branch `qa-shots`, folder `souqhana-final` (288).
 
 ## 4. What still says the old name, and why
 
@@ -70,7 +81,7 @@ Each store has one open problem, `site_updates`: the order sites were updated, a
 - Old and new address both live in `YAWMIYATI_ALLOWED_ORIGINS` (workflow "Allowed origins"). Take the old one out some weeks after the launch, not before.
 - UptimeRobot watches souqhana.com (both monitors, renamed). Sentry had no address to change.
 
-**Only the owner can**: put the zip's contents in Drive as two or three zips under 9 MB; sign in again at `https://souqhana.com/admin`; name and picture of the Telegram bot in BotFather;
+**Only the owner can**: sign in again at `https://souqhana.com/admin`; name and picture of the Telegram bot in BotFather;
 before the launch, confirm souqhana.com at Google Search Console, Merchant Center, Meta, TikTok and Snapchat.
 
 **Way back from the move**: `stage: "answers"` in `brand.ts`, merge, deploy the functions. Browsers remember a redirect for one hour.

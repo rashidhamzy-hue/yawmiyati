@@ -8,6 +8,7 @@ module.exports=(fn,on=false,now=Date.now())=>({
  owner_tracking_settings:Object.fromEntries(TRACKING.map((k,i)=>[k,on&&i<3])),
  owner_channel_status:on?{linked:true,name:"Owner",bot:"ExampleBot",linked_at:new Date(now-864e5).toISOString(),form:true,questions:false,email:false,waiting:0,messages:1,log:[{at:new Date(now-36e5).toISOString(),you:true,via:"telegram",store:"sa",what:"Send to Taager",subject:"SA-1234567"}]}
   :{linked:false,name:null,bot:null,linked_at:null,form:false,questions:false,email:false,waiting:0,messages:0,log:[]},
+ "yawmiyati-mail":{receive:on,sending:on,paid:false,limit:100,answers:on?4:0,week:on?{case:9,business:12,spam:30,doubt:2,code:3}:{},ready:true},
  owner_alert_status:{enabled:false,email:null,unsent:0},
  owner_ads_settings:{live:on,winner:false,posting:on,calendar_from:null,telegram:on,platforms:["snapchat","meta","tiktok"].map(channel=>({channel,mode:on&&channel!=="tiktok"?"creatify":"off",money:channel==="snapchat"?"credit":"own",credit_usd:null,credit_ends:null,credit_left:null,credit_over:false,read_at:null,failure:null,visitors:null})),
   limits:{snapchat:on?{day:10,month:100}:none,meta:none,tiktok:none,total:on?{day:10,month:100}:none},used:null,networks:{instagram:"off",facebook:"off",snapchat:"off",tiktok:"off"},gates:[{store:"iq",state:"checking",day:10,needed:3,right:0}]},

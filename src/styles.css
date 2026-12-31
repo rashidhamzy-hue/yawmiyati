@@ -358,6 +358,10 @@ summary::-webkit-details-marker { display: none; }
 /* The home page's opening: the souq, the guide in front of it. Phones show the middle of the tall cut (the two stalls), with her
    from the waist up; from 640 px the wide cut, its shop on the left and its plain wall under the words. */
 .ym-hero-picture { object-position: 50% 68%; }
+/* Every hero picture (day, Ramadan, Eid) has its stall, balloons or gifts at 40% or more from its reading side: from 640 px it is drawn wide
+   enough, from that side, that they stay clear of the whole text block (19rem, then 30rem). Decoration never touches text (owner, 31 Dec 2026). */
+@media (min-width: 640px) { .ym-hero .ym-hero-picture { inset-inline-end: auto; width: max(100%, 900px); max-width: none; } }
+@media (min-width: 1024px) { .ym-hero .ym-hero-picture { width: max(100%, 1400px); } }
 .ym-hero-guide { top: .5rem; inset-inline-end: .5rem; height: 21rem; width: auto; }
 @media (min-width: 640px) {
  .ym-hero-picture { object-position: 22% 50%; }
@@ -385,17 +389,20 @@ summary::-webkit-details-marker { display: none; }
 .ym-section-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .75rem .6rem; }
 @media (min-width: 640px) { .ym-section-tiles { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 1rem; } }
 @media (min-width: 1024px) { .ym-section-tiles { grid-template-columns: repeat(11, minmax(0, 1fr)); gap: .9rem; } }
-/* Today's offers stand under their own awning; the drawing fades into the page under it. */
 /* Every product photo in a list sits in the same frame (owner, 30 Dec 2026): a square of one white, the photo whole and as large as the square allows. */
 .ym-photo { aspect-ratio: 1; overflow: hidden; border-radius: var(--r-card); background: var(--photo-ground); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--border) 70%, transparent); }
 .ym-photo > img { width: 100%; height: 100%; object-fit: contain; }
-.ym-offers-top { mask-image: linear-gradient(#000 55%, transparent); }
-.ym-offers-stall > .ym-section { padding-top: clamp(2.6rem, 9vw, 7.5rem); }
+/* Today's offers stand under their own awning. The drawing (1920×823) also has stars and confetti below the awning, at both sides:
+   exactly where the heading and its link stand on every screen. Decoration never touches text (owner, 31 Dec 2026), so only the awning is
+   shown (its scallops end at 20.7% of the height, 8.9% of the width) and the words begin below it at every width. */
+.ym-offers-top { clip-path: inset(0 0 78% 0); }
+.ym-offers-stall { --awning-room: calc(9.5vw + .75rem); }
+.ym-offers-stall > .ym-section { padding-top: var(--awning-room); }
 /* The home page keeps one rhythm (owner, 30 Dec 2026): the same space above every part, at every width, and none of a part's own. */
 .ym-home { --home-gap: clamp(1.75rem, 3.4vw, 2.75rem); padding-bottom: var(--home-gap); }
 .ym-home :is(.ym-section, [data-home-part]) { margin-top: var(--home-gap); padding-block: 0; }
 .ym-home #collection { padding-block: 0; }
-.ym-home .ym-offers-stall > .ym-section { margin-top: 0; padding-top: clamp(2.6rem, 9vw, 7.5rem); padding-bottom: .25rem; }
+.ym-home .ym-offers-stall > .ym-section { margin-top: 0; padding-top: var(--awning-room); padding-bottom: .25rem; }
 @media (max-width: 767px) {
  :root { --mobile-nav-height: 64px; }
  .store-mobile-nav { min-height: calc(var(--mobile-nav-height) + env(safe-area-inset-bottom)); }

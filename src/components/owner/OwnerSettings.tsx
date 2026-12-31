@@ -13,6 +13,7 @@ import { orderingLocks, orderingQuestion } from "@/components/owner/OwnerSwitche
 import { LaunchRow, launchLocks } from "@/components/owner/OwnerLaunch";
 import type { Gate } from "../../../supabase/functions/_shared/watch/gate-words";
 import { OwnerStockSettings } from "@/components/owner/OwnerStock";
+import { MailCard } from "@/components/owner/OwnerMail";
 import { OwnerTelegram } from "@/components/owner/OwnerTelegram";
 import { OwnerAds, OwnerRates } from "@/components/owner/OwnerAds";
 import { OwnerHelperLearns } from "@/components/owner/OwnerHelperLearns";
@@ -63,6 +64,7 @@ export function OwnerSettings(signIn: OwnerPageProps) {
       <Part><OwnerStockSettings pages={pages} /></Part>
       <Part><OwnerOrderSafety pages={pages} /></Part>
       <Part><OwnerTelegram pages={pages} /></Part>
+      <Part><MailCard pages={pages} /></Part>
       <Part><OwnerHelperLearns pages={pages} /></Part>
       <Part><OwnerAds pages={pages} /></Part>
       <Part><OwnerTracking pages={pages} /></Part>

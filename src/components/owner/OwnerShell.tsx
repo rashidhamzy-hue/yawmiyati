@@ -3,6 +3,7 @@
 import { ChartColumn, House, LockKeyhole, LogOut, Package, Settings, ShoppingBag, Wallet } from "lucide-react";
 import { useState, type FormEvent, type ReactNode } from "react";
 import { BRAND } from "@/lib/brand";
+import { BrandLogo } from "@/components/store/BrandLogo";
 import { publicBrowserConfig } from "@/lib/store/staging-public-config";
 import { useOwnerSession } from "@/components/owner/useOwnerSession";
 
@@ -32,7 +33,7 @@ export function OwnerShell({ page, children }: { page: typeof PAGES[number][0]; 
   return <main dir="ltr" className="min-h-screen bg-background pb-24 text-foreground md:pb-6">
     <header className="border-b border-border bg-card/95">
       <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-x-3 px-4 py-1 md:px-8">
-        <span className="text-lg font-extrabold tracking-tight text-primary">{BRAND.nameLatin}<span className="text-gold">{BRAND.wordmarkMark}</span><span className="ml-2 rounded-full bg-primary-soft px-2.5 py-1 align-middle text-2xs font-bold uppercase tracking-wider text-primary">Owner</span></span>
+        <span className="inline-flex items-center text-lg font-extrabold tracking-tight text-primary"><BrandLogo slot="wide" name={BRAND.nameLatin} /><span className="ml-2 rounded-full bg-primary-soft px-2.5 py-1 align-middle text-2xs font-bold uppercase tracking-wider text-primary">Owner</span></span>
         {signedIn && <Pages current={page} />}
         {signedIn ? <button type="button" onClick={session.signOut} className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-muted-foreground underline"><LogOut className="h-4 w-4" aria-hidden="true" />Sign out</button>
           : <span className="inline-flex items-center gap-2 text-xs font-semibold text-muted-foreground"><LockKeyhole className="h-4 w-4 text-primary" aria-hidden="true" />Private</span>}

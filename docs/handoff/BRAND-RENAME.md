@@ -57,22 +57,23 @@ After editing: `bun scripts/check-brand.ts --write` (rewrites `public/site.webma
 Tests and fixtures say «يومياتي» on purpose (46 test files assert today's words): they are updated in the same
 change by search and replace; `src/test/brand-config.test.tsx` already proves the storefront under another name.
 
-## 2. Replace the logo files (6 files in `public/`, same names)
+## 2. Replace the logo files (10 files in `public/`, same names)
 
-The mark is the name's first letter, drawn in the heading font on the brand colour. There is no logo picture
-elsewhere: the wordmark in the header is text set in the heading font.
+The logo is drawn since 31 Dec 2026: the sign with the name beside it (`wide`), under it (`stacked`) or alone (`symbol`). The name is inside the first two drawings and inside
+the share picture, so a rename needs new files, or empty `logo` places in `brand.ts`: then the written name stands again.
 
 | File | Format and size | Used for |
 |---|---|---|
-| `public/favicon.svg` | SVG, square, viewBox 512×512, the letter as a path (no font reference) | browser tab |
+| `public/favicon.svg` | SVG, square viewBox, the sign as paths (no font reference) | browser tab |
 | `public/favicon.ico` | ICO holding 16×16, 32×32 and 48×48 | old browsers |
 | `public/apple-touch-icon.png` | PNG 180×180, no transparency | iPhone home screen |
 | `public/icon-192.png` | PNG 192×192 | Android home screen (manifest) |
 | `public/icon-512.png` | PNG 512×512 | Android splash (manifest) |
+| `public/logo/wide.svg`, `stacked.svg`, `symbol.svg` | SVG, paths only; their own width and height stand in `brand.ts` | header, footer, country page, 404, error page, owner's pages |
+| `public/share.jpg` | JPEG 1200×630, under 300 KB | share card of every page without its own picture |
 | `public/site.webmanifest` | written by `bun scripts/check-brand.ts --write`, never by hand | name and icons for "add to home screen" |
 
-There is **no generated share card**: a page's share picture is a photograph (the section's own, or the store's home
-picture; `src/lib/seo/share-meta.ts`). The name on a share card is the title text and `og:site_name`, both from the configuration.
+A page's share picture is its own photograph (a product, a section) or `public/share.jpg` (`src/lib/seo/share-meta.ts`). The name on a share card is the title text and `og:site_name`, both from the configuration.
 
 ## 3. Phrases a person must read again (Arabic grammar and wordplay)
 

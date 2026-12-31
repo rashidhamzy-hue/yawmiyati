@@ -10,6 +10,7 @@ export type CaseCard = {
   case: string; store: string; kind: string; title: string; todo: string; source: "customer" | "orders"; state: string; opened_at: string; due_at: string; late: boolean; told: number; why?: string;
   order?: string; phone_matches?: boolean; order_known?: boolean; order_state?: string; delivered_at?: string; usd?: number; items?: { quantity: number; title: string }[]; lines?: number;
   return_until?: string; any_reason?: boolean; refund_page?: string; reason?: string; outcome?: string; refund_usd?: number;
+  mail?: { mails: number; failed?: boolean; store_unknown?: boolean; attachments?: number; draft?: boolean; emptied?: boolean };
 };
 const store = (s: unknown): string => (isMarket(s) ? STORE_TITLE[s] : String(s ?? "").toUpperCase());
 const usd = (n: number): string => (n < 0 ? "-$" : "$") + Math.abs(n).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -49,13 +50,24 @@ export function caseNeed(kind: string, text?: string | null): string {
   const t = plain(text ?? ""), first = URGENT.find(([re]) => re.test(t))?.[1];
   return `${first ? first + " " : ""}The customer wants ${WISH[kind] ?? WISH["other"]}.`;
 }
-export function caseMessage(c: CaseCard, m?: CustomerMessage | null): string {
+/** An e-mail of the case, opened for this one message (mail/telegram-mail.ts). The address is shown shortened: Gmail has it whole. */
+export type MailView = { text: string; from: string; subject: string; failed: boolean; attachments: number; /** The drafted answer, word for word as it would leave; null = none, or no longer the newest. */ draft: string | null; readable: boolean };
+const CUT = 900;
+/** Every line a stranger wrote carries a mark, so that no e-mail can look like a line of ours ("Drafted answer", "Sent"). */
+const theirs = (t: string): string => t.replace(/[\ud800-\udbff]$/, "").split(/\r?\n|[\u2028\u2029\u0085\v\f]/).filter((x) => x.trim()).map((x) => "│ " + esc(x)).join("\n");
+export const mailLines = (m: MailView): string[] => [
+  ...(m.failed ? ["<b>Sender check failed</b>: this person may not be who they say. Nothing of an order is in the draft."] : []),
+  m.readable ? (m.subject ? theirs(m.subject.slice(0, 150)) + "\n" : "") + (m.text ? theirs(m.text.slice(0, CUT)) + (m.text.length > CUT ? "\nThe rest is in Gmail." : "") : "The e-mail has no text.") : "I cannot open the text here. Read it in Gmail.",
+  `By e-mail from ${esc(m.from)}.${m.attachments ? ` ${many(m.attachments, "attachment")}, see Gmail.` : ""}`];
+export function caseMessage(c: CaseCard, m?: CustomerMessage | null, mail?: MailView | null, answered = false): string {
   const why = c.why === "reminder" ? "Reminder: " : c.why === "news" ? "Customer wrote again: " : "", head = caseHead(c);
   const todo = c.state === "refund" ? "Make sure the customer gets the money, then press what was paid back." : c.todo;
   return [`<b>${why}${esc(why ? head.charAt(0).toLowerCase() + head.slice(1) : head)}</b>`, `${store(c.store)}, case ${esc(c.case)}${c.order ? ", order " + esc(c.order) : ""}${typeof c.usd === "number" ? ", " + usd(c.usd) : ""}`, "",
-    ...(m && c.state !== "refund" ? [esc(caseNeed(c.kind, m.text)), ""] : []), ...(m ? [esc(m.text), "Answer: " + esc(m.contact), ""] : []), ...caseFacts(c).map(esc), ...(caseFacts(c).length ? [""] : []), `<b>To do</b>: ${esc(todo)}`, c.late ? `Late since ${when(c.due_at)}.` : `By ${when(c.due_at)}.`].join("\n");
+    ...((m ?? mail) && c.state !== "refund" && c.kind !== "notice" ? [esc(caseNeed(c.kind, (m ?? mail)!.text)), ""] : []), ...(m ? [esc(m.text), "Answer: " + esc(m.contact), ""] : []), ...(mail ? [...mailLines(mail), ""] : []), ...caseFacts(c).map(esc), ...(caseFacts(c).length ? [""] : []), answered && mail?.draft ? `<b>Drafted answer</b>\n${esc(mail.draft)}\n` : `<b>To do</b>: ${esc(todo)}`, c.late ? `Late since ${when(c.due_at)}.` : `By ${when(c.due_at)}.`].join("\n");
 }
 const NO: Record<string, string> = { closed: "This case is already closed.", not_a_step: "This case has moved on. Type cases for its new buttons.", shipped: "The order already left, so it cannot be cancelled. Press “Too late, already shipped”.", no_order: "No order is linked to this case, so I cannot do that here.",
+  mail_off: "Sending e-mails is switched off. Switch it on in the admin page, Settings, E-mails to the store. The draft stays.", mail_limit: "The 100 answers of 24 hours are used up. The draft stays: press Send again tomorrow, or answer in Gmail.", mail_changed: "This draft was changed or replaced. Use the newest message.",
+  mail_already: "This answer was already sent, or is leaving now.", mail_gone: "This e-mail was emptied after 90 days.", mail_no_reply: "This sender cannot get an answer.", mail_type: "Type the new answer now, as one message. I show it to you before anything leaves. Type cancel to keep the draft.",
   no_amount: "The amount does not fit what was paid for this order.", not_paid: "This order was not paid: it is not marked as delivered. Nothing can go back." };
 export const caseNo = (why: string | null | undefined): string => NO[why ?? ""] ?? "That does not fit this case. Nothing was changed.";
 const AFTER: Record<string, string> = { taager: "I ask again in 2 days.", agreed: "I ask in 3 days whether the customer has the money.", answered: "I ask again in 3 days.", moving: "I ask again in 3 days.", later: "I write again tomorrow at 9:00.", lost: "The customer sees that the parcel did not arrive." };
