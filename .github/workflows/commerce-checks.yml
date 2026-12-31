@@ -32,6 +32,11 @@ jobs:
       - run: deno check --no-lock supabase/functions/yawmiyati-telegram/index.ts supabase/functions/yawmiyati-message/index.ts supabase/functions/yawmiyati-mail/index.ts
       - run: deno check --no-lock supabase/functions/yawmiyati-whatsapp/index.ts supabase/functions/yawmiyati-order/index.ts supabase/functions/yawmiyati-order-send/index.ts
       - run: deno check --no-lock supabase/functions/yawmiyati-ads/index.ts
+      # deno check does not notice an import without its ending inside a .js file; the builder of Supabase refuses it (31 Dec 2026).
+      - name: Every file a function needs is found
+        run: |
+          for f in supabase/functions/*/index.ts; do NO_COLOR=1 deno info --no-lock "$f" > "$RUNNER_TEMP/info.txt" 2>&1 || { cat "$RUNNER_TEMP/info.txt"; exit 1; }
+            if grep -E "\(missing\)|\(resolve error\)" "$RUNNER_TEMP/info.txt"; then echo "$f needs a file that is not found"; exit 1; fi; done
       # TanStack Router generates routeTree.gen.ts during build.
       - run: node scripts/check-simulation-boundary.mjs
       - run: node scripts/check-storefront-truth.mjs

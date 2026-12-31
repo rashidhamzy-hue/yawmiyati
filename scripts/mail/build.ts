@@ -11,7 +11,11 @@ const root = resolve(import.meta.dir, "../.."), write = process.argv.includes("-
 async function bundle(entry: string, keepBrand: boolean): Promise<string> {
   const out = await Bun.build({ entrypoints: [resolve(root, entry)], target: "browser", format: "esm", minify: { whitespace: true, syntax: true, identifiers: false },
     ...(keepBrand ? { plugins: [{ name: "brand", setup(b) { b.onResolve({ filter: /(?:^|\/)brand(?:\.ts)?$/ }, () => ({ path: "../brand.ts", external: true })); } }] } : {}) });
-  if (!out.success) throw new AggregateError(out.logs, "build failed"); return await out.outputs[0]!.text();
+  if (!out.success) throw new AggregateError(out.logs, "build failed"); 
+  // Bun keeps the spelling of the source ("../brand"); the builder of Supabase finds a file only by its full name, and deno check does not notice (31 Dec 2026).
+  const text = keepBrand ? (await out.outputs[0]!.text()).replace(/(\bfrom\s*|\bimport\s*\(?\s*)"\.\.\/brand"/g, '$1"../brand.ts"') : await out.outputs[0]!.text();
+  const short = text.match(/\b(?:from|import)\s*\(?\s*"\.{1,2}\/[^"]*"/g)?.filter((v) => !/\.(?:ts|js)"$/.test(v)); if (short?.length) throw new Error(entry + ": an import without its ending: " + short[0]);
+  return text;
 }
 const HEAD = (from: string) => `// Generated from ${from} by scripts/mail/build.ts. Do not edit: bun scripts/mail/build.ts --write\n`;
 const FILES = [

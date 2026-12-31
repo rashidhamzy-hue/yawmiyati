@@ -1,8 +1,23 @@
 # Session H (31 Dec 2026): e-mails become cases
 
-Built beside session G, code and tests only. **Nothing is applied, deployed or merged.** It waits for the owner's "G is finished". Everything is in `EMAIL-CASES.md`: what it does, the order of going live, the way back, names of settings and secrets, figures, what is not proven.
+**State: merged, migration applied, key made, all three switches off. The two functions are not deployed yet (step 4).** The mail program itself is not on Cloudflare: steps 5 to 10 of `EMAIL-CASES.md` belong to the coordination chat. Ordering, ads, posts, paid AI and indexing are off as before.
 
-- New: migration `20270127090000`, function `yawmiyati-mail`, the mail program `workers/mail`, workflows "Case e-mail key" and "Deploy e-mail functions" (both by hand), a card in Settings, e-mails inside the cases.
-- Changed: the Telegram bot shows e-mails and drafts and understands typed words after "Change". Not touched: `brand.ts`, store pages and texts, the logo, `wrangler.jsonc`.
-- After G: merge main in, run `npx --yes bun@1.3.14 scripts/mail/build.ts --write`, then the steps in `EMAIL-CASES.md`. The signature is the guide's name and the store's name from `brand.ts`; today the guide's name is empty there, so drafts are signed with the store's name alone.
+- Database: full backup first, then `20270127090000_case_mails.sql`; `case-mails-test.sql` and `access-closed-test.sql` passed there. `mail_settings`: `receive`, `sending`, `paid` all false.
+- Urgent also when the rules are not sure (`_shared/mail/urgent.ts`): figures, honest first scores and the price (28% false alarms on calm test e-mails) in `EMAIL-CASES.md`.
+- Privacy sentence: on `/info/privacy` of all five stores, checked live.
+- The mail program is built from today's name and address; `workers/mail/built/wrangler.json` allows only the store's public address as sender.
+- Found on the way: the first deploy was refused, because the built helper imported `../brand` without its ending. Nothing half-done was live. The builder now writes full names, and CI looks for missing files in every function.
+- New: function `yawmiyati-mail`, the mail program `workers/mail`, workflows "Case e-mail key" and "Deploy e-mail functions" (both by hand), a card in Settings, e-mails inside the cases. The Telegram bot shows e-mails and drafts and understands typed words after "Change".
 - Decided here: the small line under each answer says that an AI helper prepared it and the team checked it. "No answer needed" closes a case that was only a question. A sender whose check failed still gets a draft, but one that only asks for the two numbers.
+
+## The stores today
+
+`store_state_report()`, 31 Dec 2026, 17:19 UTC. Ordering off everywhere, 0 waiting orders, 0 held files, database 268 MB (54%), catalogue paused since 10:09 UTC.
+
+| | sa | ae | om | eg | iq |
+|---|---|---|---|---|---|
+| On sale | 1,032 | 93 | 90 | 259 | 221 |
+| Hidden | 546 | 48 | 38 | 80 | 94 |
+| Last night | red: `store_check` | green | green | green | green |
+
+One open problem in each store, there since 30 Dec 2026: `site_updates` (the order sites have updates waiting). Not touched here.
