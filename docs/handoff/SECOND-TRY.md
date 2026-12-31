@@ -34,3 +34,9 @@ The Saudi run needs about 125 of its 150 seconds on a quiet day. The second try 
 The proof run at 08:33 UTC was cut off too. For about a minute and a half the server answered 7 to 10 times slower (the products of the store: 20 s, usually 3 s; the figures of the last days: 25 s, usually 2 s), with few visitors and no
 other heavy work; five minutes later the same reads took 1 and 2 seconds. So the cause is the server's power, which comes and goes, together with a Saudi run that has only some 25 seconds to spare. The lasting repair is one of two: split
 the Saudi run into three calls, or a larger database server (money, so the owner's decision).
+
+The third run (08:48 UTC) finished its first half in 94 s and `background_calls` was green; in its second half the store check passed its 60 seconds, and so the record is red again for that one line. The same check took 18.5 s a few minutes
+later (20 s at 08:14, before stock control was on: stock control is not the cause). Where its work is, measured on the real database for Saudi Arabia: `store_quantity_offers` 11.6 s and 840,000 pages read from memory, of 18.5 s and 1,140,000 in
+all. The same calculation is part of the page rebuild and of the offers steps, so making it lighter helps all of them. It decides prices: a change to it must give exactly the same rows for all five stores before and after.
+
+To correct after the sync of 31 December: the Saudi tent `SA05103410099`. Taager now gives another size and number of people than our page.

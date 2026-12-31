@@ -17,7 +17,7 @@ begin
  if (r->'latest'->>'timed_out')::boolean is not true then raise exception 'latest wrong: %', r; end if;
  if (public.background_call_failures(100)->>'failed')::int <> 3 then raise exception 'window wrong'; end if;
  -- A failed call whose work was done later no longer counts (31 Dec 2026): a night with a record from after it, a sync that was worked through.
- delete from net._http_response where true; delete from public.brain_health where store_code = 'sa' and trigger = 'schedule'; delete from public.taager_sync_batches where market = 'ae';
+ delete from public.scheduled_calls where true; delete from net._http_response where true; delete from public.brain_health where store_code = 'sa' and trigger = 'schedule'; delete from public.taager_sync_batches where market = 'ae';
  insert into net._http_response(id,timed_out,error_msg,created) values (11,true,'Timeout',now()-interval '3 hours'), (12,true,'Timeout',now()-interval '2 hours'), (13,true,'Timeout',now()-interval '1 hour');
  perform public.scheduled_call_note(11,'sa','night'); perform public.scheduled_call_note(12,'ae','after_sync'); update public.scheduled_calls set at = now()-interval '3 hours' where true;
  insert into public.brain_health(checked_at,trigger,store_code,ok,results,cost_microusd) values (now()-interval '4 hours','schedule','sa',true,'[]',0);
