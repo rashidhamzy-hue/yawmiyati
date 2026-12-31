@@ -115,7 +115,7 @@ const ENGLISH_WORD=/^(?:the|is|are|my|a|an|for|do|does|you|your|how|what|where|w
 /** The message in the words the rules know. */
 export function understood(question:string):string{
  // «التوصييييل»: a letter drawn out three times or more; a doubled one is left to the slips below.
- let q=question.replace(/([\u0621-\u064a])\1{2,}/g,"$1").replace(/(?<=[\u0621-\u064a])اا(?=[\u0621-\u064a])/g,"ا");
+ let q=question.replace(/([\u0621-\u064a])\1{2,}/g,"$1").replace(/([\u0621-\u064a])اا(?=[\u0621-\u064a])/g,"$1ا");
  const latin=(q.match(/[a-z]{2,}/gi)??[]).length,arabic=(q.match(/[\u0621-\u064a]{2,}/g)??[]).length;
  if(latin&&latin>=arabic){
   q=" "+q.toLowerCase().replace(/[’`]/g,"'")+" ";
@@ -129,7 +129,7 @@ export function understood(question:string):string{
   if(isFranco)q=words.map((w,i)=>franco[i]??fromLatin(w.replace(/[?!.,]+$/g,""))??w).join(" ");
   for(const [re,ar] of ENGLISH)q=q.replace(re,ar);
   // «cordless vacuum»: in Arabic the thing comes first.
-  q=q.replace(/(?<=\s)(محمول|كهربائي|صغير)\s+((?:(?:محمول|كهربائي|صغير)\s+)*)([\u0621-\u064a]{3,})/gu,"$3 $2$1");
+  q=q.replace(/(\s)(محمول|كهربائي|صغير)\s+((?:(?:محمول|كهربائي|صغير)\s+)*)([\u0621-\u064a]{3,})/gu,"$1$4 $3$2");
   if(/[\u0621-\u064a]/.test(q))q=q.replace(/\s+/g," ").trim();else return question.trim();
  }
  return spokenWords(q).split(/(\s+|[؟?!،,.؛:]+)/).map(w=>/[\u0621-\u064a]/.test(w)?slip(w):w).join("").trim();

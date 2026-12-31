@@ -49,8 +49,8 @@ export function parseBudget(question: string, minorDigits: number): { max_minor?
   const max = new RegExp("(?:اقل من|اقل عن|ارخص من|ارخص عن|تحت|لحد|لين|ما تعبر|ما تطلع فوق|ما يطلع فوق|ما يزود عن|ما يفوق|ما تفوق|ما يتعدي|ما يعبر|ما تتعدى|ما تتعدي|تتعدى|تتعدي|ما توصل|لغايه|ما يتجاوز|ما تتجاوز|مايزيد عن|ما يزيد عن|ما يزيد على|ما تزيد عن|ما تزيد على|لا تزيد عن|لا يزيد عن|ما يطلع عن|باقل من|باقل عن|بحدود|في حدود|حدود|ميزانيتي|ميزانيه|ميزانيتنا|ما يعدي|ميعديش|مش اكتر من|مو اكثر من|لا يتجاوز|مايتعدى|ما يتعدى|اقصى شي|بسعر|under|below|max)\\s*(?:ال)?" + num, "u").exec(q);
   if (max) return { max_minor: toMinor(max[1]!, max[2]) };
   // «معي 150 ريال», «عندي بس 50 درهم», «عندي 20 الف»: what she has is what she can spend.
-  const has = new RegExp("(?:^|\\s)(?:و?معي|و?معاي|و?معايا|و?عندي|و?عدي|و?وياي|بجيبي|i have|i got)\\s+(?:بس\\s+|فقط\\s+|only\\s+)?" + num + "\\s*(?=(?<=الف |الاف |k )|(?<=الف|الاف)|ريال|درهم|جنيه|دينار|بس|فقط|sar|aed|egp|iqd|omr|riyal|dirham|$)", "u").exec(q);
-  if (has) return { max_minor: toMinor(has[1]!, has[2]) };
+  const has = new RegExp("(?:^|\\s)(?:و?معي|و?معاي|و?معايا|و?عندي|و?عدي|و?وياي|بجيبي|i have|i got)\\s+(?:بس\\s+|فقط\\s+|only\\s+)?" + num, "u").exec(q), after = has ? q.slice(has.index + has[0].length).trimStart() : "";
+  if (has && (has[2] || !after || /^(?:ريال|درهم|جنيه|دينار|بس|فقط|sar|aed|egp|iqd|omr|riyal|dirham)/.test(after))) return { max_minor: toMinor(has[1]!, has[2]) };
   const min = new RegExp("(?:اكثر من|اكتر من|فوق|اغلى من|over|above)\\s*" + num, "u").exec(q);
   if (min) return { min_minor: toMinor(min[1]!, min[2]) };
   // «هدية بـ 100 ريال», «شي ب 5000 دينار»: an amount with the currency after «بـ» is what she wants to spend at most.
