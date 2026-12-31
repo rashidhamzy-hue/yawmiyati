@@ -4,12 +4,13 @@
    square (src/test/share-picture.test.ts measures it). After a change of logo, slogan or these pictures:
      node scripts/share-picture.cjs            writes public/share.jpg
      node scripts/share-picture.cjs out.jpg    writes somewhere else, to look first */
-const { chromium } = require("playwright"), fs = require("fs"), path = require("path");
+const fs = require("fs"), path = require("path");
 const root = path.join(__dirname, ".."), out = process.argv[2] || path.join(root, "public/share.jpg");
 const slogan = /^  slogan: "([^"]*)",$/m.exec(fs.readFileSync(path.join(root, "supabase/functions/_shared/brand.ts"), "utf8"))[1];
 /** Where the card sits: the test reads these, so the picture and its proof cannot drift apart. */
 const CARD = { left: 320, top: 35, size: 560 };
 if (require.main !== module) { module.exports = { CARD, WIDTH: 1200, HEIGHT: 630 }; return; }
+const { chromium } = require("playwright");
 const b64 = (f, mime) => `data:${mime};base64,` + fs.readFileSync(path.join(root, f)).toString("base64");
 const pic = (place) => { const fsn = fs.readdirSync(path.join(root, "public/pictures")).filter((n) => new RegExp(`^${place}-[0-9a-f]{8}-\\d+\\.webp$`).test(n)).sort((a, b) => +a.match(/-(\d+)\.webp/)[1] - +b.match(/-(\d+)\.webp/)[1]); return b64("public/pictures/" + fsn.at(-1), "image/webp"); };
 (async () => {
