@@ -29,12 +29,12 @@ taken off there.
 
 ## Before it can be switched on (none of this is done)
 
-1. The owner's yes, and the lawyer's reading of the second tick (it must cover giving a hashed list to companies outside the country).
+1. The owner's yes. The second tick (version 2) now says that the companies may work outside her country; not checked by a lawyer (`PRIVACY-WORDS.md`).
 2. An uploader: the first thing it does on every run is to take off everybody marked in `ad_list_sent`, then add. On TikTok, where a
    remove call is not confirmed, it deletes the audience and builds it again from today's list.
 3. Each platform's customer-list terms accepted in the ad account by the owner.
 4. Enough people: TikTok refuses a file under 1,000 entries (`too_small` in `prepareLists`).
-5. The privacy page already says that a withdrawal is the same day with us; add that a platform can take one to two days to follow.
+5. Nothing on the privacy page: it says since 31 December 2026 that a platform can take a day or two to follow.
 
 Tests: `docs/ad-lists-test.sql` (database), `src/test/ad-lists.test.ts`.
 
@@ -150,10 +150,10 @@ https://businesshelp.snapchat.com/s/article/hashing-customer-list .
 
 ## 7. The law in the five countries (only what touches this use)
 
-This is a reading of texts, not legal advice. A lawyer reads the final sentences.
+This is a reading of texts, not legal advice. Not checked by a lawyer (`PRIVACY-WORDS.md`).
 
 A hashed phone number can still point to one person when it is matched. Treat it as personal data. No regulator
-page read today says otherwise; the point is for the lawyer.
+page read today says otherwise. The privacy page says so since 31 December 2026.
 
 ### Saudi Arabia: Personal Data Protection Law (SDAIA)
 
@@ -223,7 +223,7 @@ Not confirmed today: whether the Center already issues these licences, their cos
 seller needs one. This is the strictest of the five countries for both lists and messages.
 
 Note for our own rule: Egypt asks to keep the proof of consent for three years after the last message. Our record
-of each tick (date, wording, version) may need to outlive the 24 months there. For the lawyer.
+of each tick (date, wording, version) may need to outlive the 24 months there. Open.
 
 ### Oman: Personal Data Protection Law, Royal Decree 6/2022
 

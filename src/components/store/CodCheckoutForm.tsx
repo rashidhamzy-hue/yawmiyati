@@ -106,7 +106,7 @@ export function CodCheckoutForm({market,onValidityChange,onChange,onConsent,serv
    <p id="cod-consent-title" className="text-xs font-bold text-muted-foreground">{copy.consentBoxesTitle}</p>
    {CONSENT_KINDS.map(k=><label key={k} className="flex min-h-11 cursor-pointer items-start gap-2.5 text-xs leading-6 text-muted-foreground">
     <input type="checkbox" name={"consent-"+k} className="mt-0.5 h-5 w-5 shrink-0" checked={ticks[k]} onChange={e=>tick(k,e.target.checked)} data-consent-box={k}/><span>{copy.consentBoxes[k]}</span></label>)}
-   <p className="text-xs leading-6 text-muted-foreground" data-consent-free="">{copy.consentBoxesFree}</p>
+   <p className="text-xs leading-6 text-muted-foreground" data-consent-free="">{copy.consentBoxesFree} <a className="ym-link text-xs" href={"/"+market+"/info/privacy"} data-consent-privacy="">{copy.consentBoxesLink}</a></p>
   </div>}
  </form>;
 }

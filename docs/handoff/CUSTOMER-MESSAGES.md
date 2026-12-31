@@ -19,7 +19,7 @@ Every message ends with: «لإيقاف هذه الرسائل: (رابط)».
 |---|---|
 | Off | `reminder_rule.enabled` (false): nothing is planned, nothing is handed out |
 | At most two in 30 days | `customer_reminder_claim`: taken one customer at a time just before sending; the table refuses a `per_month` above 2 |
-| Never at night in her country | `reminder_hours`: Saudi Arabia 09:00 to 20:00; UAE, Oman, Iraq 09:00 to 21:00; Egypt 09:00 to 21:00 and never on Friday or Saturday (local time) |
+| Never at night in her country | `reminder_hours`: Saudi Arabia 09:00 to 20:00; UAE 09:00 to 18:00 (Cabinet Resolution 56 of 2024, article 5); Oman, Iraq 09:00 to 21:00; Egypt 09:00 to 21:00 and never on Friday or Saturday (local time) |
 | A way to stop in each | the link opens the privacy page with one button (`StopMessages.tsx`); opening the link alone changes nothing. Also "Your data with us" on the same page |
 | Nothing private | a product of the sections wellness and grooming is never named in a message; no price, no percent, no hurry in any sentence |
 | One message of a kind about one thing, ever | the table's own unique rule |
@@ -40,7 +40,7 @@ Tests: `docs/customer-reminders-test.sql` (moved clocks), `src/test/customer-rem
 
 1. The owner's decision on the channel (below). The recommendation needs a WhatsApp number, and the owner decided on 27 December 2026
    that there is none. That decision stands until the owner changes it.
-2. The lawyer's reading of the first tick and of the three sentences; for Egypt the question of a licence for direct electronic marketing.
+2. The sentences are not checked by a lawyer (`PRIVACY-WORDS.md`). For the UAE: the authority's approval, a local number of a licensed company, the Do Not Call register. For Egypt the question of a licence for direct electronic marketing.
 3. Then the accounts of the chosen channel, the sender, and a test to an invented number.
 
 ## WhatsApp, SMS or e-mail for the five countries (read on 31 December 2026)
@@ -188,7 +188,7 @@ a customer there cannot answer STOP to an SMS: the stop must be a link, or a wor
 | Country | No marketing message | Source |
 |---|---|---|
 | Saudi Arabia | Before 09:00 and after 20:00 | Twilio page; regulator not confirmed |
-| UAE | 21:00 to 07:00 | Twilio page; regulator not confirmed |
+| UAE | Before 09:00 and after 18:00 | The ministry's text of Cabinet Resolution 56 of 2024, articles 1 and 5: `PRIVACY-WORDS.md` |
 | Oman | Before 08:00 and after 21:00 | Newspapers; regulator not confirmed |
 | Egypt | 21:00 to 09:00, and Fridays, Saturdays, official holidays | Twilio page; regulator not confirmed |
 | Iraq | No rule found; use 21:00 to 09:00 as our own rule | |
@@ -264,7 +264,7 @@ What would have to be opened first, later, and only with the owner's yes (nothin
 3. A Meta business portfolio and a WhatsApp Business Account; the display name goes to Meta's review.
 4. Three templates in Arabic, each with a stop button, sent to Meta's review (up to 24 hours each).
 5. Business verification at Meta, to pass 250 people in 24 hours.
-6. A lawyer's reading of the tick sentence and, for Egypt, of the licence question.
+6. The conditions in `PRIVACY-WORDS.md`, section 3, and, for Egypt, the licence question.
 
 Until then the build stays as the owner ordered: prepared and off, at most two a month, never at night in her
 country, each with a way to stop.

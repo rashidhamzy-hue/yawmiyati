@@ -55,6 +55,8 @@ begin
   if array_length(ids, 1) <> 5 then raise exception 'due at noon: %', array_length(ids, 1); end if;
   if public.customer_reminder_claim(ids[1], night) then raise exception 'claimed at night'; end if;
   if public.reminder_hour_open('sa', '2027-01-06 05:59+00') or not public.reminder_hour_open('sa', '2027-01-06 06:00+00') or public.reminder_hour_open('sa', '2027-01-06 17:00+00') then raise exception 'Riyadh hours 09:00 to 20:00'; end if;
+  -- The UAE: 09:00 to 18:00 (Cabinet Resolution 56 of 2024, article 5). Dubai is UTC+4.
+  if public.reminder_hour_open('ae', '2027-01-06 04:59+00') or not public.reminder_hour_open('ae', '2027-01-06 13:59+00') or public.reminder_hour_open('ae', '2027-01-06 14:00+00') then raise exception 'Dubai hours 09:00 to 18:00'; end if;
   -- Egypt: not on Friday or Saturday, whatever the hour. 8 January 2027 is a Friday.
   if public.reminder_hour_open('eg', '2027-01-08 10:00+00') or public.reminder_hour_open('eg', '2027-01-09 10:00+00') or not public.reminder_hour_open('eg', '2027-01-10 10:00+00') then raise exception 'Egypt''s closed days'; end if;
 
