@@ -31,6 +31,8 @@ describe("the server render reads through the Worker's own copy",()=>{
    return Response.json({ok:1});
   });
   vi.stubGlobal("fetch",net);
+  // One good read in fifty also writes a health note (public_read_note, GOOD_SAMPLE): that was the second address. Not by chance here.
+  const dice=vi.spyOn(Math,"random").mockReturnValue(0.5);
   try{
    const r=edgePublicRequest(null);
    const call=()=>r(new URL("/rest/v1/rpc/public_catalog_detail",origin),{method:"POST",body:JSON.stringify({p_store:"sa",p_slug:"x-1"}),cache:"no-store",redirect:"error"});
@@ -41,7 +43,7 @@ describe("the server render reads through the Worker's own copy",()=>{
    expect(reads()).toEqual([product]);
    const other=await r("https://example.com/a",{redirect:"error"});
    expect(other.ok).toBe(true);expect(reads()).toEqual([product,"https://example.com/a"]);
-  }finally{vi.unstubAllGlobals();resetEdgeMemory();}
+  }finally{dice.mockRestore();vi.unstubAllGlobals();resetEdgeMemory();}
  });
  it("the product loader uses the registered reader and reads the page beside the detail",async()=>{
   const {setSsrPublicRequest}=await import("@/lib/store/ssr-public-request");

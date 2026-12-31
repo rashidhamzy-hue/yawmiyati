@@ -11,7 +11,7 @@ Read `CLAUDE.md` first. Session H (e-mail) follows this one. Ordering, ads, post
 | Hana | The helper and the woman in the pictures are one: هنا. Name tag, chat header, greeting in each dialect, «اسأل هنا» everywhere, «اختيارات هنا»; the About page says she is an AI program | VERIFIED LIVE |
 | Domain | souqhana.com is the address of everything; an old page answers one 301 to the same page, a cart comes along; both www hosts go to it. `docs/handoff/DOMAIN-MOVE.md` | VERIFIED LIVE |
 | Contact | hi@souqhana.com on contact, help, privacy, About and in the footer, beside the message form | VERIFIED LIVE |
-| Accounts | Four round buttons under «تابع هنا»: footer, thank-you page, About, country page, and `sameAs`. Never in the header, the cart or the order form | see section 3 |
+| Accounts | Four round buttons under «تابع هنا»: footer, thank-you page, About, country page, and `sameAs`. Never in the header, the cart or the order form | VERIFIED LIVE |
 | Privacy | The section on what the helper remembers after a yes | VERIFIED LIVE |
 | Customer messages | The three prepared ones carry the new name; still switched off | CI-PASSED |
 
@@ -35,10 +35,14 @@ With the files: `scripts/place-picture.py` for the pictures; `logo` and `assets`
   manifest, share cards. First run after the move: 276 pages, **old name 0**, no broken picture, no sideways scroll.
 - That run missed two things, both put right the same day: the accounts stood in the footer of the cart and of the empty order form (`StoreCommerceGuard.tsx`, test in
   `follow-links.test.tsx`), and the script itself photographed an empty footer and an empty "full" cart. It now counts the accounts on every page and fills the cart.
+  Second run, with both fixed: 276 pages, old name 0, no broken picture, no sideways scroll, no account link in any cart or order form.
 - Dry orders through souqhana.com at 15:35 UTC: accepted in all five stores; `orders` holds 0 rows. Nothing went to Taager.
 - Lighthouse, mobile, this morning's version against this one: sa 97 → 98, ae 98 → 98, eg 98 → 98, iq 98 → 99, section page 99 → 99. Oman is not in that comparison.
 - In-app walk on this build (TikTok, Snapchat, Instagram; plain and blocked storage): 504 checks, 0 problems.
 - Unit tests 2,894; helper's exam 328 of 330, 0 unsafe; support talks 315, 0 untrue, 0 unsafe; rename proof and domain proof in CI.
+- Pull request 981 was merged with one red check, by mistake: `order-speed (--speed)`, one Egyptian order of nine took 1.9 s on the test machine (the others about 0.4 s). It changed
+  no order code; the same check on `main` afterwards: green, with all 15 others.
+- `ssr-loader-fetch.test.ts` failed about once in fifty runs, by dice: one good read in fifty also writes a health note. The test now fixes the dice.
 - After a move, two tools stood on the old domain and saw only redirects: `search-check.mjs` and "Lighthouse compare" now read the address from `brand-value.cjs`.
 - Pictures of every page type: branch `qa-shots`, folder `souqhana-final`.
 
