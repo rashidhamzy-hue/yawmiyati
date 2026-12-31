@@ -95,7 +95,7 @@ export function OwnerCustomer({ origin, publicKey, token, pages: given }: OwnerP
       </section>
       {c.record && c.details && <section className={card} aria-labelledby="customer-note"><h2 id="customer-note" className={heading}>Your note</h2>
         <p className={"mt-1 text-sm " + muted}>One note, for you only. It is kept sealed, and it goes when her details are emptied.</p>
-        <textarea className="mt-2 block min-h-24 w-full rounded-card border bg-background p-3 text-base" maxLength={NOTE_MAX} value={note} onChange={(e) => setNote(e.target.value)} aria-labelledby="customer-note" data-customer-note="" />
+        <textarea className="mt-2 block min-h-24 w-full rounded-control border bg-background p-3 text-base" maxLength={NOTE_MAX} value={note} onChange={(e) => setNote(e.target.value)} aria-labelledby="customer-note" data-customer-note="" />
         <div className="mt-2 flex flex-wrap items-center gap-3"><button type="button" disabled={busy} className="btn-outline btn-compact" onClick={() => void saveNote(c, at)} data-customer-note-save="">Save the note</button>
           {noteSaid && <span role="status" className="text-sm font-semibold">{noteSaid}</span>}</div>
       </section>}

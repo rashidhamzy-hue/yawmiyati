@@ -11,6 +11,18 @@
    480
   ]
  },
+ "guide-delivery": {
+  "name": "guide-delivery-efdaaef9",
+  "width": 480,
+  "height": 1458,
+  "widths": [
+   120,
+   180,
+   240,
+   360,
+   480
+  ]
+ },
  "guide-face-happy": {
   "name": "guide-face-happy-8a8a86d9",
   "width": 256,
@@ -42,6 +54,18 @@
    96,
    160,
    256
+  ]
+ },
+ "guide-phone": {
+  "name": "guide-phone-99419d3c",
+  "width": 480,
+  "height": 1418,
+  "widths": [
+   120,
+   180,
+   240,
+   360,
+   480
   ]
  },
  "guide-ramadan": {
@@ -84,6 +108,18 @@
   "name": "guide-standing-d0a9874f",
   "width": 480,
   "height": 1386,
+  "widths": [
+   120,
+   180,
+   240,
+   360,
+   480
+  ]
+ },
+ "guide-thinking": {
+  "name": "guide-thinking-19c5169a",
+  "width": 480,
+  "height": 1753,
   "widths": [
    120,
    180,
