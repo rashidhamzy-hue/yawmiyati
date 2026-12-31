@@ -9,6 +9,7 @@ import {pageCopy} from "@/lib/store/page-copy";
 import {shopCopy} from "@/lib/store/shop-copy";
 import {tileColumns} from "@/lib/store/tile-columns";
 import {whole} from "@/lib/store/whole-numbers";
+import {SectionTiles} from "@/components/store/HomeParts";
 import {StoreCommerceGuard} from "@/components/store/StoreCommerceGuard";
 
 /**
@@ -51,6 +52,11 @@ describe("section tiles never leave one alone in a row",()=>{
    for(const cols of [c.phone,c.tablet])if(n>cols)expect(n%cols,n+" tiles in "+cols+" columns").not.toBe(1);
    expect(c.wide).toBeGreaterThanOrEqual(n);
   }
+  // Drawn, not only counted: the tiles of a store with nine sections stand in three columns and ask for the picture that fits them.
+  const nine=["home","kitchen","beauty","kids","organize","cleaning","appliances","tools","car"].map(slug=>({slug,name:slug,count:3}));
+  const {container}=render(<SectionTiles market="sa" sections={nine as never}/>);
+  expect(container.querySelectorAll("a").length).toBe(9);
+  expect((container.querySelector("nav") as HTMLElement).style.getPropertyValue("--tiles")).toBe("3");
   const css=read("src/styles.css");
   expect(css).toMatch(/repeat\(var\(--tiles, 4\)/);expect(css).toMatch(/var\(--tiles-sm, 6\)/);expect(css).toMatch(/var\(--tiles-lg, 11\)/);
  });

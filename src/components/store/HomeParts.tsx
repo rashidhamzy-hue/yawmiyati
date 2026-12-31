@@ -49,10 +49,11 @@ export function HomeHero({market}:{market:MarketCode}){
 }
 const TINTS=["bg-blush","bg-emerald-soft","bg-gold-soft","bg-surface"] as const;
 /** One section: its drawing on a soft tint, its name under it. */
-export function SectionTile({market,section:c,tint}:{market:MarketCode;section:StoreSection;tint:number}){
+const TILE_SIZES="(max-width: 639px) 22vw, 110px";
+export function SectionTile({market,section:c,tint,sizes=TILE_SIZES}:{market:MarketCode;section:StoreSection;tint:number;sizes?:string}){
  return <a href={"/"+market+"/c/"+c.slug} className="group flex min-w-0 flex-col items-center gap-1.5 rounded-card text-center">
   <span className={"grid aspect-square w-full place-items-center overflow-hidden rounded-card transition-transform duration-200 group-hover:-translate-y-0.5 "+TINTS[tint%TINTS.length]}>
-   <PlacePicture id={`section-${c.slug}`} sizes={tileSizes} className="h-[78%] w-[78%] object-contain">{(t=><img src={t.src} srcSet={t.srcSet} sizes={tileSizes} alt="" width={80} height={80} loading="lazy" data-section-picture={t.product?"product":"photo"} className="h-full w-full object-cover"/>)(sectionTileImage(c))}</PlacePicture>
+   <PlacePicture id={`section-${c.slug}`} sizes={sizes} className="h-[78%] w-[78%] object-contain">{(t=><img src={t.src} srcSet={t.srcSet} sizes={sizes} alt="" width={80} height={80} loading="lazy" data-section-picture={t.product?"product":"photo"} className="h-full w-full object-cover"/>)(sectionTileImage(c))}</PlacePicture>
   </span>
   <span className="text-xs font-bold leading-4 text-foreground group-hover:underline sm:text-sm">{c.name}</span>
  </a>;
@@ -61,10 +62,10 @@ export function SectionTile({market,section:c,tint}:{market:MarketCode;section:S
 export function SectionTiles({market,sections}:{market:MarketCode;sections:readonly StoreSection[]}){
  const pc=pageCopy(market),x=marketExperience[market];
  // The picture is asked for in the size its column really has: four columns on a phone need no more than before, three need a little more.
- const tileSizes=tileColumns(sections.length).phone===3?"(max-width: 639px) 30vw, 110px":"(max-width: 639px) 22vw, 110px";
+ const tileSizes=tileColumns(sections.length).phone===3?"(max-width: 639px) 30vw, 110px":TILE_SIZES;
  return <section id="discover" aria-labelledby="discover-title" data-home-part="" className="mx-auto w-full max-w-7xl scroll-mt-24 px-4 sm:px-6 lg:px-8">
   <h2 id="discover-title" className="ym-h2">{x.discoverTitle}</h2>
-  <nav aria-label={pc.shopBySection} style={tileStyle(sections.length)} className="ym-section-tiles mt-4">{sections.map((c,i)=><SectionTile key={c.slug} market={market} section={c} tint={i}/>)}</nav>
+  <nav aria-label={pc.shopBySection} style={tileStyle(sections.length)} className="ym-section-tiles mt-4">{sections.map((c,i)=><SectionTile key={c.slug} market={market} section={c} tint={i} sizes={tileSizes}/>)}</nav>
  </section>;
 }
 /** The four promises, each one a drawing, a title and one true line. Two lead somewhere (the offers, the policy), one opens the helper. */
