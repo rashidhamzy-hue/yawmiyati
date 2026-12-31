@@ -3,7 +3,7 @@ import type {MarketCode} from "./markets";
 import {phoneExample,type CodErrors,type CodForm} from "./cod-checkout";
 import {lineId,type CartLine} from "./shop-cart";
 import {rememberPlacedOrder,submitCodOrder} from "./order-client";
-import type {ClosedLine,OrderAnswer} from "./order-client";
+import type {ClosedLine,ConsentSent,OrderAnswer} from "./order-client";
 import {endOrderAttempt,orderAttempt} from "./order-attempt";
 import {forgetTyped} from "./typed-form";
 import {prepareRobotCheck,robotToken} from "./robot-check";
@@ -49,6 +49,8 @@ export function useOrderSend(market:MarketCode,{active,onPlaced,onClosed,unavail
  // "Send" is never a dead grey button: pressed with something missing, it names every missing field (25 Dec 2026).
  const [reveal,setReveal]=useState(0);
  const [closed,setClosed]=useState<readonly ClosedLine[]>([]);
+ // The two consent boxes: empty until she ticks one, and never kept between two visits of the page.
+ const [consent,setConsent]=useState<ConsentSent|null>(null);
  // When the server's total differs from the one on screen she is shown the new total and confirms THAT one.
  // Only for the very basket it was worked out for: another quantity, or prices read again, drop it.
  const [requote,setRequote]=useState<{basket:string;quote:OrderQuote}|null>(null);
@@ -79,7 +81,7 @@ export function useOrderSend(market:MarketCode,{active,onPlaced,onClosed,unavail
   try{
   const eventId=await orderAttempt(market,lines,form.phone,ownerTest);
   const robot=await robotToken("order").catch(()=>null);
-  answer=await submitCodOrder({robot,market,event_id:eventId,lines,form,destination:regions.length?destination||null:null,expected_total_minor:expected,ownerToken:ownerTest?ownerAccessToken():null});
+  answer=await submitCodOrder({robot,market,event_id:eventId,lines,form,destination:regions.length?destination||null:null,expected_total_minor:expected,consent:ownerTest?null:consent,ownerToken:ownerTest?ownerAccessToken():null});
   }catch{answer={status:"try_again"};}finally{setSending(false);}
   if(answer.status==="ok"||answer.status==="refused"||answer.status==="new_attempt")endOrderAttempt(market);
   if(answer.status==="ok"){
@@ -111,5 +113,5 @@ export function useOrderSend(market:MarketCode,{active,onPlaced,onClosed,unavail
    else setServerErrors({address:c.errAddress});
   }else setNotice(copy.orderTryAgain);
  };
- return {regions,destination,chooseDestination,regionChosen,formValid,setFormValid,setForm,sending,notice,closed,say:(text:string|null)=>{setNotice(text);setClosed([]);},clearNotice:()=>{setNotice(null);setClosed([]);},serverErrors,reveal,quoteFor,send};
+ return {regions,destination,chooseDestination,regionChosen,formValid,setFormValid,setForm,sending,notice,closed,say:(text:string|null)=>{setNotice(text);setClosed([]);},clearNotice:()=>{setNotice(null);setClosed([]);},serverErrors,reveal,quoteFor,send,setConsent};
 }

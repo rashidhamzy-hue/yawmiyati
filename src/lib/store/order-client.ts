@@ -72,14 +72,17 @@ export type OrderRequest={market:MarketCode;event_id:string;lines:readonly CartL
  /** The signed-in owner's session token, when the page is in owner test mode. The server decides from it; see owner-session.ts. */
  ownerToken?:string|null;
  /** The robot check's token (robot-check.ts), when the owner has it on. */
- robot?:string|null};
+ robot?:string|null;
+ /** The consent boxes she ticked (consent-words.ts). Absent when both are empty: then nothing about them is sent at all. */
+ consent?:ConsentSent|null};
+export type ConsentSent={version:number;offers:boolean;ads:boolean};
 /** What makes an attempt the same attempt: its products and the phone. Not the total: a price that changed after a lost answer must not make a second order. */
 export const attemptKey=(lines:readonly CartLine[],phone:string)=>JSON.stringify([lines.map(l=>[l.kind==="item"?l.listing_id:l.bundle_id,l.quantity]),toLatinDigits(phone).replace(/\D/g,"")]);
 export function orderBody(r:OrderRequest):string{
  const a=getAttribution(),touch=(t:typeof a.first)=>t?{source:t.source,medium:t.medium,campaign:t.campaign,content:t.content,click_ids:t.click_ids}:null;
  return JSON.stringify({market:r.market,event_id:r.event_id,destination:r.destination,expected_total_minor:r.expected_total_minor,
   lines:r.lines.map(l=>l.kind==="item"?{kind:"item",listing_id:l.listing_id,quantity:l.quantity}:{kind:"bundle",bundle_id:l.bundle_id,quantity:l.quantity}),
-  form:{name:r.form.name,phone:r.form.phone,city:r.form.city,address:r.form.address,notes:r.form.notes},...(r.robot?{robot:r.robot}:{}),attribution:{first:touch(a.first),last:touch(a.last),click_ids:keptClickIds(),consent:typeof window==="undefined"?"unknown":consentAnswer()}});
+  form:{name:r.form.name,phone:r.form.phone,city:r.form.city,address:r.form.address,notes:r.form.notes},...(r.robot?{robot:r.robot}:{}),...(r.consent&&(r.consent.offers||r.consent.ads)?{consent:r.consent}:{}),attribution:{first:touch(a.first),last:touch(a.last),click_ids:keptClickIds(),consent:typeof window==="undefined"?"unknown":consentAnswer()}});
 }
 export async function submitCodOrder(r:OrderRequest,request:typeof fetch=fetch):Promise<OrderAnswer>{
  const {origin,key}=catalogConfig;
