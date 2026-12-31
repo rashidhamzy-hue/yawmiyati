@@ -122,6 +122,17 @@ describe("order page",()=>{
   expect(screen.queryByText(customerServiceCopy.sa.tracking)).toBeNull();
   expect(container.textContent).toContain(shopCopy("sa").orderNext.shipped);
  });
+ it("shows the guide with the parcel only for an order that is confirmed, on its way or delivered",async()=>{
+  for(const status of PUBLIC_STATUSES){
+   window.localStorage.clear();rememberOrderKey("sa",NUMBER,EVENT);
+   vi.stubGlobal("fetch",vi.fn(async(url:URL|string)=>String(url).includes("public_order_status")?Response.json(FIXTURES[status]):new Response("{}",{status:404})));at("/sa/order/"+NUMBER);
+   const {container,unmount}=render(<StoreCommerceGuard market="sa" type="order"/>);
+   await waitFor(()=>expect(container.querySelector(`[data-order-status="${status}"]`)).toBeTruthy());
+   expect(container.querySelector("[data-guide-panel]")!.getAttribute("data-guide-panel")).toBe(["confirmed","shipped","delivered"].includes(status)?"guide-delivery":"guide-standing");
+   expect(container.querySelector("h1")!.textContent).toBe(shopCopy("sa").orderStatusTitle);   // never "we found no data" over an order that was found
+   unmount();
+  }
+ });
 });
 
 describe("order outcomes for the ad platforms (not wired)",()=>{
