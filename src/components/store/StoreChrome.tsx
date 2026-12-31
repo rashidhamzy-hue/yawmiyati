@@ -146,7 +146,7 @@ function FooterGroup({title,children}:{title:string;children:ReactNode}){
 }
 /** `here`: which tab of the phone tab bar is the page she is on (7 Dec 2026: «الرئيسية» was lit on every page). */
 export type StoreTab="home"|"sections"|"cart";
-/** `followed`: the page itself already shows the social accounts (the thank-you page), so the footer does not repeat them. */
+/** `followed`: the footer leaves the social accounts out, because the page shows them itself (About, thank-you) or because nothing may lead away from the order (cart, order form). */
 export function StoreFooter({market,here=null,followed=false}:{market:MarketCode;here?:StoreTab|null;followed?:boolean}){
  const path="/"+market,identity=marketIdentity[market],copy=chromeCopy(market);
  const [menuOpen,setMenuOpen]=useState(false);
