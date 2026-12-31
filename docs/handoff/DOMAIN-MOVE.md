@@ -9,6 +9,9 @@ move: { to: "NEW", stage: "moved" }   // step 2: NEW is the address everywhere; 
 ```
 
 `domain` keeps the old address during the whole move. After each change of the line: `bun scripts/check-brand.ts --write`, then a pull request.
+**Done on 31 Dec 2026**: `yawmiyati.shop` → `souqhana.com`, step 1 and step 2 the same day (`SESSION-37.md`). The addresses the order function and the message form accept are
+written by the workflow "Allowed origins (both domains)". Live proof: `node scripts/live-name-check.mjs`.
+
 Changing the **name** is another thing (`BRAND-RENAME.md`); do it in the same pull request as step 2 or on another day, never between the two.
 
 ## What happens by itself

@@ -48,7 +48,7 @@ describe("what turning the indexing switch on would do (mocked on, in this file 
    expect(hostMayBeIndexed(host)).toBe(true);
    const lines=robotsTxt(host).split("\n");
    expect(lines).toContain("Allow: /");expect(lines).not.toContain("Disallow: /");
-   expect(lines).toContain("Sitemap: https://yawmiyati.shop/sitemap.xml");
+   expect(lines).toContain("Sitemap: https://souqhana.com/sitemap.xml");
    for(const path of ["/admin","/i/",...MARKET_CODES.flatMap(m=>[`/${m}/cart`,`/${m}/checkout`,`/${m}/order/`,`/${m}/search`])])expect(lines,path).toContain("Disallow: "+path);
    expect(lines.filter(l=>l.startsWith("Disallow: "))).toHaveLength(2+5*4);
    expect(await (await handleSeoRequest(new Request("https://"+host+"/robots.txt")))!.text()).toBe(lines.join("\n"));

@@ -16,12 +16,12 @@ const row=(m:MarketCode,n:number,x:Partial<PublicListing>={})=>({listing_id:"L"+
 const rowsOf=(m:MarketCode)=>[row(m,3),row(m,5),row(m,7,{image:null} as unknown as Partial<PublicListing>),row(m,9,{sale:{ends_at:"2027-02-01T00:00:00.000Z",list_price_minor:String(11*10**(markets[m].minorDigits+1))}} as unknown as Partial<PublicListing>)];
 const set=(m:MarketCode,x:Partial<StoreBundle>={}):StoreBundle=>({id:"B1",slug:"kitchen-set-"+m,title:"طقم المطبخ",price_minor:7*10**(markets[m].minorDigits+1),items:[{listing_id:"L3",quantity:1},{listing_id:"L5",quantity:1}],...x});
 const ON={feed_google:true,feed_snapchat:true,feed_tiktok:true},OFF={feed_google:false,feed_snapchat:false,feed_tiktok:false};
-const get=(path:string,on:typeof ON|null|(()=>never)=ON,sets:(m:MarketCode)=>StoreBundle[]=m=>[set(m)])=>handleSeoRequest(new Request("https://yawmiyati.shop"+path),async m=>rowsOf(m),async()=>[],async()=>null,typeof on==="function"?async()=>on():async()=>on,async m=>sets(m)) as Promise<Response>;
+const get=(path:string,on:typeof ON|null|(()=>never)=ON,sets:(m:MarketCode)=>StoreBundle[]=m=>[set(m)])=>handleSeoRequest(new Request("https://souqhana.com"+path),async m=>rowsOf(m),async()=>[],async()=>null,typeof on==="function"?async()=>on():async()=>on,async m=>sets(m)) as Promise<Response>;
 const items=(xml:string)=>[...xml.matchAll(/<item>(.*?)<\/item>/gs)].map(m=>{const g=(t:string)=>new RegExp(`<${t}>(.*?)</${t}>`).exec(m[1]!)?.[1];return {id:g("g:id")!,price:g("g:price")!,sale:g("g:sale_price"),link:g("link")!,stock:g("g:availability")!};});
 const PLATFORMS=["google","snapchat","tiktok","meta"] as const;
 /** The product ids each platform is sent for one shop event. */
 const eventIds=(event:string,props:Record<string,unknown>)=>({snapchat:snapEventFor(event,props,ID)!.params.content_ids,meta:metaEventFor(event,props,ID)!.params.content_ids,
- tiktok:tiktokProperties(tiktokEventFor(event,props,ID)!.params).contents!.map(c=>c.content_id),google:ga4EventFor(event,props,ID,"https://yawmiyati.shop/"+String(props["market"]))!.params.items!.map(i=>i.item_id)});
+ tiktok:tiktokProperties(tiktokEventFor(event,props,ID)!.params).contents!.map(c=>c.content_id),google:ga4EventFor(event,props,ID,"https://souqhana.com/"+String(props["market"]))!.params.items!.map(i=>i.item_id)});
 
 describe("the product feeds and the events speak of the same products",()=>{
  it.each(STORES)("%s: every feed's ids are exactly the ids the four events send, sets included",async m=>{
@@ -40,15 +40,15 @@ describe("the product feeds and the events speak of the same products",()=>{
   for(const p of PLATFORMS)for(const i of items(await (await get(`/feeds/${p}-${m}.xml`)).text())){
    const r=rows.find(x=>x.slug===i.id),[amount,currency]=(i.sale??i.price).split(" ");
    expect(Number(amount)).toBe(r?shown(listingShown(r)):shown(shownMinor(m,set(m).price_minor)));expect(currency).toBe(markets[m].currency);expect(i.stock.replace("_"," ")).toBe("in stock");
-   expect(i.link).toBe(`https://yawmiyati.shop/${m}/${r?"p":"set"}/${i.id}`);
+   expect(i.link).toBe(`https://souqhana.com/${m}/${r?"p":"set"}/${i.id}`);
   }
  });
  it("a slug over 50 characters gets one shorter id, the same in the feed and in every event; the link keeps the slug (Google refuses a longer id)",async()=>{
   const long="cordless-electric-spin-spray-mop-with-two-pads-and-charger-22517",other=long.replace("22517","22518");
   expect(feedId("milk-frother")).toBe("milk-frother");expect(feedId(long)).toMatch(/^[a-z0-9-]{20,50}$/);expect(feedId(long)).not.toBe(feedId(other));expect(feedId(long)).toBe(feedId(long));
   for(const p of PLATFORMS){
-   const xml=await (await handleSeoRequest(new Request(`https://yawmiyati.shop/feeds/${p}-sa.xml`),async()=>[{...row("sa",3),slug:long}],async()=>[],async()=>null,async()=>ON,async()=>[]))!.text(),[i]=items(xml);
-   expect(i!.id).toBe(feedId(long));expect(i!.link).toBe("https://yawmiyati.shop/sa/p/"+long);
+   const xml=await (await handleSeoRequest(new Request(`https://souqhana.com/feeds/${p}-sa.xml`),async()=>[{...row("sa",3),slug:long}],async()=>[],async()=>null,async()=>ON,async()=>[]))!.text(),[i]=items(xml);
+   expect(i!.id).toBe(feedId(long));expect(i!.link).toBe("https://souqhana.com/sa/p/"+long);
    expect(eventIds("product_viewed",{market:"sa",slug:long,value_minor:"1000"})[p]).toEqual([feedId(long)]);
   }
  });
@@ -60,8 +60,8 @@ describe("the product feeds and the events speak of the same products",()=>{
   expect(meta).toContain("<g:shipping>SA:::28 SAR</g:shipping>");expect(tiktok).toContain("<g:shipping>SA:::28 SAR:</g:shipping>");
   expect(tiktok).toContain("<g:sku_id>item-3-sa</g:sku_id>");expect(google).not.toContain("sku_id");
   // Meta and TikTok refuse WebP, which is what the supplier's host answers.
-  for(const x of [tiktok,meta])expect(x).toContain(`<g:image_link>https://yawmiyati.shop/media/j/${IMG}.jpg</g:image_link>`);
-  for(const x of [google,snapchat])expect(x).toContain(`<g:image_link>https://yawmiyati.shop/media/p/${IMG}</g:image_link>`);
+  for(const x of [tiktok,meta])expect(x).toContain(`<g:image_link>https://souqhana.com/media/j/${IMG}.jpg</g:image_link>`);
+  for(const x of [google,snapchat])expect(x).toContain(`<g:image_link>https://souqhana.com/media/p/${IMG}</g:image_link>`);
   for(const x of [google,snapchat,tiktok,meta])expect(x).toMatch(/<g:google_product_category>\d+</);
  });
  it("a set leaves the feed with any product in it, and a product without its own picture never enters",async()=>{

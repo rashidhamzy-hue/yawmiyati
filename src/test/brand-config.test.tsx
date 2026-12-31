@@ -9,11 +9,11 @@ import {join} from "node:path";
  * a share card or the owner reads must carry the new name and none of the old one. (25 Dec 2026, owner: "the brand
  * name may change before launch… a rename is one change plus new logo files".)
  */
-const FAKE={nameAr:"نوارة",nameLatin:"Nawara",domain:"nawara.example"};
+const FAKE={nameAr:"نوارة",nameLatin:"Nawara",domain:"nawara.example",move:{to:"",stage:"off"} as const};
 const SOCIAL=[{network:"instagram",url:"https://instagram.example/nawara",label:"إنستغرام"},{network:"snapchat",url:"https://snapchat.example/add/nawara",label:"سناب شات"}];
 vi.mock("../../supabase/functions/_shared/brand",async importOriginal=>{
  const real=await importOriginal<typeof import("../../supabase/functions/_shared/brand")>();
- return {...real,...real.brandFrom({...real.BRAND,nameAr:"نوارة",nameLatin:"Nawara",domain:"nawara.example",otherDomains:[],connectorDomain:"nawara.example",
+ return {...real,...real.brandFrom({...real.BRAND,nameAr:"نوارة",nameLatin:"Nawara",domain:"nawara.example",move:{to:"",stage:"off"},otherDomains:[],connectorDomain:"nawara.example",
   social:[{network:"instagram",url:"https://instagram.example/nawara",label:"إنستغرام"},{network:"snapchat",url:"https://snapchat.example/add/nawara",label:"سناب شات"}]})};
 });
 vi.mock("../lib/store/staging-public-config",()=>({publicBrowserConfig:()=>({origin:"",key:""})}));

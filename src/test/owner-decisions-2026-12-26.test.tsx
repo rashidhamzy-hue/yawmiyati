@@ -78,7 +78,7 @@ describe("A. the brand story is removed",()=>{
   expect(llms).toContain("cash on delivery");
   for(const m of MARKETS){
    const xml=await marketSitemapXml(m,reader,reader);
-   expect(xml).not.toMatch(/story/);expect(xml).toContain(`<loc>https://yawmiyati.shop/${m}/info/help</loc>`);
+   expect(xml).not.toMatch(/story/);expect(xml).toContain(`<loc>https://souqhana.com/${m}/info/help</loc>`);
    expect(JSON.stringify(storeFacts(m))).not.toMatch(ORIGIN);
    expect(JSON.stringify(websiteNode(m))).not.toMatch(ORIGIN);
    for(const q of ["ما قصة سوق هنا؟","كيف بدأت سوق هنا؟","من أنتم؟","حدثني عن قصتكم"])expect(assistantAnswer(q,m,[]).text,q).not.toMatch(ORIGIN);

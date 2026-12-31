@@ -91,7 +91,7 @@ describe("the page of a product that is not available",()=>{
  it("structured data: OutOfStock, its own canonical address, no price, delivery or returns promise, and still noindex",()=>{
   const head=productHead("sa",product()),json=head.scripts!.map(s=>s.children).join("");
   expect(json).toContain("https://schema.org/OutOfStock");expect(json).not.toMatch(/InStock"|"price|shippingDetails|MerchantReturn/);
-  expect(head.links).toEqual([{rel:"canonical",href:"https://yawmiyati.shop/sa/p/"+slug}]);
+  expect(head.links).toEqual([{rel:"canonical",href:"https://souqhana.com/sa/p/"+slug}]);
   expect(JSON.stringify(head.meta)).toContain("noindex");expect(JSON.stringify(head.meta)).not.toMatch(/product:price/);
  });
 });

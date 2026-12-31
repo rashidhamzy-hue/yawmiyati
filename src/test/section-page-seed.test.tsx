@@ -94,18 +94,18 @@ describe("a section page's head: canonical, neighbours, ItemList",()=>{
  it("the first page keeps the section's address and the other stores' versions; next names page 2",()=>{
   const h=sectionHead("sa","home",undefined,seedOf(rows,1));
   expect(h).toMatchObject({page:1,suffix:"/c/home"});
-  expect(href(h.links,"canonical")).toEqual(["https://yawmiyati.shop/sa/c/home"]);
+  expect(href(h.links,"canonical")).toEqual(["https://souqhana.com/sa/c/home"]);
   expect(href(h.links,"alternate")).toHaveLength(6);
-  expect(href(h.links,"prev")).toEqual([]);expect(href(h.links,"next")).toEqual(["https://yawmiyati.shop/sa/c/home?page=2"]);
+  expect(href(h.links,"prev")).toEqual([]);expect(href(h.links,"next")).toEqual(["https://souqhana.com/sa/c/home?page=2"]);
  });
  it("page N is its own canonical, with prev and next, and names no other store's page",()=>{
   const h=sectionHead("sa","home","2",seedOf(rows,2));
   expect(h).toMatchObject({page:2,suffix:"/c/home?page=2"});
-  expect(href(h.links,"canonical")).toEqual(["https://yawmiyati.shop/sa/c/home?page=2"]);
+  expect(href(h.links,"canonical")).toEqual(["https://souqhana.com/sa/c/home?page=2"]);
   expect(href(h.links,"alternate")).toEqual([]);
-  expect(href(h.links,"prev")).toEqual(["https://yawmiyati.shop/sa/c/home"]);expect(href(h.links,"next")).toEqual(["https://yawmiyati.shop/sa/c/home?page=3"]);
+  expect(href(h.links,"prev")).toEqual(["https://souqhana.com/sa/c/home"]);expect(href(h.links,"next")).toEqual(["https://souqhana.com/sa/c/home?page=3"]);
   const last=sectionHead("sa","home",3,seedOf(rows,3));
-  expect(href(last.links,"prev")).toEqual(["https://yawmiyati.shop/sa/c/home?page=2"]);expect(href(last.links,"next")).toEqual([]);
+  expect(href(last.links,"prev")).toEqual(["https://souqhana.com/sa/c/home?page=2"]);expect(href(last.links,"next")).toEqual([]);
   // Exactly two full pages: the second is the last.
   expect(href(sectionHead("sa","home",2,seedOf(store(96),2)).links,"next")).toEqual([]);
  });
@@ -114,9 +114,9 @@ describe("a section page's head: canonical, neighbours, ItemList",()=>{
   expect(h.scripts).toHaveLength(2);
   expect(JSON.parse(h.scripts[0]!.children)["@type"]).toBe("BreadcrumbList");
   const list=JSON.parse(h.scripts[1]!.children);
-  expect(list).toMatchObject({"@context":"https://schema.org","@type":"ItemList",url:"https://yawmiyati.shop/sa/c/home?page=2",numberOfItems:16});
+  expect(list).toMatchObject({"@context":"https://schema.org","@type":"ItemList",url:"https://souqhana.com/sa/c/home?page=2",numberOfItems:16});
   expect(list.itemListElement).toHaveLength(16);
-  expect(list.itemListElement[0]).toEqual({"@type":"ListItem",position:17,url:"https://yawmiyati.shop/sa/p/"+seed.sectionPage!.rows[0]!.slug,name:seed.sectionPage!.rows[0]!.title});
+  expect(list.itemListElement[0]).toEqual({"@type":"ListItem",position:17,url:"https://souqhana.com/sa/p/"+seed.sectionPage!.rows[0]!.slug,name:seed.sectionPage!.rows[0]!.title});
   expect(list.itemListElement[15].position).toBe(32);
   expect(JSON.parse(sectionHead("sa","home",undefined,seedOf(rows,1)).scripts[1]!.children).itemListElement[0].position).toBe(1);
   // No price, picture or stock is stated in the list.
@@ -131,8 +131,8 @@ describe("a section page's head: canonical, neighbours, ItemList",()=>{
  });
  it("without the server's rows the head still names the page asked for, and invents no list and no next page",()=>{
   const h=sectionHead("sa","home","2",null);
-  expect(h.page).toBe(2);expect(href(h.links,"canonical")).toEqual(["https://yawmiyati.shop/sa/c/home?page=2"]);
-  expect(href(h.links,"prev")).toEqual(["https://yawmiyati.shop/sa/c/home"]);expect(href(h.links,"next")).toEqual([]);expect(h.scripts).toHaveLength(1);
+  expect(h.page).toBe(2);expect(href(h.links,"canonical")).toEqual(["https://souqhana.com/sa/c/home?page=2"]);
+  expect(href(h.links,"prev")).toEqual(["https://souqhana.com/sa/c/home"]);expect(href(h.links,"next")).toEqual([]);expect(h.scripts).toHaveLength(1);
   // Another section's seed is never used, and an address that names no section gets neither canonical nor markup.
   expect(sectionHead("sa","kitchen",undefined,seedOf(rows,2)).page).toBe(1);
   const none=sectionHead("sa","no-such",undefined,null);
@@ -144,7 +144,7 @@ describe("a section page's head: canonical, neighbours, ItemList",()=>{
   expect(two.title).toBe("الصفحة 2 | "+one.title);expect(two.description).toBe("الصفحة 2. "+one.description);
   expect(two.robots).toBe(one.robots);
   const meta=shareMeta("sa",two,sectionHead("sa","home",2,seedOf(rows,2)).suffix,"home") as {property?:string;name?:string;content?:string}[];
-  expect(meta.find(x=>x.property==="og:url")?.content).toBe("https://yawmiyati.shop/sa/c/home?page=2");
+  expect(meta.find(x=>x.property==="og:url")?.content).toBe("https://souqhana.com/sa/c/home?page=2");
   expect(meta.find(x=>x.name==="robots")?.content).toBe("noindex,nofollow");
  });
 });

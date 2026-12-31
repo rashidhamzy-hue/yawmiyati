@@ -7,10 +7,10 @@ describe("Sentry configuration",()=>{
   expect(SENTRY_DSN).toMatch(/^https:\/\/[0-9a-f]+@o\d+\.ingest\.de\.sentry\.io\/\d+$/);
  });
  it("labels environments by host",()=>{
-  expect(sentryEnvironment("yawmiyati.shop")).toBe("production");
-  expect(sentryEnvironment("www.yawmiyati.shop")).toBe("production");
+  expect(sentryEnvironment("souqhana.com")).toBe("production");
+  expect(sentryEnvironment("www.souqhana.com")).toBe("production");
   expect(sentryEnvironment("yawmiyati-storefront-staging.rashid-hamzy.workers.dev")).toBe("staging");
-  expect(sentryEnvironment("staging.yawmiyati.shop")).toBe("staging");
+  expect(sentryEnvironment("staging.souqhana.com")).toBe("staging");
   expect(sentryEnvironment("localhost")).toBe("local");
   expect(sentryEnvironment("127.0.0.1")).toBe("local");
  });
@@ -18,12 +18,12 @@ describe("Sentry configuration",()=>{
   const event=scrubEvent({
    message:"failed for +966 55 123 4567",
    user:{ip_address:"1.2.3.4"},
-   request:{url:"https://yawmiyati.shop/sa/checkout?phone=0551234567",cookies:{a:"b"},data:{name:"x"},query_string:"phone=1",
+   request:{url:"https://souqhana.com/sa/checkout?phone=0551234567",cookies:{a:"b"},data:{name:"x"},query_string:"phone=1",
     headers:{"user-agent":"UA",cookie:"c=1",referer:"https://x.com/a?token=1","x-forwarded-for":"1.2.3.4"}},
   });
   expect(event.user).toBeUndefined();
   expect(event.message).toBe("failed for [phone]");
-  expect(event.request).toEqual({url:"https://yawmiyati.shop/sa/checkout",headers:{"user-agent":"UA",referer:"https://x.com/a"}});
+  expect(event.request).toEqual({url:"https://souqhana.com/sa/checkout",headers:{"user-agent":"UA",referer:"https://x.com/a"}});
  });
 });
 

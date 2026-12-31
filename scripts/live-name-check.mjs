@@ -36,10 +36,10 @@ const kinds = (m) => ({ home: "", section: "/c/kitchen", offers: "/offers", toda
 const jobs = WIDTHS.flatMap((w) => [["", "choose-country", "/?choose=1", w], ...STORES.flatMap((m) => Object.entries(kinds(m)).map(([k, p]) => [m, k, `/${m}${p}`, w]))]);
 const total = jobs.length, cards = {};
 const proxy = process.env.HTTPS_PROXY ? { proxy: { server: process.env.HTTPS_PROXY } } : {}, browser = await chromium.launch(proxy);
-let helper = 0, opened = 0; const helperNames = new Set();
+let helper = 0, opened = 0; const again = []; const helperNames = new Set();
 const work = async () => {
   for (let job; (job = jobs.shift());) {
-    const [m, kind, path, w] = job, where = `${m || "root"} ${kind} ${w}`;
+    const [m, kind, path, w] = job, where = `${m || "root"} ${kind} ${w}`, first = !job[4], faults = [], fault = (what) => faults.push(what);
     const ctx = await browser.newContext({ viewport: { width: w, height: w > 1000 ? 900 : 780 }, locale: "ar", deviceScaleFactor: w > 1000 ? 1 : 2, isMobile: w < 1000, hasTouch: w < 1000 });
     try {
       const page = await ctx.newPage(), missing = [];
@@ -51,17 +51,18 @@ const work = async () => {
       await page.waitForLoadState("networkidle", { timeout: 5000 }).catch(() => undefined);
       // The whole page once, so that late pictures load.
       await page.evaluate(async () => { for (let y = 0; y < document.body.scrollHeight; y += 700) { scrollTo(0, y); await new Promise((r) => setTimeout(r, 60)); } scrollTo(0, 0); }); await page.waitForTimeout(500);
-      const wanted = kind === "not-found" ? 404 : 200; if (answer?.status() !== wanted) bad(where, `answers ${answer?.status()}`);
+      const wanted = kind === "not-found" ? 404 : 200; if (answer?.status() !== wanted) fault(`answers ${answer?.status()}`);
       const got = await page.evaluate(() => {
         const copy = document.documentElement.cloneNode(true); copy.querySelectorAll("style,script:not([type='application/ld+json'])").forEach((e) => e.remove());
         const tag = (p) => document.querySelector(`meta[property="${p}"]`)?.getAttribute("content") ?? "";
         return { html: document.title + "\n" + copy.outerHTML, wide: document.documentElement.scrollWidth - innerWidth, broken: [...document.images].filter((i) => i.complete && i.naturalWidth === 0 && i.currentSrc).map((i) => i.currentSrc.slice(0, 120)),
           card: { title: tag("og:title"), url: tag("og:url"), image: tag("og:image") }, mail: !!document.querySelector('a[href^="mailto:"]'), social: document.querySelectorAll(".ym-social").length };
       });
-      note(where, got.html); opened++;
+      note(where, got.html); if (first) opened++;
       if (!got.html.includes(brand.nameAr)) bad(where, "the new name is nowhere");
-      if (got.wide > 1) bad(where, `sideways scroll of ${got.wide} px`);
-      for (const b of new Set([...got.broken, ...missing])) bad(where, "broken picture " + b);
+      if (got.html.includes("حدث خطأ غير متوقع")) fault("the page fell back to the error screen");
+      if (got.wide > 1) fault(`sideways scroll of ${got.wide} px`);
+      for (const b of new Set([...got.broken, ...missing])) fault("broken picture " + b);
       if (w === 390) { cards[kind] ??= got.card; note(where + " share card", JSON.stringify(got.card)); }
       if (shots) await page.screenshot({ path: `${shots}/${m || "root"}-${kind}-${w}.jpg`, type: "jpeg", quality: 62, fullPage: !/^(home|section|search)$/.test(kind) || w === 390 });
       // The helper's window: her name, once per store and width.
@@ -70,9 +71,11 @@ const work = async () => {
         if (await page.locator("[data-assistant-message]").first().waitFor({ timeout: 8000 }).then(() => true, () => false)) {
           helper++; const box = page.getByRole("dialog").first(); note(where + " helper", await box.innerHTML()); helperNames.add((await box.getAttribute("aria-label")) ?? (await box.innerText()).split("\n")[0]);
           if (shots) await page.screenshot({ path: `${shots}/${m}-hana-${w}.jpg`, type: "jpeg", quality: 62 });
-        } else bad(where, "the helper's window did not open");
+        } else fault("the helper's window did not open");
       }
-    } catch (e) { if (job[4]) bad(where, "did not open: " + String(e).split("\n")[0].slice(0, 140)); else jobs.push([...job, "again"]); }
+    } catch (e) { fault("did not open: " + String(e).split("\n")[0].slice(0, 140)); }
+    // A dropped connection here is not a fault of the store: a page with a fault is opened once more, and only a fault that comes back counts. The first ones are listed too.
+    if (faults.length && first) { again.push(`${where}: ${faults[0]}`); jobs.push([...job, "again"]); } else for (const f of faults) bad(where, f);
     await ctx.close();
   }
 };
@@ -80,6 +83,7 @@ await Promise.all(Array.from({ length: 6 }, work)); await browser.close();
 console.log("Files:", Object.entries(states).map(([f, s]) => `${f} ${s}`).join(", "));
 console.log("Share cards:"); for (const [k, c] of Object.entries(cards)) console.log(`  ${k}: ${c.title} | ${c.url} | ${c.image}`);
 console.log("The helper is called:", [...helperNames].join(" / "), `(${helper} windows)`);
+if (again.length) console.log(`Opened a second time (${again.length}):\n  ` + again.join("\n  "));
 if (problems.length) console.log([...new Set(problems)].sort((a, b) => a.includes("old name") - b.includes("old name")).slice(0, 60).join("\n"));
 console.log(`${base}: ${opened} of ${total} pages opened, ${files.length} files read. Old name: ${count}. Other problems: ${problems.filter((p) => !p.includes("old name")).length}.`);
 process.exitCode = problems.length ? 1 : 0;

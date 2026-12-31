@@ -39,7 +39,7 @@ const CONFIG = {
   /** The bare domain. The origin (https://…), the www host and the staging host are derived from it below. */
   domain: "yawmiyati.shop",
   /** THE ONE SETTING of a move to another domain. `domain` above keeps the old address until the move is finished for good. */
-  move: { to: "souqhana.com", stage: "answers" } as DomainMove,
+  move: { to: "souqhana.com", stage: "moved" } as DomainMove,
   /** Names this store had before, newest first. Empty: it never had another. On a rename today's three values are added here. */
   former: [{ nameAr: "يومياتي", nameLatin: "Yawmiyati", domain: "" }] as FormerName[],
   /** Other domains the brand owns. Any host under them counts as the real store (the sample catalogue never opens there). */

@@ -16,7 +16,7 @@ const workersFetch=(seen:string[],strict=true)=>(async(input:unknown,init?:Reque
  if(fn==="public_store_offers")return Response.json(offers);
  return Response.json(null);
 }) as typeof fetch;
-const get=(path:string)=>handleSeoRequest(new Request("https://yawmiyati.shop"+path),undefined,undefined,undefined,async()=>({feed_google:true,feed_snapchat:true,feed_tiktok:true}));
+const get=(path:string)=>handleSeoRequest(new Request("https://souqhana.com"+path),undefined,undefined,undefined,async()=>({feed_google:true,feed_snapchat:true,feed_tiktok:true}));
 
 describe("crawler files read the catalogue inside the Worker",()=>{
  afterEach(()=>{vi.unstubAllGlobals();setSsrPublicRequest(null);});
@@ -24,17 +24,17 @@ describe("crawler files read the catalogue inside the Worker",()=>{
   // The Worker's own reader (edgePublicRequest) answers by the address and never hands the options to the runtime.
   const seen:string[]=[];setSsrPublicRequest(workersFetch(seen,false));vi.stubGlobal("window",undefined);
   const xml=await (await get("/sitemaps/sa.xml"))!.text();
-  expect(xml).toContain("<loc>https://yawmiyati.shop/sa/p/milk-frother-22929</loc>");
+  expect(xml).toContain("<loc>https://souqhana.com/sa/p/milk-frother-22929</loc>");
   expect(seen).toContain("public_catalog");
  });
  it("without a registered reader it still reads, with a fetch the Workers runtime accepts",async()=>{
   const seen:string[]=[];vi.stubGlobal("fetch",workersFetch(seen));vi.stubGlobal("window",undefined);
   const xml=await (await get("/sitemaps/sa.xml"))!.text();
-  expect(xml).toContain("<loc>https://yawmiyati.shop/sa/p/milk-frother-22929</loc>");
+  expect(xml).toContain("<loc>https://souqhana.com/sa/p/milk-frother-22929</loc>");
  });
  it("llms.txt and both product feeds list the product too",async()=>{
   setSsrPublicRequest(workersFetch([],false));vi.stubGlobal("window",undefined);
-  expect(await (await get("/llms.txt"))!.text()).toContain("https://yawmiyati.shop/sa/p/milk-frother-22929");
+  expect(await (await get("/llms.txt"))!.text()).toContain("https://souqhana.com/sa/p/milk-frother-22929");
   // A feed never carries a product without its own picture: this one has none, so the feed is well-formed and empty.
   expect(await (await get("/feeds/google-sa.xml"))!.text()).toContain("<channel>");
  });

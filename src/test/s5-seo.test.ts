@@ -20,7 +20,7 @@ const FEEDS_ON=async()=>({feed_google:true,feed_snapchat:true,feed_tiktok:true})
 describe("S5 indexing stays off until owner launch approval",()=>{
  it("launch switch is off and every host is noindex",()=>{
   expect(INDEXING_LIVE).toBe(false);
-  for(const host of ["yawmiyati.shop","www.yawmiyati.shop","yawmiyati-storefront-staging.rashid-hamzy.workers.dev","staging.yawmiyati.shop"]){
+  for(const host of ["souqhana.com","www.souqhana.com","yawmiyati-storefront-staging.rashid-hamzy.workers.dev","staging.souqhana.com"]){
    expect(hostMayBeIndexed(host)).toBe(false);
    expect(robotsHeaderFor(host)).toBe("noindex, nofollow");
    expect(robotsTxt(host)).toContain("Disallow: /\n");
@@ -31,9 +31,9 @@ describe("S5 indexing stays off until owner launch approval",()=>{
 describe("canonical and hreflang",()=>{
  it("links all five Arabic regional stores plus x-default",()=>{
   const links=sharedPageLinks("eg","/c/kitchen");
-  expect(links[0]).toEqual({rel:"canonical",href:"https://yawmiyati.shop/eg/c/kitchen"});
+  expect(links[0]).toEqual({rel:"canonical",href:"https://souqhana.com/eg/c/kitchen"});
   expect(links.filter(l=>l.hrefLang).map(l=>l.hrefLang)).toEqual(["ar-SA","ar-AE","ar-OM","ar-EG","ar-IQ","x-default"]);
-  expect(links.find(l=>l.hrefLang==="x-default")!.href).toBe("https://yawmiyati.shop/sa/c/kitchen");
+  expect(links.find(l=>l.hrefLang==="x-default")!.href).toBe("https://souqhana.com/sa/c/kitchen");
  });
  it("never publishes simulated or demo slugs",()=>{
   expect(productSuffix("milk-frother")).toBe("/p/milk-frother");
@@ -53,7 +53,7 @@ describe("canonical and hreflang",()=>{
 describe("Product JSON-LD from released data only",()=>{
  it("includes price, COD, real shipping and return window",()=>{
   const node=productNode("sa",{...listing(),description:"وصف"})!;
-  expect(node.url).toBe("https://yawmiyati.shop/sa/p/milk-frother");
+  expect(node.url).toBe("https://souqhana.com/sa/p/milk-frother");
   expect(node.offers.price).toBe("89");
   expect(node.offers.priceCurrency).toBe("SAR");
   expect(node.offers.shippingDetails!.shippingRate.value).toBe("28");
@@ -79,7 +79,7 @@ describe("Product JSON-LD from released data only",()=>{
   const empty=productHead("sa",null);
   expect(empty.links).toEqual([]);expect(empty.scripts).toEqual([]);
   const real=productHead("sa",{...listing(),description:"وصف"});
-  expect(real.links).toEqual([{rel:"canonical",href:"https://yawmiyati.shop/sa/p/milk-frother"}]);
+  expect(real.links).toEqual([{rel:"canonical",href:"https://souqhana.com/sa/p/milk-frother"}]);
   expect(real.meta).toContainEqual({name:"robots",content:"noindex,nofollow"});
   expect(real.scripts[0].children).not.toContain("<");
  });
@@ -92,9 +92,9 @@ describe("Product JSON-LD from released data only",()=>{
   const head=productHead("sa",{...listing(),listing_id:"l1",description:"وصف",page});
   const g=JSON.parse(head.scripts[0].children)["@graph"] as Record<string,any>[];
   expect(g.map(n=>n["@type"])).toEqual(["Product","BreadcrumbList","FAQPage","VideoObject"]);
-  expect(g[1].itemListElement.map((i:any)=>i.item)).toEqual(["https://yawmiyati.shop/sa","https://yawmiyati.shop/sa/c/kitchen","https://yawmiyati.shop/sa/p/milk-frother"]);
+  expect(g[1].itemListElement.map((i:any)=>i.item)).toEqual(["https://souqhana.com/sa","https://souqhana.com/sa/c/kitchen","https://souqhana.com/sa/p/milk-frother"]);
   expect(g[2].mainEntity[0]).toEqual({"@type":"Question",name:"هل تحتاج بطاريات؟",acceptedAnswer:{"@type":"Answer",text:"نعم، تعمل ببطاريتين."}});
-  expect(g[3].contentUrl).toBe("https://yawmiyati.shop/media/v/"+vid);expect(g[3]).not.toHaveProperty("duration");
+  expect(g[3].contentUrl).toBe("https://souqhana.com/media/v/"+vid);expect(g[3]).not.toHaveProperty("duration");
   expect(faqNode("https://x/y",[{q:"س",a:"ج"}])).toBeNull();
  });
 });
@@ -116,14 +116,14 @@ describe("commerce facts mirror customer copy",()=>{
 describe("crawler files",()=>{
  it("sitemap index lists five market sitemaps on the production origin",()=>{
   const xml=sitemapIndexXml();
-  for(const m of ["sa","ae","om","eg","iq"])expect(xml).toContain(`https://yawmiyati.shop/sitemaps/${m}.xml`);
+  for(const m of ["sa","ae","om","eg","iq"])expect(xml).toContain(`https://souqhana.com/sitemaps/${m}.xml`);
  });
  it("market sitemap has shared pages with alternates and released products only",async()=>{
   const xml=await marketSitemapXml("sa",reader({sa:[...inSection("kitchen",3),listing({slug:"demo-x",listing_id:"L2"})]}),async()=>[]);
-  expect(xml).toContain("<loc>https://yawmiyati.shop/sa</loc>");
-  expect(xml).toContain("<loc>https://yawmiyati.shop/sa/c/kitchen</loc>");
-  expect(xml).toContain('hreflang="ar-IQ" href="https://yawmiyati.shop/iq/info/shipping-returns"');
-  expect(xml).toContain("<loc>https://yawmiyati.shop/sa/p/kitchen-1</loc>");
+  expect(xml).toContain("<loc>https://souqhana.com/sa</loc>");
+  expect(xml).toContain("<loc>https://souqhana.com/sa/c/kitchen</loc>");
+  expect(xml).toContain('hreflang="ar-IQ" href="https://souqhana.com/iq/info/shipping-returns"');
+  expect(xml).toContain("<loc>https://souqhana.com/sa/p/kitchen-1</loc>");
   expect(xml).not.toContain("demo-x");
   expect(xml).not.toMatch(/\/cart|\/checkout|\/search/);
  });
@@ -131,35 +131,35 @@ describe("crawler files",()=>{
   const none=await marketSitemapXml("eg",reader({}),async()=>[]);
   expect(none).not.toMatch(/\/offers|\/set\//);
   const xml=await marketSitemapXml("eg",reader({}),async()=>["coffee-corner","coffee-corner","demo-set","Bad Slug","sim-x"]);
-  expect(xml).toContain("<loc>https://yawmiyati.shop/eg/offers</loc>");
-  expect(xml.match(/<loc>https:\/\/yawmiyati\.shop\/eg\/set\//g)).toHaveLength(1);
-  expect(xml).toContain("<loc>https://yawmiyati.shop/eg/set/coffee-corner</loc>");
+  expect(xml).toContain("<loc>https://souqhana.com/eg/offers</loc>");
+  expect(xml.match(/<loc>https:\/\/souqhana\.com\/eg\/set\//g)).toHaveLength(1);
+  expect(xml).toContain("<loc>https://souqhana.com/eg/set/coffee-corner</loc>");
   // The offers page exists in every store: its sitemap entry names the five stores, exactly as its page head does.
-  expect(xml).toContain('<loc>https://yawmiyati.shop/eg/offers</loc><xhtml:link rel="alternate" hreflang="ar-SA" href="https://yawmiyati.shop/sa/offers"/>');
-  expect(xml).toContain('hreflang="x-default" href="https://yawmiyati.shop/sa/offers"/>');
+  expect(xml).toContain('<loc>https://souqhana.com/eg/offers</loc><xhtml:link rel="alternate" hreflang="ar-SA" href="https://souqhana.com/sa/offers"/>');
+  expect(xml).toContain('hreflang="x-default" href="https://souqhana.com/sa/offers"/>');
   // A set is one store's own: no alternates.
-  expect(xml).toContain("<url><loc>https://yawmiyati.shop/eg/set/coffee-corner</loc></url>");
+  expect(xml).toContain("<url><loc>https://souqhana.com/eg/set/coffee-corner</loc></url>");
   // A sets read that FAILED is not "no sets": the file is refused, not served without its offers pages.
   await expect(marketSitemapXml("eg",reader({}),async()=>{throw Error("down");})).rejects.toBeInstanceOf(CatalogUnavailable);
  });
  it("a section is in the sitemap only when the store lists it: 3 or more products",async()=>{
   const xml=await marketSitemapXml("ae",reader({ae:[...inSection("kitchen",3,"AED"),...inSection("car",2,"AED"),listing({slug:"loose",listing_id:"X",currency:"AED"})]}),async()=>[]);
-  expect(xml).toContain("<loc>https://yawmiyati.shop/ae/c/kitchen</loc>");
+  expect(xml).toContain("<loc>https://souqhana.com/ae/c/kitchen</loc>");
   expect(xml).not.toContain("/ae/c/car</loc>");
-  expect(xml.match(/<loc>https:\/\/yawmiyati\.shop\/ae\/c\//g)).toHaveLength(1);
+  expect(xml.match(/<loc>https:\/\/souqhana\.com\/ae\/c\//g)).toHaveLength(1);
   // A store with no product lists no section, and still its home and information pages (the brand story was removed on 26 Dec 2026).
   const empty=await marketSitemapXml("om",reader({}),async()=>[]);
   expect(empty).not.toContain("/om/c/");
   expect(empty).not.toContain("/story");
-  for(const suffix of ["","/info/help","/info/privacy","/info/terms","/info/shipping-returns"])expect(empty).toContain(`<loc>https://yawmiyati.shop/om${suffix}</loc>`);
+  for(const suffix of ["","/info/help","/info/privacy","/info/terms","/info/shipping-returns"])expect(empty).toContain(`<loc>https://souqhana.com/om${suffix}</loc>`);
   // llms.txt follows the same rule.
   const llms=await llmsTxt(reader({ae:[...inSection("kitchen",3,"AED"),...inSection("car",2,"AED")]}));
-  expect(llms).toContain("(https://yawmiyati.shop/ae/c/kitchen)");expect(llms).not.toContain("/ae/c/car)");expect(llms).not.toContain("/sa/c/");
+  expect(llms).toContain("(https://souqhana.com/ae/c/kitchen)");expect(llms).not.toContain("/ae/c/car)");expect(llms).not.toContain("/sa/c/");
  });
  it("lastmod: only a date the database gave, on that product; never the time of the request",async()=>{
   const xml=await marketSitemapXml("sa",reader({sa:[listing({updated_at:"2026-12-20T08:30:00.000Z"}),listing({slug:"no-date",listing_id:"L2"})]}),async()=>["coffee-corner"]);
-  expect(xml).toContain("<url><loc>https://yawmiyati.shop/sa/p/milk-frother</loc><lastmod>2026-12-20T08:30:00.000Z</lastmod></url>");
-  expect(xml).toContain("<url><loc>https://yawmiyati.shop/sa/p/no-date</loc></url>");
+  expect(xml).toContain("<url><loc>https://souqhana.com/sa/p/milk-frother</loc><lastmod>2026-12-20T08:30:00.000Z</lastmod></url>");
+  expect(xml).toContain("<url><loc>https://souqhana.com/sa/p/no-date</loc></url>");
   expect(xml.match(/<lastmod>/g)).toHaveLength(1);
   // The catalogue parser keeps a real past date and drops anything else (a date ahead of now, a word, a number).
   const row={listing_id:"L1",slug:"a",title:"منتج",price_minor:"100",currency:"SAR"},now=Date.parse("2026-12-25T00:00:00Z");
@@ -169,11 +169,11 @@ describe("crawler files",()=>{
  });
  it("store chooser is x-default for home pages and is listed once, in the default market's sitemap",async()=>{
   const sa=await marketSitemapXml("sa",reader({}),async()=>[]),ae=await marketSitemapXml("ae",reader({}),async()=>[]);
-  expect(sa).toContain("<loc>https://yawmiyati.shop/</loc>");
-  expect(ae).not.toContain("<loc>https://yawmiyati.shop/</loc>");
-  expect(ae).toContain('<loc>https://yawmiyati.shop/ae</loc><xhtml:link rel="alternate" hreflang="ar-SA" href="https://yawmiyati.shop/sa"/>');
-  expect(ae).toContain('hreflang="x-default" href="https://yawmiyati.shop/"/>');
-  expect(ae).toContain('hreflang="x-default" href="https://yawmiyati.shop/sa/info/help"/>');
+  expect(sa).toContain("<loc>https://souqhana.com/</loc>");
+  expect(ae).not.toContain("<loc>https://souqhana.com/</loc>");
+  expect(ae).toContain('<loc>https://souqhana.com/ae</loc><xhtml:link rel="alternate" hreflang="ar-SA" href="https://souqhana.com/sa"/>');
+  expect(ae).toContain('hreflang="x-default" href="https://souqhana.com/"/>');
+  expect(ae).toContain('hreflang="x-default" href="https://souqhana.com/sa/info/help"/>');
  });
  it("every market's set and offers routes carry their own canonical and stay noindex",async()=>{
   const {readFileSync}=await import("node:fs");
@@ -185,7 +185,7 @@ describe("crawler files",()=>{
    expect(offers).not.toContain("canonicalLink");
    // No route writes its own robots tag: the one indexing switch answers (src/test/indexing-switch.test.ts).
    const head=setHead(m as "sa","two-together-1",null);
-   expect(head.links).toEqual([{rel:"canonical",href:`https://yawmiyati.shop/${m}/set/two-together-1`}]);expect(head.meta).toContainEqual({name:"robots",content:"noindex,nofollow"});
+   expect(head.links).toEqual([{rel:"canonical",href:`https://souqhana.com/${m}/set/two-together-1`}]);expect(head.meta).toContainEqual({name:"robots",content:"noindex,nofollow"});
    expect(set+offers).not.toMatch(/noindex|index,follow/);
   }
  });
@@ -193,24 +193,24 @@ describe("crawler files",()=>{
   const down=async()=>{throw Error("down");};
   await expect(marketSitemapXml("ae",down,async()=>[])).rejects.toBeInstanceOf(CatalogUnavailable);
   for(const path of ["/sitemaps/ae.xml","/feeds/google-ae.xml","/feeds/snapchat-ae.xml","/feeds/tiktok-ae.xml","/feeds/meta-ae.xml","/llms.txt"]){
-   const res=(await handleSeoRequest(new Request("https://yawmiyati.shop"+path),down,undefined,undefined,FEEDS_ON))!;
+   const res=(await handleSeoRequest(new Request("https://souqhana.com"+path),down,undefined,undefined,FEEDS_ON))!;
    expect(res.status,path).toBe(503);
    expect(res.headers.get("cache-control"),path).toBe("no-store");
    expect(Number(res.headers.get("retry-after")),path).toBeGreaterThan(0);
    expect(await res.text(),path).not.toMatch(/<urlset|<rss|# SouqHana/);
   }
   // Files that need no catalogue are untouched by the failure.
-  for(const path of ["/robots.txt","/sitemap.xml"])expect((await handleSeoRequest(new Request("https://yawmiyati.shop"+path),down))!.status).toBe(200);
+  for(const path of ["/robots.txt","/sitemap.xml"])expect((await handleSeoRequest(new Request("https://souqhana.com"+path),down))!.status).toBe(200);
   // A store that truly has no products: a good, cacheable file.
-  const empty=(await handleSeoRequest(new Request("https://yawmiyati.shop/feeds/google-ae.xml"),reader({}),async()=>[],async()=>null,FEEDS_ON,NO_SETS))!;
+  const empty=(await handleSeoRequest(new Request("https://souqhana.com/feeds/google-ae.xml"),reader({}),async()=>[],async()=>null,FEEDS_ON,NO_SETS))!;
   expect(empty.status).toBe(200);expect(empty.headers.get("cache-control")).toBe("public, max-age=3600");
-  expect(await marketSitemapXml("ae",reader({}),async()=>[])).toContain("<loc>https://yawmiyati.shop/ae/info/help</loc>");
+  expect(await marketSitemapXml("ae",reader({}),async()=>[])).toContain("<loc>https://souqhana.com/ae/info/help</loc>");
  });
  it("llms.txt summarises all five stores with their published policies",async()=>{
   const body=await llmsTxt(reader({sa:[listing()]}));
   expect(body.startsWith("# SouqHana")).toBe(true);
   for(const m of ["sa","ae","om","eg","iq"] as const)expect(body).toContain(customerServiceCopy[m].shipping);
-  expect(body).toContain("[خفّاقة حليب](https://yawmiyati.shop/sa/p/milk-frother): 89 SAR");
+  expect(body).toContain("[خفّاقة حليب](https://souqhana.com/sa/p/milk-frother): 89 SAR");
   expect(body).toMatch(/cash on delivery/i);
  });
  it("Google feed: published products with their own picture, decimal price, delivery as she pays it",async()=>{
@@ -221,7 +221,7 @@ describe("crawler files",()=>{
   expect(xml).toContain("<g:id>milk-frother</g:id>");expect(xml).toContain("<g:price>89 SAR</g:price>");
   expect(xml).toContain("<g:shipping><g:country>SA</g:country><g:price>28 SAR</g:price></g:shipping>");
   expect(xml).toContain("A &amp; B");
-  expect(xml).toContain("<g:image_link>https://yawmiyati.shop/media/p/"+img+"</g:image_link>");
+  expect(xml).toContain("<g:image_link>https://souqhana.com/media/p/"+img+"</g:image_link>");
   expect(xml).toContain("<g:product_type>المطبخ والقهوة</g:product_type>");
   // No picture of its own: left out, never a placeholder.
   expect(xml).not.toContain("no-picture");
@@ -235,23 +235,23 @@ describe("crawler files",()=>{
   const xml=await metaFeedXml("eg",reader({eg:[listing({image:img,currency:"EGP",price_minor:"45000"})]}),async()=>167900,NO_SETS);
   expect(xml).toContain("<g:shipping>EG:::105 EGP</g:shipping>");
   expect(xml).toContain("<g:id>milk-frother</g:id>");expect(xml).toContain("<g:price>450 EGP</g:price>");expect(xml).toContain("<g:availability>in stock</g:availability>");
-  expect(xml).toContain("<link>https://yawmiyati.shop/eg/p/milk-frother</link>");
+  expect(xml).toContain("<link>https://souqhana.com/eg/p/milk-frother</link>");
   const e=metaEventFor("add_to_cart",{market:"eg",slug:"milk-frother",value_minor:"45000",quantity:1},"00000000-0000-4000-8000-000000000001")!;
   expect(e).toEqual({name:"AddToCart",event_id:"00000000-0000-4000-8000-000000000001",market:"eg",params:{content_ids:["milk-frother"],content_type:"product",value:450,currency:"EGP",num_items:1}});
   expect(xml).toContain("<g:id>"+e.params.content_ids![0]+"</g:id>");
-  expect((await handleSeoRequest(new Request("https://yawmiyati.shop/feeds/meta-iq.xml"),reader({}),async()=>[],async()=>null,FEEDS_ON,NO_SETS))?.status).toBe(200);
+  expect((await handleSeoRequest(new Request("https://souqhana.com/feeds/meta-iq.xml"),reader({}),async()=>[],async()=>null,FEEDS_ON,NO_SETS))?.status).toBe(200);
  });
  it("routes only the crawler paths",async()=>{
   const r=reader({});
   for(const path of ["/robots.txt","/sitemap.xml","/sitemaps/om.xml","/llms.txt","/feeds/google-eg.xml"]){
-   const res=await handleSeoRequest(new Request("https://yawmiyati.shop"+path),r,async()=>[],async()=>null,FEEDS_ON,NO_SETS);
+   const res=await handleSeoRequest(new Request("https://souqhana.com"+path),r,async()=>[],async()=>null,FEEDS_ON,NO_SETS);
    expect(res?.status).toBe(200);
   }
-  expect(await handleSeoRequest(new Request("https://yawmiyati.shop/sa"),r)).toBeNull();
-  expect(await handleSeoRequest(new Request("https://yawmiyati.shop/sitemaps/xx.xml"),r)).toBeNull();
-  expect(await handleSeoRequest(new Request("https://yawmiyati.shop/robots.txt",{method:"POST"}),r)).toBeNull();
+  expect(await handleSeoRequest(new Request("https://souqhana.com/sa"),r)).toBeNull();
+  expect(await handleSeoRequest(new Request("https://souqhana.com/sitemaps/xx.xml"),r)).toBeNull();
+  expect(await handleSeoRequest(new Request("https://souqhana.com/robots.txt",{method:"POST"}),r)).toBeNull();
  });
- it("home URL helper has no trailing slash",()=>{expect(marketUrl("om")).toBe("https://yawmiyati.shop/om");});
+ it("home URL helper has no trailing slash",()=>{expect(marketUrl("om")).toBe("https://souqhana.com/om");});
 });
 
 describe("mother & kids section",()=>{
@@ -265,9 +265,9 @@ describe("mother & kids section",()=>{
    expect(kids.name).toBe("الأطفال والرضّع");
    expect(kids.caption.length).toBeGreaterThan(3);
    expect(kids.photo).toContain("photo-1764665818844-7cb4f51935d5");
-   expect(await marketSitemapXml(m,reader({[m]:inSection("kids",3,markets[m].currency)}),async()=>[])).toContain(`<loc>https://yawmiyati.shop/${m}/c/kids</loc>`);
+   expect(await marketSitemapXml(m,reader({[m]:inSection("kids",3,markets[m].currency)}),async()=>[])).toContain(`<loc>https://souqhana.com/${m}/c/kids</loc>`);
   }
   expect(storeSection("sa","garden")).toBeNull();
-  expect(editorialUpstream(new URL("https://yawmiyati.shop/media/photo-1764665818844-7cb4f51935d5?w=960&q=70"))).toContain("images.unsplash.com/photo-1764665818844-7cb4f51935d5");
+  expect(editorialUpstream(new URL("https://souqhana.com/media/photo-1764665818844-7cb4f51935d5?w=960&q=70"))).toContain("images.unsplash.com/photo-1764665818844-7cb4f51935d5");
  });
 });
