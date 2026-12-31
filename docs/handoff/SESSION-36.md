@@ -59,7 +59,8 @@ Skipped for now; it is run in the later session that switches the paid helper on
 
 - `scripts/helper-paid-exam.ts` asks the exam and the attacks (460 questions, Claude Haiku 5.5) with the shop's own prompt and check, and stops before the call
   that could pass the amount given; more than $0.73 is refused. Without `--pay` it sends nothing. Tried only with a stand-in service.
-- Price: about $0.34, at most $0.73 (`scripts/helper-paid-cost.ts`). The larger model (Sonnet) would pass $3 and is not proposed.
+- What the test takes from the AI credit: about $0.34, at most $0.73. The larger model (Sonnet) would pass $3 and is not proposed.
+- That sum is worked out by `scripts/helper-paid-cost.ts`, which sends nothing.
 - An Anthropic key cannot be used inside a cloud session: that session first decides with the owner where the test runs.
 - Preparing it showed that the check threw away every answer with a price right before a full stop. Repaired, with a test.
 
