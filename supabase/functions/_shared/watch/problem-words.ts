@@ -59,6 +59,7 @@ export function problemText(what: string, rows: readonly ProblemRow[], name: (s:
     case "launch": return { title: "An open store needs a look", lines: [...byReason(rows, name, GATE), rows.some((r) => r.why === "stock_control") ? "Customers: cannot order there now." : "Customers: can order as before.", CLAUDE] };
     // Known to Telegram already by messages of their own; here for the list in /admin.
     case "nightly": return { title: "Last night's work", lines: [`${names}: a part of it did not finish, or the order site needs a look.`, "Customers: no problem is known.", "To do: tell Claude today."] };
+    case "night_long": return { title: "The nightly work takes too long", lines: [...rows.map((r) => `${name(String(r.store))}: ${Number(r.n)} of the 150 seconds it has. All of it finished.`), "Customers: not affected.", "To do: tell Claude this week, before a night is cut off."] };
     case "store_down": return { title: "Store down", lines: [`${names || "The site"}: it does not open or shows no products.`, "Customers: cannot buy.", CLAUDE] };
     case "store_hidden": return { title: "Store hidden", lines: [`${names}: no longer shown.`, "Customers: cannot see it.", "To do: nothing, if that was you."] };
     case "ordering_down": return { title: "Ordering problem", lines: [`${names}: ordering is on but cannot work, or went off without you.`, "Customers: may not be able to order.", CLAUDE] };

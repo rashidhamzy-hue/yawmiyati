@@ -1,6 +1,6 @@
 # Session H (31 Dec 2026): e-mails become cases
 
-**State: merged, migration applied, key made, both functions deployed, all three switches off.** The mail program itself is not on Cloudflare: steps 5 to 10 of `EMAIL-CASES.md` belong to the coordination chat. Ordering, ads, posts, paid AI and indexing are off as before.
+**State: merged, migration applied, key made, both functions deployed, all three switches off.** The mail program runs on Cloudflare since 31 Dec 2026, 22:52 (Beirut); what is still open (`MAIL_SECRET`, the attachment test, steps 9 and 10) is in `EMAIL-CASES.md` and belongs to the coordination chat. Ordering, ads, posts, paid AI and indexing are off as before.
 
 - Database: full backup first, then `20270127090000_case_mails.sql`; `case-mails-test.sql` and `access-closed-test.sql` passed there. `mail_settings`: `receive`, `sending`, `paid` all false.
 - Urgent also when the rules are not sure (`_shared/mail/urgent.ts`): figures, honest first scores and the price (28% false alarms on calm test e-mails) in `EMAIL-CASES.md`.

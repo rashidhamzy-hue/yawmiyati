@@ -69,6 +69,11 @@ const nightOf = (): Night & { took: Record<string, number> } => {
   return { steps, notes, took, attempt };
 };
 const nightLines = (steps: Record<string, string>, took: Record<string, number>) => Object.entries(steps).map(([name, v]) => ({ name: "nightly " + name, ok: !String(v).startsWith("failed"), detail: String(v).slice(0, 300), cost_microusd: 0, ms: took[name] ?? 0 }));
+/** One call of the night may take 150 seconds. How long each half took is written beside its steps; above 100 seconds the owner is told once
+ *  (`owner_channel_checks` reads the milliseconds, migration 20270128100000), long before a night is cut off (session 38, docs/handoff/LIGHT-NIGHT.md). */
+export const NIGHT_LIMIT_S = 150, NIGHT_WARN_S = 100;
+export const timeLine = (half: "work" | "checks", ms: number, took: Record<string, number>) => ({ name: "nightly time_" + half, ok: true, cost_microusd: 0, ms: Math.round(ms),
+  detail: `${Math.round(ms / 1000)} of ${NIGHT_LIMIT_S} seconds${ms > NIGHT_WARN_S * 1000 ? ", close to the limit" : ""}; slowest: ${Object.entries(took).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([n, t]) => `${n} ${Math.round(t / 1000)}`).join(", ")}` });
 /** Stands in the health record until the second call has written its lines: a call that never came back stays red. */
 const CHECKS_OPEN = "failed: the store's checks have not come back";
 /** A read that starts now and is awaited later, side by side with other steps; its error waits for whoever awaits it. */
@@ -172,7 +177,7 @@ async function shopRebuilt(d: Pick<DailyDeps, "db" | "market" | "pause">): Promi
  * call of 150 seconds). It adds its lines to the health record and its notes to the brief that the first call saved.
  */
 export async function runDailyChecks(d: Pick<DailyDeps, "db" | "market" | "fetchImpl" | "now" | "pause">, day: string): Promise<Record<string, string>> {
-  const night = nightOf();
+  const night = nightOf(), started = Date.now();
   await shopRebuilt(d);
   await storeChecks(d, night);
   const { steps, notes, took } = night;
@@ -180,7 +185,7 @@ export async function runDailyChecks(d: Pick<DailyDeps, "db" | "market" | "fetch
   if (saved?.health && notes.length) await d.db.rpc("brain_brief_merge", { p_store: d.market, p_day: day, p_patch: { health: { ...saved.health, notes: [...(saved.health.notes ?? []), ...notes] } } });
   const row = (await d.db.select<{ id: number; results: ReturnType<typeof nightLines> }>("brain_health", `select=id,results&store_code=eq.${d.market}&trigger=eq.schedule&order=checked_at.desc&limit=1`))[0];
   if (row) {
-    const results = [...row.results.filter((x) => x.name !== "nightly checks"), ...nightLines(steps, took)];
+    const results = [...row.results.filter((x) => x.name !== "nightly checks"), ...nightLines(steps, took), timeLine("checks", Date.now() - started, took)];
     await d.db.patch("brain_health", `id=eq.${row.id}`, { ok: results.every((x) => x.ok), results });
   }
   return steps;
@@ -476,7 +481,7 @@ export async function runDaily(d: DailyDeps): Promise<DailyResult> {
   // A step that fails here used to be one sentence inside the brief (the analytics read timed out every night in all
   // five stores and nobody saw it). Every run now leaves a health record for its store: one line per step, red when a
   // step failed, shown at the top of /admin (session 9).
-  const stepLines = nightLines(steps, took);
+  const stepLines = [...nightLines(steps, took), timeLine("work", Date.now() - loopStarted, took)];
   await d.db.insert("brain_health", { trigger: "schedule", store_code: d.market, ok: stepLines.every((x) => x.ok), results: stepLines, cost_microusd: 0 }).catch(() => {});
   return { day: today, brief, proposals: proposals.length, steps };
 }

@@ -1,6 +1,7 @@
 -- PRACTICE COPY ONLY. Fills an empty practice copy to the size of the real stores (counted on 30 Dec 2026): as many products, listings,
 -- quantity prices, pairs and daily offers per store, and product details as heavy as Taager's. Every price and product is made up.
 --   psql ... -f scripts/local-db/load-real-size.sql      (used by scripts/order-speed-sim.ts)
+--   PGOPTIONS="-c yaw.times=3" psql ...                 three times as many of everything (scripts/local-db/offers-same.sh)
 -- What a store holds on purpose: prices of every kind that count and that do not (too small a saving, too thin, under the minimum), packs of
 -- Taager folded into their product, products paused, sold out, not featured, without an approved picture, and pairs that share products.
 do $$ begin if (select count(*) from public.brain_listings) > 20 then raise exception 'practice copy only, and an empty one'; end if; end $$;
@@ -11,7 +12,8 @@ begin
   select user_id into u from public.dashboard_members limit 1;
   insert into public.dashboard_members(user_id, store_code) select u, s.code from public.stores s on conflict do nothing;
   perform set_config('request.jwt.claim.sub', u::text, true), set_config('request.jwt.claims', jsonb_build_object('sub', u, 'role', 'authenticated')::text, true);
-  for z in select * from (values ('sa','SAU',4482,1578,1326,1292,990,1933,60,18,12), ('eg','EGY',1288,339,308,293,61,419,23,5,4), ('iq','IRQ',844,315,297,291,53,211,19,2,3),
+  for z in select v.m, v.country, v.catalog * k as catalog, v.listed * k as listed, v.published * k as published, v.on_sale * k as on_sale, v.deals * k as deals, v.deals_off * k as deals_off, v.pairs * k as pairs, v.pairs_off * k as pairs_off, v.daily
+             from (select coalesce(nullif(current_setting('yaw.times', true), ''), '1')::integer as k) n, (values ('sa','SAU',4482,1578,1326,1292,990,1933,60,18,12), ('eg','EGY',1288,339,308,293,61,419,23,5,4), ('iq','IRQ',844,315,297,291,53,211,19,2,3),
                                  ('ae','ARE',357,141,104,101,30,104,5,5,2), ('om','OMN',344,128,117,108,26,80,2,3,1)) v(m, country, catalog, listed, published, on_sale, deals, deals_off, pairs, pairs_off, daily) loop
     select f.per_usd, s.minor_digits, public.store_day(z.m) into usd, dig, day from public.store_commerce_facts f join public.stores s on s.code = f.store_code where f.store_code = z.m;
     insert into public.taager_sync_batches(market, country, source, is_full, started_at, completed_at, imported_at, handled_at, reported_at)

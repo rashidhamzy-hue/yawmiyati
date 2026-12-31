@@ -124,7 +124,9 @@ await sql("select pg_stat_reset()"); const one = shop.sa.items[0]!;
 await sim.sql(`do $$ begin perform set_config('track_functions', 'all', true); perform public.order_basket('sa', array['${one}'::uuid], '{}'); perform pg_stat_force_next_flush(); end $$`);
 let calls: Row = {}; for (let i = 0; i < 20 && !calls["order_basket"]; i++) { await Bun.sleep(100); calls = Object.fromEntries((await sql("select funcname, calls::integer as n from pg_stat_user_functions")).map((r) => [r["funcname"], r["n"]])); }
 ok(calls["order_basket"] === 1 && calls["store_listing_costs_compute"] === 1 && calls["store_offer_state_compute"] === 1 && calls["store_daily_live_compute"] === 1, "each step once for one order", calls);
-ok(calls["brain_listing_state_base"] <= 3 && calls["taager_minor"] < 6000, "only the basket's products are worked out", [calls["brain_listing_state_base"], calls["taager_minor"]]);
+// `taager_tiers` is asked once for each product that is worked out (1,578 times for the whole of Saudi Arabia here). Until 31 Dec 2026 the small sum
+// `taager_minor` was counted; the database works it out in place now and counts it no more (20270128090000). A silent counter is a problem, not a pass.
+ok(calls["brain_listing_state_base"] <= 3 && calls["taager_tiers"] > 0 && calls["taager_tiers"] < 300, "only the basket's products are worked out", [calls["brain_listing_state_base"], calls["taager_tiers"]]);
 
 // ---- 4. 50 at the same moment, then 300 one after the other: 300 different people, every fifth presses twice, some answers of the order site get lost
 const wait = async (list: Order[], m: Market) => { made = []; const r = await Promise.all(list.map((o) => press(m, o))); return r; };

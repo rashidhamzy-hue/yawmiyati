@@ -1,6 +1,7 @@
 # E-mails to the store become cases, with a drafted answer (Session H, 31 Dec 2026)
 
-Status, 31 Dec 2026: **steps 1 to 4 and 11 are done** (merged, backup, migration with its test, key, functions). All three switches are off, so no e-mail becomes a case yet. **Next: steps 5 to 10**, done by the coordination chat with the Cloudflare account.
+Status, 31 Dec 2026: **steps 1 to 4, 6, 7 and 11 are done** (merged, backup, migration with its test, key, functions, mail program, the address turned to it). Step 8 passed with one plain e-mail; the test with an attachment is open. All three switches are off, so no e-mail becomes a case yet.
+**Still missing: step 5, `MAIL_SECRET`.** Then the attachment test of step 8, then steps 9 and 10, done by the coordination chat.
 
 ## What it does
 
@@ -35,18 +36,18 @@ Rules that hold:
 ## Going live, in this order
 
 1. **Take in main. Done 31 Dec 2026.** Merge the newest main into the branch, then `npx --yes bun@1.3.14 scripts/mail/build.ts --write`: the name, the address and the helper's sentences come from `brand.ts` and the helper, so the three built files change with G. Checks green, merge.
-   Any later change to the brand or to the helper's words needs the same command and a new upload of the mail program; CI fails until it was run (`build.ts --check`).
+   Any later change to the brand or to the helper's words needs the same command; CI fails until it was run (`build.ts --check`). After the merge Cloudflare builds the mail program by itself (step 6).
 2. **Migration** `20270127090000_case_mails.sql` with Staging SQL. **Done 31 Dec 2026**, after a full database backup; `case-mails-test.sql` and `access-closed-test.sql` passed on the real database. Undo: `docs/handoff/undo/case-mails-undo.sql`.
 3. **Key of the texts**: workflow "Case e-mail key", once. **Done 31 Dec 2026: do not run it again.** It makes `CASE_MAIL_KEY` at random; nobody sees it.
 4. **Functions**: workflow "Deploy e-mail functions" (`yawmiyati-mail` and `yawmiyati-telegram`). **Done 31 Dec 2026**, 17:30 UTC; both answer a stranger with 401. Until step 5 `yawmiyati-mail` refuses everybody, because `MAIL_SECRET` does not exist.
-5. **Shared secret**: make one random text of at least 32 characters. Save it as `MAIL_SECRET` in Supabase (edge function secrets) and in the mail program (step 6). Never in GitHub, a chat or a file.
-6. **Mail program** in the store's Cloudflare account, from `workers/mail/built/`: `mail.js` (one ready file) and `wrangler.json` (its exact settings).
-   - `cd workers/mail/built && npx wrangler deploy --config wrangler.json`
+5. **Shared secret. NOT done: `MAIL_SECRET` is still missing (31 Dec 2026).** Make one random text of at least 32 characters. Save it as `MAIL_SECRET` in Supabase (edge function secrets) and in the mail program (step 6). Never in GitHub, a chat or a file.
+6. **Mail program** `store-mail` in the store's Cloudflare account. **Done since 31 Dec 2026, 22:52 (Beirut).** Cloudflare builds it from `workers/mail/built/` on `main` after every change there: `mail.js` (one ready file) and `wrangler.json` (its exact settings). **Nobody uploads it by hand.**
+   Its secrets are set once and stay (`MAIL_SECRET` is the open step 5):
    - `npx wrangler secret put MAIL_SECRET --config wrangler.json`
    - `npx wrangler secret put FORWARD_TO --config wrangler.json` (the owner's mailbox; it must be a verified destination address in Email Routing)
    - Check: trigger every minute, binding `EMAIL`, no public address (`workers_dev` false, no route).
-7. **Turn the address to it**: Cloudflare → the domain → Email → Email Routing → Routing rules → the store's public address → action "Send to a Worker" → `store-mail`. Leave every other address (the TikTok one too) on "Send to an email".
-8. **Look, all switches still off**: send an e-mail from another mailbox. It must arrive in Gmail. Send one with an attachment.
+7. **Turn the address to it. Done since 31 Dec 2026, 22:52 (Beirut).** Cloudflare → the domain → Email → Email Routing → Routing rules → the store's public address → action "Send to a Worker" → `store-mail`. Leave every other address (the TikTok one too) on "Send to an email".
+8. **Look, all switches still off**: send an e-mail from another mailbox. It must arrive in Gmail: **passed on 31 Dec 2026 with one plain e-mail.** Send one with an attachment: **open.**
 9. `/admin` → Settings → "E-mails to the store" → **E-mails become cases** on. Send a question; look at the case, at "Sender check failed" (it must not stand there for a normal Gmail sender), and at Telegram.
 10. **Send my answers** on. Answer that test e-mail and look at it on a phone: same thread, right to left, not in spam.
 11. The privacy sentence (below): on the privacy page of all five stores since 31 Dec 2026, section «رسائلك إلينا».
