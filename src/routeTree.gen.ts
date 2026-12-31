@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as SaRouteImport } from './routes/sa'
 import { Route as AdminAnalyticsRouteImport } from './routes/admin_.analytics'
+import { Route as AdminCustomersRouteImport } from './routes/admin_.customers'
 import { Route as AdminDetailsRouteImport } from './routes/admin_.details'
 import { Route as AdminMoneyRouteImport } from './routes/admin_.money'
 import { Route as AdminOrdersRouteImport } from './routes/admin_.orders'
@@ -93,6 +94,11 @@ const SaRoute = SaRouteImport.update({
 const AdminAnalyticsRoute = AdminAnalyticsRouteImport.update({
   id: '/admin_/analytics',
   path: '/admin/analytics',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminCustomersRoute = AdminCustomersRouteImport.update({
+  id: '/admin_/customers',
+  path: '/admin/customers',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminDetailsRoute = AdminDetailsRouteImport.update({
@@ -406,6 +412,7 @@ export interface FileRoutesByFullPath {
   '/admin': typeof AdminRoute
   '/sa': typeof SaRouteWithChildren
   '/admin/analytics': typeof AdminAnalyticsRoute
+  '/admin/customers': typeof AdminCustomersRoute
   '/admin/details': typeof AdminDetailsRoute
   '/admin/money': typeof AdminMoneyRoute
   '/admin/orders': typeof AdminOrdersRoute
@@ -472,6 +479,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
   '/admin/analytics': typeof AdminAnalyticsRoute
+  '/admin/customers': typeof AdminCustomersRoute
   '/admin/details': typeof AdminDetailsRoute
   '/admin/money': typeof AdminMoneyRoute
   '/admin/orders': typeof AdminOrdersRoute
@@ -540,6 +548,7 @@ export interface FileRoutesById {
   '/admin': typeof AdminRoute
   '/sa': typeof SaRouteWithChildren
   '/admin_/analytics': typeof AdminAnalyticsRoute
+  '/admin_/customers': typeof AdminCustomersRoute
   '/admin_/details': typeof AdminDetailsRoute
   '/admin_/money': typeof AdminMoneyRoute
   '/admin_/orders': typeof AdminOrdersRoute
@@ -609,6 +618,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/sa'
     | '/admin/analytics'
+    | '/admin/customers'
     | '/admin/details'
     | '/admin/money'
     | '/admin/orders'
@@ -675,6 +685,7 @@ export interface FileRouteTypes {
     | '/'
     | '/admin'
     | '/admin/analytics'
+    | '/admin/customers'
     | '/admin/details'
     | '/admin/money'
     | '/admin/orders'
@@ -742,6 +753,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/sa'
     | '/admin_/analytics'
+    | '/admin_/customers'
     | '/admin_/details'
     | '/admin_/money'
     | '/admin_/orders'
@@ -810,6 +822,7 @@ export interface RootRouteChildren {
   AdminRoute: typeof AdminRoute
   SaRoute: typeof SaRouteWithChildren
   AdminAnalyticsRoute: typeof AdminAnalyticsRoute
+  AdminCustomersRoute: typeof AdminCustomersRoute
   AdminDetailsRoute: typeof AdminDetailsRoute
   AdminMoneyRoute: typeof AdminMoneyRoute
   AdminOrdersRoute: typeof AdminOrdersRoute
@@ -889,6 +902,13 @@ declare module '@tanstack/react-router' {
       path: '/admin/analytics'
       fullPath: '/admin/analytics'
       preLoaderRoute: typeof AdminAnalyticsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin_/customers': {
+      id: '/admin_/customers'
+      path: '/admin/customers'
+      fullPath: '/admin/customers'
+      preLoaderRoute: typeof AdminCustomersRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin_/details': {
@@ -1358,6 +1378,7 @@ const rootRouteChildren: RootRouteChildren = {
   AdminRoute: AdminRoute,
   SaRoute: SaRouteWithChildren,
   AdminAnalyticsRoute: AdminAnalyticsRoute,
+  AdminCustomersRoute: AdminCustomersRoute,
   AdminDetailsRoute: AdminDetailsRoute,
   AdminMoneyRoute: AdminMoneyRoute,
   AdminOrdersRoute: AdminOrdersRoute,
