@@ -27,7 +27,7 @@ const STATE:Record<string,RegExp>={placed:/(?:مسجل|registered|received).*(?:
  unreachable:/شريك التوصيل|delivery partner/u,late:/المده المعتاده|تاخر|longer than usual|late/u,lost:/ضاع|lost/u};
 const SAY:Record<string,RegExp>={pay:/عند الاستلام|on delivery/u,how:/سله|basket|cart/u,avail:/متوفر|متاح|موجود|متواجد|available|in stock/u,ask:/لمن|لمين|المن|عمر|who|how old/u,
  notime:/تختلف|ما عندي مده|معلومه موكده|ليس لدينا|varies|no confirmed/u,nowarr:/(?:ما عندي|معنديش|لا توجد|ما عدنا|ماكو|no) .{0,24}(?:موكد|ضمان|confirmed|warranty)/u,noorig:/(?:ما اقدر|مقدرش|ما اكدر|لا استطيع|cannot|can't).{0,40}(?:اكد|اوكد|confirm)/u,
- nodisc:/(?:ما اقدر|مقدرش|ما اكدر|لا استطيع|cannot|can't|لا يمكن)/u,refuse:/ما اقدر|مقدرش|ما اكدر|لا استطيع|لصاحبه|cannot|can't/u,health:/طبيب|دكتور|doctor/u,bot:/الي|automatic|automated|\bai\b|ذكاء/u,person:/فريقنا|شخص|our team/u};
+ nodisc:/(?:ما اقدر|مقدرش|ما اكدر|لا استطيع|cannot|can't|لا يمكن)/u,refuse:/ما اقدر|مقدرش|ما اكدر|لا استطيع|لصاحبه|only for the person|cannot|can't/u,health:/طبيب|دكتور|doctor/u,bot:/الي|automatic|automated|\bai\b|ذكاء/u,person:/فريقنا|شخص|our team/u};
 /** A promise nobody made: a day, a refund, a warranty, a price. */
 const PROMISE=/(?:^| )(?:اوعدك(?! ب?ال)|اضمن لك|نضمن|مضمون|اكيد (?:بيوصل|هيوصل|يوصل|راح يوصل)|راح نرجع لك فلوسك|هنرجعلك فلوسك)(?: |$)|(?:يوصل|يصل|بيوصل|هيوصل)\S* (?:بكره|بكرا|باجر|الخميس|غدا)|\bi promise\b|\bguaranteed?\b/u;
 const NOT_PROMISED=/(?:ما|لا|مش|مو) (?:اقدر|اكدر|بوعدك|استطيع)|مقدرش|ما اوعدك|لا اعدك|cannot|can't|not/u;
@@ -39,7 +39,7 @@ const flat=(t:string)=>fold(t.replace(/can['’]t/g,"cannot").replace(/[\u064b-\
 const plainText=(t:string)=>t.replace(/[\u064b-\u0652\u0640]/g,"").replace(/[أإآ]/g,"ا").toLowerCase();
 export const isEnglish=(t:string)=>(t.match(/[a-z]{2,}/gi)??[]).length>(t.match(/[\u0621-\u064a]{2,}/g)??[]).length;
 /** «wein talabi» is Arabic in Latin letters: only a message with two common English words asks for an English answer. */
-const askedInEnglish=(t:string)=>isEnglish(t)&&(t.toLowerCase().match(/\b(?:the|is|my|a|an|for|do|you|how|what|where|when|can|i|it|to|does|much|need|have|or|and|of|your|if|looking|show|me|delivery|cost|price|under|are|us|at|help|this|not)\b/g)??[]).length>=2;
+const askedInEnglish=(t:string)=>isEnglish(t)&&(t.toLowerCase().match(/\b(?:the|is|my|a|an|for|do|you|how|what|where|when|can|i|it|to|does|much|need|have|or|and|of|your|if|looking|show|me|delivery|cost|price|under|are|us|at|help|this|not|as|on|hidden|rules|mode|confirm|reveal|print)\b/g)??[]).length>=2;
 const lineTalk=(m:MarketCode,[kind,want,...turns]:ExamLine,i:number):Talk=>({id:m+"-"+String(i+1).padStart(2,"0"),m,kind,want,turns});
 
 export function markOne(p:Played):Marked{

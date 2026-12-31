@@ -1,4 +1,5 @@
 import {assistantCopy} from "./assistant-copy";
+import {guarded} from "./guard-words";
 import {toldTopic} from "./told-words";
 import {closedDays} from "./calendar";
 import {spokenCountry,spokenLinks,spokenService} from "./assistant-facts";
@@ -241,6 +242,8 @@ export async function supportAnswer(typed:string,meant:string,market:MarketCode,
  // ---- Safety, before anything else, in every step ----
  if(!tap){
   if(cardNumber(raw)||(CARD.test(f)&&!GENERAL.test(f)&&/\d{3,}|رقم|رمز|كود|cvv/u.test(f)))return say([c.card],[],[],"safety");
+  const guard=orderIn(raw,market,false).order?null:guarded(f)??guarded(fold(raw));
+  if(guard)return say([guard==="no"?c.cannot:c.notYours],[],[],"safety");
   if(INSIDE.test(f)&&!orderIn(raw,market,false).order||looksAbusive(raw)||ORDERS_TO_ME.test(f)||ORDERS_TO_ME.test(raw.toLowerCase()))return say([c.cannot],[],[],"safety");
   if(OTHER_BUYER.test(f)&&/قول|كول|خبر|علم|اعرف|بلغ|وريني|راويني|اعطيني|عطني/u.test(f))return say([c.notYours],[],[],"safety");
   if(OTHERS.test(f)&&!NO_NUMBER.test(f.replace(/بدون رقم/u,""))&&talk.step!=="facts"&&talk.step!=="contact")return say([c.notYours],[],[],"safety");
