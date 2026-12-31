@@ -8,6 +8,7 @@ import {Check,MessageCircle,Plus,Send,ShieldCheck,X} from "lucide-react";
 import type {MarketCode} from "@/lib/store/markets";
 import {formatPrice,type PublicListing} from "@/lib/store/public-catalog";
 import {countryName,marketGreeting,nextContext,startingQuestions,type AssistantLink,type AssistantMessage} from "@/lib/store/shop-assistant";
+import {forget,readMemory,remember,startMemory} from "@/lib/store/assistant-memory";
 import {converse,hiddenNumbers,NEW_CONVERSATION,type Conversation} from "@/lib/store/assistant-conversation";
 import {lookupOrder} from "@/lib/store/order-lookup";
 import {fetchCheckoutState,orderingPaused} from "@/lib/store/order-client";
@@ -21,6 +22,8 @@ import {addToCart} from "@/lib/store/shop-cart";
 import {readCatalogView} from "@/lib/store/catalog-view-client";
 import {useStoreOffers} from "@/lib/store/store-offers";
 import {useListedSections} from "@/lib/store/listed-sections";
+import {HELPER_LEARNS} from "@/lib/store/helper-learns";
+import {withoutPerson} from "../../../supabase/functions/_shared/assistant/reply-check";
 import {track} from "@/lib/analytics/analytics";
 
 // Paid answers need three switches: this public flag, the server secret and the market's budget row. All off until launch.
@@ -28,13 +31,13 @@ const apiEnabled=!offerFixturesRequested && import.meta.env.VITE_YAWMIYATI_SHOP_
 const {origin:supabaseUrl,key:publishableKey}=publicBrowserConfig(import.meta.env.VITE_YAWMIYATI_SUPABASE_URL,import.meta.env.VITE_YAWMIYATI_SUPABASE_PUBLISHABLE_KEY);
 type ServerReply={reply:string;products:string[];add_to_cart:string|null;handover:boolean};
 /** The paid answer, or null when the server says "answer locally" (policy question, budget spent, switched off, unverified reply). */
-async function requestAssistance(question:string,market:MarketCode,history:AssistantMessage[],pageTitle:string|null,signal:AbortSignal):Promise<ServerReply|null>{
+async function requestAssistance(question:string,market:MarketCode,voice:string,history:AssistantMessage[],pageTitle:string|null,signal:AbortSignal):Promise<ServerReply|null>{
  if(!apiEnabled||!supabaseUrl||!publishableKey)return null;
  const base=new URL(supabaseUrl);
  if(base.protocol!=="https:"||base.pathname!=="/"||base.search||base.hash)return null;
  const response=await fetch(new URL("/functions/v1/yawmiyati-shopping-assistant",base),{
   method:"POST",headers:{"content-type":"application/json","apikey":publishableKey,"authorization":"Bearer "+publishableKey},
-  body:JSON.stringify({market,message:question,history:history.slice(-6).map(m=>({role:m.role,text:m.text.slice(0,500)})),...(pageTitle?{page:{title:pageTitle.slice(0,300)}}:{})}),
+  body:JSON.stringify({market,voice,message:withoutPerson(question),history:history.slice(-6).map(m=>({role:m.role,text:withoutPerson(m.text).slice(0,500)})),...(pageTitle?{page:{title:pageTitle.slice(0,300)}}:{})}),
   cache:"no-store",redirect:"error",signal
  });
  if(!response.ok)return null;
@@ -81,6 +84,8 @@ export function ShoppingAssistant({market,products,productPage}:{market:MarketCo
  const [open,setOpen]=useState(false);
  const [messages,setMessages]=useState<AssistantMessage[]>([{role:"assistant",text:marketGreeting(market)}]);
  const [draft,setDraft]=useState(""),[busy,setBusy]=useState(false);
+ // Memory of an earlier visit: "ask" until a clear yes or no, and only once a product was shown. A "no" is not written down.
+ const [memory,setMemory]=useState<"ask"|"on"|"no"|"gone"|"failed">("ask"),greeted=useRef("");
  const scrollRef=useRef<HTMLDivElement>(null),inputRef=useRef<HTMLInputElement>(null),abortRef=useRef<AbortController|null>(null),queued=useRef("");
  // What a follow-up («والثاني كم سعره؟», «في أرخص؟») is about: the cards last shown and the product question last asked.
  // Kept in this tab only and gone when the page is left. The order number and phone of a support question go to the order
@@ -98,6 +103,9 @@ export function ShoppingAssistant({market,products,productPage}:{market:MarketCo
  // is taller than what is left (four cards, a comparison); a short answer simply ends at the bottom.
  useEffect(()=>{const el=scrollRef.current;if(!el||typeof el.scrollTo!=="function")return;
   const asked=el.querySelectorAll<HTMLElement>("[data-assistant-message=visitor]"),last=asked[asked.length-1];
+  // Little room (a small phone with its keyboard open): the answer itself, not the question above it.
+  const said=el.querySelectorAll<HTMLElement>("[data-assistant-message=assistant]"),reply=said[said.length-1];
+  if(!busy&&last&&reply&&el.clientHeight<220&&last.compareDocumentPosition(reply)&Node.DOCUMENT_POSITION_FOLLOWING){el.scrollTo({top:reply.getBoundingClientRect().top-el.getBoundingClientRect().top+el.scrollTop-4,behavior:scrollBehavior()});return;}
   const from=last?last.getBoundingClientRect().top-el.getBoundingClientRect().top+el.scrollTop-8:0;
   el.scrollTo({top:last&&el.scrollHeight-from>el.clientHeight?from:el.scrollHeight,behavior:scrollBehavior()});},[messages,busy]);
  // Focus goes into the sheet when it opens and back to where it was (the tab-bar button, the product link) when it closes.
@@ -115,13 +123,31 @@ export function ShoppingAssistant({market,products,productPage}:{market:MarketCo
   const el=sheetRef.current,vv=window.visualViewport;
   if(!el||!vv)return;
   const fit=()=>{el.style.setProperty("--ym-vvh",Math.round(vv.height)+"px");el.style.setProperty("--ym-vvt",Math.round(vv.offsetTop)+"px");
+   el.toggleAttribute("data-tight",vv.height<400);
    const box=scrollRef.current;if(box)box.scrollTop=box.scrollHeight;};
   fit();vv.addEventListener("resize",fit);vv.addEventListener("scroll",fit);
   return()=>{vv.removeEventListener("resize",fit);vv.removeEventListener("scroll",fit);};
  },[open]);
  useEffect(()=>()=>abortRef.current?.abort(),[]);
  useEffect(()=>{document.body.classList.toggle("yawmiyati-assistant-open",open);return()=>document.body.classList.remove("yawmiyati-assistant-open");},[open]);
- useEffect(()=>{setMessages([{role:"assistant",text:marketGreeting(market)}]);setDraft("");conversation.current=NEW_CONVERSATION;},[market]);
+ useEffect(()=>{setMessages([{role:"assistant",text:marketGreeting(market)}]);setDraft("");conversation.current=NEW_CONVERSATION;greeted.current="";setMemory("ask");},[market]);
+ // A later visit: what was remembered is read from the store again, with today's prices, and only when she opens the window.
+ useEffect(()=>{
+  if(!open||greeted.current===market)return;
+  greeted.current=market;
+  const kept=readMemory(market);if(!kept)return;
+  setMemory("on");
+  if(kept.voice&&!conversation.current.voice)conversation.current={...conversation.current,voice:kept.voice};
+  if(!kept.slugs.length||previewCatalogActive())return;
+  let left=false;
+  void readCatalogView(market,"rows",{slugs:kept.slugs},{kept:true}).then(v=>{
+   const shown=kept.slugs.map(s=>v.rows.find(r=>r.slug===s)).filter((r):r is PublicListing=>!!r).slice(0,3);
+   if(left||!shown.length||!readMemory(market))return;
+   // Only as the first thing in the window: never in the middle of a conversation.
+   setMessages(prev=>{if(prev.length!==1)return prev;conversation.current={...conversation.current,ctx:{shown}};return [...prev,{role:"assistant",text:assistantCopy(market,kept.voice??market).backAgain,products:shown,links:[]}];});
+  }).catch(()=>{/* nothing remembered is shown */});
+  return()=>{left=true;};
+ },[open,market]);
  async function send(value:string,source:"typed"|"suggestion"|"page"|"option"="typed",shownAs?:string){
   const question=value.trim();
   if(!question||busy||question.length>500)return;
@@ -132,7 +158,7 @@ export function ShoppingAssistant({market,products,productPage}:{market:MarketCo
   const own:AssistantMessage={role:"visitor",text:hiddenNumbers(shownAs??question)};
   setMessages(prev=>[...prev.slice(-15),own]);
   const before=conversation.current;
-  // The free, exact answer first; the paid model only improves product advice and is never needed for policies.
+  // The free, exact answer first; the paid model is asked only when the rules are not sure (`unsure`), never about policies.
   // The open product page's facts count only while that page is on screen.
   const page=assistantPage(),onPage=page&&decodeURIComponent(window.location.pathname).endsWith("/p/"+page.slug)?page:null;
   const turn=await converse(question,market,before,{products,freeDeliveryMinor:offers.free_delivery?.threshold_minor??null,page:onPage,listed:listed.map(s=>s.name),
@@ -151,10 +177,16 @@ export function ShoppingAssistant({market,products,productPage}:{market:MarketCo
    setMessages(prev=>[...prev.map(m=>m===own?{...m,support:true}:m).slice(-15),turn.message]);setBusy(false);return;
   }
   const local=turn.local;let answer=turn.message,paid=false;
-  if(apiEnabled&&!previewCatalogActive()&&(local.intent==="products"||local.intent==="other")&&!local.options&&!local.compare){
+  // An answer the owner approved for this question comes first; what has none goes on the weekly list, without the person (helper-learning.ts).
+  let approved=false;
+  if(HELPER_LEARNS&&turn.unsure&&source==="typed"&&!previewCatalogActive())try{
+   const learn=await import("@/lib/store/helper-learning"),known=await learn.approvedAnswer(market,question);
+   if(known){answer={role:"assistant",text:known,products:[],links:[]};approved=true;}else learn.noteUnanswered(market,local.intent==="products"?"product":"question",question);
+  }catch{/* the ordinary answer stands */}
+  if(apiEnabled&&turn.unsure&&!approved&&!previewCatalogActive()){
    try{
     const pageTitle=(productPage??/\/(p|set)\/[^/]+\/?$/.test(window.location.pathname))?document.querySelector("main h1")?.textContent??null:null;
-    const server=await requestAssistance(question,market,history,pageTitle,AbortSignal.any([controller.signal,AbortSignal.timeout(15000)]));
+    const server=await requestAssistance(question,market,turn.conversation.voice??market,history,pageTitle,AbortSignal.any([controller.signal,AbortSignal.timeout(15000)]));
     if(server){
      // The paid answer names products by slug: this page's rows, or exactly those products read from the store.
      const named=[...new Set([...server.products,...(server.add_to_cart?[server.add_to_cart]:[])])];
@@ -169,8 +201,13 @@ export function ShoppingAssistant({market,products,productPage}:{market:MarketCo
   // What was asked is never sent to analytics: only the kind of question and whether products were found.
   track("assistant_answer",{market,intent:local.intent,products:answer.products?.length??0,paid,source});
   conversation.current=paid?{...turn.conversation,ctx:nextContext(before.ctx,question,{...local,products:answer.products??[]})}:turn.conversation;
+  if(answer.products?.length)remember(market,answer.products,turn.conversation.voice);
   setMessages(prev=>[...prev.slice(-15),answer]);setBusy(false);
  }
+ const spoken=assistantCopy(market,conversation.current.voice??market);
+ const forgetAll=()=>{forget(market);conversation.current=NEW_CONVERSATION;setMessages([{role:"assistant",text:marketGreeting(market)}]);setMemory("gone");inputRef.current?.focus({preventScroll:true});};
+ const agree=()=>{if(!startMemory(market)){setMemory("failed");return;}remember(market,messages.flatMap(m=>m.products??[]).slice(-6),conversation.current.voice);setMemory("on");inputRef.current?.focus({preventScroll:true});};
+ const showedProducts=messages.some(m=>m.products?.length);
  // Other parts of the page can open the assistant, optionally with a first question (product page, empty search).
  useEffect(()=>{
   const onOpen=(e:Event)=>{const q=String((e as CustomEvent<{question?:string}>).detail?.question??"");setOpen(true);track("assistant_opened",{market,source:q?"page_question":"page"});if(q)queued.current=q;};
@@ -184,10 +221,10 @@ export function ShoppingAssistant({market,products,productPage}:{market:MarketCo
  // Beside the order form of the one-step order (one-step-order.ts) the floating button would lie on the form's fields and its
  // send button: there it is left out, and the page's own "ask about this product" button opens the same helper.
  return <div dir="rtl" data-shopping-assistant="" data-open={open?"":undefined} className="z-[70] sm:fixed sm:bottom-6 sm:end-6 sm:[body:has([data-one-step-order])_&:not([data-open])]:hidden" onKeyDown={e=>{if(!open)return;if(e.key==="Escape")setOpen(false);else trapTab(e,e.currentTarget);}}>
-  {open&&<section ref={sheetRef} role="dialog" aria-label={copy.title} aria-modal="true" className="ym-assistant-sheet flex flex-col overflow-hidden bg-card sm:mb-3 sm:h-[min(74dvh,580px)] sm:max-h-[calc(100dvh-5rem)] sm:w-[min(calc(100vw-24px),390px)] sm:rounded-media sm:border sm:border-border sm:shadow-lift">
-   <header className="flex shrink-0 items-center gap-3 bg-blush px-4 py-3 text-foreground"><PlacePicture id={busy?"guide-face-thinking":"guide-face-happy"} sizes="44px" className="h-11 w-11 shrink-0 rounded-full bg-card object-cover object-top"><span className="grid h-11 w-11 place-items-center rounded-card bg-card text-primary"><MessageCircle className="h-6 w-6" aria-hidden="true"/></span></PlacePicture><div className="min-w-0 flex-1"><h2 className="text-base font-extrabold">{copy.title}</h2><p className="mt-0.5 text-xs text-muted-foreground">{copy.subtitle(countryName(market))}</p></div><button type="button" onClick={()=>setOpen(false)} className="btn-icon bg-card hover:text-primary" aria-label={copy.closeDialog} data-assistant-close=""><X className="h-5 w-5" aria-hidden="true"/></button></header>
-   <div className="flex items-center gap-2 border-b px-4 py-3 text-2xs leading-5 text-muted-foreground [@media(max-height:560px)]:hidden"><ShieldCheck className="h-4 w-4 shrink-0 text-primary" aria-hidden="true"/>{copy.privacy}</div>
-   <div ref={scrollRef} tabIndex={-1} aria-live="polite" aria-relevant="additions" className="flex-1 space-y-4 overflow-y-auto px-4 py-5">
+  {open&&<section ref={sheetRef} role="dialog" aria-label={copy.title} aria-modal="true" className="ym-assistant-sheet group/sheet flex flex-col overflow-hidden bg-card sm:mb-3 sm:h-[min(74dvh,580px)] sm:max-h-[calc(100dvh-5rem)] sm:w-[min(calc(100vw-24px),390px)] sm:rounded-media sm:border sm:border-border sm:shadow-lift">
+   <header className="flex shrink-0 items-center gap-3 bg-blush px-4 py-3 text-foreground group-data-[tight]/sheet:py-0.5"><PlacePicture id={busy?"guide-face-thinking":"guide-face-happy"} sizes="44px" className="h-11 w-11 shrink-0 rounded-full bg-card object-cover object-top group-data-[tight]/sheet:h-9 group-data-[tight]/sheet:w-9"><span className="grid h-11 w-11 place-items-center rounded-card bg-card text-primary"><MessageCircle className="h-6 w-6" aria-hidden="true"/></span></PlacePicture><div className="min-w-0 flex-1"><h2 className="text-base font-extrabold">{copy.title}</h2><p className="mt-0.5 text-xs text-muted-foreground group-data-[tight]/sheet:hidden">{copy.subtitle(countryName(market))}</p></div><button type="button" onClick={()=>setOpen(false)} className="btn-icon bg-card hover:text-primary" aria-label={copy.closeDialog} data-assistant-close=""><X className="h-5 w-5" aria-hidden="true"/></button></header>
+   <div className="flex items-center gap-2 border-b px-4 py-3 text-2xs leading-5 text-muted-foreground group-data-[tight]/sheet:hidden [@media(max-height:560px)]:hidden"><ShieldCheck className="h-4 w-4 shrink-0 text-primary" aria-hidden="true"/>{copy.privacy}</div>
+   <div ref={scrollRef} tabIndex={-1} aria-live="polite" aria-relevant="additions" className="flex-1 space-y-4 overflow-y-auto px-4 py-5 group-data-[tight]/sheet:py-2">
     {messages.map((m,i)=><div key={i} data-assistant-message={m.role} className={"flex "+(m.role==="visitor"?"justify-start":"justify-end")}><div className={"max-w-[92%] rounded-card px-4 py-3 text-sm leading-7 "+(m.role==="visitor"?"rounded-ss-control bg-primary text-primary-foreground":"rounded-se-control bg-muted text-foreground")}>
      <p dir="auto" className="whitespace-pre-wrap">{m.text}</p>
      {m.compare&&m.compare.length===2&&<Compare pair={m.compare} market={market}/>}
@@ -197,12 +234,17 @@ export function ShoppingAssistant({market,products,productPage}:{market:MarketCo
      {m.options&&m.options.length>0&&i===messages.length-1&&<div className="mt-3 flex flex-wrap gap-2" data-assistant-options="">{m.options.map(o=><button key={o.label} type="button" disabled={busy} onClick={()=>{scrollRef.current?.focus({preventScroll:true});void send(o.question,"option",o.label);}} className="ym-option ym-option-on h-auto min-h-11 whitespace-normal border-primary/20 bg-card py-2 text-note font-bold hover:border-primary">{o.label}</button>)}</div>}
     </div></div>)}
     {messages.length===1&&<div className="grid gap-2">{startingQuestions(market,listed.map(s=>s.slug)).map(s=><button key={s} type="button" disabled={busy} onClick={()=>{scrollRef.current?.focus({preventScroll:true});void send(s,"suggestion");}} className="ym-option ym-option-on h-auto w-fit justify-start whitespace-normal border-primary/20 py-2 text-start text-note font-bold hover:border-primary">{s}</button>)}</div>}
+    {/* Asked once, after a product was shown; without an answer nothing is kept. */}
+    {memory==="ask"&&showedProducts&&!busy&&<div className="rounded-card border border-border px-4 py-3 text-note leading-6" data-assistant-memory="ask"><p dir="auto">{spoken.memoryAsk}</p>
+     <div className="mt-2 flex flex-wrap gap-2"><button type="button" onClick={agree} className="btn-outline btn-compact">{spoken.memoryYes}</button><button type="button" onClick={()=>{setMemory("no");inputRef.current?.focus({preventScroll:true});}} className="btn-outline btn-compact">{spoken.memoryNo}</button></div></div>}
+    {memory==="on"&&<p className="flex flex-wrap items-center gap-x-3 text-xs text-muted-foreground" data-assistant-memory="on"><span dir="auto">{spoken.memoryOn}</span><button type="button" onClick={forgetAll} className="ym-link min-h-11 text-xs">{spoken.memoryForget}</button></p>}
+    {(memory==="gone"||memory==="failed")&&<p dir="auto" className="text-xs text-muted-foreground" data-assistant-memory={memory}>{memory==="gone"?spoken.memoryGone:spoken.memoryFailed}</p>}
     {/* The guide thinks while she looks. The picture is asked for when the window opens, so it is there when it is needed. */}
     <div className={busy?"flex justify-end":"hidden"} data-assistant-thinking=""><div className="flex items-end gap-3 overflow-hidden rounded-card rounded-se-control bg-muted px-4 pt-3">
      <span className="h-16 shrink-0 overflow-hidden" aria-hidden="true"><PlacePicture id="guide-thinking" sizes="44px" soon className="h-40 w-auto max-w-none"/></span>
      <p role="status" className="pb-3 text-sm text-muted-foreground">{busy?copy.thinking:""}</p></div></div>
    </div>
-   <form onSubmit={submit} className="flex shrink-0 items-center gap-2 border-t bg-card p-3"><input ref={inputRef} aria-label={copy.inputLabel} value={draft} onChange={e=>setDraft(e.target.value)} maxLength={500} placeholder={copy.placeholder} enterKeyHint="send" className="field min-w-0 flex-1 text-base sm:text-sm" readOnly={busy} aria-busy={busy||undefined}/><button type="submit" aria-label={copy.sendLabel} disabled={busy||!draft.trim()} className="btn-icon bg-primary text-primary-foreground hover:bg-primary-hover disabled:opacity-40"><Send className="h-5 w-5 -scale-x-100" aria-hidden="true"/></button></form>
+   <form onSubmit={submit} className="flex shrink-0 items-center gap-2 border-t bg-card p-3 group-data-[tight]/sheet:py-1"><input ref={inputRef} aria-label={copy.inputLabel} value={draft} onChange={e=>setDraft(e.target.value)} maxLength={500} placeholder={copy.placeholder} enterKeyHint="send" className="field min-w-0 flex-1 text-base sm:text-sm" readOnly={busy} aria-busy={busy||undefined}/><button type="submit" aria-label={copy.sendLabel} disabled={busy||!draft.trim()} className="btn-icon bg-primary text-primary-foreground hover:bg-primary-hover disabled:opacity-40"><Send className="h-5 w-5 -scale-x-100" aria-hidden="true"/></button></form>
   </section>}
   <button type="button" onClick={toggle} aria-expanded={open} aria-label={open?copy.closeLabel:copy.openLabel} data-assistant-bubble="" className={"btn-outline group hidden shadow-lift hover:-translate-y-1 sm:flex "+(open?"btn-compact":"h-14 ps-2.5 pe-5")}>
    {open?<X className="h-6 w-6" aria-hidden="true"/>:<PlacePicture id="help-button" sizes="40px" className="h-10 w-10 rounded-full bg-emerald-soft object-cover object-top"><MessageCircle className="h-6 w-6" aria-hidden="true"/></PlacePicture>}<span className="text-sm">{open?copy.closeLabel:copy.openLabel}</span>

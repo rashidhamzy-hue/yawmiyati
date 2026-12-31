@@ -23,14 +23,14 @@ describe("the server render reads through the Worker's own copy",()=>{
   const {origin}=publicBrowserConfig(import.meta.env["VITE_YAWMIYATI_SUPABASE_URL"],import.meta.env["VITE_YAWMIYATI_SUPABASE_PUBLISHABLE_KEY"]);
   resetEdgeMemory();
   // The store's version is a small question of its own (28 Dec 2026); the product itself is read from the database once.
-  const reads=()=>net.mock.calls.filter(([u])=>!String(u).includes("public_store_version")).length;
+  // Compared by address, not only counted: one red run on 31 Dec 2026 said "2" and nobody could see what the second one was.
+  const reads=()=>net.mock.calls.map(([u])=>String(u)).filter(u=>!u.includes("public_store_version"));
+  const product=new URL("/rest/v1/rpc/public_catalog_detail",origin).href;
   const net=vi.fn(async(_input:unknown,init?:RequestInit)=>{
    if(init&&("cache" in init||"redirect" in init))throw new TypeError("not implemented");
    return Response.json({ok:1});
   });
   vi.stubGlobal("fetch",net);
-  // One good read in many is also counted for the owner page, by chance (GOOD_SAMPLE): not in this test.
-  const chance=vi.spyOn(Math,"random").mockReturnValue(0.99);
   try{
    const r=edgePublicRequest(null);
    const call=()=>r(new URL("/rest/v1/rpc/public_catalog_detail",origin),{method:"POST",body:JSON.stringify({p_store:"sa",p_slug:"x-1"}),cache:"no-store",redirect:"error"});
@@ -38,10 +38,10 @@ describe("the server render reads through the Worker's own copy",()=>{
    expect(first.headers.get("x-yawmiyati-copy")).toBe("database");
    const second=await call();
    expect(second.headers.get("x-yawmiyati-copy")).toBe("fresh");
-   expect(reads()).toBe(1);
+   expect(reads()).toEqual([product]);
    const other=await r("https://example.com/a",{redirect:"error"});
-   expect(other.ok).toBe(true);expect(reads()).toBe(2);
-  }finally{chance.mockRestore();vi.unstubAllGlobals();resetEdgeMemory();}
+   expect(other.ok).toBe(true);expect(reads()).toEqual([product,"https://example.com/a"]);
+  }finally{vi.unstubAllGlobals();resetEdgeMemory();}
  });
  it("the product loader uses the registered reader and reads the page beside the detail",async()=>{
   const {setSsrPublicRequest}=await import("@/lib/store/ssr-public-request");

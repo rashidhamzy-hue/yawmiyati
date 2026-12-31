@@ -8,6 +8,14 @@ import {PRODUCT_WORDS,STORE_WORDS} from "./product-words";
 const fold1=(t:string)=>t.replace(/[أإآ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي");
 /** English phrases first (longest first), then single words. */
 const ENGLISH:readonly [RegExp,string][]=[
+ [/\b(?:and )?i can.?t (?:even )?sleep\b|\banything to relax(?: it| them)?\b|\bafter \w+ing all \w+\b/g," "],
+ [/\bsupposed to be \d+\b.{0,60}\b(?:only|just) (?:got|received|found|have)?\b|\b(?:only|just) (?:got|received|found) (?:one|two|three|half|\d+)\b/g," وصلني ناقص "],
+ [/\bnot what i (?:picked|chose|selected|saw|wanted)\b|\btotally different (?:thing|item|product|one)\b|\b(?:sent|gave) me (?:a |an )?(?:totally |completely )?different\b/g," وصلني غير اللي طلبته "],
+ [/\b(?:won.?t|will not|does ?n.?t|did ?n.?t) (?:even )?(?:turn on|switch on|start|charge|power on|light up)\b|\bthen (?:it )?(?:died|stopped)\b/g," وصلني ما يشتغل "],
+ [/\bnobody (?:came|rang|knocked|showed up)\b|\bno ?one (?:came|rang|knocked|showed up)\b/g," ما استلمت "],
+ [/\b(?:staying over|sleep(?:ing)? over|spare bed|guest bed|extra bed)\b/g," ضيوف يباتون وما عندي سرير "],[/\bcar\b(?=.{0,30}\b(?:won.?t|not|dead)\b)/g," السياره ما دارت "],
+ [/\b(?:mosquito(?:e?s)?|bugs? bites?|getting bitten)\b/g," ناموس "],[/\b(?:room|house|bedroom|place) is (?:so |really |very )?(?:freezing|cold|icy)\b|\bi.?m (?:always )?freezing\b/g," الغرفه بارده مدفاه "],
+ [/\b(?:neck|shoulders?|back) (?:is|are|feels?) (?:so |really |very )?(?:stiff|tight|tense)\b/g," جهاز مساج الرقبه "],[/\bsomething (?:nice |small |special )?for my\b/g," هديه my "],
  // Second unseen set (28 Dec 2026). What is wanted first, so that «a lunch box that doesn't leak» is not a broken parcel.
  [/\bthat (?:does ?n.?t|do ?n.?t|wo ?n.?t|never) \w+\b|\b(?:fix|repair) (?:a |my )?(?:cracked|broken) \w+/g," "],
 [/\b(?:says?|marked|shows?) (?:completed|handed over)\b/g," مسجل انه وصل "],[/\bnever got (?:anything|it)\b|\bnobody at home\b/g," ما استلمت "],[/\bi ordered (?:a |an )?[\w ]{2,24} (?:and|but) (?:i )?(?:got|received) (?:a |an )?\w+/g," وصلني غير اللي طلبته "],
@@ -83,13 +91,26 @@ function oneSlip(w:string,k:string):boolean{
  return w.length>k.length?w.slice(i+1)===k.slice(i):k.length>=5&&w.slice(i)===k.slice(i+1);
 }
 /** Real words that are one slip away from a known one. */
-const REAL=new Set(["اهديه","واهديه","اهديها","احاديه","مدفيه","يوصلني","توصلني","ارجان","الارجان","انسان","قابل","القابل","طباعه","قماشي","غطاء","الغطاء","مرطبه","دجاج","الدجاج","مطبوخ","المطبوخ","لوحي","اللوحي","عربي","العربي","فراشه","دفء","الدفء","ديناصور","الدفاع","حامله","قالب","مروه","سكان","سكاني","عطل","عطلان","شعري","سفره","السفره","لحمه","بخاري","ساعات","سامعه","ميزه","جواله","هاتفي","مكاتب","مقعده","عربات","علبه","ملبس","مكتبه","سيارته","حقايب","غرفتي","شقتي","لعبت","قهوتي","كاميرات","بطاريات","الطلبه","الطبخ","طلبني","ارجع","ضمانه","العنوانه","وصلتني","وصلت","استلم","استلمته","الطالب","الطب","تاخير","السيارات","المطابخ","خلاطه","هديته","توصل","توصلي","اوصلني","الغا","دفع","العرض","طلبتي","طلبين","متاجر","ناقصه","مكسوره","متاخره","خربانه","موظفه","استلمتها","فلوس","مروحتي","تتاخر","يتاخر","الطلبات","الطلبيه","العروضات","طلب","بالطلب","للطلب","والطلب"]);
+const REAL=new Set(["هعمل","هتعمل","بيعمل","هامل","مبرد","مبرده","اهديه","واهديه","اهديها","احاديه","مدفيه","يوصلني","توصلني","ارجان","الارجان","انسان","قابل","القابل","طباعه","قماشي","غطاء","الغطاء","مرطبه","دجاج","الدجاج","مطبوخ","المطبوخ","لوحي","اللوحي","عربي","العربي","فراشه","دفء","الدفء","ديناصور","الدفاع","حامله","قالب","مروه","سكان","سكاني","عطل","عطلان","شعري","سفره","السفره","لحمه","بخاري","ساعات","سامعه","ميزه","جواله","هاتفي","مكاتب","مقعده","عربات","علبه","ملبس","مكتبه","سيارته","حقايب","غرفتي","شقتي","لعبت","قهوتي","كاميرات","بطاريات","الطلبه","الطبخ","طلبني","ارجع","ضمانه","العنوانه","وصلتني","وصلت","استلم","استلمته","الطالب","الطب","تاخير","السيارات","المطابخ","خلاطه","هديته","توصل","توصلي","اوصلني","الغا","دفع","العرض","طلبتي","طلبين","متاجر","ناقصه","مكسوره","متاخره","خربانه","موظفه","استلمتها","فلوس","مروحتي","تتاخر","يتاخر","الطلبات","الطلبيه","العروضات","طلب","بالطلب","للطلب","والطلب"]);
 /** In a long word one letter for any other («الاسترجاه»). */
 const oneOther=(w:string,k:string)=>w.length===k.length&&[...w].filter((c,i)=>c!==k[i]).length===1;
 const arabic=(f:string)=>/^[\u0621-\u064a]+$/.test(f),known=new Set([...KNOWN,...KINDS]);
 /** One letter written as another that sounds the same, two letters swapped, or a final ا for ه: the only slips allowed in a product's word, which has many real neighbours. */
 const soundSlip=(w:string,k:string)=>w.length===k.length&&w!==k&&([...w].every((c,i)=>c===k[i]||alike(c,k[i]!)||i===w.length-1&&"اهي".includes(c)&&"اه".includes(k[i]!))||w.length>=5&&oneSlip(w,k));
-const slip=(w:string)=>{
+/** Everyday words with no letter doubled, for a key that sticks («متتى يووصل الطلبب»). */
+const PLAIN=new Set(["متي","من","كم","بكم","بكام","يوصل","يصل","المجاني","مجاني","دبي","للبيت","للغرفه","قوي","قويه","صغير","صغيره","كبير","الغرفه","الشحن","شحن","شكد","لاسكندريه","هوا","هواء","مبرد","مبرده","مكيف","متنقل","متنقله","كهربايي","كهرباييه","كهربايه","للسياره","للمطبخ","عن","في","سعر","السعر"]);
+const single=(f:string)=>f.replace(/([\u0621-\u064a])\1+/g,"$1");
+/** «مكنسسه», «الشححن»: one letter pressed twice, where the word without it is one the store knows. */
+const unstuck=(f:string)=>{const keep=/^(?:وو|[وفب]?لل)/.exec(f)?.[0]??"",s=keep+single(f.slice(keep.length));if(s===f)return null;for(const lead of ["","ال","لل","بال","وال","ل","ب","و"])if(s.startsWith(lead)){const b=s.slice(lead.length);if(known.has(b)||PLAIN.has(b)||PLAIN.has(s))return s;}
+ return null;};
+/** «ابيمكنسه», «توصيلمجاني»: two words written as one. */
+const joined=(f:string)=>{if(f.length<8)return null;const m=/^(ابي|ابغي|اريد|عايز|عاوز|توصيل|التوصيل|شحن|الشحن|كم|بكم)(.{4,})$/u.exec(f);if(!m)return null;const b=m[2]!.replace(/^ال/,"");return known.has(b)||PLAIN.has(b)||known.has(single(b))||PLAIN.has(single(b))?m[1]+" "+single(m[2]!):null;};
+/** Slips so common that they are simply listed. */
+const LISTED:Readonly<Record<string,string>>={"ميكف":"مكيف","مكيق":"مكيف","هووه":"هواء","هوه":"هواء","خلاظ":"خلاط","توصل":"توصل"};
+const slip=(w0:string)=>{
+ if(LISTED[fold1(w0)])return LISTED[fold1(w0)]!;
+ const f0=fold1(w0),plain=known.has(f0)||REAL.has(f0)?null:arabic(f0)?joined(f0)??unstuck(f0):null;if(plain?.includes(" "))return plain;const w=plain??w0;
+ if(/^(?:ال)?كهرب(?:ا|اء|ي|اي|ائ|اءي)+ه+$/u.test(f0))return f0.startsWith("ال")?"الكهربائيه":"كهربائيه";
  const f=fold1(w);if(known.has(f)||REAL.has(f)||!arabic(f))return w;
  const lead=/^(?:وال|بال|لل|ال|ل)(?=.{4,})/.exec(f)?.[0]??"",bare=f.slice(lead.length);if(known.has(bare)||REAL.has(bare))return w;
  if(f.length>=5){const k=KNOWN.find(k=>k.length>=5&&(oneSlip(f,k)||f.length>=7&&oneOther(f,k)));if(k)return k;}

@@ -9,6 +9,7 @@ begin
  if u is null then raise exception 'No staging owner'; end if;
  if exists (select 1 from public.shopping_assistant_policy where enabled or daily_budget_microusd>0) then raise exception 'a market is already switched on'; end if;
  perform set_config('request.jwt.claims','{"role":"service_role"}',true);
+ perform set_config('request.jwt.claim.role','service_role',true);
  r:=public.assistant_reserve('sa',400);
  if (r->>'ok')::boolean or r->>'reason'<>'no_budget' then raise exception 'default must be off %',r; end if;
  -- Builder test path: a budget of $0.001 without the visitor switch.
@@ -28,6 +29,7 @@ begin
  r:=public.assistant_reserve('sa',400,true);
  if r->>'reason'<>'budget_spent' then raise exception 'spent budget must stop calls %',r; end if;
  -- Owner switch.
+ perform set_config('request.jwt.claim.role','authenticated',true);
  perform set_config('request.jwt.claims',jsonb_build_object('sub',u,'role','authenticated')::text,true);
  perform set_config('request.jwt.claim.sub',u::text,true);
  begin perform public.assistant_owner_set('sa',true,0); raise exception 'switched on without a budget'; exception when sqlstate '22023' then null; end;
@@ -35,10 +37,14 @@ begin
  r:=public.assistant_owner_set('sa',true,1);
  if not (r->>'enabled')::boolean or (r->>'daily_budget_usd')::numeric<>1 or (r->>'daily_request_cap')::int<>2500 or (r->'days'->0->>'cost_usd')::numeric<>0.0007 then raise exception 'owner status %',r; end if;
  perform set_config('request.jwt.claims','{"role":"service_role"}',true);
+ perform set_config('request.jwt.claim.role','service_role',true);
+
+ update public.assistant_total set switched_on=true where only_row;
  r:=public.assistant_reserve('sa',400);
  if not (r->>'ok')::boolean then raise exception 'visitor reserve after switch on %',r; end if;
  if has_function_privilege('anon','public.assistant_reserve(text,bigint,boolean)','execute') or has_function_privilege('authenticated','public.assistant_settle(text,date,bigint,bigint,bigint,bigint,boolean)','execute')
     or has_function_privilege('anon','public.assistant_owner_set(text,boolean,numeric)','execute') or has_table_privilege('anon','public.shopping_assistant_spend','select') then raise exception 'privileges'; end if;
+ perform set_config('request.jwt.claim.role','authenticated',true);
  perform set_config('request.jwt.claims',jsonb_build_object('sub',gen_random_uuid(),'role','authenticated')::text,true);
  perform set_config('request.jwt.claim.sub',gen_random_uuid()::text,true);
  begin perform public.assistant_owner_set('sa',true,1); raise exception 'a non-member changed the policy'; exception when sqlstate '42501' then null; end;

@@ -14,6 +14,9 @@ const base={
  title:ASSISTANT,subtitle:(country:string)=>`أساعدك في الاختيار من منتجات ${brandStore(country)}`,
  openLabel:`اسأل ${ASSISTANT}`,closeLabel:"إخفاء المحادثة",closeDialog:`إغلاق ${ASSISTANT}`,inputLabel:`اكتب سؤالك ل${ASSISTANT}`,placeholder:"بماذا أساعدك؟",sendLabel:"إرسال السؤال",
  privacy:"أجيب من معلومات المتجر فقط. لا تكتب رقم طلبك وجوالك إلا إذا سألت عن طلبك، ولا تكتب بيانات بطاقة أبدًا.",thinking:"أبحث لك…",
+ // Memory (assistant-memory.ts, 31 Dec 2026): what is kept, where and for how long, before the yes.
+ memoryAsk:"هل تريد أن أتذكر المنتجات التي عرضتها عليك وطريقة كلامك لزيارتك القادمة؟ يبقى ذلك في هذا المتصفح فقط، 30 يومًا على الأكثر. لا أحفظ ما تكتبه ولا اسمك ولا رقمك.",
+ memoryYes:"نعم، تذكّر",memoryNo:"لا",memoryOn:"أتذكر المنتجات التي عرضتها عليك في هذا المتصفح.",memoryForget:"انسَ ما تتذكره",memoryGone:"نسيت كل شيء. لم يبقَ في هذا المتصفح شيء من محادثتنا.",memoryFailed:"هذا المتصفح لا يسمح بحفظ شيء، ولذلك لن أتذكر شيئًا.",
  // Starting questions (26 Dec 2026). The first ones follow the store's own sections, in the store's order: a question is
  // offered only where its section is listed, so each store starts with questions it can answer (`startingQuestions`).
  suggestions:["هدية لأمي","كيف أدفع ومتى يصل الطلب؟","ما العروض الحالية؟","هل يوجد ضمان؟"] as readonly string[],

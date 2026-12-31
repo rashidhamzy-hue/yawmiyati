@@ -114,7 +114,12 @@ export function ownerPagesClient(origin: string, publicKey: string, token: strin
     /** Ends the pause of the catalogue work; the night starts again (docs/handoff/CATALOGUE-PAUSE.md). */
     resumeCatalogue: () => rpc<{ ended: boolean }>("owner_catalogue_resume", {}),
     stopOrdering: (store: MarketCode | null) => rpc<MarketCode[]>("owner_stop_ordering", { p_store: store }),
-    /** Recall (docs/handoff/RECALL.md): one product, stopped in every store until the owner lifts it. */
+    /** What the helper learns (docs/handoff/HELPER-LEARNS.md), then: recall (docs/handoff/RECALL.md): one product, stopped in every store until the owner lifts it. */
+    helperWeek: () => rpc<HelperWeek>("owner_helper_week", {}),
+    helperAnswer: (store: MarketCode, words: string, answer: string) => rpc<string>("owner_helper_answer", { p_store: store, p_words: words, p_answer: answer }),
+    helperDrop: (store: MarketCode, kind: HelperAsked["kind"], words: string) => rpc<null>("owner_helper_drop", { p_store: store, p_kind: kind, p_words: words }),
+    helperEnd: (id: string) => rpc<null>("owner_helper_end", { p_id: id }),
+    helperSwitch: (on: boolean) => rpc<boolean>("owner_helper_switch", { p_on: on }),
     recalls: () => rpc<Recall[]>("owner_recalls", {}),
     recallFind: (store: MarketCode, sku: string) => rpc<RecallChoice[]>("owner_recall_find", { p_store: store, p_sku: sku }),
     recall: (items: { store: MarketCode; sku: string }[], reason: string) => rpc<{ recall: string; stopped: number }>("owner_recall", { p_items: items, p_reason: reason }),
@@ -172,6 +177,9 @@ export function ownerPagesClient(origin: string, publicKey: string, token: strin
   };
 }
 export type RecallChoice = { store: MarketCode; sku: string; title: string; image: string | null; itself: boolean; likely: boolean; recalled: boolean };
+/** What customers asked in the last two weeks: a question without an answer, or a product we do not have. No person is in it. */
+export type HelperAsked = { store: MarketCode; kind: "question" | "product"; words: string; times: number };
+export type HelperWeek = { on: boolean; asked: HelperAsked[]; answers: { id: string; store: MarketCode; words: string; answer: string; at: string }[] };
 export type Recall = { recall: string; at: string; reason: string; ended_at: string | null; items: { store: MarketCode; sku: string; title: string | null }[]; orders: number };
 export type { RecallPerson };
 export type OwnerPages = ReturnType<typeof ownerPagesClient>;
