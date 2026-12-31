@@ -61,6 +61,16 @@ describe("sending a waiting order on",()=>{
  });
 });
 
+describe("sending a waiting order on, pressed twice at the same moment",()=>{
+ it("never sends an order with too few pieces before its own question was answered with yes",async()=>{
+  const short={slug:"p",title:"مصباح",can:1,asked:3},sent:unknown[]=[];
+  // Both presses are on their way to the database before either answer is back.
+  const decide=vi.fn(async(_m:string,_i:string,_d:string,anyway?:boolean)=>{await new Promise(r=>setTimeout(r,5));sent.push(anyway);return anyway?{order_ref:"SA-1"}:{order_ref:"SA-1",short};}),no=vi.fn((_q:string)=>false);
+  expect(await Promise.all([releaseOrder(decide,"sa","q",no),releaseOrder(decide,"sa","q",no)])).toEqual([false,false]);
+  expect(sent).toEqual([undefined,undefined]);for(const [q] of no.mock.calls)expect(q).toMatch(/Only 1 of 3 pieces are left/);
+ });
+});
+
 describe("order quality panel",()=>{
  it("shows held orders and numbers under the rule by code only, and lets the owner release and unblock",async()=>{
   const key="a1".repeat(32),calls:string[]=[];

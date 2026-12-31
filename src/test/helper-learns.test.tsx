@@ -9,7 +9,7 @@ vi.mock("@/lib/store/store-catalog",async(orig)=>({...(await orig<typeof import(
 /** What the helper learns (owner, 31 Dec 2026). Invented people only. */
 beforeEach(forgetApproved);afterEach(()=>{cleanup();vi.restoreAllMocks();});
 describe("what leaves the browser",()=>{
- it("is off until the database update is applied",()=>expect(HELPER_LEARNS).toBe(false));
+ it("is on since the database update was applied (31 Dec 2026); the owner's own switch in /admin still decides",()=>expect(HELPER_LEARNS).toBe(true));
  it("never a person, health, religion, family or an order",()=>{
   for(const q of ["اسمي سارة وابغى فرعكم","رقمي 0551234567 كلموني","طلبي SA-1234567 وين","وش علاج الصداع","هل المنتج حلال","زوجتي زعلانة مني","sara@example.com راسلوني","عنواني حي النرجس شارع 5","؟"])expect(wordsToKeep(q),q).toBeNull();
   expect(wordsToKeep("  عندكم فرع   في الدمام؟ ")).toBe("عندكم فرع في الدمام؟");

@@ -92,7 +92,7 @@ sends orders on that are merely unusual. Proof: `docs/shared-connection-test.sql
 - **While it waits** an order keeps no piece from other customers. It is only checked that the pieces are there when she sends it; pressing again changes nothing.
 - **When it is sent on** (in `/admin`, in Telegram, or by the owner's rule) its pieces are checked and reserved in the same step (`order_stock_take`). Too few left: nothing is
   decided. The owner sees "Only 1 of 3 pieces are left ... Send it anyway?" and decides; the owner's rule never sends such an order. "Anyway" counts all its pieces, so the
-  product closes and nothing more is sold.
+  product closes and nothing more is sold. In Telegram only the button under that question counts as "anyway" (31 Dec 2026, `20270125110000`): the first "Yes" pressed twice changes nothing.
 - **A limit on reserved pieces counts per phone number only**, never per connection. Above it an order waits; it is not refused. The exact limit is in the database (`order_safety_rules`).
 - **Proof**: `docs/held-no-stock-test.sql`; `scripts/stock-control-sim.ts`, scene 11b (forty doubtful orders sent on at the same moment).
 

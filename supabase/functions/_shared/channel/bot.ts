@@ -135,6 +135,8 @@ async function onPress(d: ChannelDeps, query: string, user: number, data: string
   if (!/^[psb]$/.test(step) || !/^[0-9a-f]{24}$/.test(token)) return void await tg.toast(query);
   const r = await d.rpc<say.Pressed & { payload?: { queue?: string } }>("owner_channel_press", { p_user: user, p_token: token, p_choice: step === "b" ? "" : choice, p_sure: step === "s" });
   if (r.state === "stranger") return;
+  // The same button twice: the first tap has just asked the next question. Nothing is changed and nothing is written over.
+  if (r.state === "repeat") return void await tg.toast(query);
   // Telegram's own copy of the message, without what an earlier tap added.
   const cut = step === "p" ? -1 : (m.text ?? "").lastIndexOf(MARK), base = cut >= 0 ? m.text!.slice(0, cut) : m.text ?? "", entities = (m.entities ?? []).filter((e) => e.offset + e.length <= base.length);
   const put = async (text: string, k?: Button[][]) => {
@@ -146,7 +148,7 @@ async function onPress(d: ChannelDeps, query: string, user: number, data: string
   if (r.state === "open") { await tg.toast(query); return put(base, first()); }
   if (r.state === "ask") {
     await tg.toast(query);
-    return put(base + MARK + (r.ask ?? "Are you sure?"), [[{ text: `Yes: ${r.label}`, data: `s:${token}:${choice}` }], [{ text: "No, go back", data: `b:${token}:` }]]);
+    return put(base + MARK + (r.ask ?? "Are you sure?"), [[{ text: `Yes: ${r.label}`, data: `s:${token}:${r.choice ?? choice}` }], [{ text: "No, go back", data: `b:${token}:` }]]);
   }
   if (r.state === "case_no") { await tg.toast(query, "Not possible"); return put(base + MARK + say.outcome(r), r.choices?.length ? first() : undefined); }
   await tg.toast(query, r.state === "done" ? "Saved" : r.state === "already" ? "Already decided" : "Too old");

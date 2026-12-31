@@ -61,7 +61,14 @@ begin
  insert into public.owner_actions(type, store_code, subject, payload, token, expires_at) values ('order_held', 'sa', o, jsonb_build_object('queue', q), 'abcdefabcdefabcdefabcdef', now() + interval '1 day') returning token into tok;
  j := public.owner_channel_press(7, tok, 'released', false); if j->>'state' <> 'ask' or j->>'ask' like '%pieces are left%' then raise exception 'first tap: %', j; end if;
  j := public.owner_channel_press(7, tok, 'released', true); if j->>'state' <> 'ask' or j->>'ask' not like 'Only 1 of 2 pieces are left%' or pg_temp.kept(o) <> 0 then raise exception 'second tap: %', j; end if;
- j := public.owner_channel_press(7, tok, 'released', true); if j->>'state' <> 'done' or (select status from public.order_quality_queue where id = q) <> 'released' or pg_temp.kept(o) <> 2 then raise exception 'sent anyway: %', j; end if;
+ -- The old button once more is the same tap twice: nothing changes. A made-up "anyway" without its question's yes changes nothing either.
+ for i in 1 .. 3 loop j := public.owner_channel_press(7, tok, 'released', true); if j->>'state' <> 'repeat' or pg_temp.kept(o) <> 0 or (select status from public.order_quality_queue where id = q) <> 'waiting' then raise exception 'the old button again: %', j; end if; end loop;
+ -- Later it asks again with the figures of that moment; after "go back" the way starts anew, and an old "anyway" no longer counts.
+ j := public.owner_channel_press(7, tok, 'released', true, now() + interval '11 seconds'); if j->>'state' <> 'ask' or j->>'choice' <> 'released_anyway' or j->>'ask' not like 'Only 1 of 2 pieces are left%' or pg_temp.kept(o) <> 0 then raise exception 'the old button later: %', j; end if;
+ j := public.owner_channel_press(7, tok, '', false); if j->>'state' <> 'open' then raise exception 'back: %', j; end if;
+ j := public.owner_channel_press(7, tok, 'released_anyway', true); if j->>'state' <> 'open' or pg_temp.kept(o) <> 0 then raise exception 'anyway without its question: %', j; end if;
+ j := public.owner_channel_press(7, tok, 'released', true); if j->>'state' <> 'ask' or j->>'choice' <> 'released_anyway' then raise exception 'asked anew: %', j; end if;
+ j := public.owner_channel_press(7, tok, 'released_anyway', true); if j->>'state' <> 'done' or (select status from public.order_quality_queue where id = q) <> 'released' or pg_temp.kept(o) <> 2 then raise exception 'sent anyway: %', j; end if;
  if pg_temp.left_now() <> 0 then raise exception 'more is sold than there is: % left', pg_temp.left_now(); end if;
 
  -- 4. The owner's rule: an unusual order waits while it does not fit, and goes with its pieces once it does.
