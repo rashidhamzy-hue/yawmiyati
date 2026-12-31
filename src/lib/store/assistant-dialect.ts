@@ -28,6 +28,7 @@ export type SupportCopy={
 export type TalkCopy={
  greeting:(country:string)=>string;giftWho:string;giftAge:string;pickedLead:string;addLead:string;cheapestLead:string;cheaperLead:string;noCheaper:string;leastShown:string;moreLead:string;noMore:string;colourAnswer:string;
  compareOne:string;compareNone:string;warrantyAnswer:string;originalAnswer:string;cancelAnswer:string;discountAnswer:string;quantityAnswer:string;quantityThisYes:string;quantityThisNo:string;bestsellersAnswer:string;
+ /** Asked whether a product is there, and it is. */ inStock:string;/** Whether a parcel may be opened before paying, where nothing is confirmed. */ openParcel:string;
  found:(n:number)=>string;foundInBudget:(amount:string)=>string;nothingFits:string;nothingInBudget:(amount:string)=>string;askMore:string;callAnswer:string;dontKnow:string;damagedLead:string;humanNo:string;offersLead:string;giftLead:string;giftNothing:string;pairsLead:string;pairsNone:string;
 };
 const on=(day:string)=>day?" يوم "+day:"";
@@ -47,6 +48,7 @@ const gulf=(w:Words):{talk:TalkCopy;support:SupportCopy}=>({talk:{
  discountAnswer:"السعر اللي في صفحة المنتج هو سعر الطلب، وما أقدر أنزّله. العروض الحالية كلها في صفحة العروض.",
  quantityAnswer:"بعض المنتجات سعرها أقل إذا أخذت أكثر من حبة، ويطلع لك في صفحة المنتج قبل ما تطلب.",quantityThisYes:"إيه، هذا المنتج سعره أقل إذا أخذت أكثر من حبة، ويطلع لك في صفحته.",quantityThisNo:"هذا المنتج ما عليه الحين سعر خاص لأكثر من حبة. الكمية تختارها في السلة.",
  bestsellersAnswer:"ما ننشر أرقام المبيعات، فما أقدر أرتبها لك حسب المبيعات. هذي من اختيارات المتجر:",
+ inStock:"إيه، متاح عندنا الحين:",openParcel:"ما عندي معلومة مؤكّدة عن فتح الطرد قبل الدفع، فما أقدر أوعدك فيه.",
  found:n=>n===1?"لقيت لك هذا:":"لقيت لك هذي:",foundInBudget:a=>"هذي في حدود "+a+":",nothingFits:"ما لقيت عندنا شي يطابق طلبك. جرّب كلمة ثانية أو شوف الأقسام.",nothingInBudget:a=>"ما لقيت شي يناسب طلبك في حدود "+a+". جرّب ميزانية ثانية أو شوف الأقسام.",
  askMore:"قول لي لمن هو أو لإيش تحتاجه، وأدوّر لك من المتاح.",callAnswer:"بعد ما ترسل الطلب يجيك اتصال على رقمك لتأكيده، وما ينشحن قبل التأكيد.",
  dontKnow:"ما عندي جواب مؤكّد لهذا. أقدر أساعدك في المنتجات والتوصيل والدفع، وفي أي شي يخص طلبك.",
@@ -92,6 +94,7 @@ const egypt:{talk:TalkCopy;support:SupportCopy}={talk:{
  discountAnswer:"السعر اللي في صفحة المنتج هو سعر الطلب، ومقدرش أنزّله. العروض الحالية كلها في صفحة العروض.",
  quantityAnswer:"فيه منتجات سعرها بيقل لو أخدت أكتر من قطعة، وده بيظهر في صفحة المنتج قبل ما تطلب.",quantityThisYes:"أيوه، المنتج ده سعره بيقل لو أخدت أكتر من قطعة، وده ظاهر في صفحته.",quantityThisNo:"المنتج ده مفيش عليه دلوقتي سعر خاص لأكتر من قطعة. الكمية بتختارها في السلة.",
  bestsellersAnswer:"مش بننشر أرقام المبيعات، فمقدرش أرتبها لك حسب المبيعات. دي من اختيارات المتجر:",
+ inStock:"أيوه، موجود عندنا دلوقتي:",openParcel:"معنديش معلومة مؤكّدة عن فتح الطرد قبل الدفع، فمقدرش أوعدك بيه.",
  found:n=>n===1?"لقيت لك ده:":"لقيت لك دول:",foundInBudget:a=>"دول في حدود "+a+":",nothingFits:"مالقيتش عندنا حاجة مناسبة لطلبك. جرّب كلمة تانية أو شوف الأقسام.",nothingInBudget:a=>"مالقيتش حاجة مناسبة لطلبك في حدود "+a+". جرّب ميزانية تانية أو شوف الأقسام.",
  askMore:"قول لي هو لمين أو محتاجه في إيه، وأدوّر لك في المتاح.",callAnswer:"بعد ما تبعت الطلب هيجيلك اتصال على رقمك لتأكيده، ومش بيتشحن قبل التأكيد.",
  dontKnow:"معنديش إجابة مؤكّدة للسؤال ده. أقدر أساعدك في المنتجات والتوصيل والدفع، وفي أي حاجة تخص طلبك.",
@@ -137,6 +140,7 @@ const iraq:{talk:TalkCopy;support:SupportCopy}={talk:{
  discountAnswer:"السعر اللي بصفحة المنتج هو سعر الطلب، وما أكدر أنزّله. العروض الحالية كلها بصفحة العروض.",
  quantityAnswer:"بعض المنتجات سعرها أقل إذا أخذت أكثر من قطعة، ويطلع لك بصفحة المنتج قبل ما تطلب.",quantityThisYes:"إي، هذا المنتج سعره أقل إذا أخذت أكثر من قطعة، ويطلع لك بصفحته.",quantityThisNo:"هذا المنتج ما عليه هسه سعر خاص لأكثر من قطعة. الكمية تختارها بالسلة.",
  bestsellersAnswer:"ما ننشر أرقام المبيعات، فما أكدر أرتبها لك حسب المبيعات. هاي من اختيارات المتجر:",
+ inStock:"إي، موجود عدنا هسه:",openParcel:"ما عندي معلومة مؤكّدة عن فتح الطرد قبل الدفع، فما أكدر أوعدك بيه.",
  found:n=>n===1?"لكيت لك هذا:":"لكيت لك هاي:",foundInBudget:a=>"هاي بحدود "+a+":",nothingFits:"ما لكيت عدنا شي يطابق طلبك. جرّب كلمة ثانية أو شوف الأقسام.",nothingInBudget:a=>"ما لكيت شي يناسب طلبك بحدود "+a+". جرّب ميزانية ثانية أو شوف الأقسام.",
  askMore:"كل لي هو المن أو لشنو تحتاجه، وأدوّر لك من المتاح.",callAnswer:"بعد ما تدز الطلب يجيك اتصال على رقمك لتأكيده، وما ينشحن قبل التأكيد.",
  dontKnow:"ما عندي جواب مؤكّد لهذا. أكدر أساعدك بالمنتجات والتوصيل والدفع، وبأي شي يخص طلبك.",
