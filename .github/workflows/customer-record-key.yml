@@ -1,0 +1,29 @@
+# Makes the key of the customer records (docs/handoff/CUSTOMER-DATA.md) and saves it as a secret of the edge functions. A key of its own: never the orders' safe-copy key.
+# Started by hand, once. It is made at random on this machine, goes straight to Supabase, and is never printed, stored or seen by anyone.
+# A key that exists is left alone: a new one would make every customer record unreadable.
+name: Customer record key
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: customer-record-key
+  cancel-in-progress: false
+jobs:
+  key:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+    steps:
+      - name: Make the key once
+        run: |
+          set -euo pipefail
+          API=https://api.supabase.com/v1/projects/skhtunkknshvolturqlm/secrets
+          names() { curl -fsS --max-time 30 -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" "$API" | jq -r '.[].name'; }
+          LIST="$(names)"; grep -qx BLACKLIST_HASH_KEY <<<"$LIST" || { echo "The list of secrets could not be read."; exit 1; }
+          if grep -qx CUSTOMER_RECORD_KEY <<<"$LIST"; then echo "The key exists already. Nothing was changed."; exit 0; fi
+          KEY="$(openssl rand -base64 32)"; echo "::add-mask::$KEY"
+          jq -n --arg k "$KEY" '[{name: "CUSTOMER_RECORD_KEY", value: $k}]' | curl -fsS --max-time 30 -o /dev/null -X POST -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" -H 'content-type: application/json' --data-binary @- "$API"
+          LIST="$(names)"; grep -qx CUSTOMER_RECORD_KEY <<<"$LIST" && echo "The key was made and saved." || { echo "The key was not saved."; exit 1; }

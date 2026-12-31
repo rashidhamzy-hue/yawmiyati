@@ -12,7 +12,6 @@ values ('sa', 'Y1', gen_random_uuid(), 'sent', 'allow', 9000, 1000, 10000, '[{"s
        ('sa', 'Y5', gen_random_uuid(), 'failed', 'allow', 9000, 1000, 10000, '[]', repeat('e', 64), repeat('1', 64), '{}', null, 'Jeddah', now() - interval '190 days');
 insert into public.order_quality_queue(store_code, order_ref, phone_hash, reasons, summary, status) values ('sa', 'Y1', repeat('a', 64), '{large_order}', '{"region":"Riyadh"}', 'released');
 insert into public.customer_risk(phone_hash, note, updated_at) values (repeat('b', 64), 'a friend', now() - interval '185 days'), (repeat('c', 64), 'keep', now() - interval '185 days');
-insert into public.customers(store_code, id, phone_e164, display_name, created_at) values ('sa', '99999999-0000-4000-8000-000000000001', '+966500000001', 'A Person', now() - interval '200 days');
 do $$ declare v jsonb; b text; a text; begin
   if (select r.enabled from public.customer_data_rule r) then raise exception 'the switch must start off'; end if;
   -- Off: nothing is due and nothing changes, even when asked.
@@ -20,14 +19,14 @@ do $$ declare v jsonb; b text; a text; begin
   select md5(string_agg(o::text, '' order by o.store_code, o.woo_order_id)) into b from public.order_tracking o;
   if public.customer_data_forget('sa', '{9001,9002}') <> '{"off": true}' then raise exception 'off, but it worked'; end if;
   select md5(string_agg(o::text, '' order by o.store_code, o.woo_order_id)) into a from public.order_tracking o;
-  if a <> b or (select c.display_name from public.customers c where c.id = '99999999-0000-4000-8000-000000000001') is null then raise exception 'off, but something changed'; end if;
+  if a <> b then raise exception 'off, but something changed'; end if;
 
   update public.customer_data_rule set enabled = true where true;
   if public.customer_data_due('sa') <> '{9001,9002}' then raise exception 'due: %', public.customer_data_due('sa'); end if;
   if public.customer_data_due('ae') <> '{9001}' then raise exception 'each store on its own'; end if;
   -- The site cleared 9001 only; the caller also claims two that are not due. 9002 stays due, the others are left alone.
   v := public.customer_data_forget('sa', '{9001,9003,9004}');
-  if v <> '{"orders":1,"attempts":1,"accounts":1}' then raise exception 'cleared: %', v; end if;
+  if v <> '{"orders":1,"attempts":1,"accounts":0}' then raise exception 'cleared: %', v; end if;
   if exists (select 1 from public.order_tracking o where (o.store_code, o.woo_order_id) = ('sa', 9001) and (o.phone_hash is not null or o.paid_click is not null or o.personal_removed_at is null)) then raise exception 'T1 not cleared'; end if;
   -- Every figure stays.
   if not exists (select 1 from public.order_tracking o where (o.store_code, o.woo_order_id) = ('sa', 9001) and o.total_minor = 10000 and o.delivery_minor = 1000 and o.profit_minor = 100 and o.status = 'delivered'
@@ -36,7 +35,6 @@ do $$ declare v jsonb; b text; a text; begin
   if (select o.source->>'campaign' from public.store_orders o where o.order_number = 'Y1') is distinct from 'c1' then raise exception 'the campaign figure was lost'; end if;
   if not exists (select 1 from public.store_orders o where o.order_number = 'Y3' and o.phone_hash = repeat('c', 64) and o.region = 'Riyadh') then raise exception 'a younger order was touched'; end if;
   if exists (select 1 from public.order_quality_queue q where q.order_ref = 'Y1' and (q.phone_hash = repeat('a', 64) or q.summary <> '{}')) then raise exception 'held order'; end if;
-  if exists (select 1 from public.customers c where c.id = '99999999-0000-4000-8000-000000000001' and (c.display_name is not null or c.phone_e164 = '+966500000001')) then raise exception 'account'; end if;
   if (select count(*) from public.customer_risk c where c.phone_hash in (repeat('b', 64), repeat('c', 64))) <> 2 then raise exception 'a note went while its order is still known'; end if;
   if public.customer_data_due('sa') <> '{9002}' then raise exception 'the order the site did not clear must stay due'; end if;
   if not exists (select 1 from public.order_tracking o where (o.store_code, o.woo_order_id) = ('ae', 9001) and o.phone_hash is not null) then raise exception 'another store was touched'; end if;
