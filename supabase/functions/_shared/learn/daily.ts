@@ -4,6 +4,7 @@
 // finished orders are mostly refused (reversible in /admin) and file proposals for the owner.
 import { savedRole, type SmartRole } from "../pricing/smart.ts";
 import { readOnce } from "./read-once.ts";
+import { customerRecordsNight } from "../customer/night.ts";
 import { forgetOldCustomers } from "./forget-customers.ts";
 import { basePrice, feeShown, styleBelow } from "../pricing/delivered.ts";
 import { deliveredOn } from "../pricing/switch.ts";
@@ -256,6 +257,10 @@ export async function runDaily(d: DailyDeps): Promise<DailyResult> {
     const r = await forgetOldCustomers(d.db, d.woo, d.market, f);
     steps.old_customer_data = r.failed ? `failed: ${r.failed} of ${r.due} old orders keep their personal data until tomorrow (${r.why})` : r.due ? `personal data removed from ${r.cleared} old orders` : "nothing due";
   }, undefined);
+
+  // 2d. The customer record (31 Dec 2026): a deletion that waited for an order, ticks older than 24 months, empty records. Our own
+  // database only, no switch. A database that does not have the function yet (its migration is not applied) is not a failure.
+  if (!d.fixtureOrders) await attempt("customer_records", async () => { steps.customer_records = await customerRecordsNight(d.db, d.market); }, undefined);
 
   // 3. Yesterday's visits and funnel from PostHog (counts per product and per source only), then the order roll-up.
   let searchGaps: { query: string; searches: number }[] = [];
