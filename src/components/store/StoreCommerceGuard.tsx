@@ -58,7 +58,8 @@ export function StoreCommerceGuard({market,type}:{market:MarketCode;type:keyof t
    // Any other device: the order number and the phone the order was placed with (OrderLookupForm). Offered only in a
    // store whose order submission is on: while it is off no order exists, and a form that can find nothing is not shown.
    if(offers.state==="off")void fetchCheckoutState(market).then(on=>{if(live){setCheckoutOn(on);setPaused(orderingPaused(market));}});
-   if(number&&key)void fetchOrderStatus(market,number,key).then(a=>{if(live)setTracked(a);});
+   // Together with the thank-you (31 Dec 2026): on a busy phone the status alone was painted first, for a tenth of a second.
+   if(number&&key)void fetchOrderStatus(market,number,key).then(a=>{if(live){setPlaced(placedOrder(market,id));setTracked(a);}});
    return()=>{live=false;};}
   // Preview and fixture pages never contact the database.
   if(offers.state!=="off")return;

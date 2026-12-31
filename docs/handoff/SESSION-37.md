@@ -34,7 +34,7 @@ The error page the server writes when the shop cannot answer keeps the written n
 
 **Decoration touched text** in three places, all put right and tested (`brand-logo.test.tsx`): the stars and confetti under today's awning (the two the owner saw); at 640 to 1100 px
 the stall in the home picture ran behind the headline, every day; the Eid balloons would have done the same. Also found: the order steps on the thank-you page vanished as soon as the
-order's status answered; the country page was 3 px too wide at 320 px.
+order's status answered, and on a busy phone the status flashed before the thank-you; the country page was 3 px too wide at 320 px.
 
 ## 3. Proof
 
