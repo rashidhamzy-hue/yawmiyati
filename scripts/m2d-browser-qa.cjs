@@ -43,7 +43,7 @@ async function run() {
         try {
           const response=await page.goto(url,{waitUntil:"networkidle",timeout:30000});
           if(response.status()!==200)throw Error("Owner preview did not authenticate");
-          await page.getByRole("heading",{name:"مراجعة يومياتي الداخلية — دون نشر"}).waitFor();
+          await page.getByRole("heading",{name:"مراجعة "+require("./brand-value.cjs").nameAr+" الداخلية — دون نشر"}).waitFor();
           const preview=page.locator('[data-testid="local-owner-review"]');
           if(await preview.count()!==1)throw Error("Owner preview missing");
           await page.getByRole("combobox",{name:"بلد مراجعة المالك"}).selectOption(market);
