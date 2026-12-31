@@ -52,6 +52,12 @@ read. About three in ten new questions still get no good free answer: that is wh
 | `20270125100000_helper_learns.sql` | Applied 11:11 UTC. Tests `helper-learns` and `access-closed` passed there (rolled back) |
 | `HELPER_LEARNS` is `true` | In the same pull request as the repair below. Nothing is asked or kept until the owner presses "Switch on" in `/admin` → Settings → "What the helper learns" |
 
+| `20270125110000_held_second_yes.sql` (the double tap, below) | Applied 11:27 UTC, the bot deployed right after. Tests `held-no-stock` and `access-closed` passed there at 11:54 UTC |
+| Live check of the five stores, with the new version | 11:30 to 11:43 UTC: 172 checks, 0 problems; the owner's page signed out: 0 problems |
+
+`held-no-stock` first stopped on the real database: it takes in more orders than the owner's daily cap allows. The fault was in the test; it was rolled back and nothing stayed. The
+test and `stock-control-sim.ts` now set their own cap, and `like-live.sql` has an invented cap, so such a test fails on the practice copy first.
+
 ### The double tap on a held order (a fault older than this session)
 
 Found by a test that failed now and then. A held order in Telegram asks "Send it?"; with too few pieces left it asks again, with the figures. Two very quick taps on
@@ -78,11 +84,10 @@ The paid model is switched on only if it passes the same exam with 0 unsafe.
 
 ## 5. Still open
 
-- **The live check of the five stores after the last merge is not done yet.**
 - **Privacy page (session 35's file)**: it needs one sentence on the memory: "If you agree, this browser keeps the products the helper showed you for up to
   30 days; one button deletes them." The memory asks before it keeps anything, and nothing leaves the browser.
 - A native speaker reads `HELPER-SENTENCES.md`.
 - The paid function reads at most 300 products of a store. Before it is switched on, let it read all of them.
 - Old phones: no pattern that looks back (`(?<=`, `(?<!`) in code a shopper's browser loads. CI caught two; all are gone (`scripts/check-old-phones.mjs`).
 
-Undo files of the two migrations: `docs/handoff/undo/helper-one-dollar-undo.sql` and `helper-learns-undo.sql` (proven back and forth by `scripts/local-db/undo-test.sh`). Points 7, 8, 10, 11, 12, 13 and 15, the paid exam's script and this handoff were merged together in one pull request on the owner's order (31 Dec 2026).
+Undo files of the three migrations: `docs/handoff/undo/helper-one-dollar-undo.sql`, `helper-learns-undo.sql` and `held-second-yes-undo.sql` (proven back and forth by `scripts/local-db/undo-test.sh`). Points 7, 8, 10, 11, 12, 13 and 15, the paid exam's script and this handoff were merged together in one pull request on the owner's order (31 Dec 2026).
