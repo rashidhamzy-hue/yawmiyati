@@ -31,7 +31,7 @@ create table public.reminder_hours (
   no_days integer[] not null default '{}'
 );
 insert into public.reminder_hours(store_code, tz, from_hour, to_hour, no_days) values
-  ('sa', 'Asia/Riyadh', 9, 20, '{}'), ('ae', 'Asia/Dubai', 9, 21, '{}'), ('om', 'Asia/Muscat', 9, 21, '{}'), ('eg', 'Africa/Cairo', 9, 21, '{5,6}'), ('iq', 'Asia/Baghdad', 9, 21, '{}');
+  ('sa', 'Asia/Riyadh', 9, 20, '{}'), ('ae', 'Asia/Dubai', 9, 18, '{}'), ('om', 'Asia/Muscat', 9, 21, '{}'), ('eg', 'Africa/Cairo', 9, 21, '{5,6}'), ('iq', 'Asia/Baghdad', 9, 21, '{}');
 
 create table public.customer_reminders (
   id uuid primary key default gen_random_uuid(),

@@ -155,7 +155,7 @@ describe("D. the hashed phone, at purchase, and the privacy page says so",()=>{
   const group=marketDictionary(market).pages.privacyGroups.find(g=>g[0]==="رقم الهاتف وقياس الإعلانات")!;
   expect(group).toBeDefined();
   const text=group[1];
-  for(const part of ["عندما نعلن","سناب شات","ميتا","عند إرسال طلبك","رمزًا مشفّرًا لرقم هاتفك","لا يمكن معرفة الرقم منه","لا نشارك الرقم نفسه ولا الاسم ولا العنوان","إلا بعد موافقتك","ويمكنك الرفض"])expect(text,part).toContain(part);
+  for(const part of ["عندما نعلن","سناب شات","ميتا","عند إرسال طلبك","رمزًا مشفّرًا لرقم هاتفك","تقارنه المنصة بأرقام مستخدميها","لا نشارك الرقم نفسه ولا الاسم ولا العنوان","إلا بعد موافقتك","ويمكنك الرفض"])expect(text,part).toContain(part);
   const page=render(<StoreInfoPage market={market} topic="privacy"/>).container;
   expect(page.textContent).toContain(text);
  });

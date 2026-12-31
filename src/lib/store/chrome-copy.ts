@@ -38,7 +38,7 @@ const build=(market:MarketCode)=>{
  // One sentence in the bar; «خيارات» shows the two explanations below (AnalyticsRoot.tsx). The rules are in analytics.ts.
  consentQuestion:"هل توافق على مشاركة أحداث التسوّق مع أدوات القياس ومنصات الإعلان؟",
  consentAlways:"القياس الأساسي: نعدّ الزيارات والصفحات لتحسين المتجر دون كشف هويتك، ودون ملفات تعريف الارتباط.",
- consentOptional:"بموافقتك فقط: نحفظ معرّفًا مجهولًا على جهازك، ونشارك أحداث التسوّق مع أدوات القياس ومنصات الإعلان، ومع منصات الإعلان عند إتمام الطلب رمز مشفّر لرقم هاتفك لا يُعرف الرقم منه. الرفض لا يغيّر شيئًا في تسوّقك.",
+ consentOptional:"بموافقتك فقط: نحفظ معرّفًا مجهولًا على جهازك، ونشارك أحداث التسوّق مع أدوات القياس ومنصات الإعلان، ومع منصات الإعلان عند إتمام الطلب رمز مشفّر لرقم هاتفك. الرفض لا يغيّر شيئًا في تسوّقك.",
  consentAccept:"أوافق",consentDecline:"أرفض",consentMore:"خيارات",consentLess:"إخفاء",
  notFoundBadge:"404 · الصفحة غير موجودة",notFoundTitle:"هذه الصفحة غير موجودة",notFoundBody:"ربما تغيّر الرابط أو لم تعد الصفحة متاحة. عد إلى الرئيسية أو تصفّح الأقسام.",notFoundBodySite:"ربما تغيّر الرابط أو لم تعد الصفحة متاحة. اختر متجر بلدك لتبدأ التسوّق.",
  notFoundHome:"العودة إلى الرئيسية",
@@ -48,7 +48,7 @@ const build=(market:MarketCode)=>{
  formName:"الاسم الكامل",formPhone:"رقم "+phone,formCity:"المدينة",formAddress:"العنوان بالتفصيل",formAddressHint:"الحي، الشارع، رقم المبنى أو أقرب معلم",formNote:"ملاحظة لمندوب التوصيل (اختيارية)",
  // The two consent boxes under the order form's fields (owner, 31 Dec 2026). Their sentences live in ONE place with a version number
  // (supabase/functions/_shared/customer/consent-words.ts): a change there is a new version, never an edit here.
- consentBoxesTitle:"اختياري",consentBoxes:consentWords(),consentBoxesFree:"يُقبل طلبك بالطريقة نفسها إن تركت المربعين فارغين.",
+ consentBoxesTitle:"اختياري",consentBoxes:consentWords(),consentBoxesFree:"يُقبل طلبك بالطريقة نفسها إن تركت المربعين فارغين. تفاصيل بياناتك وسحب الموافقة في صفحة",consentBoxesLink:"الخصوصية والبيانات",
  // The form on the product page only (one-step-order.ts): a second number, sent to the courier at the end of the address.
  formPhone2:"رقم "+bare+" آخر (اختياري)",errPhone2:"اكتب رقمًا صحيحًا أو اترك هذه الخانة فارغة",phone2InAddress:(n:string)=>"رقم آخر: "+n,
  errName:"اكتب الاسم الكامل",errNameDigits:"اكتب الاسم بالحروف فقط، دون أرقام",errNameReal:"اكتب اسم مَن سيستلم الطلب كما يُنادى به",errPhoneRequired:"نحتاج إلى رقم "+phone+" لتأكيد الطلب",errPhone:(example:string)=>"رقم "+phone+" غير صحيح. مثال: "+example,

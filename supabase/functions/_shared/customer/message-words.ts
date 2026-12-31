@@ -1,6 +1,6 @@
 // Messages to customers who ticked the first box, prepared and OFF (owner, 31 Dec 2026; docs/handoff/CUSTOMER-MESSAGES.md).
 // THE ONE PLACE for the three messages' sentences. A change is a new version number: the old sentences stay, so that it can always be said
-// which words a customer received. A lawyer reads them before anything is sent. There is no sender in this repository: this file writes
+// which words a customer received. NOT CHECKED BY A LAWYER: read against the official texts only (docs/handoff/PRIVACY-WORDS.md). There is no sender in this repository: this file writes
 // a text, it sends nothing.
 // Rules the sentences keep: general address (never the feminine form); no price, no percent, no "offer ends", no urgency; nothing that shows
 // we know something private; the store's name from brand.ts; every message ends with the way to stop.

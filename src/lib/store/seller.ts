@@ -6,7 +6,7 @@ import {BRAND} from "../brand";
  * WHO SELLS, and two sentences about order details. Prepared on 30 Dec 2026, all OFF and all EMPTY: nothing below is
  * drawn anywhere. This is the one place for them; the footer, the terms page and the privacy page read it.
  *
- * To switch on (the owner's words, after the lawyer's answer; no one else writes them):
+ * To switch on (the owner's words; no one else writes them):
  *   1. SELLER: `line` is the seller line exactly as approved, the contact address is `contact` of the
  *      brand configuration (supabase/functions/_shared/brand.ts; an e-mail address becomes a link, anything else is text). Then `on: true`.
  *   2. ORDER_DETAILS: `days` only with the number the clean-up really uses (docs/handoff/CUSTOMER-DATA.md: the switch
