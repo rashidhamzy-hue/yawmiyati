@@ -17,17 +17,24 @@ Read `CLAUDE.md` first. Session H (e-mail) follows this one. Ordering, ads, post
 
 `/api/*` and `/i/*` go on answering on the old address on purpose: a page still open there goes on working.
 
-## 2. Not done: the logo and the new pictures
+## 2. The logo and the pictures
 
-`SouqHana-G.zip` (16 MB) is over the 10 MB limit of the Google Drive connection, so nothing in it was used. Its sharing was not changed. Until the files arrive:
+The owner's small zip arrived the same evening; everything in it is placed as drawn, nothing redrawn.
 
-- the logo is the written name; the browser and app icons are the earlier ones, without a name;
-- the share picture is the earlier photograph; the cart, order form, order look-up and 404 pages have none;
-- About, help, delivery and returns, the country page, Eid, the six information icons and the six order steps stand without their pictures. Every place is prepared and
-  empty (`PICTURE-PLACES.md`: `page-*`, `info-*`, `status-*`, `home-hero-eid`), so nothing looks broken.
+| What | Where |
+|---|---|
+| Logo beside its name | header and footer, 404 outside the stores, owner's pages; one size larger than the written name was. The symbol alone under 360 px, stacked on the country page |
+| Browser and app icons, manifest | `favicon.svg`, `favicon.ico`, 180, 192 and 512 px |
+| Share picture | `/share.jpg`: home pages, country page, information pages, and now also cart, order form, order look-up and 404, which had none. Sections and products keep their own |
+| Page pictures | About, help, payment and delivery, country page (above the five stores; the old living-room photograph is gone) |
+| Information icons, order steps | heads and links of the information pages; the order's status; the road on the thank-you page |
+| Eid | the home hero in both Eids, seen by forcing the day; off with the Ramadan look (owner's switch) |
 
-With the files: `scripts/place-picture.py` for the pictures; `logo` and `assets` in `brand.ts`; `BrandLogo.tsx`, `src/routes/__root.tsx`, `src/lib/error-page.ts`,
-`OwnerShell.tsx`; the share picture in `src/lib/seo/share-meta.ts`.
+The error page the server writes when the shop cannot answer keeps the written name on purpose: it may ask nothing of another address (test in `owner-decisions-2026-12-25.test.ts`).
+
+**Decoration touched text** in three places, all put right and tested (`brand-logo.test.tsx`): the stars and confetti under today's awning (the two the owner saw); at 640 to 1100 px
+the stall in the home picture ran behind the headline, every day; the Eid balloons would have done the same. Also found: the order steps on the thank-you page vanished as soon as the
+order's status answered, and on a busy phone the status flashed before the thank-you; the country page was 3 px too wide at 320 px.
 
 ## 3. Proof
 
@@ -70,7 +77,7 @@ Each store has one open problem, `site_updates`: the order sites were updated, a
 - Old and new address both live in `YAWMIYATI_ALLOWED_ORIGINS` (workflow "Allowed origins"). Take the old one out some weeks after the launch, not before.
 - UptimeRobot watches souqhana.com (both monitors, renamed). Sentry had no address to change.
 
-**Only the owner can**: put the zip's contents in Drive as two or three zips under 9 MB; sign in again at `https://souqhana.com/admin`; name and picture of the Telegram bot in BotFather;
+**Only the owner can**: sign in again at `https://souqhana.com/admin`; name and picture of the Telegram bot in BotFather;
 before the launch, confirm souqhana.com at Google Search Console, Merchant Center, Meta, TikTok and Snapchat.
 
 **Way back from the move**: `stage: "answers"` in `brand.ts`, merge, deploy the functions. Browsers remember a redirect for one hour.

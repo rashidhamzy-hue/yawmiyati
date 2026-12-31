@@ -23,11 +23,14 @@ places and the guide's name all come from `supabase/functions/_shared/brand.ts` 
 
 - Header, search, menu, bottom bar, footer, country choice: `StoreChrome.tsx`, `StoreChooser.tsx`.
 - **Logo places** (`brand.ts` → `logo`): `wide` (header, footer), `stacked` (store chooser), `symbol` (header under 360 px). All
-  three are empty today, so the written name stands exactly as before. To fill one: put an SVG in `public/`, write its
+  three hold the owner's drawings since 31 Dec 2026 (`public/logo/`). To change one: put an SVG in `public/`, write its
   address and its own width and height in `brand.ts`. `BrandLogo.tsx` draws it at a fixed height; an empty place falls back to
   `wide`, then to the written name. Tested with a plain shape in `src/test/brand-logo.test.tsx`.
 - The bottom bar's help button and the floating help button show the guide's portrait (`help-button`), round and large enough
   to recognise.
+
+- **Decoration never touches text (owner, 31 Dec 2026)**, on any day and in any store: the awning over today's offers is cut under its scallops and the words begin below it
+  (`--awning-room`); the hero's picture is drawn wide enough from 640 px that its stall, balloons and gifts stay clear of the words. Both are measured in `brand-logo.test.tsx`.
 
 ## 3. The guide
 

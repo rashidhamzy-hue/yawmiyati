@@ -22,7 +22,7 @@ const build=(market:MarketCode)=>{
  brand:B,chooserTitle:"اختر بلد التوصيل",chooserHeadline:BRAND.slogan,
  chooserLead:"متجر للبيت والمطبخ والعناية وكل ما تحتاج إليه العائلة. لكل بلد متجره وعملته، والدفع نقدًا عند الاستلام.",
  chooserHint:"هل تقيم خارج هذه البلدان؟ يمكنك التصفّح والطلب لأهلك داخل أي بلد منها.",
- chooserPhotoAlt:"ركن منزلي هادئ بألوان دافئة ومزهرية ورد مجفّف",chooserLast:"آخر زيارة",chooserStoresLabel:`متاجر ${B}`,
+ chooserLast:"آخر زيارة",chooserStoresLabel:`متاجر ${B}`,
  placeOtherStore:(here:string,there:string)=>"أنت في "+there+"، وهذا المتجر يوصّل داخل "+here+" فقط.",placeGoToStore:(there:string)=>"انتقل إلى متجر "+there,
  placeStay:"سأطلب لشخص داخل هذا البلد",placeElsewhere:(here:string)=>"هذا المتجر يوصّل داخل "+here+" فقط. ولدينا متاجر في بلدان أخرى، ويمكنك الطلب منها لأهلك هناك.",
  placeAllStores:"كل المتاجر",placeClose:"إغلاق التنبيه",placeLabel:"بلد التوصيل",
