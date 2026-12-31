@@ -96,7 +96,7 @@ export function StoreCommerceGuard({market,type}:{market:MarketCode;type:keyof t
      {placed&&<div className="mt-5 rounded-card border border-border bg-surface p-4" data-order-placed="">
       <p className="text-sm text-muted-foreground">{shop.orderNumberLabel}</p><p className="mt-1 font-display text-2xl font-extrabold tracking-wide"><bdi dir="ltr">{placed.order_number}</bdi></p>
       <p className="mt-3 flex items-baseline justify-between gap-3 border-t border-border pt-3 text-sm"><span>{shop.totalAtDoor}</span><span className="ym-price text-lg">{formatPrice(BigInt(placed.total_minor),market)}</span></p>
-      {placed.next!=="review"&&!tracked&&<OrderRoad market={market}/>}
+      {placed.next!=="review"&&(!tracked||tracked.status==="placed")&&<OrderRoad market={market}/>}
       <p className="mt-1 text-xs leading-6 text-muted-foreground" data-safe-pay="">{shop.orderSafePay}</p>
       {oneStepOn(market)?<Suspense fallback={<div className="mt-3 min-h-40"/>}><OrderNext market={market} review={placed.next==="review"}/></Suspense>
        :<p className="mt-3 text-sm leading-7">{placed.next==="review"?shop.orderUnderReview:shop.orderThanksBody}</p>}

@@ -1,4 +1,6 @@
 import { moveScript } from "@/lib/domain-move";
+import { BrandLogo } from "@/components/store/BrandLogo";
+import { SHARE_PICTURE } from "@/lib/seo/share-meta";
 import {
   Outlet,
   createRootRoute,
@@ -45,7 +47,7 @@ function NotFoundComponent() {
  // An address outside every store (/kw, /qa, /bh…) is not a Saudi page: it offers the five stores (13 Dec 2026).
  return <main dir="rtl" data-not-found="site" className="min-h-screen bg-background px-4 py-10 text-foreground sm:py-20">
    <div className="mx-auto max-w-xl text-center">
-    <a href="/?choose=1" className="ym-wordmark inline-flex min-h-11 items-center">{copy.brand}<span aria-hidden="true">{BRAND.wordmarkMark}</span></a>
+    <a href="/?choose=1" className="ym-wordmark inline-flex min-h-11 items-center"><BrandLogo slot="wide" name={copy.brand}/></a>
     <div className="ym-card mt-6 px-5 py-9 sm:px-10 sm:py-12">
      <PlacePicture id="not-found" sizes="240px" className="mx-auto mb-5 h-36 w-auto max-w-full object-contain sm:h-44"/>
      <h1 className="ym-h2">{copy.notFoundTitle}</h1>
@@ -62,7 +64,7 @@ function ErrorComponent({error,reset}:ErrorComponentProps){
  useEffect(()=>{reportLovableError(error,{boundary:"tanstack_root_error_component"});captureError(error,{boundary:"tanstack_root_error_component"});},[error]);
  return <main dir="rtl" data-app-error="" className="min-h-screen bg-background px-4 py-10 text-foreground sm:py-20">
   <div className="mx-auto max-w-xl text-center">
-   <a href={home} className="ym-wordmark inline-flex min-h-11 items-center">{copy.brand}<span aria-hidden="true">{BRAND.wordmarkMark}</span></a>
+   <a href={home} className="ym-wordmark inline-flex min-h-11 items-center"><BrandLogo slot="wide" name={copy.brand}/></a>
    <div className="ym-card mt-6 px-5 py-9 sm:px-10 sm:py-12" role="alert">
     <h1 className="ym-h2">{copy.errorTitle}</h1>
     <p className="ym-body mt-3">{copy.errorBody}</p>
@@ -78,8 +80,8 @@ const MOVE_SCRIPT = moveScript();
 export const Route = createRootRoute({
   head: () => ({
     // Replace these placeholders with the app's name and description when first building the app.
-    // Each content route, / included, must still set its own head(). Never add og:image or
-    // twitter:image here: every page without its own would inherit the root's preview image.
+    // Each content route, / included, must still set its own head(). The share picture here is on purpose (owner, 31 Dec 2026):
+    // a page without a picture of its own (cart, order form, order look-up, 404) shows the store's; a page's own replaces it.
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
@@ -93,7 +95,8 @@ export const Route = createRootRoute({
       { property: "og:description", content: pageCopy("sa").metaDescription },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      
+      { property: "og:image", content: SHARE_PICTURE },
+      { name: "twitter:image", content: SHARE_PICTURE },
     ],
     scripts: [...(MOVE_SCRIPT ? [{ children: MOVE_SCRIPT }] : []), { children: EARLY_TAP_SCRIPT }, { children: CONSENT_PRECHECK_SCRIPT }, { children: COUNTRY_SLOT_PRECHECK_SCRIPT }],
     links: [

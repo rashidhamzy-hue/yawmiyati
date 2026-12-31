@@ -1,3 +1,4 @@
+import {statSync} from "node:fs";
 import {describe,expect,it} from "vitest";
 import {shareMeta,sharePicture} from "@/lib/seo/share-meta";
 import {productNode} from "@/lib/seo/structured-data";
@@ -25,7 +26,10 @@ describe("every page has its own share card",()=>{
    }
   }
  });
- it("a section page shares its own photo, not the home picture",()=>{expect(sharePicture("sa","kitchen")).not.toBe(sharePicture("sa"));});
+ it("a section page shares its own photo, not the home picture",()=>{expect(sharePicture("kitchen")).not.toBe(sharePicture());});
+ it("every other page shares the store's picture: an absolute address of a file that exists, small enough for WhatsApp",()=>{
+  expect(sharePicture()).toBe("https://souqhana.com/share.jpg");expect(statSync("public/share.jpg").size).toBeLessThan(300_000);
+ });
  it("Product JSON-LD lists every verified gallery picture once, https only",()=>{
   const listing={listing_id:"l",slug:"abc-123",title:"خلاط",price_minor:"9900",currency:markets.sa.currency} as unknown as PublicListing;
   const node=productNode("sa",listing,[{url:"https://souqhana.com/m/1"},{url:"https://souqhana.com/m/2"},{url:"https://souqhana.com/m/1"},{url:"http://plain/x"}]) as {image?:string[]}|null;

@@ -97,7 +97,7 @@ describe("a rename is one change: the configuration",()=>{
   expectRenamed(home.container.innerHTML,[FAKE.nameAr]);
   home.unmount();
   const header=render(<StoreHeader market={market}/>);
-  expect(header.container.querySelector("[data-wordmark]")!.textContent).toBe("نوارة");
+  expect(header.container.querySelector("[data-wordmark] img[data-logo=wide]")!.getAttribute("alt")).toBe("نوارة");
   expectRenamed(header.container.innerHTML);
   header.unmount();
   const footer=render(<StoreFooter market={market}/>);
@@ -137,7 +137,7 @@ describe("a rename is one change: the configuration",()=>{
   const outside=render(<NotFound/>);
   expectRenamed(outside.container.innerHTML,["نوارة"]);
   // Outside the stores the page carries its own wordmark (inside a store the store's frame draws it).
-  expect(outside.container.querySelector("main a")!.textContent).toBe("نوارة");
+  expect(outside.container.querySelector("main a img")!.getAttribute("alt")).toBe("نوارة");
  });
  it("the standalone 500 page (the server's own, when the app could not render)",()=>{
   const html=renderErrorPage();

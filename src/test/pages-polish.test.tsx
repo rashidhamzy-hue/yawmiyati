@@ -2,7 +2,7 @@ import {cleanup,fireEvent,render,screen,within} from "@testing-library/react";
 import {afterEach,describe,expect,it,vi} from "vitest";
 vi.mock("../lib/store/staging-public-config",()=>({publicBrowserConfig:()=>({origin:"",key:""})}));
 import {StoreInfoPage,type InfoTopic} from "../components/store/StoreInfoPage";
-import {StoreChooser,CHOOSER_PHOTO_MEDIA} from "../components/store/StoreChooser";
+import {StoreChooser} from "../components/store/StoreChooser";
 import {StoreNotFound} from "../components/store/StoreNotFound";
 import {EmptyState,PageHeader} from "../components/store/PageParts";
 import {ApprovedCatalogBrowser} from "../lib/store/ApprovedProductExperience";
@@ -74,7 +74,7 @@ describe("information pages",()=>{
 });
 
 describe("store chooser",()=>{
- it("five stores, one tap each, each with its currency, cash on delivery and its own delivery fee; the photograph is for wide screens only",()=>{
+ it("five stores, one tap each, each with its currency, cash on delivery and its own delivery fee; the picture above them",()=>{
   const {container}=render(<StoreChooser/>);
   headingsOk(container);
   for(const market of MARKETS){
@@ -82,10 +82,9 @@ describe("store chooser",()=>{
    expect(row.getAttribute("href")).toBe("/"+market);
    expect(row.textContent).toContain(customerServiceCopy[market].topStripShort);
   }
-  const photo=container.querySelector("[data-chooser-photo]")!;
-  expect(photo.className).toMatch(/\bhidden\b/);expect(photo.className).toMatch(/\blg:block\b/);
-  expect(photo.querySelector("img")!.getAttribute("loading")).toBe("lazy");
-  expect(CHOOSER_PHOTO_MEDIA).toBe("(min-width: 1024px)");
+  // The five stalls stand above the five stores, with their room stated; no photograph.
+  const picture=container.querySelector('[data-picture-place="page-choose-country"] img')!;
+  expect(picture.getAttribute("width")).toBeTruthy();expect(picture.compareDocumentPosition(container.querySelector("[data-store-link]")!)&Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
  });
 });
 

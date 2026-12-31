@@ -1,11 +1,11 @@
 import { pageRobots } from "@/lib/seo/indexing";
 import { createFileRoute } from "@tanstack/react-router";
-import { CHOOSER_PHOTO, CHOOSER_PHOTO_MEDIA, CHOOSER_PHOTO_SIZES, StoreChooser } from "@/components/store/StoreChooser";
-import { editorialPreload } from "@/lib/store/editorial-srcset";
+import { CHOOSER_PICTURE_SIZES, StoreChooser } from "@/components/store/StoreChooser";
+import { picturePreload } from "@/lib/store/picture-places";
 import { MARKET_CODES, SITE_ORIGIN, marketUrl } from "@/lib/seo/site";
 import { markets } from "@/lib/store/markets";
 import { chromeCopy } from "@/lib/store/chrome-copy";
-import { editorialRemote } from "@/lib/store/images";
+import { SHARE_PICTURE } from "@/lib/seo/share-meta";
 
 // The root is the store chooser. Visitors from our five countries never see it: the Worker sends them to their
 // own store first (src/lib/store/visitor-country.ts); everyone else, unknown countries and search engines land here.
@@ -18,14 +18,13 @@ export const Route = createFileRoute("/")({
       { property: "og:title", content: chromeCopy("sa").brand + " — " + chromeCopy("sa").chooserHeadline },
       { property: "og:description", content: chromeCopy("sa").chooserLead },
       { property: "og:type", content: "website" },
-      { property: "og:image", content: editorialRemote.hero },
+      { property: "og:image", content: SHARE_PICTURE },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:image", content: editorialRemote.hero },
+      { name: "twitter:image", content: SHARE_PICTURE },
       { name: "robots", content: pageRobots("/") },
     ],
     links: [
-      // The photograph is drawn from 1024 px only; a phone neither draws nor downloads it.
-      { ...editorialPreload(CHOOSER_PHOTO, CHOOSER_PHOTO_SIZES), media: CHOOSER_PHOTO_MEDIA },
+      ...(picturePreload("page-choose-country", CHOOSER_PICTURE_SIZES) ?? []),
       { rel: "canonical", href: SITE_ORIGIN + "/" },
       ...MARKET_CODES.map((m) => ({ rel: "alternate", hrefLang: markets[m].locale, href: marketUrl(m) })),
       { rel: "alternate", hrefLang: "x-default", href: SITE_ORIGIN + "/" },
