@@ -13,6 +13,7 @@ const sim = await openSim(DB, 50), { sql } = sim;
 await Bun.$`psql -q -v ON_ERROR_STOP=1 -d ${base + DB} -f scripts/local-db/like-live.sql`.quiet();
 await sql("update public.taager_offer_trust set state = 'confirmed' where true"); await sql("update public.order_safety_rules set value = low where true");
 // The state before the switch is measured with orders too, so the opening guard is off for these few lines, in this throw-away copy only.
+await sql("update public.stock_rules set enabled = false where true"); // on in two stores since 31 Dec 2026; the rehearsal begins with it off
 await sql("alter table public.stores disable trigger stock_control_opening_guard"); await sql("update public.stores set checkout_enabled = true, catalog_release_enabled = true where true"); await sql("alter table public.stores enable trigger stock_control_opening_guard");
 const OWNER = await sim.owner("sa"), hex = (s: string) => createHash("sha256").update(s).digest("hex");
 type Store = "sa" | "iq"; type Item = { sku: string; slug: string; quantity: number };

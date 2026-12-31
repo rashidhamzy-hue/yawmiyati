@@ -3,6 +3,8 @@
 -- refused; a waiting order is never cancelled by itself and the owner is reminded again every day, once for all; with the rule on only an order that is
 -- just unusual goes to Taager; nobody but the database calls the rule.
 begin;
+-- Stock control may be on in the database this runs on; the test sets its own start.
+update public.stock_rules set enabled = false, customer_note = false where true;
 do $$
 declare v jsonb; n integer; c text := repeat('c', 64); q uuid; q2 uuid; t timestamptz := date_trunc('minute', now()) + interval '400 days'; r integer;
 begin

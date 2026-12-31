@@ -4,6 +4,8 @@
 begin;
 -- This test is about something else than the launch gate (docs/launch-gate-test.sql). Undone at the end, like everything here.
 alter table public.stores disable trigger zz_launch_gate_guard;
+-- Stock control may be on in the database this runs on; the test sets its own start.
+update public.stock_rules set enabled = false, customer_note = false where true;
 do $$
 declare u uuid; r uuid; b uuid; f uuid; n integer; j jsonb; a jsonb; m text; v text; e uuid; o text; l uuid;
  img text := 'https://media.taager.com/99000001-2222-3333-4444-555555555555.jpg'; fin jsonb := '{"price":130,"originalPrice":100,"profit":30}';
@@ -14,7 +16,7 @@ begin
  foreach m in array array['stock_rules', 'stock_counts', 'stock_parts', 'stock_holds', 'stock_steps', 'stock_unfilled'] loop
   if has_table_privilege('anon', 'public.' || m, 'select') or has_table_privilege('authenticated', 'public.' || m, 'select') then raise exception 'table % is open', m; end if;
  end loop;
- if exists (select 1 from public.stock_rules where enabled or customer_note) then raise exception 'a switch is on by itself'; end if;
+ if (select count(*) from information_schema.columns where table_schema = 'public' and table_name = 'stock_rules' and column_name in ('enabled', 'customer_note') and column_default = 'false') <> 2 then raise exception 'a switch is on by itself'; end if;
  select user_id into u from public.dashboard_members where store_code = 'sa' limit 1;
  perform set_config('request.jwt.claims', jsonb_build_object('sub', u, 'role', 'authenticated')::text, true); perform set_config('request.jwt.claim.sub', u::text, true);
  update public.taager_sync_batches set is_full = false where market = 'sa';
