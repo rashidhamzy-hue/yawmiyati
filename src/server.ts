@@ -21,7 +21,7 @@ import { deferHydration } from "./lib/defer-hydration";
 import { mediaBucket, type MediaContext } from "./lib/store/media-store";
 import { inlineStylesheet } from "./lib/inline-css";
 import { cssMark, handleOldPhone, oldPhoneScript } from "./lib/old-phones";
-import { edgeCatalog, edgePublicRequest, handlePublicRead, publicReadBroke } from "./lib/store/public-edge.server";
+import { edgeCatalog, edgeKept, edgePublicRequest, handlePublicRead, publicReadBroke } from "./lib/store/public-edge.server";
 import { publicBrowserConfig } from "./lib/store/staging-public-config";
 import { handleHealth } from "./lib/health.server";
 import { setSsrCatalogReader, setSsrPublicRequest, setSsrSeedRequest } from "./lib/store/ssr-public-request";
@@ -194,7 +194,7 @@ const handler = {
       const seedRequest = edgePublicRequest(env, { ctx, quickMs: 200 });
       setSsrSeedRequest(seedRequest);
       // The catalogue behind those lists is read and checked once and kept for a few seconds, not once per page.
-      setSsrCatalogReader((market) => edgeCatalog(market, seedRequest, Date.now, ctx));
+      setSsrCatalogReader((market) => edgeCatalog(market, seedRequest, Date.now, ctx, edgeKept(env, ctx)));
       const handler = await getServerEntry();
       const response = await handler.fetch(request, env, ctx);
       // Page code starts after the first paint (defer-hydration.ts); the stylesheet is written in after that step.
