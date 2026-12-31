@@ -111,6 +111,8 @@ export function ownerPagesClient(origin: string, publicKey: string, token: strin
     problems: () => rpc<ProblemsNow>("owner_problems", {}),
     /** The launch gate of every store, its cap of orders a day and its test window (docs/handoff/LAUNCH-GATE.md). */
     launch: () => rpc<Gate[]>("owner_launch", {}),
+    /** Ends the pause of the catalogue work; the night starts again (docs/handoff/CATALOGUE-PAUSE.md). */
+    resumeCatalogue: () => rpc<{ ended: boolean }>("owner_catalogue_resume", {}),
     stopOrdering: (store: MarketCode | null) => rpc<MarketCode[]>("owner_stop_ordering", { p_store: store }),
     /** What the helper learns (docs/handoff/HELPER-LEARNS.md), then: recall (docs/handoff/RECALL.md): one product, stopped in every store until the owner lifts it. */
     helperWeek: () => rpc<HelperWeek>("owner_helper_week", {}),

@@ -5,7 +5,7 @@ import { MARKETS } from "../../supabase/functions/_shared/brain/markets";
 import { cutRange, dayCost, proposeDailyOffers, type DailyFacts, type DailyListing } from "../../supabase/functions/_shared/brain/daily-offers";
 import { rankDeals, type DealInput } from "../../supabase/functions/_shared/brain/deal-list";
 import { syncWords } from "../../supabase/functions/_shared/owner/in-sync";
-import { syncMessage, todoLines, type Todo } from "../../supabase/functions/_shared/channel/messages";
+import { dayMessage, stockMessage, syncMessage, todoLines, type Todo } from "../../supabase/functions/_shared/channel/messages";
 import { prepareCategories, preparePlaces, prepareSections } from "../lib/store/taager-pages";
 import { parseTaagerFile, syncNotNeeded } from "../lib/store/taager-import";
 
@@ -137,5 +137,11 @@ describe("the message after a sync", () => {
     const todo = (hours_since: number | null): Todo => ({ held: 0, messages: 0, moves: 0, problems: [], add: [], sync: ["sa", "ae", "om", "eg", "iq"].map((store) => ({ store, hours_left: 40, hours_since })) });
     expect(todoLines(todo(25))).toEqual(["Run the Taager sync. None has arrived in the last 24 hours."]);
     expect(todoLines(todo(20))).toEqual([]);
+    // While the owner's pause runs (docs/handoff/CATALOGUE-PAUSE.md) the database names no store here: one calm line stands instead.
+    const day = { day: "2027-01-02", stores: [] } as unknown as Parameters<typeof dayMessage>[0], rest: Todo = { ...todo(null), sync: [] };
+    const calm = dayMessage(day, {}, "Yesterday", { ...rest, catalogue_paused: true }).text;
+    expect(calm.split("\n").filter((l) => l === "Catalogue work is paused.")).toHaveLength(1); expect(calm).not.toMatch(/sync/i);
+    expect(dayMessage(day, {}, "Yesterday", rest).text).not.toContain("paused");
+    expect(stockMessage([{ store: "sa", last_sync: "2026-12-01T00:00:00Z", max_hours: null, shown: 5, out: 0, gone: 0, old: 0 }], Date.parse("2027-01-02")).text).toContain("Catalogue work is paused.");
   });
 });

@@ -1,6 +1,7 @@
 -- Rollback-only test for 20270123120000_second_try.sql: one second try and no third, none after a good night, no page rebuild in the middle of a store's
 -- own run, and the gate, the report and the owner's message notice a missed night from 04:15 UTC.
 begin;
+update public.catalogue_pause set since = null where one; -- as without the owner's pause (20270124090000)
 do $$
 declare d date := (now() at time zone 'utc')::date; morning timestamptz := (d + time '04:20') at time zone 'UTC'; early timestamptz := (d + time '04:10') at time zone 'UTC'; r jsonb; s text; v text; w text; f text; m timestamptz;
 begin

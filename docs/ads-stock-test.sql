@@ -1,6 +1,7 @@
 -- Rollback-only test for 20261231155000: the delivery we pay leaves the profit of a real order, the pieces left at Taager, real daily sales,
 -- the message about an advertised product that runs low (with the lock only for real daily orders), and Iraq's fresh sync before a start.
 begin;
+update public.catalogue_pause set since = null where one; -- as without the owner's pause (20270124090000)
 -- This test is about something else than the launch gate (docs/launch-gate-test.sql). Undone at the end, like everything here.
 alter table public.stores disable trigger zz_launch_gate_guard;
 -- Pretend data only (29 Dec 2026): the invented products count as having an approved first picture, as every real product on sale has.

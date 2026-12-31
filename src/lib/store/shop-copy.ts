@@ -76,7 +76,6 @@ const build=(market:MarketCode)=>{
  dailySeeAll:"كل عروض اليوم",priceToday:"سعر اليوم",
  colourLabel:"اللون",
  colourNames:{black:"أسود",white:"أبيض",red:"أحمر",blue:"أزرق",pink:"زهري",grey:"رمادي",beige:"بيج",brown:"بني",green:"أخضر",gold:"ذهبي",silver:"فضي",purple:"بنفسجي",navy:"كحلي"} as Record<ColourKey,string>,
- dailyEmptyTitle:"لا توجد عروض لهذا اليوم",dailyEmptyBody:"تتجدّد عروض اليوم عند منتصف الليل. تصفّح بقية العروض.",
  offersNav:"العروض",offersTitle:"العروض والأطقم",offersIntro:"أسعار أقل على منتجات مختارة.",
  ourSetsTitle:"منتجان معًا بسعر أقل",readySetsTitle:"أطقم جاهزة",quantityDealsTitle:"وفّر عند شراء أكثر من قطعة",
  offersEmptyTitle:"لا توجد عروض الآن",offersEmptyBody:"تصفّح كل المنتجات، وستظهر العروض هنا عند توفّرها.",

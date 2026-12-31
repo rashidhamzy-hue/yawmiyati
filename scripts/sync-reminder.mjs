@@ -7,14 +7,15 @@
 //   a store is late, or 24 h or less left → the issue opens, mentioning the owner, with the time it runs out in Beirut time;
 //   6 h or less        → one more reminder on the issue;
 //   0 h                → "ordering is closed now";
-//   a fresh sync       → the issue says so and closes.
+//   a fresh sync       → the issue says so and closes;
+//   the owner's pause  → nothing is asked, and an open issue closes (docs/handoff/CATALOGUE-PAUSE.md).
 import brand from "./brand-value.cjs";
 import {execFileSync} from "node:child_process";
 
 const STAGING="skhtunkknshvolturqlm", OWNER="rashidhamzy-hue", LABEL="taager-sync";
 export const MARK={open:"<!-- ym-sync:open -->",urgent:"<!-- ym-sync:urgent -->",hidden:"<!-- ym-sync:hidden -->"};
 const NAMES={sa:"Saudi Arabia",ae:"UAE",om:"Oman",eg:"Egypt",iq:"Iraq"};
-export const SQL=`select t.market, max(t.synced_at) as last_sync, coalesce(max(b.stock_max_age_hours), 72) as max_age_hours
+export const SQL=`select t.market, public.catalogue_paused() as paused, max(t.synced_at) as last_sync, coalesce(max(b.stock_max_age_hours), 72) as max_age_hours
   from public.taager_catalog t join public.stores s on s.code = t.market and s.catalog_release_enabled
   left join public.brain_settings b on b.store_code = t.market group by t.market order by t.market`;
 /** Hours after the last sync at which ads pause (store_sync_late_hours in the database). */
@@ -29,6 +30,7 @@ export function status(rows,now){
 }
 /** What to do on GitHub: nothing, open, comment (urgent/hidden), or close. `issue` = the open reminder or null. */
 export function plan(rows,issue,now){
+ if(rows[0]?.paused===true)return issue?{kind:"close",body:"Catalogue work is paused. Closing."}:{kind:"none"};
  const {stores,first}=status(rows,now);
  if(!first)return {kind:"none"};
  const table=["| Store | Ordering stops (Beirut) | Hours left |","|---|---|---|",...stores.map((s)=>`| ${NAMES[s.market]??s.market} | ${beirut(s.ends)} | ${s.left<=0?"**closed now**":Math.floor(s.left)} |`)].join("\n");

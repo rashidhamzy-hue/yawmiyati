@@ -90,23 +90,28 @@ export function PairShelf({market,limit=6}:{market:MarketCode;limit?:number}){
  return <PairCards market={market} offers={offers} rows={catalog.state==="ready"?catalog.rows:[]} limit={limit}/>;
 }
 /**
- * The page of today's offers on a day without one: the pairs, then the short message. Both at once, never one after the
+ * The page of today's offers on a day without one: the pairs, then the ways on. Both at once, never one after the
  * other: until the store has answered, the same skeleton stands there as while the day's offers load.
+ * An empty list is never shown (owner, 31 Dec 2026): without a pair the shopper goes on to the offers page.
  */
+function ToOffers({market,waiting}:{market:MarketCode;waiting:ReactNode}){
+ useEffect(()=>{window.location.replace(`/${market}/offers`);},[market]);
+ return <div data-to-offers="">{waiting}</div>;
+}
 export function PairsForToday({market,waiting,children}:{market:MarketCode;waiting:ReactNode;children:ReactNode}){
  const {offers,read}=useStoreOffersRead(market),catalog=useCatalogRows(market,"offers",{});
  if(!read||catalog.state==="loading")return waiting;
- return <><div className="-mx-4 mt-4 sm:-mx-6 lg:-mx-8"><PairCards market={market} offers={offers} rows={catalog.state==="ready"?catalog.rows:[]} limit={12}/></div>{children}</>;
+ return <PairCards market={market} offers={offers} rows={catalog.state==="ready"?catalog.rows:[]} limit={12} none={<ToOffers market={market} waiting={waiting}/>} wrap={pairs=><><div className="-mx-4 mt-4 sm:-mx-6 lg:-mx-8">{pairs}</div>{children}</>}/>;
 }
-function PairCards({market,offers,rows,limit}:{market:MarketCode;offers:StoreOffers;rows:readonly PublicListing[];limit:number}){
+function PairCards({market,offers,rows,limit,none=null,wrap=x=>x}:{market:MarketCode;offers:StoreOffers;rows:readonly PublicListing[];limit:number;none?:ReactNode;wrap?:(pairs:ReactNode)=>ReactNode}){
  const copy=shopCopy(market);
  // Power tools, car accessories and gaming gear stay off the home page (fill-week rule 3), so no pair that leads with one.
  const sets=inSeasonFirst(withReason(promotedSets(resolveSets(offers.bundles,rows))).filter(s=>!isOpenedCategory(s.parts[0]!.row)),market,s=>s.parts[0]!.row.title).slice(0,limit);
- if(!sets.length)return null;
- return <section aria-label={copy.ourSetsTitle} className="my-2 bg-gold-soft/70" data-pair-shelf="" data-placement="pair_shelf"><div className="ym-section">
+ if(!sets.length)return none;
+ return wrap(<section aria-label={copy.ourSetsTitle} className="my-2 bg-gold-soft/70" data-pair-shelf="" data-placement="pair_shelf"><div className="ym-section">
   <div className="mb-4 flex flex-wrap items-end justify-between gap-x-4 gap-y-1.5"><h2 className="ym-h2">{copy.ourSetsTitle}</h2><a href={"/"+market+"/offers"} className="ym-link shrink-0">{copy.seeAll}</a></div>
   <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">{sets.map(s=><SetCard key={s.bundle.id} market={market} set={s}/>)}</div>
- </div></section>;
+ </div></section>);
 }
 const namesClass="mt-1 grid gap-x-6 sm:grid-cols-2 lg:grid-cols-3";
 const SetName=({market,set}:{market:MarketCode;set:Resolved})=><li><a href={setHref(market,set.bundle.slug)} className="ym-link inline-flex min-h-11 items-center">{set.bundle.title}</a></li>;

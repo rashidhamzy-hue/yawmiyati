@@ -35,13 +35,19 @@ describe("today's offers on a day without one",()=>{
   const full=await loadPageSeed("eg",{daily:true,pairsWhenEmpty:true});
   expect(full?.daily?.offers.length).toBeGreaterThan(0);expect(full?.rows).toBeUndefined();expect(full?.offers).toBeUndefined();
  });
- it("with that seed the pairs and the message stand together from the first moment",async()=>{
+ it("with that seed the pairs and the ways on stand together from the first moment",async()=>{
   setSsrCatalogReader(async m=>rowsOf(m));
   vi.stubGlobal("fetch",vi.fn(()=>new Promise(()=>{})));
   const seed={market:"eg" as const,daily:null,rows:rowsOf("eg"),offers:JSON.parse(pairOffers("eg"))};
   const {container}=render(<PageSeedProvider seed={seed}><DailyOffersPage market="eg"/></PageSeedProvider>);
   await waitFor(()=>expect(container.querySelector("[data-daily-empty]")).not.toBeNull());
-  expect(container.querySelector("[data-pair-shelf]")).not.toBeNull();
+  expect(container.querySelector("[data-pair-shelf]")).not.toBeNull();expect(container.textContent).not.toContain("لا توجد عروض");
+ });
+ it("without a pair the shopper goes on to the offers page: an empty list is never shown (owner, 31 Dec 2026)",async()=>{
+  setSsrCatalogReader(async m=>rowsOf(m));const go=vi.fn();vi.stubGlobal("location",{...window.location,replace:go});
+  vi.stubGlobal("fetch",vi.fn(()=>new Promise(()=>{})));
+  render(<PageSeedProvider seed={{market:"eg",daily:null,rows:rowsOf("eg"),offers:{...JSON.parse(pairOffers("eg")),bundles:[]}}}><DailyOffersPage market="eg"/></PageSeedProvider>);
+  await waitFor(()=>expect(go).toHaveBeenCalledWith("/eg/offers"));expect(document.querySelector("[data-daily-empty]")).toBeNull();
  });
  it("without it the skeleton stands until the store has answered: never the message first and the pairs after",async()=>{
   const answers:((r:Response)=>void)[]=[];

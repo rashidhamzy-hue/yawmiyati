@@ -1,6 +1,7 @@
 -- Rollback-only test for 20270107090000_late_sync.sql: what a late Taager sync does, step by step, in Iraq (24 h) and elsewhere (48 h), then at
 -- 72 h, and what the next sync brings back. Made-up products, videos and accounts only.
 begin;
+update public.catalogue_pause set since = null where one; -- as without the owner's pause (20270124090000)
 -- This test is about something else than the launch gate (docs/launch-gate-test.sql). Undone at the end, like everything here.
 alter table public.stores disable trigger zz_launch_gate_guard;
 do $$
