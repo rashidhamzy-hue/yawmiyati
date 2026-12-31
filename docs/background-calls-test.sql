@@ -28,6 +28,11 @@ begin
  update public.taager_sync_batches set handled_at = now(), after = '{"failed":true}' where market = 'ae'; if (public.background_call_failures(24)->>'failed')::int <> 2 then raise exception 'given up is not done'; end if;
  update public.taager_sync_batches set after = '{}' where market = 'ae'; r := public.background_call_failures(24);
  if (r->>'failed')::int <> 1 or (r->>'calls')::int <> 3 or r->'by_status'->>'timed_out' <> '1' then raise exception 'the unknown one stays: %', r; end if;
+ -- The night's second try is running and has no record yet: the first one no longer counts; if the second is cut off too, that one counts.
+ delete from public.brain_health where store_code = 'sa' and trigger = 'schedule'; if (public.background_call_failures(24)->>'failed')::int <> 2 then raise exception 'no record, no next try'; end if;
+ perform public.scheduled_call_note(14,'ae','night'); if (public.background_call_failures(24)->>'failed')::int <> 2 then raise exception 'another store answers for nothing'; end if;
+ perform public.scheduled_call_note(15,'sa','night'); if (public.background_call_failures(24)->>'failed')::int <> 1 then raise exception 'the next try answers for the first: %', public.background_call_failures(24); end if;
+ insert into net._http_response(id,timed_out,error_msg,created) values (15,true,'Timeout',now()); if (public.background_call_failures(24)->>'failed')::int <> 2 then raise exception 'the cut-off second try counts'; end if;
  if has_table_privilege('anon','public.scheduled_calls','select') or has_table_privilege('authenticated','public.scheduled_calls','select') or has_function_privilege('anon','public.scheduled_call_note(bigint,text,text)','execute') or has_function_privilege('authenticated','public.scheduled_call_done_later(bigint)','execute') then raise exception 'open to users'; end if;
  if has_function_privilege('authenticated','public.background_call_failures(integer)','execute') or has_function_privilege('anon','public.background_call_failures(integer)','execute') then raise exception 'open to users'; end if;
  raise notice 'background calls: all checks passed';
