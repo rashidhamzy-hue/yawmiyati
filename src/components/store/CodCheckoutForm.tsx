@@ -102,11 +102,11 @@ export function CodCheckoutForm({market,onValidityChange,onChange,onConsent,serv
   {!oneStep&&<div><label htmlFor="cod-notes" className="block text-sm font-bold text-muted-foreground">{copy.formNote}</label>
    <input id="cod-notes" className={field} name="notes" autoComplete="off" enterKeyHint="done" value={form.notes} maxLength={200} onChange={e=>update("notes",e.target.value)} onBlur={()=>blur("notes")} {...described("notes")}/>{err("notes")}</div>}
   {/* Below every field, small and quiet, and nothing of the order waits for them: an order with two empty boxes is the same order. */}
-  {onConsent&&consentShown(market)&&<fieldset className="space-y-2.5 border-t border-border pt-3" data-consent-boxes="">
-   <legend className="float-start mb-1 w-full text-xs font-bold text-muted-foreground">{copy.consentBoxesTitle}</legend>
-   {CONSENT_KINDS.map(k=><label key={k} className="flex cursor-pointer items-start gap-2.5 text-xs leading-6 text-muted-foreground">
+  {onConsent&&consentShown(market)&&<div role="group" aria-labelledby="cod-consent-title" className="space-y-2.5 border-t border-border pt-3" data-consent-boxes="">
+   <p id="cod-consent-title" className="text-xs font-bold text-muted-foreground">{copy.consentBoxesTitle}</p>
+   {CONSENT_KINDS.map(k=><label key={k} className="flex min-h-11 cursor-pointer items-start gap-2.5 text-xs leading-6 text-muted-foreground">
     <input type="checkbox" name={"consent-"+k} className="mt-0.5 h-5 w-5 shrink-0" checked={ticks[k]} onChange={e=>tick(k,e.target.checked)} data-consent-box={k}/><span>{copy.consentBoxes[k]}</span></label>)}
    <p className="text-xs leading-6 text-muted-foreground" data-consent-free="">{copy.consentBoxesFree}</p>
-  </fieldset>}
+  </div>}
  </form>;
 }
