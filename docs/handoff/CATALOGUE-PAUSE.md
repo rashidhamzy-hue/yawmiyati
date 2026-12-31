@@ -11,7 +11,7 @@ the system know it. Migrations `20270124090000_catalogue_pause.sql` (the switch)
 | The night does not start | `brain_daily_kick` and `brain_daily_rerun` do nothing; the cron job is off as well |
 | No late-sync, missed-night or "products lost" message, and no such problem on `/admin` | `store_sync_step` answers `paused`; `owner_channel_checks` skips the three; the hourly GitHub reminder asks nothing |
 | One calm line | "Catalogue work is paused." on Home, and at the end of the morning message in Telegram |
-| Pages and products stay | no product hides because its sync is old |
+| Pages and products stay | no product hides because its sync is old. Stock control (Saudi Arabia, UAE) closes nothing more: its guess of what others sold since Taager's last count stands still at the moment the pause began (`20270124092000_pause_stock_stands_still.sql`, undo `pause-stock-undo.sql`) |
 | Offers | a day without offers leaves its section out (as before); "two together" and the sets stay. `/offers/today` shows the pairs, or sends the shopper to the offers page; never an empty list |
 | No store can open | lines `taager_file`, `prices_offers` and `night` of the gate are red with the reason `paused`, for customers and for a test window. The pause itself refuses to start while a store is open |
 | Ads | they ask for a `fresh` sync, so they stay stopped |
