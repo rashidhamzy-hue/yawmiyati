@@ -1,5 +1,5 @@
 import {homeQuestions} from "@/lib/store/editorial-schema";
-import {tileStyle} from "@/lib/store/tile-columns";
+import {tileColumns,tileStyle} from "@/lib/store/tile-columns";
 import {whole} from "@/lib/store/whole-numbers";
 import {ramadanLook,ramadanWords} from "@/lib/store/ramadan-look";
 import {ChevronDown,Plus,Search} from "lucide-react";
@@ -52,7 +52,7 @@ const TINTS=["bg-blush","bg-emerald-soft","bg-gold-soft","bg-surface"] as const;
 export function SectionTile({market,section:c,tint}:{market:MarketCode;section:StoreSection;tint:number}){
  return <a href={"/"+market+"/c/"+c.slug} className="group flex min-w-0 flex-col items-center gap-1.5 rounded-card text-center">
   <span className={"grid aspect-square w-full place-items-center overflow-hidden rounded-card transition-transform duration-200 group-hover:-translate-y-0.5 "+TINTS[tint%TINTS.length]}>
-   <PlacePicture id={`section-${c.slug}`} sizes="(max-width: 639px) 30vw, 150px" className="h-[78%] w-[78%] object-contain">{(t=><img src={t.src} srcSet={t.srcSet} sizes="(max-width: 639px) 30vw, 150px" alt="" width={80} height={80} loading="lazy" data-section-picture={t.product?"product":"photo"} className="h-full w-full object-cover"/>)(sectionTileImage(c))}</PlacePicture>
+   <PlacePicture id={`section-${c.slug}`} sizes={tileSizes} className="h-[78%] w-[78%] object-contain">{(t=><img src={t.src} srcSet={t.srcSet} sizes={tileSizes} alt="" width={80} height={80} loading="lazy" data-section-picture={t.product?"product":"photo"} className="h-full w-full object-cover"/>)(sectionTileImage(c))}</PlacePicture>
   </span>
   <span className="text-xs font-bold leading-4 text-foreground group-hover:underline sm:text-sm">{c.name}</span>
  </a>;
@@ -60,6 +60,8 @@ export function SectionTile({market,section:c,tint}:{market:MarketCode;section:S
 /** Every section as an equal tile: its drawing on a soft tint, its name under it. All of them are on screen, none hidden to the side. */
 export function SectionTiles({market,sections}:{market:MarketCode;sections:readonly StoreSection[]}){
  const pc=pageCopy(market),x=marketExperience[market];
+ // The picture is asked for in the size its column really has: four columns on a phone need no more than before, three need a little more.
+ const tileSizes=tileColumns(sections.length).phone===3?"(max-width: 639px) 30vw, 110px":"(max-width: 639px) 22vw, 110px";
  return <section id="discover" aria-labelledby="discover-title" data-home-part="" className="mx-auto w-full max-w-7xl scroll-mt-24 px-4 sm:px-6 lg:px-8">
   <h2 id="discover-title" className="ym-h2">{x.discoverTitle}</h2>
   <nav aria-label={pc.shopBySection} style={tileStyle(sections.length)} className="ym-section-tiles mt-4">{sections.map((c,i)=><SectionTile key={c.slug} market={market} section={c} tint={i}/>)}</nav>
