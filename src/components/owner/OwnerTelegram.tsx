@@ -52,7 +52,6 @@ export function OwnerTelegram({ pages }: { pages: OwnerPages }) {
       </div> : null}>
     {s?.linked && <ul className="mt-1 divide-y">
         {row("form", "Customer message form", s!.form, true, s!.form ? `Customers can write to you from every store. ${s!.messages} waiting for an answer.` : "Off: customers see no form. On: their messages reach you here.")}
-        {row("questions", "Free questions to the bot", s!.questions, ready?.questions === true, "Uses the paid AI, at most $0.50 a day. It only reads.")}
         {row("email", "E-mail copy of customer messages", s!.email, ready?.email === true, ready?.email ? "The same message, also by e-mail." : "The store has no e-mail sender yet.")}
       </ul>}
     <OwnerAlert pages={pages} />

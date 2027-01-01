@@ -12,7 +12,8 @@ import * as say from "./messages.ts";
 import * as cases from "./cases.ts";
 import { openItem, typedAnswer } from "../mail/telegram-mail.ts";
 import { moveOrder, type Move } from "./order-site.ts";
-import { askQuestion, QUESTION_NO } from "./questions.ts";
+import { answer as masterAnswer, type MasterFacts, type Today } from "../master/answers.ts";
+import { dailyBrief, modelAnswer, weeklyReview, type ModelDeps } from "../master/model.ts";
 import { esc, newCode, sha256, typedCode, webhookSecret, type Button, type Entity, type Out, type Telegram } from "./telegram.ts";
 
 export type Rpc = <T>(fn: string, args: Record<string, unknown>) => Promise<T>;
@@ -71,6 +72,7 @@ async function onText(d: ChannelDeps, user: number, typed: string): Promise<Out[
   if (alone && word === "today") {
     const day = await read<say.Day>(d, user, "day"); return [say.dayMessage(day, await visitors(d, day.day), "Today so far", null)];
   }
+  if (alone && word === "plan") return [say.todayMessage((await d.rpc<MasterFacts>("master_answer_facts", {})).today, null, null)];
   if (alone && word === "orders") {
     const o = await read<Parameters<typeof say.ordersMessage>[0]>(d, user, "orders"), held = o.held ? await d.rpc<{ store: string; kind: string; payload: Record<string, unknown>; buttons: say.Buttons }[]>("owner_channel_open", { p_user: user, p_what: "held" }) : [];
     return [say.ordersMessage(o), ...(held ?? []).map((h) => say.render({ id: 0, via: "telegram", kind: h.kind, store: h.store, payload: h.payload, chat: null, buttons: h.buttons }))];
@@ -117,21 +119,15 @@ async function onText(d: ChannelDeps, user: number, typed: string): Promise<Out[
   const answer = line ? await typedAnswer(d.rpc, d.mailKey ?? null, user, typed) : null;
   if (answer === "sent on") { await deliver(d); return []; }
   if (answer) return [{ text: answer }];
-  if (!line || !d.aiKey) return [{ text: "I did not understand that.\n\n" + say.HELP.text }];
-  return [await question(d, user, line)];
+  if (!line) return [{ text: "I did not understand that.\n\n" + say.HELP.text }];
+  // Fixed rules first (docs/handoff/MASTER-AGENT.md): free, from the Master's page of facts.
+  const facts = await d.rpc<MasterFacts>("master_answer_facts", {}); let a = masterAnswer(line, facts); const m = a.known ? null : model(d), more = m ? await modelAnswer(line, facts, m) : null; if (more?.text) a = more;
+  await d.rpc("master_question_note", { p_via: "telegram", p_words: line.slice(0, 400), p_topic: a.topic, p_known: a.known }).catch(() => null);
+  return [{ text: esc(a.text) }];
 }
 
-async function question(d: ChannelDeps, user: number, line: string): Promise<Out> {
-  let refused = "";
-  const take = async (n: number) => { const a = await d.rpc<string>("owner_question_take", { p_user: user, p_microusd: n }); if (a !== "ok") refused = a; return a; };
-  // Asked first with the smallest figure, so that nothing is read while questions are off.
-  if (await take(1) !== "ok") return { text: `${QUESTION_NO[refused] ?? QUESTION_NO["off"]}${refused === "limit" ? "" : "\n\n" + say.HELP.text}` };
-  const id = /\b\d{4,9}\b/.exec(line)?.[0], yesterday = new Date(d.now() + 3 * HOUR - DAY).toISOString().slice(0, 10);
-  const [today, before, todo, stores, stock, orders, product] = await Promise.all([read(d, user, "day"), read(d, user, "day", { day: yesterday }), read(d, user, "todo"), read(d, user, "stores"), read(d, user, "stock"), read(d, user, "orders"),
-    id ? read<{ store: Market; free_from: number | null; per_usd?: number; rows: ProductFact[] }[]>(d, user, "product", { id: Number(id) }) : null]);
-  const figures = { now: new Date(d.now()).toISOString(), today, yesterday: before, visitors_today: await visitors(d, new Date(d.now() + 3 * HOUR).toISOString().slice(0, 10)), to_do: todo, stores, stock, orders, ...(product ? { product: product.flatMap((s) => s.rows.map((f) => say.productMessage(s.store, f, s.free_from, { per_usd: s.per_usd }).text)) } : {}) };
-  return { text: esc(await askQuestion(line, figures, { apiKey: d.aiKey!, fetch: d.fetch, take, settle: (r, s) => d.rpc("owner_question_settle", { p_reserved: r + 1, p_spent: s }) })) };
-}
+/** What the fixed rules do not know goes to the Master's model, only while its own switch is on (docs/handoff/MASTER-AGENT.md, part E). Null = they stay the last word. */
+const model = (d: ChannelDeps): ModelDeps | null => d.aiKey ? { apiKey: d.aiKey, fetch: d.fetch, take: (p_skill, p_microusd) => d.rpc("master_ai_take", { p_skill, p_microusd }), settle: (p_skill, p_reserved, p_spent) => d.rpc("master_ai_settle", { p_skill, p_reserved, p_spent }) } : null;
 
 const MARK = "\n\n⚠️ ";
 /** p = a button of the message, s = "yes, do it", b = back. */
@@ -182,6 +178,14 @@ async function summary(d: ChannelDeps, day: string): Promise<Out | null> {
   const [figures, todo] = [await read<say.Day | null>(d, null, "day", { day }), await read<say.Todo | null>(d, null, "todo")];
   return figures && todo ? say.dayMessage(figures, await visitors(d, day), `Yesterday, ${say.dayName(day)}`, todo) : null;
 }
+/** "Today", with yesterday's figures under it when there was anything; without them it still goes out. */
+async function plan(d: ChannelDeps, t: Today, b: say.Item["buttons"]): Promise<Out> {
+  const day = await read<say.Day | null>(d, null, "day", { day: t.yesterday }).catch(() => null);
+  // While the model is on it adds a few sentences; the list itself never waits for it and never depends on it.
+  const m = model(d), on = m ? await d.rpc<{ model_on?: boolean } | null>("master_model_state", {}).catch(() => null) : null;
+  if (m && on?.model_on) { const facts = await d.rpc<MasterFacts>("master_answer_facts", {}).catch(() => null); if (facts) { t = { ...t, brief: await dailyBrief(facts, m).catch(() => null), week: t.week ? (await weeklyReview(facts, m).catch(() => null)) ?? t.week : t.week }; } }
+  return say.todayMessage(t, day, day?.stores.some((s) => s.orders) ? await visitors(d, t.yesterday) : null, b);
+}
 const PLAIN = (o: Out) => o.text.replace(/<\/?b>/g, "").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
 
 /**
@@ -210,7 +214,7 @@ export async function deliver(d: ChannelDeps, seconds = 45): Promise<{ sent: num
         continue;
       }
       // A summary that cannot be put together yet waits; it is never sent half empty.
-      const out = i.kind === "summary" ? await summary(d, String(i.payload["day"])).catch(() => null) : say.render(await openItem(i, d.mailKey ?? null));
+      const out = i.kind === "summary" ? await summary(d, String(i.payload["day"])).catch(() => null) : i.kind === "today" ? await plan(d, i.payload as unknown as Today, i.buttons) : say.render(await openItem(i, d.mailKey ?? null));
       if (!out) { await done(null, null, "summary_not_ready", 300); failed++; continue; }
       const file = i.kind === "social_file" ? i.payload["file"] : null, a = typeof file === "string" ? await d.tg!.sendFile(i.chat, file, out.text) : await d.tg!.send(i.chat, out);
       if (a.ok) { await done(i.chat, a.result.message_id, null); sent++; await sleep(d, 60); continue; }

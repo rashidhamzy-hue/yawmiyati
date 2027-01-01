@@ -21,6 +21,7 @@ import { OwnerPrices } from "@/components/owner/OwnerPrices";
 import { OwnerCalendar } from "@/components/owner/OwnerCalendar";
 import { OwnerTracking } from "@/components/owner/OwnerTracking";
 import { OwnerOrderSafety } from "@/components/owner/OwnerOrderSafety";
+import { OwnerMasterCard } from "@/components/owner/OwnerMaster";
 import type { OwnerPageProps } from "@/components/owner/OwnerShell";
 
 export function OwnerSettings(signIn: OwnerPageProps) {
@@ -68,6 +69,7 @@ export function OwnerSettings(signIn: OwnerPageProps) {
       <Part><OwnerTelegram pages={pages} /></Part>
       <Part><MailCard pages={pages} /></Part>
       <Part><OwnerHelperLearns pages={pages} /></Part>
+      <Part><OwnerMasterCard pages={pages} /></Part>
       <Part><OwnerAds pages={pages} /></Part>
       <Part><OwnerTracking pages={pages} /></Part>
       <Part><OwnerRates pages={pages} /></Part>

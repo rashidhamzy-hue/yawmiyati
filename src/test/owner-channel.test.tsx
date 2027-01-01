@@ -21,7 +21,6 @@ import {OwnerTelegram} from "../components/owner/OwnerTelegram";
 import {OwnerPageError,ownerPagesClient,type ChannelStatus,type OwnerPages} from "../lib/store/owner-pages-client";
 import {contactOf,saveCustomerMessage} from "../../supabase/functions/_shared/channel/customer-form";
 import {render as message} from "../../supabase/functions/_shared/channel/messages";
-import {askQuestion} from "../../supabase/functions/_shared/channel/questions";
 import {telegram} from "../../supabase/functions/_shared/channel/telegram";
 
 const PHONE:Record<MarketCode,string>={sa:"0501234576",ae:"0501234576",om:"91234576",eg:"01012345687",iq:"07701234576"};
@@ -135,10 +134,6 @@ describe("the bot's own words and limits",()=>{
   it("text from outside cannot become Telegram formatting",()=>{
   const out=message({id:1,kind:"customer_message",store:"sa",payload:{},buttons:null,message:{topic:"other",text:"<b>x</b> & <a href='https://x'>y</a>",contact:"a@b.com",order:null}} as never);
   expect(JSON.stringify(out)).not.toMatch(/<a href|<b>x/);expect(JSON.stringify(out)).toContain("&lt;b&gt;x");
- });
- it("a free question is never sent to the model past the day's limit, and an error settles nothing for free",async()=>{
-  const call=vi.fn();for(const no of ["off","paused","limit"])expect(await askQuestion("كم طلبًا؟",{},{apiKey:"k",fetch:call as never,take:async()=>no,settle:async()=>null})).toBeTruthy();
-  expect(call).not.toHaveBeenCalled();
  });
  it("the token is in no log and no error",async()=>{
   const said=[vi.spyOn(console,"log"),vi.spyOn(console,"error"),vi.spyOn(console,"warn")];const tg=telegram("123:SECRET",(async()=>{throw new TypeError("https://api.telegram.org/bot123:SECRET/x failed");}) as never);

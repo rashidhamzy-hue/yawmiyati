@@ -100,3 +100,15 @@ select step, model, batch, count(*) calls, sum(web_searches) searches, round(sum
 from brain_cost_ledger where created_at > now() - interval '7 days' group by 1, 2, 3 order by 1;
 ```
 `/admin/details` → Results (the older page; it is not in the menu) shows today's and this month's spend against the monthly budget.
+
+## The Master Agent (1 Jan 2027, prepared and OFF)
+
+Prices read again on the makers' page on 1 Jan 2027: Haiku 5.5 unchanged; Sonnet 5.6 $2 in / $10 out per million tokens, cache write $2.50 (5 min), cache read $0.10. The Master uses Haiku 5.5 for
+free questions and the daily brief, Sonnet 5.6 for the weekly review. Computed from the size of the made-up page (18,000 characters), not measured on a paid call:
+
+| Call | Likely | At most |
+|---|---|---|
+| One question, or one daily brief | $0.001 | $0.003 |
+| One real exam (50 questions, 20 attacks) | $0.06 | $0.16 |
+
+The limits stand in `master_ai_limits` (per skill, a day and a month). Their sum can never be above `brain_budget`, and what the Master spends counts in the same monthly sum as the builds and the helper.

@@ -29,3 +29,6 @@ public.owner_channel
 public.support_rules
 public.watch_rules
 public.store_duplicate_reviews
+public.master_actions
+public.master_knowledge
+public.master_ai_limits

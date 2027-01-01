@@ -8,6 +8,7 @@ import { stopWhy } from "./stop-words.ts";
 import { problemText, type ProblemRow } from "../watch/problem-words.ts";
 import { BRAND_ORIGIN } from "../brand.ts";
 import { STORE_TITLE } from "../owner/analytics.ts";
+import type { Today } from "../master/answers.ts";
 import { productDetails, type ProductFact, type RowContext } from "../owner/products.ts";
 import { isMarket, type Market } from "../brain/markets.ts";
 import { esc, type Button, type Out } from "./telegram.ts";
@@ -63,6 +64,7 @@ export function render(i: Item): Out {
   const p = i.payload, c = p as unknown as Card, stores = (p["stores"] ?? []) as Problem[], names = list(stores.map((s) => store(s.store)));
   switch (i.kind) {
     case "taager_sync": return syncMessage(p as unknown as Parameters<typeof syncMessage>[0]);
+    case "today": return todayMessage(p as unknown as Today, null, null, i.buttons);
     case "order_new": return { text: [title("New order", c), ...products(c)].join("\n") };
     case "order_test": { const would = String(p["would"]);
       return { text: [title("Your test order", c), ...products(c), "", "Nothing was sent to Taager. It is deleted after 7 days.", would === "allow" ? "A real order like this would go to Taager at once." : would === "refuse" ? "A real order like this would be refused." : "A real order like this would wait for you.", ...(c.reasons ?? []).map((r) => "Why: " + esc(reason(r)))].join("\n") }; }
@@ -211,8 +213,21 @@ export function dayMessage(d: Day, v: Visitors, head: string, todo: Todo | null)
     ...(d.ads ? ["", ...adsLines(d.ads)] : []), ...(todo ? ["", ...(lines.length ? ["<b>To do</b>", ...lines.map((x, i) => `${i + 1}. ${x}`)] : ["Nothing to do today."]), ...(todo.catalogue_paused ? ["", PAUSED] : [])] : [])].join("\n") };
 }
 
+// ---- "Today", 06:30 (docs/handoff/MASTER-AGENT.md): what is needed that day, by the clock, with the clicks -------------------
+export function todayMessage(t: Today, yesterday: Day | null, v: Visitors, b?: Buttons | null): Out {
+  const length = (m: number) => m < 60 ? many(m, "minute") : `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ""}`, text = [`<b>Today, ${dayName(t.day)}</b>`, esc(t.words), ...(t.brief ? ["", esc(t.brief)] : [])];
+  if (!t.tasks.length) text.push("", "Nothing needs you today.");
+  else for (const x of t.tasks) text.push("", `<b>${x.at} · ${length(x.minutes)} · ${esc(x.goal)}</b>${x.stores.length ? ` (${x.stores.map(store).join(", ")})` : ""}`, ...(x.steps ?? []).map((s, i) => `${i + 1}. ${esc(s)}`));
+  if (t.tasks.length > 1) text.push("", `In all about ${length(t.minutes)}.${t.later ? ` ${many(t.later, "smaller task")} can wait.` : ""}`);
+  const busy = yesterday && (yesterday.ads || yesterday.stores.some((s) => s.orders + s.delivered + s.refused > 0));
+  if (busy) text.push("", dayMessage(yesterday, v, `Yesterday, ${dayName(yesterday.day)}`, null).text);
+  if (t.week) text.push("", "<b>What I did badly last week</b>", esc(t.week));
+  if (t.paused) text.push("", PAUSED);
+  const k = buttons(b); return { text: text.join("\n").slice(0, 3900), ...(k ? { buttons: k } : {}) };
+}
+
 // ---- answers to commands ------------------------------------------------------------------------------------------------
-export const HELP: Out = { text: ["<b>What you can type</b>", "<b>today</b>: today's figures", "<b>orders</b>: the last orders, and those waiting for you", "<b>cases</b>: customers and orders that need you", "<b>money</b>: expected and received", "<b>returns</b>: returns with their reasons", "<b>refused</b>: refused parcels by product and city", "<b>nearly out</b>: products almost sold out", "<b>paid sa 120</b>: write down a payment from Taager", "<b>stores</b>: which stores are open", "<b>stop</b>: stop ordering in one store or in all", "<b>stock</b>: Taager sync and stock", "<b>product 12345</b>: one product, by its Taager ID", "<b>help</b>: this list", "", "Between 23:00 and 8:00 I write only when something is urgent."].join("\n") };
+export const HELP: Out = { text: ["<b>What you can type</b>", "<b>plan</b>: what needs you today, by the clock", "<b>today</b>: today's figures", "<b>orders</b>: the last orders, and those waiting for you", "<b>cases</b>: customers and orders that need you", "<b>money</b>: expected and received", "<b>returns</b>: returns with their reasons", "<b>refused</b>: refused parcels by product and city", "<b>nearly out</b>: products almost sold out", "<b>paid sa 120</b>: write down a payment from Taager", "<b>stores</b>: which stores are open", "<b>stop</b>: stop ordering in one store or in all", "<b>stock</b>: Taager sync and stock", "<b>product 12345</b>: one product, by its Taager ID", "<b>help</b>: this list", "", "Or ask me, in English or Arabic: What should I do now? Why has the UAE no orders? What did you change yesterday?", "", "Between 23:00 and 8:00 I write only when something is urgent."].join("\n") };
 const STATE: Record<string, string> = { placed: "placed", held: "waiting for you", failed: "did not reach Taager", confirmed: "confirmed", shipped: "shipped", delivered: "delivered", refused: "refused", returned: "returned", cancelled: "cancelled", unreachable: "no answer to the confirmation call", lost: "lost", unknown: "status unclear" };
 export function ordersMessage(o: { last: Card[]; held: number; week: number }): Out {
   if (!o.last.length) return { text: "<b>Orders</b>\nNo orders yet." };

@@ -10,6 +10,7 @@ import { useDesk } from "@/components/owner/OwnerDesk";
 import { OwnerHeld } from "@/components/owner/OwnerHeld";
 import { OwnerOldRate } from "@/components/owner/OwnerOldRate";
 import { OwnerPause } from "@/components/owner/OwnerPause";
+import { OwnerToday } from "@/components/owner/OwnerMaster";
 import { OwnerStop } from "@/components/owner/OwnerStop";
 import { OwnerProblems } from "@/components/owner/OwnerProblems";
 import { OwnerNotSent } from "@/components/owner/OwnerNotSent";
@@ -86,6 +87,7 @@ export function OwnerSimple({ origin, publicKey, token }: Props) {
       {note && <p role="status" className="mt-1 text-sm font-semibold">{note}</p>}
     </section></Part>
 
+    <Part><OwnerToday pages={pages} /></Part>
     <Part><OwnerPause pages={pages} paused={cataloguePaused(stores)} after={load} /></Part>
     <Part><OwnerProblems pages={pages} /></Part>
     <Part><OwnerNotSent pages={pages} onRows={setNotSent} /></Part>

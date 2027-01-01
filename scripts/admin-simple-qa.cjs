@@ -84,7 +84,8 @@ function answer(state,writes){
    return route.fulfill({json:body.action==="pick_list"?{ids,total:shown[body.store],missing:ids.length,site_read:true}:{}});
   }
   if(url.pathname==="/functions/v1/yawmiyati-mail"){if(body.action==="answer")writes.push("mail_"+body.what);return route.fulfill({json:body.action==="case"?MAIL:body.action==="answer"?{done:true}:{receive:false,sending:false,paid:false,limit:100,answers:0,week:{case:3,spam:1},ready:true}});}
-  if(url.pathname==="/functions/v1/yawmiyati-owner")return route.fulfill({json:{sender:false}});
+  if(url.pathname==="/functions/v1/yawmiyati-owner")return route.fulfill({json:body.action==="master_ask"?{topic:"now",known:true,text:"09:00 · 2 min · Check that messages reach you\n\nSource: today's list, 1 Jan 09:00."}:{sender:false}});
+  if(url.pathname.endsWith("/rpc/owner_master"))return route.fulfill({json:settings("owner_master",!!state.on)[body.p_what]??null});
   const fn=(/\/rest\/v1\/rpc\/([a-z0-9_]+)$/.exec(url.pathname)||[])[1],m=body.p_store;
   if(fn==="owner_launch")return route.fulfill({json:LAUNCH});
   if(fn==="owner_test_orders")return route.fulfill({json:STORES.map(x=>({store:x,visible:true,checkout:false,orders:x==="sa"?TEST_ORDERS:[]}))});
@@ -190,7 +191,7 @@ document.getElementById('go').onclick=async()=>{admin=window.open(${JSON.stringi
    const menu=await page.getByRole("navigation",{name:"Owner pages"}).getByRole("link").evaluateAll(a=>a.map(x=>{const b=x.getBoundingClientRect();return[x.textContent,b.width>=44&&b.height>=44&&b.left>=0&&b.right<=innerWidth];}));
    if(menu.map(x=>x[0]).join()!=="Home,Orders,Products,Analytics,Money,Settings"||menu.some(x=>!x[1]))bad(w,name,"the menu is "+JSON.stringify(menu));
    const headings=await page.locator("[data-owner-simple] section:not([hidden]) > h2, [data-owner-simple] section:not([hidden]) > div > h2, [data-owner-simple] summary").evaluateAll(all=>all.map(x=>x.textContent));
-   if(headings.filter(x=>!/Money must|, (Saudi|UAE|Oman|Egypt|Iraq)/.test(x)).map(x=>x.split("\n")[0].replace(/ ·.*/,"").trim()).join("|")!==["Do this now","Today's orders","Your stores"].join("|"))bad(w,name,"parts are "+headings.join("|"));
+   if(headings.filter(x=>!/Money must|, (Saudi|UAE|Oman|Egypt|Iraq)/.test(x)).map(x=>x.split("\n")[0].replace(/ ·.*/,"").trim()).join("|")!==["Do this now","Your day by the clock: 1 task, about 2 minutes","Today's orders","Your stores"].join("|"))bad(w,name,"parts are "+headings.join("|"));
    for(const gone of ["Approve","Reject","AI budget","build","Store check","brain","Retire"])if(new RegExp("\\b"+gone+"\\b").test(text))bad(w,name,'the page says "'+gone+'"');
    if(await page.locator("details[open]").count())bad(w,name,"something is open by default");
    if(!(await page.locator("[data-taager-link] input[type=checkbox]").isChecked()))bad(w,name,"the Live link box is not ticked");
@@ -202,6 +203,7 @@ document.getElementById('go').onclick=async()=>{admin=window.open(${JSON.stringi
    const height=await page.evaluate(()=>document.documentElement.scrollHeight);
    facts.push(`${name} @${w}: ${tasks} task(s), page height ${height}px`);
    if(name==="nothing-to-do"){
+    await page.locator("[data-master-today] summary").click();await page.getByLabel("Ask the Master").fill("what should I do now?");await page.getByRole("button",{name:"Ask",exact:true}).click();await page.locator("[data-master-said]").waitFor({timeout:8000}).catch(()=>bad(w,name,"the Master did not answer"));await picture("master-today");
     if(!(await page.locator("[data-nothing-to-do]").count()))bad(w,name,'no friendly line that nothing needs the owner');
     if(await page.locator("[data-for-claude]").count())bad(w,name,"a line for Claude although nothing is wrong");
     const end=await page.locator("#your-stores").evaluate(e=>Math.round(e.closest("section").getBoundingClientRect().bottom+scrollY));
@@ -215,7 +217,10 @@ document.getElementById('go').onclick=async()=>{admin=window.open(${JSON.stringi
     await picture("");
     await visit("money","[data-owner-money]");await picture("money");
     {const said=(await page.locator("[data-owner-money]").innerText()).replace(/\s+/g," ");for(const need of ["$2,273","$950","$1,323","Egypt $1,545 $310 $1,235","All stores 205 165 90 20","1 order is not counted"])if(!said.includes(need))bad(w,name,'Money does not say "'+need+'"');}
-    await visit("settings","[data-settings]");await cards("On","On","On","On","On","Off","Needs you","On","On","On","On","On");await picture("settings");
+    await visit("settings","[data-settings]");await cards("On","On","On","On","On","Off","Needs you","Needs you","On","On","On","On","On");await picture("settings");
+    // The Master's card: its research is copied from here, and only an answer whose form was checked can be filed.
+    await page.locator("[data-more-of=master]").click();if(!await page.getByRole("button",{name:"File it"}).isDisabled())bad(w,name,"a research can be filed before it was checked");if(!await page.locator("[data-master-model]").getByRole("button",{name:"Switch on"}).isDisabled())bad(w,name,"the paid model can be switched on without an exam");
+    {const wide=await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth);if(wide>1)bad(w,name,"the Master's card scrolls sideways by "+wide+"px");}await page.locator("#master").scrollIntoViewIfNeeded();await picture("master");await page.locator("[data-more-of=master]").click();
     // The dates of the calendar, opened: four forms, nothing sideways.
     await page.locator("#dates summary,#dates button").first().click();if(await page.locator("#dates form").count()!==4)bad(w,name,"the Dates card shows "+await page.locator("#dates form").count()+" dates");await picture("dates");
     for(const b of await page.locator("[data-more-of]").all())await b.click();for(const s of await page.locator("[data-tool] > summary").all())await s.click();await page.waitForTimeout(300);
@@ -298,7 +303,7 @@ document.getElementById('go').onclick=async()=>{admin=window.open(${JSON.stringi
     await visit("orders","[data-owner-orders]");if(await page.locator("[data-stock]").count())bad(w,name,"the stock block shows although every store is off");if(await page.locator("[data-nothing-waiting]").count()!==1)bad(w,name,"the Orders page does not say that nothing is waiting");await picture("orders");
     await visit("money","[data-owner-money]");if(/\$0|\b0\b/.test(await page.locator("[data-owner-money]").innerText()))bad(w,name,"Money shows a zero although nothing was ever ordered");await picture("money");
     // Settings: it shows the switches; pressing one asks first, and "Cancel" changes nothing.
-    await visit("settings","[data-settings]");await cards("Off","Off","Off","On","Off","Off","Off","Off","Off","On","On","On");await picture("settings");
+    await visit("settings","[data-settings]");await cards("Off","Off","Off","On","Off","Off","Off","On","Off","Off","On","On","On");await picture("settings");
     for(const id of ["stores","telegram"])await page.locator(`[data-more-of=${id}]`).click();
     let asked="";page.once("dialog",d=>{asked=d.message();void d.dismiss();});
     await page.locator("[data-show-hide=sa]").click();
