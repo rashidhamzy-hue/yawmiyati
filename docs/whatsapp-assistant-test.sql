@@ -8,7 +8,7 @@ declare res jsonb; h1 text := repeat('a1', 32); h2 text := repeat('b2', 32); bk 
   ord text := '{"woo_order_id":%s,"order_number":"%s","status":"%s","raw_status":"x","placed_at":"%s","modified_at":"%s","total_minor":17700,"items":[{"sku":"FIX","quantity":1,"total_minor":14900}],"phone_hash":"%s"}';
 begin
  if not public.whatsapp_seen_once('wamid.TEST1') or public.whatsapp_seen_once('wamid.TEST1') or not public.whatsapp_seen_once('wamid.TEST2') then raise exception 'seen once'; end if;
- perform public.order_tracking_upsert('sa', ('['||format(ord,920001,'2001','shipped',t0,t0,h1)||','||format(ord,920002,'2002','refused',t0,t0,h1)||']')::jsonb);
+ perform public.order_tracking_upsert('sa', ('['||format(ord,920001,'2001','shipped',t0,t0,h1)||','||format(ord,920002,'2002','refused',t0,t0,h1)||','||format(ord,920003,'2003','delivered',t0,t0+interval '1 hour',h1)||']')::jsonb);
  res := public.order_status_lookup('2001', h1);
  if res->>'status'<>'shipped' or res->>'store'<>'sa' then raise exception 'lookup %',res; end if;
  if public.order_status_lookup('2001', h2) is not null or public.order_status_lookup('9999', h1) is not null then raise exception 'lookup leaked another customer''s order'; end if;

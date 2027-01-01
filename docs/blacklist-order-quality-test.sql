@@ -1,5 +1,5 @@
 -- Rollback-only fixture test for supabase/migrations/20261130140000_blacklist_order_quality.sql.
--- (rules of 27 Dec 2026: 20261231140000_order_safety.sql). Proves: 1 refused order in 90 days passes with the sign noted;
+-- (rules of 27 Dec 2026: 20261231140000_order_safety.sql). Proves (customer standing of 1 Jan 2027: 20270203090000): 1 refused order holds the next one;
 -- 2 → refusal; a call nobody answered is not a refusal; an old one no longer
 -- counts; the count is shared across stores; the owner's unblock restarts the count without deleting history;
 -- invalid names, duplicate baskets and too many attempts are queued for the owner, who releases or cancels;
@@ -21,7 +21,7 @@ begin
 
  -- 1. The gate.
  res := public.order_gate('sa', h1, hb, bk, 'ref-1', null, '{"items":1,"total_minor":17700,"name":"must not be kept","phone":"0500000000"}');
- if res->>'action'<>'allow' or not (res->'reasons' ? 'refused_before') then raise exception 'one refused %',res; end if;
+ if res->>'action'<>'hold' or not (res->'reasons' ? 'refused_before') then raise exception 'one refused %',res; end if;
  res := public.order_gate('sa', h2, null, bk, 'ref-2', null);
  if res->>'action'<>'refuse' or (res->>'undelivered_90d')::int<>2 then raise exception 'two undelivered %',res; end if;
  res := public.order_gate('sa', h3, null, bk, 'ref-3', null);
@@ -45,7 +45,7 @@ begin
  perform set_config('request.jwt.claim.sub',u::text,true);
  perform set_config('request.jwt.claims',jsonb_build_object('sub',u,'role','authenticated')::text,true);
  q := public.brain_order_quality('sa');
- if jsonb_array_length(q->'queue')<>3 or not exists (select 1 from jsonb_array_elements(q->'blacklist') b where b->>'key'=h2 and (b->>'undelivered_90d')::int=2)
+ if jsonb_array_length(q->'queue')<>4 or not exists (select 1 from jsonb_array_elements(q->'blacklist') b where b->>'key'=h2 and (b->>'undelivered_90d')::int=2)
     or not exists (select 1 from jsonb_array_elements(q->'blacklist') b where b->>'key'=h1 and (b->>'undelivered_90d')::int=1)
     or exists (select 1 from jsonb_array_elements(q->'blacklist') b where b->>'key'=h3) then raise exception 'owner view %',q; end if;
  select (x->>'id')::uuid into qid from jsonb_array_elements(q->'queue') x where x->>'order_ref'='ref-6';

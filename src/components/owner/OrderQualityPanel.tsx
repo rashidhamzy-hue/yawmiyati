@@ -4,6 +4,8 @@ import type { MarketCode } from "@/lib/store/markets";
 import { heldWhy, releaseOrder } from "@/lib/store/held-reasons";
 import { brainClient, type OrderQuality } from "@/lib/store/brain-client";
 
+const blockedNow = (b: OrderQuality["blacklist"][number]) => (b.standing ? b.standing.standing === "blocked" : b.undelivered_90d >= 2);
+
 /**
  * Orders the quality filter held before they reach the supplier, and the numbers under the blacklist rule.
  * A customer appears as a short code of a one-way hash: the store never shows or keeps the phone number here.
@@ -35,9 +37,9 @@ export function OrderQualityPanel({ market, origin, publicKey, token, request }:
       </div>
       <div className="rounded-card border bg-background p-4">
         <h4 className="mb-2 text-sm font-extrabold">Numbers under the rule ({list.length})</h4>
-        {list.length === 0 ? <p className="text-sm text-muted-foreground">No number has an undelivered order in the last 90 days.</p> : <ul className="divide-y text-sm">{list.map((b) => <li key={b.key} className="flex flex-wrap items-center justify-between gap-2 py-2">
+        {list.length === 0 ? <p className="text-sm text-muted-foreground">No number is watched or blocked.</p> : <ul className="divide-y text-sm">{list.map((b) => <li key={b.key} className="flex flex-wrap items-center justify-between gap-2 py-2">
           <span><span className="font-semibold">Customer {b.customer}</span> · {b.undelivered_90d} undelivered · {b.delivered_all_time} delivered before
-            <span className={"ms-2 rounded-full px-2 py-0.5 text-2xs font-bold " + (b.undelivered_90d >= 2 ? "bg-destructive/10 text-destructive" : "bg-gold-soft text-gold-foreground")}>{b.undelivered_90d >= 2 ? "order form refuses" : "marked"}</span></span>
+            <span className={"ms-2 rounded-full px-2 py-0.5 text-2xs font-bold " + (blockedNow(b) ? "bg-destructive/10 text-destructive" : "bg-gold-soft text-gold-foreground")}>{blockedNow(b) ? "order form refuses" : "next order waits for you"}</span></span>
           <button type="button" disabled={busy} onClick={() => act(() => client.customerUnblock(market, b.key))} className="btn-outline btn-compact text-xs">Unblock</button></li>)}</ul>}
       </div>
     </div>

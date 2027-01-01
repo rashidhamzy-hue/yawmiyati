@@ -26,7 +26,7 @@ begin
  update public.sync_rhythm set opening_at = t + interval '5 days' where store_code = 'sa'; if not public.quiet_now(t) then raise exception 'an opening next week wakes it today'; end if;
  update public.quiet_mode set enabled = false where one; if public.quiet_skip('watch', 5, t) then raise exception 'the switch does nothing'; end if; update public.quiet_mode set enabled = true where one;
  -- Ten jobs, each with its own name, and every command can run. The three that must be in time are not among them.
- select count(*) into n from cron.job where command like '%quiet_skip%'; if n not in (9, 10) then raise exception '% jobs are slowed', n; end if;
+ select count(*) into n from cron.job where command like '%quiet_skip%'; if n not in (10, 11) then raise exception '% jobs are slowed', n; end if;
  if exists (select 1 from cron.job where command like '%quiet_skip%' and jobname in ('yawmiyati-after-sync', 'yawmiyati-public-snapshot', 'yawmiyati-launch', 'yawmiyati-sync', 'yawmiyati-brain-daily')) then raise exception 'a job that must be in time is slowed'; end if;
  for r in select j.jobname, j.command from cron.job j where j.command like '%quiet_skip%' loop execute 'explain ' || rtrim(r.command, ';') into p; end loop;
  if has_function_privilege('anon', 'public.quiet_now(timestamptz)', 'execute') or has_table_privilege('anon', 'public.quiet_mode', 'select') then raise exception 'visitors reach it'; end if;
