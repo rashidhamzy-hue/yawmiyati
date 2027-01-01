@@ -46,7 +46,7 @@ describe("one attempt is one order",()=>{
  });
  it("a page read again keeps the id until there is an answer, without the phone; then the next order is a new one",async()=>{
   const {press}=await checkout();await press();const kept=window.sessionStorage.getItem("yawmiyati.order.attempt.sa")!;expect(JSON.parse(kept).id).toBe(sent[0]!.event_id);
-  expect(kept).not.toMatch(/52\s?134|5678/);cleanup(); // the page is gone; the tab stays
+  expect(Object.keys(JSON.parse(kept)).sort()).toEqual(["at","id","sum"]);expect(kept).not.toMatch(/521\s?345|345678/);cleanup(); // the page is gone; the tab stays
   const basket=window.localStorage.getItem("yawmiyati.cart.v1.sa")!,again=await checkout();answers.push(OK);await again.press();expect(sent[1]!.event_id).toBe(sent[0]!.event_id);expect(window.sessionStorage.getItem("yawmiyati.order.attempt.sa")).toBeNull();
   cleanup();assign.mockClear();window.localStorage.setItem("yawmiyati.cart.v1.sa",basket);const next=await checkout();await next.press();expect(sent[2]!.event_id).not.toBe(sent[0]!.event_id);
  });

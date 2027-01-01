@@ -79,6 +79,9 @@ do $$ declare v text := pg_get_functiondef('public.brain_budget_state_core()'::r
 do $$ declare v text := pg_get_functiondef('public.master_skill_list(timestamptz)'::regprocedure); n text; begin
   n := replace(v, $q$'alone', (select$q$, $q$'ai', (select jsonb_build_object('day_usd', round(l.day_microusd / 1e6, 2), 'month_usd', round(l.month_microusd / 1e6, 2), 'spent_usd', round(coalesce((select sum(x.spent_microusd + x.open_microusd) from public.master_ai_days x where x.skill = s.skill and x.day >= date_trunc('month', p_now at time zone 'UTC')::date), 0) / 1e6, 4)) from public.master_ai_limits l where l.skill = s.skill),
       'alone', (select$q$); if n = v then raise exception 'master_skill_list has changed'; end if; execute n; end $$;
+-- A store whose orders Taager has not answered yet: the figure is of now, and says so.
+do $$ declare v text := pg_get_functiondef('public.master_facts(text,timestamptz)'::regprocedure); a text := '(select max(t.updated_at) from public.order_tracking t where t.store_code = s.code))'; n text; begin
+  n := replace(v, a, 'coalesce((select max(t.updated_at) from public.order_tracking t where t.store_code = s.code), p_now))'); if n = v then raise exception 'master_facts has changed'; end if; execute n; end $$;
 -- Old days go with the other old rows of the Master's night.
 do $$ declare v text := pg_get_functiondef('public.master_tick(timestamptz)'::regprocedure); a text := $a$    delete from public.master_tasks t where$a$; n text; begin
   n := replace(v, a, $n$    delete from public.master_ai_days x where x.day < v_day - 100;
