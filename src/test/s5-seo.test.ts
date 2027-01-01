@@ -227,8 +227,11 @@ describe("crawler files",()=>{
   expect(xml).not.toContain("no-picture");
   // Alone it reaches the store's free-delivery amount: delivery costs nothing for that item.
   expect(xml).toMatch(/<g:id>free-one<\/g:id>.*?<g:shipping><g:country>SA<\/g:country><g:price>0 SAR<\/g:price><\/g:shipping>/);
-  // A real time-limited offer: list price, offer price and the offer's real end date.
-  expect(xml).toMatch(/<g:id>on-offer<\/g:id>.*?<g:price>99 SAR<\/g:price><g:sale_price>79 SAR<\/g:sale_price><g:sale_price_effective_date>\d{4}-\d\d-\d\dT00:00\+0000\/2026-12-20T00:00\+0000<\/g:sale_price_effective_date>/);
+  // Saudi Arabia: the page shows no old price, so the feed carries the price alone (1 Jan 2027).
+  expect(xml).toMatch(/<g:id>on-offer<\/g:id>.*?<g:price>79 SAR<\/g:price><g:availability>/);expect(xml).not.toContain("sale_price");
+  // Elsewhere a real time-limited offer: list price, offer price and the offer's real end date.
+  const ae=await merchantFeedXml("ae",reader({ae:[listing({slug:"on-offer",image:img,currency:"AED",price_minor:"7900",sale:{ends_at:"2026-12-20T00:00:00.000Z",list_price_minor:"9900"}})]}),async()=>31900,NO_SETS);
+  expect(ae).toMatch(/<g:id>on-offer<\/g:id>.*?<g:price>99 AED<\/g:price><g:sale_price>79 AED<\/g:sale_price><g:sale_price_effective_date>\d{4}-\d\d-\d\dT00:00\+0000\/2026-12-20T00:00\+0000<\/g:sale_price_effective_date>/);
  });
  it("Meta catalogue feed uses the product slug as the id: the same id the Pixel and the server events send",async()=>{
   const img="11111111-2222-3333-4444-555555555555.jpg";

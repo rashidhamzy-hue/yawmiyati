@@ -44,7 +44,9 @@ export async function loadPageSeed(market:MarketCode,parts:{
   seed.sectionPictures=sectionPictures(rows);
   // The home page also carries its first shelf (the same eight the page picks itself), so its products are in the first HTML.
   if(parts.home)seed.homePicks=curatedOf(rows,market).slice(0,HOME_PICKS);
-  if(parts.section){const ranked=byRank(rows),alone=(parts.page??1)===1?productsAlone(ranked,SECTION_MIN_PRODUCTS):[];seed.sectionPage={...sectionPageSeed(ranked,parts.section,parts.page??1),...(alone.length?{alone}:{})};}
+  if(parts.section){const ranked=byRank(rows),alone=(parts.page??1)===1?productsAlone(ranked,SECTION_MIN_PRODUCTS):[];seed.sectionPage={...sectionPageSeed(ranked,parts.section,parts.page??1),...(alone.length?{alone}:{})};
+   // Loaded here only: one small file per store, never part of a page's code. A section without a product has nothing to introduce.
+   if((parts.page??1)===1&&seed.sectionPage.total){const {sectionGuide}=await import("./section-guides");seed.guide=await sectionGuide(market,parts.section).catch(()=>null);}}
   // The offers page and a set's page carry the products they show, not the catalogue. The sets' pieces need the store's
   // offers: when that read failed the page gets the ready-made sets and deals, and reads the rest itself.
   else if(parts.rows)seed.rows=offersView(rows,offers.bundles.flatMap(b=>b.items.map(i=>i.listing_id))).rows;

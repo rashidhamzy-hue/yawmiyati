@@ -5,7 +5,7 @@ import {editorialSchema,serializeEditorialSchema} from "@/lib/store/editorial-sc
 import {SECTION_PAGE,sectionPageNumber} from "@/lib/store/section-browse";
 import {sectionHeroPreload} from "@/lib/store/sections";
 import {canonicalLink,marketUrl,sharedPageLinks} from "./site";
-import {itemListNode,serializeJsonLd} from "./structured-data";
+import {faqNode,itemListNode,serializeJsonLd} from "./structured-data";
 /**
  * The links and structured data of a section page's <head> (25 Dec 2026), for the page shown:
  * - the first page's canonical is the section's own address, with the other stores' versions (hreflang), as before;
@@ -26,6 +26,8 @@ export function sectionHead(market:MarketCode,slug:string,searchPage:unknown,see
   if(sp&&page*SECTION_PAGE<sp.total)links.push({rel:"next",href:marketUrl(market,at(page+1))});
   scripts.push({type:"application/ld+json",children:serializeEditorialSchema(schema)});
   const list=sp?itemListNode(market,suffix,sp.rows,(page-1)*SECTION_PAGE+1):null;
+  // The three buying questions this page shows under its products (section-guides/), word for word.
+  if(seed?.guide?.slug===slug&&page===1)scripts.push({type:"application/ld+json",children:serializeJsonLd({"@context":"https://schema.org",...faqNode(marketUrl(market,suffix),seed.guide.questions.map(([q,a])=>({q,a})))})});
   if(list)scripts.push({type:"application/ld+json",children:serializeJsonLd({"@context":"https://schema.org",...list})});
  }
  // A section that lists nothing today (its products are all out of stock) keeps its address and stays out of a search engine.
