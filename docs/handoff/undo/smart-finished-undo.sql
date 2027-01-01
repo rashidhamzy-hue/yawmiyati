@@ -7,6 +7,7 @@ drop function public.price_alignment_begin(text);
 drop function public.price_alignment_end(text,jsonb);
 drop function public.price_alignment_running(text);
 drop function public.price_alignment_waits(text);
+drop function public.public_cart_closer(text,uuid[],uuid[]);
 drop function public.quantity_prices_clean(text);
 CREATE OR REPLACE FUNCTION public.brain_listing_state_base(p_store text)
  RETURNS TABLE(listing_id uuid, slug text, title text, description text, price_minor bigint, currency text, category text, image text, sku text, hidden_reason text)

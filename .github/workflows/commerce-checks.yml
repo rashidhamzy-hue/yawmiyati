@@ -124,7 +124,7 @@ jobs:
       - name: 200,000 made-up baskets through the real offer rules and order code, none may lose
         run: bun scripts/basket-sim.ts
       - name: Smart pricing on 200,000 pretend baskets (none may lose)
-        run: bun scripts/smart-pricing-sim.ts
+        run: bun scripts/smart-pricing-sim.ts && bun scripts/smart-pricing-sim.ts --align
       - name: Order safety, 147 cases against the real functions and a pretend order site
         run: bun scripts/order-safety-sim.ts
       - name: The unit tests' table shapes match the migrations

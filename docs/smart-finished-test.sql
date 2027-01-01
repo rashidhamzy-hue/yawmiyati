@@ -64,6 +64,14 @@ begin
  perform public.brain_smart_roles_save('ae', jsonb_build_array(jsonb_build_object('listing_id', a, 'role', 'normal')));
  if (select hidden_reason from public.brain_listing_state('ae') where listing_id = a) is not null then raise exception 'it did not come back: %', (select hidden_reason from public.brain_listing_state('ae') where listing_id = a); end if;
 
+ -- The cart: one id, chosen for the whole order, only while smart pricing is on, and never the product that is in the cart already.
+ update public.brain_listings set price_minor = 12900 where listing_id = b;
+ if public.public_cart_closer('ae', array[gen_random_uuid()], array[a, b]) is not null then raise exception 'an unknown cart'; end if;
+ if public.public_cart_closer('ae', array[a], array[b, a]) is distinct from b then raise exception 'the best for the order'; end if;
+ if public.public_cart_closer('ae', array[a], array[b]) is not null then raise exception 'one product is no choice'; end if;
+ update public.store_smart_pricing set enabled = false where store_code = 'ae';
+ if public.public_cart_closer('ae', array[a], array[b, a]) is not null then raise exception 'it chooses while smart pricing is off'; end if;
+ update public.brain_listings set price_minor = 9900 where listing_id = b;
  -- Quantity prices: 2 for 185 against 198 saves 6%, kept; the single price falls to 95: 2%, taken off.
  update public.store_smart_pricing set enabled = false where store_code = 'ae';
  insert into public.store_offers(store_code, kind, listing_id, quantity, price_minor, status) values ('ae', 'quantity', a, 2, 18500, 'approved') returning id into q;

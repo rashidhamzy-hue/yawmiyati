@@ -113,8 +113,19 @@ function takeFresh(sorted:readonly PublicListing[],n:number,alike:(r:PublicListi
  * product of a paired section, and never dearer than the dearest product in the cart, however far free delivery is.
  * `gapMinor`: what is missing for free delivery. Between products that fit equally well, one that closes it alone comes
  * first, the cheapest of them first; it never brings in a product that does not fit. Nothing fits: nothing is shown.
+ * `closer`: of the products that fit best and close it, the one the server chose for the whole order (`cartClosers` below): it stands first among them.
  */
-export function cartAddOns(inCart:readonly PublicListing[],rows:readonly PublicListing[],limit=4,gapMinor:bigint=0n):PublicListing[]{
+export function cartAddOns(inCart:readonly PublicListing[],rows:readonly PublicListing[],limit=4,gapMinor:bigint=0n,closer?:string|null):PublicListing[]{
+ const sorted=addOnOrder(inCart,rows,gapMinor),best=sorted[0],first=best?.closes&&closer?sorted.find(x=>x.r.listing_id===closer&&x.closes&&x.fit===best.fit):undefined;
+ return takeFresh((first?[first,...sorted.filter(x=>x!==first)]:sorted).map(x=>x.r),limit,versionOf(inCart));
+}
+/** The products among which the server may choose the one that completes free delivery: they fit equally well, the best there is, and each closes the distance alone. */
+export const CLOSERS_MAX=12;
+export function cartClosers(inCart:readonly PublicListing[],rows:readonly PublicListing[],gapMinor:bigint):string[]{
+ const sorted=addOnOrder(inCart,rows,gapMinor),best=sorted[0];
+ return best?.closes?takeFresh(sorted.filter(x=>x.closes&&x.fit===best.fit).map(x=>x.r),CLOSERS_MAX,versionOf(inCart)).map(r=>r.listing_id):[];
+}
+function addOnOrder(inCart:readonly PublicListing[],rows:readonly PublicListing[],gapMinor:bigint){
  if(!inCart.length)return [];
  const ids=new Set(inCart.map(r=>r.listing_id)),own=new Set<string>(inCart.flatMap(r=>{const c=section(r);return c?[c]:[];}));
  const dearest=inCart.reduce((m,r)=>BigInt(r.price_minor)>m?BigInt(r.price_minor):m,0n);
@@ -124,9 +135,8 @@ export function cartAddOns(inCart:readonly PublicListing[],rows:readonly PublicL
  const useOf=(r:PublicListing)=>{const c=section(r),sub=c?subOf(r.title,c):null;return sub?c+"/"+sub:null;},uses=new Set(inCart.map(useOf));uses.delete(null);
  const fits=(r:PublicListing)=>routine.has(r.listing_id)?2:similar.has(r.listing_id)||(uses.size>0&&uses.has(useOf(r)))?1:0;
  const closes=(r:PublicListing)=>gapMinor>0n&&BigInt(r.price_minor)>=gapMinor;
- const sorted=pool.map(r=>({r,fit:fits(r),closes:closes(r)})).sort((a,b)=>b.fit-a.fit||Number(b.closes)-Number(a.closes)
-  ||(a.closes?Number(BigInt(a.r.price_minor)-BigInt(b.r.price_minor)):0)||order(a.r)-order(b.r)||a.r.slug.localeCompare(b.r.slug)).map(x=>x.r);
- return takeFresh(sorted,limit,versionOf(inCart));
+ return pool.map(r=>({r,fit:fits(r),closes:closes(r)})).sort((a,b)=>b.fit-a.fit||Number(b.closes)-Number(a.closes)
+  ||(a.closes?Number(BigInt(a.r.price_minor)-BigInt(b.r.price_minor)):0)||order(a.r)-order(b.r)||a.r.slug.localeCompare(b.r.slug));
 }
 /** What stands beside one product on its own page: its own section first, then the sections paired with it (affinity.ts), never dearer than the product. */
 function besideProduct(current:PublicListing,rows:readonly PublicListing[],limit:number):PublicListing[]{

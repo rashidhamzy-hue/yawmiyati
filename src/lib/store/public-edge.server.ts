@@ -24,7 +24,7 @@ import {CATALOG_MAX} from "./public-read";
 import {publicBrowserConfig} from "./staging-public-config";
 import {fetchPublicCatalog,parsePublicListings,type PublicListing} from "./public-catalog";
 import {readStoreOffers} from "./store-offers";
-import {computeView,isViewKind,parseViewParams,rawListing,rawView,type SearchView,type ViewKind,type ViewQuery} from "./catalog-views";
+import {cartChoice,cartView,computeView,isViewKind,parseViewParams,rawListing,rawView,type SearchView,type ViewKind,type CartQuery,type ViewQuery} from "./catalog-views";
 import type {MarketCode} from "./markets";
 import * as Sentry from "@sentry/cloudflare";
 import {brandText} from "../brand";
@@ -414,6 +414,18 @@ async function databaseSearch(market:MarketCode,q:string,limit:number,request:ty
   return Array.isArray(body)&&body.length<=60?parsePublicListings(body,market):null;
  }catch{return null;}
 }
+/** An answer that is late or missing changes nothing: the cart keeps the order it has without one. */
+const CLOSER_MS=700;
+/** Which of the fitting products completes this order best (`public_cart_closer`: the database weighs the whole order and answers one id, no figure). */
+async function chooseCloser(market:MarketCode,cart:readonly string[],choices:readonly string[],request:typeof fetch,origin:string,key:string):Promise<string|null>{
+ if(!cart.length||choices.length<2)return null;
+ try{
+  const response=await request(new URL("/rest/v1/rpc/public_cart_closer",origin),{method:"POST",headers:{apikey:key,"content-type":"application/json"},
+   body:JSON.stringify({p_store:market,p_cart:cart,p_choices:choices}),signal:AbortSignal.timeout(CLOSER_MS)});
+  const id:unknown=response.ok?await response.json():null;
+  return typeof id==="string"&&choices.includes(id)?id:null;
+ }catch{return null;}
+}
 /**
  * `/api/public/view/<kind>?store=sa&…`: one page of the catalogue, worked out here from this Worker's copy of it
  * (catalog-views.ts), so no page's browser has to read the whole catalogue. The products travel as the database's own
@@ -443,6 +455,7 @@ export async function handlePublicView(kindName:string,q:URLSearchParams,d:{requ
   // The store's own sets: their pieces must be among the rows. Unknown offers mean no sets, as on the page itself.
   try{sets=(await readStoreOffers(market,d.request)).bundles;}catch{sets=[];}
  }
+ if(kind==="cart"){const cart=query as CartQuery,{cart:own,choices}=cartChoice(rows,cart);return json(rawView("cart",cartView(rows,cart,await chooseCloser(market,own,choices,d.plain,d.origin,d.key))));}
  const view=computeView(kind,rows,market,query,sets);
  if(extra){
   // Ranked by the store first; then what only the database found, with this Worker's own row for it when it has one

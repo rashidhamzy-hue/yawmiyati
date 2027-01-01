@@ -56,7 +56,8 @@ export function parseViewAnswer<K extends ViewKind>(kind:K,body:unknown,market:M
   if(typeof body["stocked"]!=="boolean")throw Error("Invalid view response");
   return done({rows:parseRows(body["rows"],market,8),stocked:body["stocked"]} satisfies AssistantView);
  }
- return done({rows:parseRows(body["rows"],market)} satisfies RowsView);
+ const rows=parseRows(body["rows"],market),closer=body["closer"];
+ return done({rows,...(kind==="cart"&&typeof closer==="string"&&rows.some(r=>r.listing_id===closer)?{closer}:{})} satisfies RowsView);
 }
 const flights=new Map<string,Promise<unknown>>();
 /** One request to the Worker for one view. Throws when the Worker has no good answer. */
@@ -153,7 +154,7 @@ const sameList=(a:readonly PublicListing[],b:readonly PublicListing[])=>a.length
 
 export type CartRowsState={state:"loading"}|{state:"error";retry:()=>void}|{state:"ready";rows:PublicListing[];
  /** The distance to free delivery these rows were asked with: the suggestions among them were chosen for it. */
- gap:number};
+ gap:number;closer?:string};
 /**
  * The cart page's part of the catalogue ("cart": its lines' products, its sets' pieces, its three suggestions), instead
  * of the whole catalogue (26 Dec 2026). Once an answer is on screen it stays there while the next one is read (a
@@ -170,7 +171,7 @@ export function useCartRows(market:MarketCode,query:CartQuery):CartRowsState{
   if(empty||!origin||!key){setHeld({market,state:{state:"ready",rows:[],gap}});return;}
   let live=true;
   setHeld(now=>now.market===market&&now.state.state==="ready"?now:{market,state:{state:"loading"}});
-  readCatalogView(market,"cart",query,{kept:true}).then(v=>{if(live)setHeld({market,state:{state:"ready",rows:v.rows,gap}});})
+  readCatalogView(market,"cart",query,{kept:true}).then(v=>{if(live)setHeld({market,state:{state:"ready",rows:v.rows,gap,...(v.closer?{closer:v.closer}:{})}});})
    .catch(()=>{if(live)setHeld(now=>now.market===market&&now.state.state==="ready"?now:{market,state:{state:"error",retry}});});
   return()=>{live=false;};
  },[market,id,empty,attempt,retry]); // eslint-disable-line react-hooks/exhaustive-deps

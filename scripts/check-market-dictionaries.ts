@@ -118,7 +118,8 @@ for (const m of MARKETS) for (const e of dict[m]) {
     // Egyptian «دول» is "these", not "countries".
     if (m === "eg" && inDialect(e.key) && d.name === "one word for 'country'") continue;
     const hit = e.text.match(d.re);
-    if (hit) fail(`[spelling] ${m}.${e.key}: ${d.name} "${hit[0]}" in "${e.text.slice(0, 70)}" → ${d.say}`);
+    // The menu line opens the list in the order of the day the supplier first showed a product (`first_seen`, 1 Jan 2027): there, and only there, the word rests on a real date.
+    if (hit && !(e.key === "chrome.navNew" && hit[0] === "وصل حديثًا")) fail(`[spelling] ${m}.${e.key}: ${d.name} "${hit[0]}" in "${e.text.slice(0, 70)}" → ${d.say}`);
   }
   for (const d of HOUSE_ADDRESS) {
     const hit = e.text.match(d.re);

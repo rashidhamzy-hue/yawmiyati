@@ -11,7 +11,7 @@ describe("signals rest on our own prices and offers, or are not said",()=>{
  it("no demand or scarcity word that comes from the supplier's stock",()=>{
   for(const m of MARKETS){
    const shop=marketDictionary(m).shop as Record<string,unknown>,pages=marketDictionary(m).pages as Record<string,unknown>;
-   expect(shop["trendingShelfTitle"]).toBe("جولة في السوق");expect(shop["newShelfTitle"]).toBe("وصل حديثًا");
+   expect(shop["trendingShelfTitle"]).toBe("جولة في السوق");expect(shop["newShelfTitle"]).toBe("أُضيف حديثًا");
    expect(shop["lowStock"]).toBeUndefined();expect(pages["mostPopular"]).toBeUndefined();expect(pages["popularNow"]).toBeUndefined();expect(pages["youMayLike"]).toBe("قد يعجبك");
    expect((shop["labelQuantity"] as (n:number)=>string)(2)).toBe("×2");expect(shop["bestValue"]).toBe("أقل سعر للقطعة");
    expect(String(shop["dailyIntro"])).not.toContain("فقط");expect(marketDictionary(m).meta.todayOffersDescription).not.toMatch(/فقط|أسعار خاصة/);

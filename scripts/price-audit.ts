@@ -11,13 +11,16 @@
 // Exit code 1 when any row is flagged, so it can gate a release. Never prints or stores a secret.
 import { readFileSync } from "node:fs";
 import { auditPrices, auditTable, type AuditInput, type AuditResult } from "../supabase/functions/_shared/brain/price-audit.ts";
-import { isMarket, MARKETS, minorToDecimal } from "../supabase/functions/_shared/brain/markets.ts";
+import { isMarket, MARKETS, minorToDecimal, type MarketFacts } from "../supabase/functions/_shared/brain/markets.ts";
+import { loadMarketStrict } from "../supabase/functions/_shared/brain/taager-facts.ts";
+import { similarDoors } from "../supabase/functions/_shared/learn/daily.ts";
 
 const arg = (name: string) => { const i = process.argv.indexOf("--" + name); return i < 0 ? null : process.argv[i + 1] ?? ""; };
 const has = (name: string) => process.argv.includes("--" + name);
 const market = arg("market") ?? "sa";
 if (!isMarket(market)) { console.error("unknown market"); process.exit(2); }
 const m = MARKETS[market];
+let facts: MarketFacts = m;
 const unwrap = (v: unknown): unknown => (Array.isArray(v) && v.length === 1 && v[0] && typeof v[0] === "object" ? unwrap(Object.values(v[0] as object)[0]) : v);
 
 async function load(): Promise<{ input: AuditInput | null; result: AuditResult }> {
@@ -31,8 +34,13 @@ async function load(): Promise<{ input: AuditInput | null; result: AuditResult }
     const res = await fetch(url.replace(/\/$/, "") + "/rest/v1/rpc/price_audit_input_core", { method: "POST", headers: { apikey: key, authorization: "Bearer " + key, "content-type": "application/json" }, body: JSON.stringify({ p_store: market }) });
     if (!res.ok) { console.error("database said " + res.status); process.exit(2); }
     input = await res.json() as AuditInput;
+    // The store's rules and, in Saudi Arabia, the cheapest similar stores: the same rows the nightly audit reads.
+    const ask = async <T>(path: string, body?: unknown) => { const r = await fetch(url.replace(/\/$/, "") + "/rest/v1/" + path, { ...(body ? { method: "POST", body: JSON.stringify(body) } : {}), headers: { apikey: key, authorization: "Bearer " + key, "content-type": "application/json" } }); return r.ok ? await r.json() as T : null; };
+    const db = { select: async <T>(table: string, query: string) => { const r = await ask<T[]>(`${table}?${query}`); if (!r) throw new Error("could not read " + table); return r; } };
+    facts = (await loadMarketStrict(db as never, market)).m;
+    input.similar = await similarDoors(db, market, facts, Date.now());
   }
-  return { input, result: auditPrices(input, m, Date.now()) };
+  return { input, result: auditPrices(input, facts, Date.now()) };
 }
 
 const { input, result } = await load();

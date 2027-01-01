@@ -108,6 +108,21 @@ select pg_temp.swap('public.brain_reprice_apply_rules(text)', $o$       and coal
        and not (public.smart_pricing_on(p_store) and p.new_price_minor <= coalesce((p.pricing->'smart'->>'low_minor')::bigint, 0))$n$);
 drop function pg_temp.swap(text, text, text);
 
+-- ---- the cart ----
+-- Of the products that fit this cart and bring it to free delivery (the store's own server chose them), the one that is best for the WHOLE order, the
+-- delivery we then pay included; nothing with which the order would lose. The answer is one id, never a figure (_shared/pricing/cart-closer.ts is the same rule).
+create function public.public_cart_closer(p_store text, p_cart uuid[], p_choices uuid[]) returns uuid language sql stable security definer set search_path = '' as $$
+  with f as (select c.*, (select o.price_minor from public.store_offers o where o.store_code = p_store and o.kind = 'free_delivery' and o.status = 'approved' limit 1) as free_from from public.store_commerce_facts c
+              where c.store_code = p_store and public.smart_pricing_on(p_store) and cardinality(p_cart) between 1 and 30 and cardinality(p_choices) between 2 and 12),
+  p as (select b.listing_id, b.price_minor, public.store_profit(b.price_minor, public.taager_minor(t.financials->'originalPrice', s.minor_digits), public.taager_minor(t.financials->'price', s.minor_digits), f.vat_added_profit_bps) as profit
+          from f join public.stores s on s.code = p_store join public.brain_listings b on b.store_code = p_store and b.listing_id = any (p_cart || p_choices)
+          join public.taager_catalog t on (t.market, t.sku) = (p_store, b.sku))
+  select c.listing_id from p c cross join f cross join lateral (select sum(x.profit) as profit, sum(x.price_minor) as price from p x where x.listing_id = any (p_cart)) o
+   where f.free_from is not null and c.listing_id = any (p_choices) and c.listing_id <> all (p_cart) and o.profit + c.profit - f.delivery_fee_minor - f.undelivered_cost_minor >= 0
+   order by c.profit desc, c.price_minor, c.listing_id limit 1 $$;
+revoke all on function public.public_cart_closer(text, uuid[], uuid[]) from public;
+grant execute on function public.public_cart_closer(text, uuid[], uuid[]) to anon, authenticated, service_role;
+
 -- ---- what the owner reads ----
 create function public.owner_price_rules() returns jsonb language plpgsql stable security definer set search_path = '' as $$
 begin

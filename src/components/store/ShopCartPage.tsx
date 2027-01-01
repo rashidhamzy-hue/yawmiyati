@@ -189,7 +189,7 @@ export function ShopCartPage({market,type}:{market:MarketCode;type:"cart"|"check
  const inCartRows=priced.lines.flatMap(p=>p.row?[p.row]:[]);
  // The suggestions are chosen for the distance to free delivery the rows were asked with (the same answer the Worker
  // chose from the whole catalogue); a new distance asks again, and these stay until that answer is in.
- const addOns=type==="cart"&&suggested.current?cartAddOns(inCartRows,rows,CART_ADD_ONS,BigInt(catalog.gap)):[];
+ const addOns=type==="cart"&&suggested.current?cartAddOns(inCartRows,rows,CART_ADD_ONS,BigInt(catalog.gap),catalog.closer):[];
  // A second product for less with something already in the cart: before the plain suggestions, and never the same product twice.
  // One push on a screen (owner, 1 Jan 2027): the quantity price of the first line that has one, or one partner product, never both.
  const pushed=type==="cart"?priced.lines.find(p=>p.available&&p.nextTotal>0n&&p.line.kind==="item"&&p.line.quantity<lineLimit(offers,p.line.listing_id,MAX_LINE_QUANTITY)):undefined,nudged=pushed?lineId(pushed.line):null;
