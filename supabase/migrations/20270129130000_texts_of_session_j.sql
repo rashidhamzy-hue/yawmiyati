@@ -5,6 +5,10 @@
 do $do$
 declare r jsonb; x record; c jsonb; v_seo jsonb; t text; n integer := 0;
 begin
+  -- The Omani door closer was moved to "tools" after its page was built; its source still said "home", and republishing would have moved it back.
+  update public.brain_product_analysis a set content = jsonb_set(a.content, '{category}', to_jsonb(b.category)) from public.brain_listings b
+   where (a.run_id, a.store_code, a.product_id, a.variation_id) = (b.run_id, b.store_code, b.taager_product_id, b.taager_variant_id)
+     and b.store_code = 'om' and b.page->'seo'->>'description' like '%عمان%' and b.category is not null and a.content->>'category' is distinct from b.category;
   for x in select b.store_code, b.listing_id, b.sku, b.taager_product_id, b.page, b.media, a.content as build from public.brain_listings b
              join public.brain_product_analysis a on (a.run_id, a.store_code, a.product_id, a.variation_id) = (b.run_id, b.store_code, b.taager_product_id, b.taager_variant_id)
             where coalesce(b.paused->>'kind', '') <> 'retired' and ((b.store_code = 'eg' and (b.page->>'faq' like '%نقدّمه هنا كريمًا للترطيب%' or (b.sku = 'EG030501LLLD99' and b.page::text like '%الاستيل%')))

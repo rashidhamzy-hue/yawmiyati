@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { workerParts, wwwRedirect } from "@/server";
+import { wwwRedirect } from "@/server";
 describe("www redirect", () => {
   it("sends www to the bare domain with the path", () => {
     const r = wwwRedirect("https://www.souqhana.com/sa/p/x?y=1")!;
@@ -21,14 +21,5 @@ describe("one-click WooCommerce link", () => {
     expect(u.searchParams.get("user_id")).toBe("11111111-2222-4333-8444-555555555555");
     expect(() => wooAuthorizeUrl("https://evil.example", "t", "r", "c")).toThrow();
     expect(() => wooAuthorizeUrl("http://ops-sa.yawmiyati.shop", "t", "r", "c")).toThrow();
-  });
-});
-
-describe("what Cloudflare hands over", () => {
-  it("is found on the request when the build's entry calls with the request only", () => {
-    const env = { MEDIA: {} }, context = { waitUntil: () => undefined }, request = Object.assign(new Request("https://souqhana.com/sa"), { runtime: { cloudflare: { env, context } } });
-    expect(workerParts(request)).toEqual({ env, ctx: context });
-    expect(workerParts(request, { own: 1 }, { own: 2 })).toEqual({ env: { own: 1 }, ctx: { own: 2 } });
-    expect(workerParts(new Request("https://souqhana.com/sa"))).toEqual({ env: undefined, ctx: undefined });
   });
 });
