@@ -63,8 +63,10 @@ export function BuyBox({market,target,offers,onQuantity,perUnit=1,deliveryFree=f
   const el=anchor.current;if(!el)return;
   // The bar steps aside once the whole main order button is on screen, so the page never shows two of them (1 Jan 2027) and the
   // bar never lies on it; a sliver of the button at the bottom edge of a small screen is not a button she can press.
-  const io=new IntersectionObserver(([e])=>setPinned(!!e&&e.intersectionRatio<0.97),{threshold:[0,0.5,0.97,1]});
-  io.observe(el);return()=>io.disconnect();
+  // Until that button has gone by above, the helper's floating button waits too (`yawmiyati-order-ahead`, ShoppingAssistant): on a laptop it lay on the total at the door.
+  const ahead=(on:boolean)=>document.body.classList.toggle("yawmiyati-order-ahead",on);
+  const io=new IntersectionObserver(([e])=>{setPinned(!!e&&e.intersectionRatio<0.97);if(e)ahead(e.isIntersecting||e.boundingClientRect.top>=0);},{threshold:[0,0.5,0.97,1]});
+  io.observe(el);return()=>{io.disconnect();ahead(false);};
  },[form]);
  useEffect(()=>{document.body.classList.add("yawmiyati-product-page");return()=>document.body.classList.remove("yawmiyati-product-page");},[]);
  // A card that is a pack (3 bottles of one shampoo) counts its pieces: one pack is «3 قطع», never «قطعة واحدة» (5 Dec 2026).

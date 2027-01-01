@@ -485,6 +485,12 @@ button[data-early-tap] { opacity: .65; }
 [data-cart-ssr-empty] { display: none; }
 html[data-cart-empty] [data-cart-ssr-empty] { display: block; }
 html[data-cart-empty] [data-cart-pending] { display: none; }
+/* «تابع من حيث توقفت» (recently-viewed.ts): its room is kept from the first paint in a browser that has something to show. */
+html[data-resume] [data-resume-place] { display: block; min-height: calc(42vw + 12.5rem); }
+@media (min-width: 640px) { html[data-resume] [data-resume-place] { min-height: 24.5rem; } }
+/* Under the empty cart the shelf has the page's bottom space (2.5rem) in its own box. */
+html[data-resume] [data-resume-place="cart"] { min-height: calc(42vw + 15rem); }
+@media (min-width: 640px) { html[data-resume] [data-resume-place="cart"] { min-height: 27rem; } }
 /* The order page: the server draws the thank-you (without its number) and the look-up; order-precheck.ts says which one this tab needs. */
 [data-order-wait] { display: none; }
 html[data-order-placed] [data-order-wait] { display: block; }

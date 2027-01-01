@@ -29,3 +29,9 @@ export function tilePlan(sections:number):{all:boolean;columns:{phone:number;tab
  return {all,columns:{phone:4,tablet:rows?Math.ceil(total/2):Math.max(total,4),wide:total<=12?Math.max(total,7):Math.ceil(total/2)},phoneSpan,tabletSpan};
 }
 export const planStyle=(sections:number):CSSProperties=>{const c=tilePlan(sections).columns;return {"--tiles":c.phone,"--tiles-sm":c.tablet,"--tiles-lg":c.wide} as CSSProperties;};
+
+/**
+ * A grid of products (`gridClass`: 2, 3 and 4 in a row) whose last row is not full gets one closing card as wide as the room that is
+ * left (1 Jan 2027: nine offers left one alone on a phone, six left half a row empty on a computer). 0: the row is full, no card there.
+ */
+export const closingRoom=(n:number):{phone:0|1;tablet:0|1|2;wide:0|1|2|3}=>({phone:(n%2) as 0|1,tablet:((3-n%3)%3) as 0|1|2,wide:((4-n%4)%4) as 0|1|2|3});

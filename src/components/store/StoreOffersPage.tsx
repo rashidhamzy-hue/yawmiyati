@@ -4,7 +4,9 @@ import {featuredOnly} from "@/lib/store/featured";
 import {CatalogUnavailable} from "./CatalogUnavailable";
 import {useEffect,useMemo,useRef,useState,type ReactNode} from "react";
 import {sayOnce} from "@/lib/store/say-once";
-import {Check,ChevronLeft,Layers,ShoppingBag,Truck} from "lucide-react";
+import {closingRoom} from "@/lib/store/tile-columns";
+import {marketExperience} from "@/lib/store/market-experience";
+import {Check,ChevronLeft,LayoutGrid,Layers,ShoppingBag,Truck} from "lucide-react";
 import {breadcrumbNode,bundleNode,graph,serializeJsonLd} from "@/lib/seo/structured-data";
 import {SITE_ORIGIN} from "@/lib/seo/site";
 import type {MarketCode} from "@/lib/store/markets";
@@ -73,6 +75,27 @@ function SetCard({market,set,first=false}:{market:MarketCode;set:Resolved;first?
   </div>
  </article>;
 }
+/** The last card of a list of offers: the way to every product of the store, in the room the last row leaves (`closingRoom`). */
+function ClosingCard({market,after}:{market:MarketCode;after:number}){
+ const room=closingRoom(after);if(!room.phone&&!room.tablet&&!room.wide)return null;
+ return <a href={"/"+market+"/search"} data-closing-card="" className={"group min-h-32 flex-col items-center justify-center gap-3 rounded-card bg-blush p-4 text-center text-sm font-bold text-foreground hover:text-primary "
+  +(room.phone?"flex ":"hidden ")+(room.tablet?"sm:flex ":"sm:hidden ")+(room.tablet===2?"sm:col-span-2 ":"sm:col-span-1 ")+(room.wide?"lg:flex ":"lg:hidden ")+(room.wide===3?"lg:col-span-3":room.wide===2?"lg:col-span-2":"lg:col-span-1")}>
+  <span className="grid h-12 w-12 place-items-center rounded-full bg-card text-primary shadow-soft"><LayoutGrid className="h-5 w-5" aria-hidden="true"/></span><span className="group-hover:underline">{shopCopy(market).allProducts}</span></a>;
+}
+/**
+ * A store with few offers (1 Jan 2027): under them the store's own products in the store's order, under the home page's own name for them and
+ * called no offer, so the page is full and nothing is invented. Read only where it is shown.
+ */
+const FEW_OFFERS=12;
+function MoreFromStore({market,shown}:{market:MarketCode;shown:ReadonlySet<string>}){
+ const view=useCatalogRows(market,"home",{}),copy=shopCopy(market),title=marketExperience[market].collectionTitle;
+ const items=view.state==="ready"?featuredOnly(view.rows).filter(r=>!shown.has(r.listing_id)).slice(0,12):[];
+ if(view.state==="ready"&&items.length<4)return null;
+ return <section aria-label={title} className="mt-12" data-offers-more="" data-placement="offers_more">
+  <div className="mb-4 flex items-end justify-between gap-3"><h2 className="ym-h2">{title}</h2><a href={"/"+market+"/search"} className="ym-link shrink-0">{copy.allProducts}</a></div>
+  {view.state==="loading"?<GridSkeleton count={8} market={market}/>:<div className={gridClass}>{items.map(r=><ProductTile key={r.listing_id} item={r} market={market}/>)}</div>}
+ </section>;
+}
 const SETS_PAGE=12;
 /**
  * Two products together at a lower price, as a shelf: what the home page shows on a day without a price cut, and the page
@@ -112,9 +135,9 @@ const SetName=({market,set}:{market:MarketCode;set:Resolved})=><li><a href={setH
  * without a card (no reason to say), stand inside it by name: each set has its own page, and a page nothing links to is not found by a
  * search engine. While there are cards left a tap draws the next twelve; without JavaScript, and for the names alone, it opens the list.
  */
-function SetNames({market,sets,onMore}:{market:MarketCode;sets:readonly Resolved[];onMore?:()=>void}){
+function SetNames({market,sets,onMore,label}:{market:MarketCode;sets:readonly Resolved[];onMore?:()=>void;/** No card stands above it: the button says what it opens. */label?:string}){
  if(!sets.length)return null;
- return <details className="mt-6 text-center" data-set-names=""><summary className="btn-outline inline-flex cursor-pointer list-none [&::-webkit-details-marker]:hidden" data-more-sets="" onClick={e=>{if(onMore){e.preventDefault();onMore();}}}>{shopCopy(market).loadMore}</summary>
+ return <details className="mt-6 text-center" data-set-names=""><summary className="btn-outline inline-flex cursor-pointer list-none [&::-webkit-details-marker]:hidden" data-more-sets="" onClick={e=>{if(onMore){e.preventDefault();onMore();}}}>{label??shopCopy(market).loadMore}</summary>
   <ul className={namesClass+" text-start"}>{sets.map(s=><SetName key={s.bundle.id} market={market} set={s}/>)}</ul></details>;
 }
 /** Landing page for everything that raises order value: two products together, Taager's ready-made sets, quantity prices. */
@@ -132,26 +155,29 @@ export function StoreOffersPage({market}:{market:MarketCode}){
  // Every panel stays in the page (the closed ones hidden), so each offer's link is there for a reader without JavaScript.
  const kinds:OfferKind[]=[...(daily?["today" as const]:[]),...(deals.length?["quantity" as const]:[]),...(sets.length?["pair" as const]:[]),...(ready.length?["set" as const]:[])];
  const open=tab&&kinds.includes(tab)?tab:kinds[0]??null;
- const fee=useFeeAnswer(market);
+ const fee=useFeeAnswer(market),total=deals.length+sets.length+ready.length+(today.data?.offers.length??0),few=catalog.state==="ready"&&!nothing&&total<FEW_OFFERS;
+ const shown=useMemo(()=>new Set([...deals,...ready].map(r=>r.listing_id)),[catalog]); // eslint-disable-line react-hooks/exhaustive-deps
  const tabName=(k:OfferKind)=>k==="today"?copy.tabToday:k==="quantity"?copy.tabQuantity:k==="pair"?copy.tabPair:copy.tabSet;
- const panel=(k:OfferKind)=>({role:"tabpanel" as const,id:"offers-"+k,"aria-labelledby":"offers-tab-"+k,hidden:open!==k,"data-offer-panel":k});
+ const panel=(k:OfferKind)=>({...(kinds.length>1?{role:"tabpanel" as const,"aria-labelledby":"offers-tab-"+k}:{}),id:"offers-"+k,hidden:open!==k,"data-offer-panel":k});
  return <StoreFrame market={market} here="offers">
   <div className="mx-auto max-w-7xl px-4 pb-16 pt-3 sm:px-6 lg:px-8" data-offers-page="">
    <PageHeader market={market} crumbs={[{label:copy.offersNav}]} title={copy.offersTitle} {...(kinds.length?{lead:copy.offersLead}:{})}/>
    {/* The free-delivery amount is in the strip right above; what delivery costs is said in full at the end of the page. */}
+   {/* One kind of offer is no choice: its name and its line stand there, without a row of one button (1 Jan 2027). */}
    {kinds.length>0&&<div className="mt-4" data-offer-tabs="">
-    <div role="tablist" aria-label={copy.offerTabs} className="ym-scroller ym-chip-row -mx-4 px-4 sm:mx-0 sm:flex-wrap sm:px-0">{kinds.map(k=><button key={k} type="button" role="tab" id={"offers-tab-"+k} aria-selected={open===k} aria-controls={"offers-"+k} onClick={()=>setTab(k)} className={"ym-option shrink-0 gap-2 ps-1.5 "+(open===k?"ym-option-on":"")} data-offer-tab={k}><OfferLabel market={market} kind={k} className="shadow-none"/>{tabName(k)}</button>)}</div>
-    {open&&<p className="mt-3 text-sm leading-6 text-muted-foreground" data-offer-line={open}>{offerLine(market,open)}</p>}
+    {kinds.length>1&&<div role="tablist" aria-label={copy.offerTabs} className="ym-scroller ym-chip-row -mx-4 px-4 sm:mx-0 sm:flex-wrap sm:px-0">{kinds.map(k=><button key={k} type="button" role="tab" id={"offers-tab-"+k} aria-selected={open===k} aria-controls={"offers-"+k} onClick={()=>setTab(k)} className={"ym-option shrink-0 gap-2 ps-1.5 "+(open===k?"ym-option-on":"")} data-offer-tab={k}><OfferLabel market={market} kind={k} className="shadow-none"/>{tabName(k)}</button>)}</div>}
+    {open&&<p className={(kinds.length>1?"mt-3 ":"flex items-center gap-2 ")+" text-sm leading-6 text-muted-foreground"} data-offer-line={open}>{kinds.length===1&&<OfferLabel market={market} kind={open} className="shadow-none"/>}<span>{offerLine(market,open)}</span></p>}
    </div>}
    {catalog.state==="loading"&&<div className="mt-8"><GridSkeleton count={8}/></div>}
    {catalog.state==="error"&&<CatalogUnavailable market={market} onRetry={catalog.retry}/>}
    {nothing&&<EmptyState className="mt-8" title={copy.offersEmptyTitle} body={copy.offersEmptyBody} data-offers-empty=""><a href={"/"+market+"/search"} className="btn-primary">{copy.allProducts}</a><a href={"/"+market+"#discover"} className="btn-outline">{pageCopy(market).browseSections}</a></EmptyState>}
    {daily&&<div {...panel("today")} className="-mx-4 sm:-mx-6 lg:-mx-8"><DailyOffersSection market={market} lead plain/></div>}
-   {deals.length>0&&<section {...panel("quantity")} className="mt-6"><h2 className="sr-only">{copy.tabQuantity}</h2><div className={gridClass}>{deals.slice(0,24).map((item,i)=><ProductTile key={item.listing_id} item={item} market={market} lead={open==="quantity"&&kinds[0]==="quantity"&&i<2}/>)}</div></section>}
+   {deals.length>0&&<section {...panel("quantity")} className="mt-6"><h2 className="sr-only">{copy.tabQuantity}</h2><div className={gridClass}>{deals.slice(0,24).map((item,i)=><ProductTile key={item.listing_id} item={item} market={market} lead={open==="quantity"&&kinds[0]==="quantity"&&i<2}/>)}<ClosingCard market={market} after={Math.min(deals.length,24)}/></div></section>}
    {sets.length>0&&<section {...panel("pair")} className="mt-6"><h2 className="sr-only">{copy.tabPair}</h2><div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">{sets.slice(0,shownSets).map((s,i)=><SetCard key={s.bundle.id} market={market} set={s} first={kinds[0]==="pair"&&i<2}/>)}</div>
     <SetNames market={market} sets={[...sets.slice(shownSets),...rest]} {...(sets.length>shownSets?{onMore:()=>setShownSets(n=>n+SETS_PAGE)}:{})}/></section>}
-   {ready.length>0&&<section {...panel("set")} className="mt-6"><h2 className="sr-only">{copy.tabSet}</h2><div className={gridClass}>{ready.slice(0,24).map((item,i)=><ProductTile key={item.listing_id} item={item} market={market} lead={kinds[0]==="set"&&i<2}/>)}</div></section>}
-   {sets.length===0&&rest.length>0&&<nav aria-label={offerHeads(market).ourSetsTitle} className="mt-12 border-t pt-4" data-set-names=""><h2 className="text-sm font-bold text-muted-foreground">{offerHeads(market).ourSetsTitle}</h2><ul className={namesClass}>{rest.slice(0,SETS_PAGE).map(s=><SetName key={s.bundle.id} market={market} set={s}/>)}</ul><SetNames market={market} sets={rest.slice(SETS_PAGE)}/></nav>}
+   {ready.length>0&&<section {...panel("set")} className="mt-6"><h2 className="sr-only">{copy.tabSet}</h2><div className={gridClass}>{ready.slice(0,24).map((item,i)=><ProductTile key={item.listing_id} item={item} market={market} lead={kinds[0]==="set"&&i<2}/>)}<ClosingCard market={market} after={Math.min(ready.length,24)}/></div></section>}
+   {sets.length===0&&rest.length>0&&<nav aria-label={offerHeads(market).ourSetsTitle} className="mt-8"><SetNames market={market} sets={rest} label={offerHeads(market).ourSetsTitle}/></nav>}
+   {few&&<MoreFromStore market={market} shown={shown}/>}
    <p className="mt-10 flex max-w-2xl items-start gap-3 rounded-card bg-emerald-soft p-4 text-sm leading-7" data-offers-delivery=""><Truck className="mt-1 h-5 w-5 shrink-0 text-success" aria-hidden="true"/><span>{fee(customerServiceCopy[market].shipping)}</span></p>
   </div>
  </StoreFrame>;

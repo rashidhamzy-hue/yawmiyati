@@ -53,7 +53,9 @@ function CartPages({market,type}:{market:MarketCode;type:keyof typeof content}){
  const [hydrated,setHydrated]=useState(false);
  // Once the page code runs it draws the cart itself; the head script's mark is no longer needed (and must not show the
  // empty cart for a moment after she adds products and comes back without reloading).
- useEffect(()=>{setHydrated(true);document.documentElement.removeAttribute("data-cart-empty");},[]);
+ // The mark goes only after that drawing: taken away first, the skeleton showed for one frame and the footer jumped up and back (layout shift 0.60, 1 Jan 2027).
+ useEffect(()=>{setHydrated(true);},[]);
+ useEffect(()=>{if(hydrated)document.documentElement.removeAttribute("data-cart-empty");},[hydrated]);
  if(offers.state==="ready"&&offerCart.lines.length)return <StoreFrame market={market} focused={type==="checkout"} here={type==="cart"?"cart":null} followed><Suspense fallback={cartFallback}><OfferCartPage market={market} type={type} versions={offers.versions}/></Suspense></StoreFrame>;
  if(offers.state==="off"&&shopCart.lines.length)return <StoreFrame market={market} focused={type==="checkout"} here={type==="cart"?"cart":null} followed><Suspense fallback={cartFallback}><ShopCartPage market={market} type={type}/></Suspense></StoreFrame>;
  const entry=content[type],Icon=entry.icon,path="/"+market,pc=pageCopy(market);
@@ -86,7 +88,7 @@ function CartPages({market,type}:{market:MarketCode;type:keyof typeof content}){
  // 2 s of it waiting for that code). A cart with products keeps the skeleton until its lines are drawn.
  if(!hydrated)return <StoreFrame market={market} focused={type==="checkout"} here={type==="cart"?"cart":null} followed>
   <div data-cart-pending="">{cartFallback}</div>
-  {type==="cart"&&<div data-cart-ssr-empty="">{page}</div>}
+  {type==="cart"&&<div data-cart-ssr-empty="">{page}<div data-resume-place="cart" className="mx-auto max-w-6xl px-4 pb-10 empty:hidden sm:px-6 lg:px-8"/></div>}
  </StoreFrame>;
- return <StoreFrame market={market} here={type==="cart"?"cart":null} followed>{page}{type==="cart"&&offers.state==="off"&&<SafePart name="cart_resume"><Suspense fallback={null}><div className="mx-auto max-w-6xl px-4 pb-10 empty:hidden sm:px-6 lg:px-8"><ViewedRail market={market} rows={[]} resume/></div></Suspense></SafePart>}</StoreFrame>;
+ return <StoreFrame market={market} here={type==="cart"?"cart":null} followed>{page}{type==="cart"&&offers.state==="off"&&<SafePart name="cart_resume"><div data-resume-place="cart" className="mx-auto max-w-6xl px-4 pb-10 empty:hidden sm:px-6 lg:px-8"><Suspense fallback={null}><ViewedRail market={market} rows={[]} resume/></Suspense></div></SafePart>}</StoreFrame>;
 }

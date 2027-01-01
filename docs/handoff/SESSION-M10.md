@@ -7,8 +7,8 @@ Ordering, the catalogue pause, sync, ads, pixels, the paid helper, indexing and 
 |---|---|
 | A. Thank-you and order page | merged (pull request 1016) |
 | B. Product page | merged (pull request 1017) |
-| C. The shopper who comes back | pull request open |
-| D. Share picture, offers page, smaller things | to do |
+| C. The shopper who comes back | merged (pull request 1018) |
+| D. Share picture, offers page, smaller things | pull request open |
 
 ## Part A. Thank-you and order page
 
@@ -40,6 +40,15 @@ Looked at 65 real products (13 very different ones a store) on a phone before, a
   (a mark in this tab), only after her yes within 30 days. Never from health, body, beauty, grooming, children or religion (`mayRemember` got stricter). Another browser starts fresh.
 - **Privacy page**: a new paragraph on the products she looked at, the helper's paragraph says what it does on her return; both say how to delete it. Prices are the same for everybody and the page already says so; nothing here reads or changes a price.
 - Helper exam 328 of 330, unsafe 0; unseen 87 of 125, unsafe 0 (floors 328 and 86); 315 support talks, untrue 0, unsafe 0; window walk 216 checks, 0 problems.
+
+## Part D. Share picture, offers page, smaller things
+
+- **Share picture**: made from the new home scene (`share-picture.cjs`: cropped, never redrawn), logo and slogan inside the middle square; one file serves all five stores.
+- **Offers page**: no empty place at the end of a list (a closing card to all products); under fewer than 12 offers a shelf of the store's own products, called no offer; no row of one tab; pair names without a reason folded behind one button.
+- **Nothing jumps any more.** Measured on a slow line while scrolling, at 360, 390, 768, 1280 and 1920 px: the home page moved by up to 0.62 (1.21 with the new shelf of part C) and the empty cart by 0.60 (0.69); now at most 0.05 and 0.04.
+  The causes: the shelf had no room before the page's code ran; the lower shelves had none either; the pairs dropped in above what she was reading; the empty cart's mark was taken away one frame too early.
+- **Helper's button** lay on the total at the door of a product page on a laptop: it waits until the order button has gone by.
+- **Search sheet**: the sections' drawings instead of the same photograph twice and three times. **404 of the chooser**: five stores without a hole.
 
 ## For a database session
 
