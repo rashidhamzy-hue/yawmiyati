@@ -18,7 +18,7 @@ import { handleProductMedia } from "./lib/store/product-media";
 import { missingProduct } from "./lib/seo/route-head";
 import { countrySlotCss, handleVisitorCountry, rootRedirect } from "./lib/store/visitor-country";
 import { deferHydration } from "./lib/defer-hydration";
-import { mediaBucket, type MediaContext } from "./lib/store/media-store";
+import { mediaBucket, workerParts, type MediaContext } from "./lib/store/media-store";
 import { inlineStylesheet } from "./lib/inline-css";
 import { cssMark, handleOldPhone, oldPhoneScript } from "./lib/old-phones";
 import { edgeCatalog, edgeKept, edgePublicRequest, handlePublicRead, publicReadBroke } from "./lib/store/public-edge.server";
@@ -157,11 +157,14 @@ const handler = {
     }
     if (new URL(request.url).pathname.startsWith("/media/")) {
       // Our own copies live in R2 (binding MEDIA); the edge cache sits in front so repeat views cost nothing.
-      const store = { bucket: mediaBucket(env), ctx: ctx as MediaContext, toJpeg: async (webp: ArrayBuffer) => (await import("./lib/store/feed-picture.server")).webpToJpeg(webp),
+      // Only the light pictures (/media/w/, made by us, under 100 MB in all) are kept there for now: pictures and videos of the
+      // supplier go on as they always did, until the owner wants them kept too (docs/handoff/SESSION-L.md).
+      const worker = workerParts(request, env, ctx), light = new URL(request.url).pathname.startsWith("/media/w/");
+      const store = { bucket: mediaBucket(light ? worker.env : env), ctx: worker.ctx, toJpeg: async (webp: ArrayBuffer) => (await import("./lib/store/feed-picture.server")).webpToJpeg(webp),
         toWebp: async (jpeg: ArrayBuffer, width: number) => (await import("./lib/store/light-picture.server")).jpegToWebp(jpeg, width) };
       const product = /^\/media\/[pvjw]\//.test(new URL(request.url).pathname);
       try {
-        return await edgeCached(request, ctx as MediaContext, async () =>
+        return await edgeCached(request, worker.ctx, async () =>
           (product ? await handleProductMedia(request, fetch, store) : await handleEditorialMedia(request, fetch, store))!);
       } catch { return new Response(null, { status: 502 }); }
     }

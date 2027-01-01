@@ -1,5 +1,6 @@
 import {describe,expect,it,vi} from "vitest";
 import {handleProductMedia,LIGHT_WIDTHS,productFeedPicture,productMediaPath,productMediaSrcSet} from "@/lib/store/product-media";
+import {workerParts} from "@/lib/store/media-store";
 import {jpegSize,shrink} from "@/lib/store/shrink-picture";
 import {shelfSets} from "@/lib/store/offer-sets";
 import {todaySeedOrRedirect} from "@/lib/store/page-seed-loader";
@@ -66,4 +67,19 @@ describe("today's offers on a day without any (session L)",()=>{
   expect(await go({market:"om",daily:{offers:[]},rows:[],offers:{bundles:[]}})).toBe("stays");
   for(const seed of [null,{market:"om"},{market:"om",daily:null},{market:"om",daily:null,rows:[]}])expect(await go(seed)).toBe("stays");
  });
+});
+
+describe("what the Worker hands over", () => {
+  it("takes storage and the after-answer handle from the request when the build tool passes only that", () => {
+    const env = { MEDIA: {} }, context = { waitUntil() {} };
+    const request = Object.assign(new Request("https://shop.test/media/w/360/x.webp"), { runtime: { cloudflare: { env, context } } });
+    expect(workerParts(request, undefined, undefined)).toEqual({ env, ctx: context });
+    const own = { MEDIA: 1 };
+    expect(workerParts(request, own, undefined).env).toBe(own);
+    expect(workerParts(new Request("https://shop.test/"), undefined, undefined)).toEqual({ env: undefined, ctx: undefined });
+  });
+  it("gives every sign of the shop's frame to the small letter files, never to the 31 KB one", () => {
+    const css = readFileSync("src/styles.css", "utf8"), digits = /text-digits\.woff2[^}]*unicode-range:([^;]+);/.exec(css)![1]!;
+    for (const sign of ["U+0020-0040", "U+00A9", "U+00B7", "U+00D7", "U+2026"]) expect(digits).toContain(sign);
+  });
 });
