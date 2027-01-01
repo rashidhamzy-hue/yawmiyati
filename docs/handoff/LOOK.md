@@ -101,7 +101,7 @@ Rules that came out of it, each held by `src/test/final-look.test.tsx`:
 - A product title that may be cut (`line-clamp-*`) goes through `whole()` (`src/lib/store/whole-numbers.tsx`): a browser cuts a
   right-to-left line inside a number, and «1200 واط» became «200 واط».
 - The helper's name is written inside marks, «هنا», wherever a sentence could read it as "here".
-- Section tiles take their columns from `tileColumns(n)`: never one tile alone in a row on a phone or a tablet.
+- The home page's row of sections takes its columns and its closing tiles from `tilePlan(n)` (since session M4; `tileColumns(n)` still serves the section page): never a hole.
 - The headings of the offer pages come from `offerHeads(market)`: no word for a saving where `saysSaving` is false.
 - The share picture is built by `node scripts/share-picture.cjs` from the owner's own files; its logo and slogan stay inside
   the middle square, the only part a small preview shows. Run it after a change of logo, slogan or those pictures.
@@ -109,3 +109,18 @@ Rules that came out of it, each held by `src/test/final-look.test.tsx`:
 - Run `scripts/in-app-walk.cjs` on a **built** shop (`wrangler dev --host <the store's domain>`, port 8703): on the development
   server its "old" and "slow" ways cannot load the page and report problems that are not there.
 
+
+## 9. Listing pages, offers, home, frame and helper window (1 Jan 2027, session M4)
+
+What every later change must keep. Details and reasons: `SESSION-M4.md`.
+
+- **One order of products**: `storeOrder(rows)` in `src/lib/store/store-order.ts`. All products, section pages and search lists read it; nothing else decides an order. Lists show 24, then "show more".
+- **Sort and filter**: never a native select. `SortPicker` and `FilterTools` (`ListTools.tsx`): a bottom sheet on a phone, a menu on a computer. Four sorts («الأنسب» first), no sort by name. The word «تصفية» is not used: the chips are «السعر», «العروض فقط», «القسم»; on a phone one sliders button whose name lists them.
+- **One label for an offer, everywhere**: `OfferLabel` (`OfferLabel.tsx`). Quantity «×2» gold, pair «+» emerald, ready set «طقم» raspberry, today «اليوم» rose. One label a card at most; the sentence of each kind is in `shop-copy.ts` (`lineQuantity`, `linePair`, `lineSet`, `lineToday`) and is read to a screen reader. A card never builds its own badge.
+- **Offers page**: title «العروض», one tab per kind that has an offer now, no tab for an empty kind.
+- **A set**: its pieces are said once; its gallery holds the set's own approved pictures only.
+- **Three card sizes** (`ProductTile.tsx`): `WideTile` (one pick opening a shelf), `ProductTile` (the normal tile), `RowTile` (small, in lists of new products). One size idea per shelf.
+- **One quiet line under a price**: «×2 بسعر خاص» or «التوصيل مجاني», only when true (`data-tile-line`).
+- **Frame**: the header's country button is a flag and the short name; search is a header button at every width; the phone bar is home, sections, ask, offers, cart; the footer is four open columns and five flag chips, never an accordion and never a country and currency line.
+- **Helper window on a phone**: a sheet from the bottom (`.ym-assistant-sheet`): as tall as its content, at most 85% of the visible screen, the whole visible height while the keyboard is open. At most four starting questions (`startingQuestions`).
+- **Hero**: her name is said in her speech bubble only. The phone scene is 4:3; a new picture goes in with `scripts/place-picture.py` (`home-hero`, wide and phone files). On a computer the first offer must start in the first screen at 1440 x 900 (`scripts/browser-qa.cjs`): a taller hero fails the `responsive` check.
