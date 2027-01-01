@@ -7,7 +7,7 @@ import { COUNTRY, DIGITS, STORES, minor, money, openSim, type Row } from "./loca
 import type { Market } from "../supabase/functions/_shared/brain/markets.ts";
 
 const arg = process.argv.indexOf("--store"), ONLY = arg > 0 ? (process.argv[arg + 1] as Market) : null;
-const PLACES = ["product page", "category", "search", "home", "offers page", "sets", "recommendations", "cart", "order form total", "order site", "assistant", "product feeds", "structured data", "admin", "Telegram", "deal list", "ad list"] as const;
+const PLACES = ["product page", "category", "search", "home", "offers page", "sets", "recommendations", "cart", "order form total", "order site", "assistant", "product feeds", "structured data", "admin", "Telegram", "deal list", "ad list", "ad stops"] as const;
 type Place = typeof PLACES[number];
 
 if (!ONLY) {
@@ -76,7 +76,7 @@ const ok = async (yes: unknown, what: string, seen?: unknown) => { checks++; if 
 type P = { key: string; name: string; price: number; cost: number; min: number; max?: number; cat: string; left?: number; stopped?: boolean; sale?: { price: number; cost: number }; second?: number; tiers?: number[]; items?: { key: string; n: number }[]; ours?: boolean };
 const p = (key: string, name: string, price: number, cost: number, min: number, cat: string, more: Partial<P> = {}): P => ({ key, name, price, cost, min, cat, left: 205, ...more });
 const BASE: P[] = [
-  p("COST", "غلاية ماء كهربائية", 25, 13, 18, "kitchen"), p("MIN", "محمصة خبز", 27, 17, 20, "kitchen"), p("MAX", "خلاط يدوي", 30, 15, 18, "kitchen"), p("TIER", "كوب سيراميك", 24, 13, 15, "kitchen"),
+  p("COST", "غلاية ماء كهربائية", 25, 13, 18, "kitchen"), p("FEW", "مصفاة معكرونة", 26, 14, 18, "kitchen"), p("MIN", "محمصة خبز", 27, 17, 20, "kitchen"), p("MAX", "خلاط يدوي", 30, 15, 18, "kitchen"), p("TIER", "كوب سيراميك", 24, 13, 15, "kitchen"),
   p("SALE", "مقلاة هواء صغيرة", 30, 16, 20, "kitchen"), p("SECOND", "ميزان مطبخ رقمي", 17, 9, 11, "kitchen"), p("OUT", "مطحنة قهوة", 28, 15, 19, "kitchen", { second: 16 }), p("SET", "طقم علب حفظ الطعام", 29, 15.5, 19, "kitchen", { items: [{ key: "PIECE", n: 2 }, { key: "LID", n: 1 }] }),
   p("GONE", "رف توابل دوار", 24, 13, 16, "organize"), p("STAY", "منظم أدراج", 24, 13, 16, "organize", { second: 14 }), p("BOX", "سلة غسيل قابلة للطي", 23, 12, 15, "organize"),
   p("PIECE", "وعاء زجاجي", 9, 5, 6, "kitchen", { ours: false, left: 64 }), p("LID", "غطاء سيليكون", 9, 5, 6, "kitchen", { ours: false, left: 90 }),
@@ -173,8 +173,8 @@ async function shopper(key: string) {
   const [category, search, sheet, home, offers, cartRows, assist, related] = await Promise.all([view("section", { slug: cat }), view("search", { q: name }), view("search", { q: name, quick: "1", size: "10" }), view("home", {}), view("offers", {}), view("cart", { ids: l.id }), view("assistant", { q: name }), view("related", { slug: listing.get("STAY")!.slug })]);
   const raw = await readStoreOffers(S, worker).catch(() => null), daily = await worker(`${ORIGIN}/rest/v1/rpc/public_daily_offers`, { method: "POST", body: JSON.stringify({ p_store: S }) }).then(async (r) => (r.ok ? parseDailyOffers(await r.json(), S) : null));
   const feed = async (path: string) => { const r = await handleSeoRequest(new Request("https://yawmiyati.shop" + path), async () => catalogue(), async () => raw?.bundles.map((b) => b.slug) ?? [], async () => raw?.free_delivery?.threshold_minor ?? null, async () => ({ feed_google: true, feed_snapchat: true, feed_tiktok: true }), async () => raw?.bundles ?? []).catch(() => null); if (!r || r.status !== 200) return null;
-    return new Map([...(await r.text()).matchAll(/<item>([\s\S]*?)<\/item>/g)].filter((x) => /<link>[^<]*\/p\//.test(x[1]!)).map((x) => { const t = (n: string) => new RegExp(`<g:${n}>([^<]*)</g:${n}>`).exec(x[1]!)?.[1]; return [decodeURIComponent(/\/p\/([^<?&#]+)/.exec(x[1]!)?.[1] ?? ""), minorOf(t("sale_price") ?? t("price") ?? "")]; })); };
-  return { l, page, product, category, search, sheet, home, offers, cartRows, assist, related, raw, daily, google: await feed(`/feeds/google-${S}.xml`), meta: await feed(`/feeds/meta-${S}.xml`) };
+    return new Map([...(await r.text()).matchAll(/<item>([\s\S]*?)<\/item>/g)].filter((x) => /<link>[^<]*\/p\//.test(x[1]!)).map((x) => { const t = (n: string) => new RegExp(`<g:${n}>([^<]*)</g:${n}>`).exec(x[1]!)?.[1]; return [decodeURIComponent(/\/p\/([^<?&#]+)/.exec(x[1]!)?.[1] ?? ""), { price: minorOf(t("sale_price") ?? t("price") ?? ""), out: /out.of.stock/.test(t("availability") ?? "") }]; })); };
+  return { l, loaded, page, product, category, search, sheet, home, offers, cartRows, assist, related, raw, daily, google: await feed(`/feeds/google-${S}.xml`), meta: await feed(`/feeds/meta-${S}.xml`) };
 }
 type Shop = Awaited<ReturnType<typeof shopper>>;
 const rowsOf = (v: Row | null) => (v ? (v["list"] as Rows) : null), pick = (v: Row | null, idOf: string): Seen | null => { const r = rowsOf(v); if (!r) return null; const x = r.find((y) => y.listing_id === idOf); return x ? { shown: true, price: Number(x.price_minor) } : { shown: false }; };
@@ -185,7 +185,7 @@ function placesSeen(s: Shop): [string, number][] {
   const out: [string, number][] = [], add = (place: string, x: Seen | null) => { if (x?.shown && x.price) out.push([place, x.price]); };
   for (const k of ["category", "search", "sheet", "home", "offers", "cartRows", "assist", "related"] as const) add(k, pick(s[k], s.l.id));
   if (s.page) out.push(["page", pagePrice(s.page)]); if (s.product?.["offers"]?.price) out.push(["structured data", minorOf(String(s.product["offers"].price))]);
-  for (const k of ["google", "meta"] as const) if (s[k]?.has(s.l.slug)) out.push([k, s[k]!.get(s.l.slug)!]); const d = s.daily?.offers.find((o) => o.listing_id === s.l.id); if (d) out.push(["daily", d.price_minor]); return out;
+  for (const k of ["google", "meta"] as const) { const f = s[k]?.get(s.l.slug); if (f && !f.out) out.push([k, f.price]); } const d = s.daily?.offers.find((o) => o.listing_id === s.l.id); if (d) out.push(["daily", d.price_minor]); return out;
 }
 const pricesSeen = (s: Shop) => placesSeen(s).map((x) => x[1]);
 
@@ -243,12 +243,21 @@ async function everywhere(key: string, stock: "in" | "out" | "gone"): Promise<Re
   const one = cartOf(s, [{ key, quantity: 1 }]); await ok(one.blocked === !now.shown && (!now.shown || one.subtotal === now.price), "cart", { one, now }); said["cart"] = shownText;
   const lines = [{ kind: "item", listing_id: s.l.id, quantity: 1 }], sent = await order(lines, now.shown ? one.total : now.price + deliveryFee(S));
   if (now.shown) { await ok(sent.body["status"] === "ok" && sent.body["total_minor"] === one.total, "order form: the total the cart showed is the total that is charged", sent.body); const li = sent.sent!.line_items.filter((x) => x.sku === sku(key)); await ok(li.length === 1 && minorOf(li[0]!.total) === now.price, "order site: this SKU at this price", sent.sent);
-    const three = cartOf(s, [{ key, quantity: 3 }]), t3 = await order([{ kind: "item", listing_id: s.l.id, quantity: 3 }], three.total); await ok(t3.body["status"] === "ok" && t3.body["total_minor"] === three.total, "three pieces: cart and order agree", { three, body: t3.body }); }
+    const three = cartOf(s, [{ key, quantity: 3 }]), t3 = await order([{ kind: "item", listing_id: s.l.id, quantity: 3 }], three.total); const left = TAAGER.find((y) => y.key === key)?.left ?? 0; await ok(left > 0 && left < 20 ? t3.body["status"] === "short" && !t3.sent : t3.body["status"] === "ok" && t3.body["total_minor"] === three.total, "three pieces: cart and order agree, or told how many can be sent", { three, body: t3.body }); }
   else await ok(sent.body["status"] === "unavailable" && !sent.sent, "order form and order site: refused", sent);
   said["order form total"] = said["order site"] = now.shown ? "new state" : "refused";
   // 5. The assistant and the feeds.
   const a = assistantAnswer(nameOf.get(key)!, S, rowsOf(s.assist) as never, s.raw!.free_delivery?.threshold_minor ?? null, null, null, true); for (const r of a.products) { const x = t.get(keyOf.get(r.listing_id)!)!; await ok(x.shown && Number(r.price_minor) === x.price, "assistant: only live prices", { r, x }); } await ok(a.products.some((r) => r.listing_id === s.l.id) === now.shown, "assistant: names the product exactly while it is sold", a); said["assistant"] = shownText;
-  for (const f of [s.google, s.meta]) { await ok(f && f.size === [...t.values()].filter((x) => x.shown).length, "feeds: every product on sale and no other", { n: f?.size }); for (const [slug, price] of f!) await ok(t.get(slugKey.get(slug)!)?.price === price, "feeds: the live price", { slug, price }); } said["product feeds"] = shownText;
+  for (const f of [s.google, s.meta]) { await ok(f, "feeds answer"); const inStock = [...f!].filter(([, v]) => !v.out); await ok(inStock.length === [...t.values()].filter((x) => x.shown).length, "feeds: every product on sale and no other", { n: inStock.length }); for (const [slug, v] of inStock) await ok(t.get(slugKey.get(slug)!)?.price === v.price, "feeds: the live price", { slug, v });
+    // What ran out stays a week as out of stock; what Taager removed leaves at once.
+    for (const [slug, v] of f!) if (v.out) await ok(!t.get(slugKey.get(slug)!)!.shown, "feeds: out of stock only what is not sold", slug); if (!now.shown) await ok(!!f!.get(s.l.slug)?.out === (stock !== "gone"), "feeds: out of stock, or gone when Taager removed it", { stock, f: f!.get(s.l.slug) }); } said["product feeds"] = now.shown ? "new state" : stock === "gone" ? "gone" : "out of stock";
+  // The address itself: 200 and out of stock with products that can be bought, or (removed) 301 to a very close product or 410 with products; never a bare error.
+  if (!now.shown) { const u = s.loaded as Row, e = u["thrown"] as Row | undefined, near = (e ? e["data"]?.["similar"] : u["similar"]) as Row[] | undefined;
+    if (stock === "gone") await ok(e && (e["status"] === 301 || e["options"]?.["statusCode"] === 301 || (e["data"]?.["gone"] === true && near!.length > 0)), "the address of a removed product", e); else await ok(u["unavailable"] === true && near!.length > 0, "the address of a product that ran out", u);
+    await ok((near ?? []).every((x) => t.get(keyOf.get(x["listing_id"])!)!.shown && Number(x["price_minor"]) === t.get(keyOf.get(x["listing_id"])!)!.price), "the products in its place are on sale, at today's price", near); said["product page"] = stock === "gone" ? "gone, others shown" : "out of stock, others shown"; }
+  // A running ad for it: the minute clock stops it for the same reason.
+  const stop = (await sql("select public.ads_blocker_product(jsonb_populate_record(null::public.ad_campaigns, jsonb_build_object('store_code', $1::text, 'channel', 'meta', 'name', 'sim', 'slug', $2::text, 'listing_id', $3::text)), now()) as v", [S, s.l.slug, s.l.id]))[0]!["v"] as string | null, sold = ["out_of_stock", "product_hidden"];
+  await ok(now.shown ? !sold.includes(stop!) : sold.includes(stop!), "ad stops: a running ad stops when the product is not sold, and only then", { stop, now }); const few = (TAAGER.find((y) => y.key === key)?.left ?? 0) < 20 && !TAAGER.find((y) => y.key === key)?.items; if (now.shown && few && stock === "in" && key === "FEW") await ok(stop === "nearly_out", "ad stops: nearly out", stop); said["ad stops"] = now.shown ? (stop === "nearly_out" ? "stopped: few left" : "may run") : "stopped";
   // 6. The owner: the products page, Telegram, the deal list and the ad list.
   const facts = await call<Row>("product_facts", { p_store: S }), f = (facts["rows"] as Row[]).find((x) => x["id"] === s.l.id)!, row = productRow(S, f as never, facts["free_from"], { per_usd: facts["per_usd"] }), x = now, list = TAAGER.find((y) => y.key === key);
   await ok(row.shown === x.shown && minorOf(row.price_local) === (f["sale_minor"] ?? x.own) && (stock === "in" ? row.stock_state === "in" : row.stock_state === stock), "admin: state, price and stock", { row, x, stock });
@@ -294,6 +303,7 @@ async function change(name: string, key: string, list: P[], w: Want) {
 }
 const dir = (now: Truth, old: Truth) => (now.price > old.price ? "price raised" : now.price < old.price ? "price lowered" : "price unchanged"), min = (k: string) => TAAGER.find((x) => x.key === k)!;
 
+const min0 = (k: string) => BASE.find((x) => x.key === k)!;
 doing = "before";
 { // The pairs, saved and approved as the nightly step does.
   const pairs: [string, string][] = [["COST", "OUT"], ["GONE", "STAY"]];
@@ -303,6 +313,9 @@ await call("public_snapshot_refresh", { p_store: S }); await everywhere("STAY", 
 await ok((await call<Row>("public_store_offers", { p_store: S }))["bundles"].length === 2, "two pairs are on sale");
 
 await change("Cost up", "COST", edit("COST", { cost: 22, min: 24 }), { kinds: ["cost_up"], test: (n, o) => n.shown && n.price > o.price, says: /cost more at Taager/, what: dir });
+await change("Cost down", "COST", edit("COST", { cost: 13, min: 18 }), { kinds: ["cost_down"], test: (n, o) => n.shown && n.price <= o.price, says: /Taager sync done/, what: dir });
+await change("Few pieces left", "FEW", edit("FEW", { left: 7 }), { kinds: [], test: (n, o) => n.shown && n.price === o.price, says: /Taager sync done/, what: () => "on sale, no ad" });
+await change("Many pieces again", "FEW", edit("FEW", { left: 205 }), { kinds: [], test: (n, o) => n.shown && n.price === o.price, says: /Taager sync done/, what: () => "on sale" });
 await change("Minimum price up", "MIN", edit("MIN", { min: 29 }), { kinds: ["minimum_up"], test: (n, o) => n.shown && n.price > o.price && n.price >= minor(S, 29), says: /price/, what: dir });
 await change("Maximum price down", "MAX", edit("MAX", { max: 26 }), { kinds: ["maximum_down"], test: (n, o) => n.shown && n.price < o.price && n.price <= minor(S, 26), says: /price/, what: dir });
 await change("Quantity price", "TIER", edit("TIER", { tiers: [2, 3] }), { kinds: ["tiers_changed"], test: (n, o) => n.shown && n.own === o.own && !o.two && !o.three && (n.two > 0 || n.three > 0), says: /Taager sync done/, what: () => "a price for 2 or 3 pieces appears" });
@@ -334,6 +347,7 @@ await change("The piece is back", "SET", edit("PIECE", { left: 80 }), { kinds: [
   for (const v of [await view("search", { q: nameOf.get("NEW")! }), await view("assistant", { q: nameOf.get("NEW")! })]) await ok(!rowsOf(v)!.some((r) => r.title === nameOf.get("NEW")), "nobody finds a product we do not sell"); const msg = await message(); await ok(/New at Taager<\/b>: 1 product/.test(msg.text) && (msg.payload["in_sync"] as Row[])[0]!["ok"], "Telegram: one new product, in sync", msg.text); places["admin"] = "counted as new"; places["Telegram"] = "new state"; table.push({ change: "New product", what: "news only, until we list it", places });
 }
 await change("Product removed", "GONE", edit("GONE", null), { kinds: ["gone"], stock: "gone", test: (n) => n.hidden === "missing_from_catalogue", says: /gone from Taager/, what: () => "hidden" });
+await change("Product back at Taager", "GONE", [...TAAGER, min0("GONE")], { kinds: [], test: (n) => n.shown, says: /Taager sync done/, what: () => "on sale again, same address" });
 
 {
   // Stock control (30 Dec 2026, docs/handoff/STOCK-CONTROL.md): our own orders keep the last pieces between two syncs.

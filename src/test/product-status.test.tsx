@@ -2,7 +2,7 @@ import {afterEach,describe,expect,it,vi} from "vitest";
 import {cleanup,render} from "@testing-library/react";
 import {isNotFound,isRedirect} from "@tanstack/react-router";
 import UnavailableProductPage from "@/components/store/UnavailableProductPage";
-import {parseProductStatus,type UnavailableProduct} from "@/lib/store/product-status";
+import {goneProduct,parseProductStatus,type UnavailableProduct} from "@/lib/store/product-status";
 import {similarInStock} from "@/lib/store/similar-in-stock";
 import {loadProductSeo,productHead} from "@/lib/seo/route-head";
 import {setSsrPublicRequest} from "@/lib/store/ssr-public-request";
@@ -52,6 +52,15 @@ describe("what the server answers",()=>{
   for(const state of ["gone","unknown"]){database(()=>Response.json({state,page:answer.page}));
    const e=await loadProductSeo("sa",slug).then(()=>null,(x:unknown)=>x);
    expect(isNotFound(e),state).toBe(true);expect(JSON.stringify(e)).not.toContain("خفاقة");}
+ });
+ it("gone for good shows what can be bought now: by its old name when that was fine, else by its section, and never a word of the old page",async()=>{
+  database(()=>Response.json({state:"gone",category:"kitchen",title:answer.page.page.title}));
+  const near=await loadProductSeo("sa",slug).then(()=>null,(x:unknown)=>x) as {data:{gone:boolean;similar:{title:string}[];close:boolean}};
+  expect(isNotFound(near)).toBe(true);expect(near.data.gone).toBe(true);expect(near.data.similar).toHaveLength(4);
+  database(()=>Response.json({state:"gone",category:"kitchen"}));
+  const safe=await loadProductSeo("sa",slug).then(()=>null,(x:unknown)=>x) as typeof near;
+  expect(safe.data.similar).toHaveLength(4);expect(safe.data.close).toBe(false);expect(JSON.stringify(safe.data)).not.toContain(answer.page.page.title);
+  expect(goneProduct(safe)).toMatchObject({gone:true});expect(goneProduct({data:undefined})).toBeNull();expect(goneProduct(null)).toBeNull();
  });
  it("before the migration is applied, or when that read fails: 404 as until now, never 410 and never an error",async()=>{
   for(const broken of [()=>new Response("{}",{status:404}),()=>new Response("no",{status:500}),()=>{throw Error("down");}]){

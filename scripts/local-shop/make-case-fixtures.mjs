@@ -52,7 +52,7 @@ for(const m of ["sa","ae","om","eg","iq"]){
   extra.push({...rows[0],listing_id:id,slug,title:p.title,price_minor:String(price),approved_category_slugs:[p.category],image:imgs[0].id,rank:900+extra.length,offer:!!c.quantity,kind:null,sale_price_minor:null,sale_ends_at:null,was_price_minor:null,is_new:false,trending:false});
  }
  save(`public_product_status.${m}.case-moved.json`,{state:"moved",to_slug:"case-video"});
- save(`public_product_status.${m}.case-gone.json`,{state:"gone"});
+ save(`public_product_status.${m}.case-gone.json`,{state:"gone",category:"kitchen",title:"طقم أواني مطبخ"});
  const setTitle=set.page.title+" في طقم واحد",slug="case-set",id=uuid(m+slug),price=round(T*0.7);
  save(`public_product_page.${m}.${slug}.json`,{...set,market:m,listing_id:id,page:{...set.page,title:setTitle,seo:{title:setTitle,description:setTitle+": كل القطع في علبة واحدة، بسعر واحد للطقم كله."}}});
  save(`public_catalog_detail.${m}.${slug}.json`,[{listing_id:id,slug,title:setTitle,description:set.page.description,price_minor:String(price),currency:rows[0].currency}]);

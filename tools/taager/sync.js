@@ -5,7 +5,7 @@ window.__ymSync=1;
 /* v14 (30 Dec 2026): the short mode "stock" (docs/handoff/STOCK-CONTROL.md): price and stock from the main list only, all countries in a few minutes, repeated by itself. It is never a sync: nothing is added, removed or called missing. */
 /* v15 (1 Jan 2027): one click. The owner page says what is due (docs/handoff/SYNC-RHYTHM.md) and only that is read; "Choose myself" gives the old questions. The hot list: the products that matter now, each by its own page, for the exact number of pieces. */
 const VERSION=15;
-const HOME='https://yawmiyati-storefront-staging.rashid-hamzy.workers.dev',ADMIN=HOME+'/admin#taager-link';
+const ADMIN='https://yawmiyati-storefront-staging.rashid-hamzy.workers.dev/admin#taager-link',HOME=ADMIN.split('/admin')[0];
 /* A tab in the background gets slow timers; a worker's do not. Where Taager's page forbids one, the ordinary timer is used. */
 let clock=null;const waits={};let waitN=0;
 const slow=ms=>new Promise(r=>setTimeout(r,ms));
