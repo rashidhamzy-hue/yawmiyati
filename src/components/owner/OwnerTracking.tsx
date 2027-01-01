@@ -1,4 +1,4 @@
-// "Tracking" in the owner's Settings (docs/handoff/TRACKING.md): eight switches, all off until the owner turns them on. A switch
+// "Tracking" in the owner's Settings (docs/handoff/TRACKING.md): seven switches, all off until the owner turns them on. A switch
 // alone sends nothing where the platform's own number or key is still missing; the line under each says what it does.
 import { useCallback, useEffect, useState } from "react";
 import { isNotReady, type OwnerPages, type TrackingKey, type TrackingSettings } from "@/lib/store/owner-pages-client";
@@ -7,7 +7,6 @@ import { SettingCard } from "@/components/owner/SettingCard";
 const ROWS: [TrackingKey, string, string][] = [
   ["order_source", "Where each order came from", "Every order keeps its first and last source, campaign and ad, and the ad's click number. Switch this on before the first visitor."],
   ["source_report", "Table by country and source", "On the Analytics page: visitors, orders, ad cost and profit for each country and source."],
-  ["ga4", "Google Analytics", "Counts visits, products, carts and orders there, only for visitors who agree."],
   ["tiktok", "TikTok", "Tells TikTok about the same five steps, only for visitors who agree. The ads switch in the code must be on too."],
   ["feed_google", "Product list for Google", "One address per store with the products on sale. Needed for Google Merchant Center."],
   ["feed_snapchat", "Product list for Snapchat", "The same list for a Snapchat catalogue."],

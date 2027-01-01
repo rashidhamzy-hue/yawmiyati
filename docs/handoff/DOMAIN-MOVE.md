@@ -59,7 +59,7 @@ Each step waits for the one before. **(owner)** needs your yes or your hands: a 
 13. Check: `curl -I https://OLD/sa/info/help` says `301` and `location: https://NEW/sa/info/help`; sitemap, one product, one old order link, a cart on a phone; the live QA workflow; Lighthouse.
 14. **UptimeRobot**: change the seven addresses to NEW; keep one monitor on `https://OLD/sa` (it must go on redirecting).
 15. **Search**: Google Search Console: add NEW, then in the old property Settings → Change of address (only when indexing was on); send the new sitemap; the same in Bing.
-16. **Ads and product lists**: verify NEW at Meta, TikTok, Snapchat and in Merchant Center; change each feed address to `https://NEW/feeds/…` (product ids stay the same); Google Analytics → web stream address.
+16. **Ads and product lists**: verify NEW at Meta, TikTok, Snapchat and in Merchant Center; change each feed address to `https://NEW/feeds/…` (product ids stay the same).
 17. **Telegram**: nothing to set; the bot's links follow step 12. Bot name or picture: @BotFather. **Order sites and Taager**: nothing. **Sync bookmark**: nothing.
 18. **(owner)** Sign in at `https://NEW/admin`.
 

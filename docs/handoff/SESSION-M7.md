@@ -5,12 +5,11 @@ The owner's order: one Master Agent with skills, built on what exists. Parts A t
 | Part | What | State |
 |---|---|---|
 | A, B | State of the business, one task list, one decision log, 18 skills, customers and risk | migrations `20270203090000_customer_standing`, `20270203100000_master_core`: merged (pull request 1024) and applied |
-| C | Knowledge, learning at night, research | migration `20270203110000_master_learns`: merged (pull request 1025) |
-| D | "Today" at 06:30, questions in Telegram and `/admin` | migration `20270203120000_master_day`, third pull request |
-| E | The model behind a switch, off; exam | migration `20270203130000_master_model`, in the third pull request too (both parts change the same files) |
-| F | Practice day, in CI | open |
-| Small things | First 48 places, Iraq's set, Google Analytics out of `/admin` | open |
-| Applied to the real database | | `20270203090000`, `20270203100000` on 1 Jan 2027, 22:31 Beirut. The edge functions of parts A to D go out together after part D |
+| C | Knowledge, learning at night, research | migration `20270203110000_master_learns`: merged (pull request 1025) and applied |
+| D | "Today" at 06:30, questions in Telegram and `/admin` | migration `20270203120000_master_day`: merged (pull request 1026) and applied; the edge functions for Telegram and the owner's pages deployed |
+| E | The model behind a switch, off; exam | migration `20270203130000_master_model`: in the same pull request, applied |
+| F | Practice day, in CI (job `master-day`) | fourth pull request |
+| Small things | First 48 places, the pieces of sets, Google Analytics out | migration `20270203140000_analytics_out_pieces`, fourth pull request |
 
 Stays off: ordering, the catalogue pause, Taager sync, nightly work, ads, the paid helper, indexing, every paid call.
 

@@ -28,6 +28,9 @@ use and, on a page of the whole store, three of one section; never two look-alik
 group while the store has up to three. If a list cannot fill, the rules give way in the order of `STEPS`; the look-alike rule gives way last.
 Useful but plain things (`isPlainThing`: tanks, drains, glue, pests, hoses, ear and foot care, all tools) never stand on the home page or the first screen of all products; at most one in another section's first screen.
 
+**Places 13 to 48** (1 Jan 2027, session M7; `spread`): by rank, but no screen of twelve shows the same kind of thing twice while there is something else (at most two of one use, three of one section on a page of the
+whole store, no look-alikes side by side), and at most four of one use in the first 48. Before, places 13 to 24 of Saudi Arabia were lanterns and tents. From place 49 by rank alone.
+
 ## 5. One order everywhere
 | List | Order |
 |---|---|

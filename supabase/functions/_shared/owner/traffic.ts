@@ -53,8 +53,8 @@ where last >= toDateTime(${secs(p.from)})`;
 export const productsQuery = (s: readonly Market[], p: Period) => `select properties.market as market, properties.slug as slug, countIf(event = 'product_viewed') as views, countIf(event = 'add_to_cart') as added
 from events where ${at(p)} and ${where(s)} and event in ('product_viewed','add_to_cart') and properties.slug is not null group by market, slug order by views desc limit 1000`;
 /** Words are counted by visit, so one shopper typing a word three times counts once. */
-export const searchesQuery = (s: readonly Market[], p: Period) => `select lower(trim(toString(properties.query))) as query, uniqIf(properties.$session_id, event in ('search_typed','search_submitted')) as searches, uniqIf(properties.$session_id, event = 'search_no_results') as nothing
-from events where ${at(p)} and ${where(s)} and event in ('search_typed','search_submitted','search_no_results') group by query order by searches desc limit 200`;
+export const searchesQuery = (s: readonly Market[], p: Period) => `select lower(trim(toString(properties.query))) as query, uniqIf(properties.$session_id, event = 'search_typed') as searches, uniqIf(properties.$session_id, event = 'search_no_results') as nothing
+from events where ${at(p)} and ${where(s)} and event in ('search_typed','search_no_results') group by query order by searches desc limit 200`;
 
 type Row = Record<string, unknown>;
 export async function hogql(env: PosthogEnv, query: string, f: typeof fetch): Promise<Row[]> {

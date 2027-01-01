@@ -65,7 +65,7 @@ const CONFIG = {
   description: (name: string): string => name + ": متجر للبيت والمطبخ والعناية لكل العائلة، والدفع نقدًا عند الاستلام.",
   /** The same, in English, for llms.txt (AI search). `name` is nameLatin. */
   descriptionEn: (name: string): string =>
-    name + " is an Arabic online lifestyle store for home, kitchen and coffee, cleaning, home appliances, beauty and personal care for women and men, mother and kids, wellness and smart organizing. It sells no fashion. It runs one store per country — Saudi Arabia, United Arab Emirates, Oman, Egypt and Iraq — with local prices, local delivery fees and cash on delivery.",
+    name + " is an Arabic online lifestyle store for home, kitchen and coffee, cleaning, home appliances, beauty and personal care for women and men, mother and kids, wellness, smart organizing, tools and car accessories. It runs one store per country — Saudi Arabia, United Arab Emirates, Oman, Egypt and Iraq — with local prices, local delivery fees and cash on delivery.",
   /**
    * Places for a drawn logo (filled 31 Dec 2026 with the owner's drawings): while `file` is "" the written name above stands in that place. To fill one, put an
    * SVG in `public/` and write its address and its own width and height here (the page keeps its room, so nothing moves).

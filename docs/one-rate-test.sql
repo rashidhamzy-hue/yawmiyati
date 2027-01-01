@@ -23,7 +23,6 @@ begin
  if public.reporting_per_usd('eg') <> 60 or (select per_usd from public.store_commerce_facts where store_code = 'eg') = 60 then raise exception 'the rate of the prices moved'; end if;
  perform public.owner_payout_rate_proven('iq', 1600, current_date - 40); select x into r from jsonb_array_elements(public.owner_rates()) x where x->>'store' = 'iq';
  if r->>'kind' <> 'payout' or (r->>'old')::boolean or r->>'source' <> 'Taager payout' then raise exception 'payout %', r; end if;
- if (public.public_tracking_settings()->>'iqd_per_usd')::numeric <> 1600 then raise exception 'Google reads another rate'; end if;
  -- 5. A store without a rate has no dollars.
  delete from public.reporting_rates where store_code = 'om'; if public.reporting_per_usd('om') is not null then raise exception 'fell back to the rate of the prices'; end if;
 end $$;

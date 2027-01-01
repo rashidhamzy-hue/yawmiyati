@@ -7,8 +7,8 @@ Our own orders are the truth. A platform's figure only ever stands beside them.
 
 **Decided (owner, 30 Dec 2026, session 33):** the product lists for TikTok and Snapchat stay as they are. The first ads do not need them.
 
-**Changed 1 Jan 2027 (session M9):** Google Analytics left the storefront: no script, no ID, no event, no word on the privacy page. Its switch in `/admin`, its column in the database
-and its part of the daily comparison are still there, do nothing, and are on the list for the database sessions (`SESSION-M9.md`). Every event, its one meaning and when it counts again:
+**Changed 1 Jan 2027 (session M9):** Google Analytics left the storefront: no script, no ID, no event, no word on the privacy page. Session M7 took its switch out of `/admin`
+and its part out of the database and the daily comparison the same day. Every event, its one meaning and when it counts again:
 `src/lib/analytics/events.ts`, the only place; `track()` takes no other name. Proof of source and counting in a real browser: `scripts/visit-source-walk.cjs`.
 
 ## 1. What is switched where
@@ -19,7 +19,6 @@ and its part of the daily comparison are still there, do nothing, and are on the
 |---|---|---|---|
 | Where each order came from | `order_source` | first and last source, click ids and the consent answer in the order | nothing. **Switch it on before the first visitor: what is not kept that day cannot be found later** |
 | Table by country and source | `source_report` | the table on the Analytics page | best together with `order_source` |
-| Google Analytics | `ga4` | **nothing any more** (1 Jan 2027); leave it off | |
 | TikTok | `tiktok` | the five events to TikTok | `ADS_LIVE`, `VITE_TIKTOK_PIXEL_ID`, `TIKTOK_EVENTS_TOKEN` |
 | Product list for Google / Snapchat / TikTok | `feed_google`, `feed_snapchat`, `feed_tiktok` | the feed address answers | nothing |
 | Daily check of the platforms | `reconcile` | the daily comparison | `order_source` on; a connected platform |
@@ -126,7 +125,6 @@ yes**, because the others are never sent. More than 10% apart, in either directi
 | Platform | Where its count comes from |
 |---|---|
 | Meta | read by itself: server purchases of the Pixel. Secrets `META_ADS_TOKEN` and `META_PIXEL` (Supabase, the ones the ads clock uses) |
-| Google Analytics | (no longer fed, 1 Jan 2027) read by itself, order by order. Secrets `GA4_PROPERTY_ID`, `GA4_CLIENT_EMAIL`, `GA4_PRIVATE_KEY` |
 | Snapchat | it only gives programs the purchases it credits to its ads, not those it received. The owner types the figure from Events Manager (Analytics → What the platforms counted) |
 | TikTok | no confirmed way to read it was found. The owner types the figure |
 
@@ -152,7 +150,6 @@ visits left out. Funnels: Saudi Arabia `YQqdMOW4`, UAE `rAOmkdwb`, Oman `pbBkn3n
 | `VITE_TIKTOK_PIXEL_ID` (or `_SA`, `_AE`, `_OM`, `_EG`, `_IQ`) | Cloudflare, **build** variables of the storefront | no |
 | `TIKTOK_EVENTS_TOKEN` | Cloudflare, Worker secret | yes |
 | `TIKTOK_TEST_EVENT_CODE` | Cloudflare, Worker secret, only while testing, then delete it | yes |
-| `GA4_PROPERTY_ID`, `GA4_CLIENT_EMAIL`, `GA4_PRIVATE_KEY` | Supabase, Edge Function secrets | the key is |
 
 Snapchat's and Meta's own are in `ADS-READINESS.md`.
 
