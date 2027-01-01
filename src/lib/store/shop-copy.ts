@@ -106,6 +106,9 @@ const build=(market:MarketCode)=>{
  orderSending:"جارٍ إرسال طلبك…",orderThanksTitle:"استلمنا طلبك",orderThanksBody:"تتلقّى اتصالًا لتأكيد طلبك قبل الشحن، وتدفع نقدًا عند الاستلام.",orderNumberLabel:"رقم الطلب",
  /** Under the amount on the thank-you page (owner, 27 Dec 2026): against people who call and pretend to be the store. */
  orderSafePay:"المندوب يستلم هذا المبلغ فقط. لا نطلب أبدًا بيانات بطاقة ولا رمز تحقق ولا تحويل أموال.",
+ orderCopy:"نسخ",orderCopied:"نُسخ",
+ // What happens next, in three steps (1 Jan 2027): each title carries one of the sentences of this store.
+ orderNextTitle:"ما الخطوة التالية؟",orderStepCall:"يصلك اتصال",orderStepReview:"نراجع طلبك",orderStepDelivery:"نوصّله إلى بابك",orderStepPay:"تدفع نقدًا عند الاستلام",
  orderKeepNumber:"احتفظ برقم الطلب لتذكره عند أي سؤال عن طلبك.",
  // The one-step order (one-step-order.ts; owner, 28 Dec 2026). On the thank-you page: who calls and what to do about it.
  orderUnknownCaller:"قد يكون الاتصال من رقم لا تعرفه: هو لتأكيد طلبك قبل الشحن.",orderPhoneNear:"أبقِ هاتفك قريبًا منك وأجب عن الاتصال.",orderCallHours:(hours:string)=>"مواعيد الاتصال: "+hours+".",

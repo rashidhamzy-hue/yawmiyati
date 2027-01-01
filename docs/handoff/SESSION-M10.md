@@ -1,0 +1,21 @@
+# Session M10: the last pages, and a shopper who comes back (1 January 2027)
+
+Storefront only: no migration, no database write, no change in `supabase/functions` (except the generated copy of the dictionaries, `_shared/mail/helper.gen.js`, which CI demands), none in the files of session M5.
+Ordering, the catalogue pause, sync, ads, pixels, the paid helper, indexing and backups were not touched. **When told "continue": read this file and `main` first.**
+
+| Part | State |
+|---|---|
+| A. Thank-you and order page | pull request open |
+| B. Product page | to do |
+| C. The shopper who comes back | to do |
+| D. Share picture, offers page, smaller things | to do |
+
+## Part A. Thank-you and order page
+
+- One card (`OrderPage.tsx`, taken out of `StoreCommerceGuard.tsx`): a low emerald band with «استلمنا طلبك» and «هنا» small beside it; number, total and the follow buttons on one side; the road and **three steps** on the other. On a phone
+  they follow one another. The order look-up has the same band.
+- The five pictures of the road were `loading="lazy"` with low priority; they are asked for with the page now, and each has its size.
+- One tap copies the number (`copy-text.ts`; where an app refuses the clipboard, the older command, else the number stays selected).
+- The server's page now holds the thank-you too (without its number): `order-precheck.ts` shows it before the page's code runs where this tab placed the order. Before, the look-up page was painted first and then replaced.
+- The steps are the same in all five stores (Oman, Egypt and Iraq had one sentence); `OrderNext.tsx` is gone.
+- Measured on the built local shop, slow line, 360, 390, 1280 and 1366 px, three stores: layout shift at most 0.0016, the five pictures there when the page is loaded, everything up to the follow buttons within 758 px on a laptop and 1,208 px on a phone.
