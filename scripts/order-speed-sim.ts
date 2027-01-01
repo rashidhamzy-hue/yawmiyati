@@ -83,7 +83,6 @@ if (SAME) {
   await undo("sales and pairs not trusted", "update public.taager_offer_trust set state = 'off' where offer_type in ('sale', 'second_product')", "update public.taager_offer_trust set state = 'listed' where true");
   await undo("a late sync", "update public.taager_catalog set synced_at = synced_at - interval '50 hours' where true", "update public.taager_catalog set synced_at = synced_at + interval '50 hours' where true");
   await undo("smart pricing on", "insert into public.store_smart_pricing(store_code) select code from public.stores on conflict do nothing;update public.store_smart_pricing set enabled = true where true", "update public.store_smart_pricing set enabled = false where true");
-  await undo("delivery inside the prices", "update public.store_commerce_facts set delivery_in_prices = true where true", "update public.store_commerce_facts set delivery_in_prices = false where true");
   await undo("stores not shown", "update public.stores set catalog_release_enabled = false where true", "update public.stores set catalog_release_enabled = true where true");
 }
 
