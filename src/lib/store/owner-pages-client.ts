@@ -183,6 +183,12 @@ export function ownerPagesClient(origin: string, publicKey: string, token: strin
     setSync: (store: MarketCode, change: { rhythm?: SyncRhythm; opening_at?: string | null; limits?: SyncLimits }) => rpc<SyncPlan>("owner_sync_set", { p_store: store, p_change: change }),
     syncLimits: (store: MarketCode) => rpc<SyncLimits>("owner_sync_limits", { p_store: store }),
     rates: () => rpc<DollarRate[]>("owner_rates", {}),
+    /** Prices of each store: the two kinds of comparison, smart pricing and the one first alignment (docs/handoff/SMART-PRICING.md). */
+    priceRules: () => rpc<PriceRules[]>("owner_price_rules", {}),
+    setSmart: (store: MarketCode, on: boolean) => rpc<boolean>("owner_smart_pricing_set", { p_store: store, p_on: on }),
+    setAlignment: (store: MarketCode, on: boolean) => rpc<boolean>("owner_price_alignment_set", { p_store: store, p_on: on }),
+    payoutProven: (store: MarketCode, perUsd: number | null, asOf: string) => rpc<boolean>("owner_payout_rate_proven", { p_store: store, p_per_usd: perUsd, p_as_of: asOf }),
+    comparisons: (file: unknown, save: boolean) => rpc<ComparisonCount>("owner_comparisons_import", { p_file: file, p_save: save }),
     calendar: () => rpc<CalendarRow[]>("owner_calendar", {}),
     setCalendar: (key: string, starts: string, ends: string, expected: boolean) => rpc<boolean>("owner_calendar_set", { p_key: key, p_starts: starts, p_ends: ends, p_expected: expected }),
     setRate: (store: MarketCode, perUsd: number, asOf: string) => rpc<boolean>("owner_rate_set", { p_store: store, p_per_usd: perUsd, p_as_of: asOf }),
@@ -192,6 +198,9 @@ export function ownerPagesClient(origin: string, publicKey: string, token: strin
     setTarget: (store: MarketCode, usd: number) => rpc<number>("owner_ad_target_set", { p_store: store, p_usd: usd }),
   };
 }
+export type PriceRules = { store: MarketCode; smart: boolean; payout_proven: boolean; payout_per_usd: number | null; currency: string; real_above_percent: number; similar_above_percent: number | null; days: number; real: number; similar: number;
+  newest: string | null; pass: number; never_featured: number; alignment: { waits: "done" | "off" | "store_open" | "had_orders" | "paused" | "sync_not_fresh" | null; done_at: string | null; result: { up?: number; down?: number } | null } };
+export type ComparisonCount = { saved: boolean; real: number; similar: number; rules: number; left_out: Record<"not_in_the_store" | "not_sure" | "delivery_not_stated" | "typing_error" | "too_old", number> };
 export type SyncLimits = Record<"open_hours" | "opening_hours" | "order_minutes" | "full_days" | "calm_hours" | "daily_orders" | "four_orders" | "hourly_orders" | "daily_visits" | "hot_size" | "few_pieces", number>;
 export type RecallChoice = { store: MarketCode; sku: string; title: string; image: string | null; itself: boolean; likely: boolean; recalled: boolean };
 /** What customers asked in the last two weeks: a question without an answer, or a product we do not have. No person is in it. */

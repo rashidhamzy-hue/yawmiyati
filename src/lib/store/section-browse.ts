@@ -1,6 +1,5 @@
 import type {PublicListing} from "./public-catalog";
 import {subSectionOf} from "./sub-sections";
-import {listingShown} from "./delivered-prices";
 import {storeOrder,type ListSort} from "./store-order";
 /**
  * Sorting and the "on offer" filter of a section page (session 15, 13 Dec 2026). Pure, so it is measured by
@@ -24,7 +23,12 @@ export const sectionPageNumber=(value:unknown):number=>{const n=typeof value==="
 export const onOffer=(row:PublicListing):boolean=>!!row.sale||!!row.offer;
 /** The supplier's product number at the end of a slug: a higher number was introduced later. 0 when the slug has none. */
 export const supplierNumber=(slug:string):number=>{const m=/-(\d{1,9})$/.exec(slug);return m?Number(m[1]):0;};
-const price=listingShown;
+/**
+ * «الأحدث» and «وصل حديثًا», one order everywhere: by the day the supplier's list first showed the product, the latest first. What was
+ * there on the very first reading has no date and follows, by the supplier's own number (a higher one was introduced later).
+ */
+export const newestFirst=(a:PublicListing,b:PublicListing):number=>(b.first_seen??"").localeCompare(a.first_seen??"")||(b.is_new?1:0)-(a.is_new?1:0)||supplierNumber(b.slug)-supplierNumber(a.slug);
+const price=(row:Pick<PublicListing,"price_minor">):bigint=>BigInt(row.price_minor);
 /** Offers first: a running lower price, then a quantity deal, then everything else. */
 const offerTier=(row:PublicListing)=>row.sale?0:row.offer?1:2;
 export function sortSection(rows:readonly PublicListing[],sort:SectionSort):PublicListing[]{
@@ -33,8 +37,7 @@ export function sortSection(rows:readonly PublicListing[],sort:SectionSort):Publ
  switch(sort){
   case "low":return by((a,b)=>{const x=price(a),y=price(b);return x===y?0:x<y?-1:1;});
   case "high":return by((a,b)=>{const x=price(a),y=price(b);return x===y?0:x>y?-1:1;});
-  // Newest: what the supplier introduced within 30 days first (the «جديد» mark), then the later product numbers.
-  case "newest":return by((a,b)=>(b.is_new?1:0)-(a.is_new?1:0)||supplierNumber(b.slug)-supplierNumber(a.slug));
+  case "newest":return by(newestFirst);
   case "offers":return by((a,b)=>offerTier(a)-offerTier(b));
   default:return keyed.map(x=>x.row);
  }

@@ -4,7 +4,7 @@
 // src/test/offer-system.test.ts compares them). Offer types that exist: the quantity ladder (2 and 3 pieces), sets,
 // daily price cuts, and one free-delivery amount per store. Nothing else: no coupons, timers, urgency, ratings or invented savings.
 // Which products get a quantity price is decided by product type: pricing/quantity-type.ts.
-import { deliveredOn, type PriceMarket } from "./switch.ts";
+import type { PriceMarket } from "./switch.ts";
 
 /** The store's delivery fee per order, in minor units: one per store (Egypt: its dearest, so no order is ever charged less than it costs). */
 export const DELIVERY_FEE: Record<PriceMarket, number> = { sa: 2800, ae: 1900, om: 3000, eg: 10500, iq: 7000000 };
@@ -38,9 +38,6 @@ export const PROFIT_LEVEL_USD: Record<ProfitLevel, Record<PriceMarket, number>> 
 };
 export const FLEXIBLE_MAX_SHARE_BPS = 2000;
 export type FlexibleReason = "closer_to_market" | "listed_only_at_flexible";
-/** A store whose prices include delivery has no free-delivery amount: the fee is counted once per order there. */
-export const hasFreeDelivery = (market: PriceMarket, on = deliveredOn(market)): boolean => !on;
-
 /** Savings a shopper is shown: under 5% reads as no deal, over 25% gives too much away. */
 export const MIN_SAVING_BPS = 500, MAX_SAVING_BPS = 2500;
 /** A daily offer is a real price cut: about 20% off, at least 15%; from 10% only where a store would show fewer than four. */
@@ -51,6 +48,6 @@ export const WAS_PRICE_DAYS = 30;
 export type DeliveryCharge = { fee_minor: number; free: boolean };
 /** What one order pays for delivery. `threshold`: the store's live free-delivery amount, null when there is none. */
 export function deliveryCharge(market: PriceMarket, products: number, threshold: number | null): DeliveryCharge {
-  const free = hasFreeDelivery(market) && threshold !== null && products > 0 && products >= threshold;
+  const free = threshold !== null && products > 0 && products >= threshold;
   return { fee_minor: free ? 0 : DELIVERY_FEE[market], free };
 }

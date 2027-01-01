@@ -9,8 +9,8 @@ import type {MarketCode} from "../lib/store/markets";
  * for three in Iraq). Every total and quantity a store can have, in all five currencies.
  */
 const STORES:MarketCode[]=["sa","ae","om","eg","iq"];
-/** What a shown figure may look like: whole money, one decimal only in Oman per piece; no fraction in Iraq, ever. */
-const PIECE:Record<MarketCode,RegExp>={sa:/^\d[\d,]*$/,ae:/^\d[\d,]*$/,eg:/^\d[\d,]*$/,om:/^\d[\d,]*(?:\.\d00?|\.\d)?$/,iq:/^\d[\d,]*(?:000|250|500|750)$/};
+/** What a shown figure may look like: whole money or a half in Saudi Arabia and the UAE, one decimal in Oman per piece; no fraction in Iraq, ever. */
+const PIECE:Record<MarketCode,RegExp>={sa:/^\d[\d,]*(?:\.50)?$/,ae:/^\d[\d,]*(?:\.50)?$/,eg:/^\d[\d,]*$/,om:/^\d[\d,]*(?:\.\d00?|\.\d)?$/,iq:/^\d[\d,]*(?:000|250|500|750)$/};
 const figure=(s:string)=>/[\d][\d,.]*/.exec(s)![0].replace(/\.$/,"");
 describe("a price per piece",()=>{
  it("the Iraqi three-piece offer reads in dinars that exist",()=>{
@@ -18,8 +18,8 @@ describe("a price per piece",()=>{
   expect(figure(s)).toBe("41,250");expect(s).toContain("نحو");expect(s).toContain("للقطعة");
   expect(figure(formatPerPiece(123_000_000,3,"iq"))).toBe("41,000");expect(formatPerPiece(123_000_000,3,"iq")).not.toContain("نحو");
  });
- it.each(STORES)("%s: whole money, never cheaper than the truth, and marked when rounded",(m)=>{
-  const unit=m==="om"?100:m==="iq"?250_000:100,step=m==="iq"?250_000n:100n;
+ it.each(STORES)("%s: money that exists, never cheaper than the truth, and marked when rounded",(m)=>{
+  const unit=m==="om"?100:m==="iq"?250_000:100,step=m==="iq"?250_000n:m==="sa"||m==="ae"?50n:100n;
   for(let q=2;q<=6;q++)for(let i=1;i<900;i++){
    const total=BigInt(i*unit*7+unit),p=perPiece(total,q,m);
    expect(p.minor*BigInt(q)>=total).toBe(true);expect(p.minor*BigInt(q)-total<step*BigInt(q)).toBe(true);

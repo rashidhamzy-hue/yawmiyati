@@ -1,5 +1,9 @@
 # Smart pricing (28 December 2026)
 
+> **Finished on 1 January 2027 (`SESSION-M2.md`), which wins where they differ.** Every hook of section 5 is in. The order's floor holds for a single piece too, a delivery we pay included. The limits over a real shop, over a similar store
+> (Saudi Arabia only) and over double a small cost no longer hide a product: it stays on sale at its lowest allowed price and is never featured. Only a product no price fits without a loss leaves. "Delivery inside prices" is gone (section 3, point 8).
+> Each store's switch is turned on by its one first alignment, or by the owner in `/admin` → Settings → "Prices and comparisons".
+
 Owner's request of 28 December 2026. Built on the branch of pull request 836 (`TAAGER-ONLY-OFFERS-2027-01-02.md`). **Nothing here is live**: one switch per store, all five off, no
 migration applied, nothing deployed or merged. With the switch off every price, offer and audit answer is the same as before (30,600 made-up answers compared with 836, 0 differ).
 Status: DATABASE-TESTED on a throw-away database. The real catalogue has not been through it: that is Wednesday's step (section 6).

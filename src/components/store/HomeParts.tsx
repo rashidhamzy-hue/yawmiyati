@@ -1,3 +1,4 @@
+import {priceWords} from "@/lib/store/price-copy";
 import {useFeeAnswer} from "./FreeDeliveryBar";
 import {homeQuestions} from "@/lib/store/editorial-schema";
 import {planStyle,tilePlan} from "@/lib/store/tile-columns";
@@ -18,7 +19,6 @@ import {useStoreOffers} from "@/lib/store/store-offers";
 import {useCatalogRows} from "@/lib/store/catalog-view-client";
 import {isFeatured} from "@/lib/store/featured";
 import {isOpenedCategory} from "@/lib/store/opened-categories";
-import {deliveredOn,shownMinor} from "@/lib/store/delivered-prices";
 import {deliveryCharge} from "@/lib/store/delivery-fees";
 import {nearlyOut,pairReason,type PairReason} from "@/lib/store/pair-reason";
 import {openAssistant} from "@/lib/store/assistant-open";
@@ -127,14 +127,14 @@ export function HomePairs({market}:{market:MarketCode}){
  return <section aria-labelledby="pairs-title" data-home-pairs="" data-home-part="" data-placement="home_pairs" className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
   <div className="flex items-end justify-between gap-3"><h2 id="pairs-title" className="ym-h2">{pc.pairsTitle}</h2><a href={"/"+market+"/offers"} className="ym-link shrink-0">{sc.seeAll}</a></div>
   <ul className="ym-scroller -mx-4 mt-4 px-4 sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-4 sm:overflow-visible sm:px-0 [&>*]:w-[84%] [&>*]:shrink-0 sm:[&>*]:w-auto">{pairs.map(p=>{
-   const fee=deliveredOn(market)?null:deliveryCharge(market,p.price,threshold);
+   const fee=deliveryCharge(market,p.price,threshold);
    return <li key={p.slug} className="ym-card min-w-0 overflow-hidden" data-pair={p.slug} data-pair-reason={p.reason}>
     <a href={"/"+market+"/set/"+encodeURIComponent(p.slug)} className="flex h-full flex-col p-3 sm:p-4">
      <p className="font-display text-base font-bold leading-6 text-heading">{pc.pairReasons[p.reason]}</p>
      <div className="mt-2 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-start gap-2 lg:grid-cols-[minmax(0,11rem)_auto_minmax(0,11rem)] lg:justify-center lg:gap-4">{[p.main,p.second].map((r,i)=>{const im=listingImage(r);return [i===1&&<span key="plus" className="mt-[22%] grid h-7 w-7 place-items-center rounded-full bg-gold-soft text-gold-foreground" aria-hidden="true"><Plus className="h-4 w-4" strokeWidth={2.4}/></span>,
       <span key={r.listing_id} className="min-w-0"><span className="ym-photo block">{im&&<img src={im.url} {...(im.srcSet?{srcSet:im.srcSet,sizes:"(max-width: 639px) 36vw, 220px"}:{})} alt="" width={360} height={360} loading="lazy" decoding="async"/>}</span><span className="mt-1.5 line-clamp-2 block text-xs leading-5 text-foreground">{whole(r.title)}</span></span>];})}</div>
-     <p className="mt-auto flex flex-wrap items-baseline justify-between gap-x-3 pt-3 text-sm"><span className="font-semibold">{pc.pairBoth}</span><span className="ym-price text-lg" data-pair-price="">{formatPrice(shownMinor(market,p.price),market)}</span></p>
-     <p className="text-xs text-muted-foreground" data-pair-delivery="">{fee===null?sc.withDelivery:fee.free?sc.delivery+" "+sc.deliveryFree:sc.plusDeliveryShort(formatPrice(fee.fee_minor,market))}</p>
+     <p className="mt-auto flex flex-wrap items-baseline justify-between gap-x-3 pt-3 text-sm"><span className="font-semibold">{pc.pairBoth}</span><span className="ym-price text-lg" data-pair-price="">{formatPrice(p.price,market)}</span></p>
+     <p className="text-xs text-muted-foreground" data-pair-delivery="">{fee.free?sc.delivery+" "+sc.deliveryFree:priceWords.plusFee(formatPrice(fee.fee_minor,market))}</p>
     </a>
    </li>;})}</ul>
  </section>;

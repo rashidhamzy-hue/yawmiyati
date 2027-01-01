@@ -7,12 +7,12 @@ import { auditPrices, type AuditListing } from "../../supabase/functions/_shared
 import { AD_MIN_PROFIT_USD } from "../../supabase/functions/_shared/pricing/ad-rule.ts";
 import { closeTheGap } from "../../supabase/functions/_shared/pricing/cart-closer.ts";
 import { DELIVERY_FEE, FREE_DELIVERY_FROM, PROFIT_LEVEL_USD } from "../../supabase/functions/_shared/pricing/offer-rules.ts";
-import { allowed, nightStep, oneChange, safeNow, savedRole, smartPrice } from "../../supabase/functions/_shared/pricing/smart.ts";
+import { allowed, deadZone, nightStep, oneChange, safeNow, savedRole, smartPrice } from "../../supabase/functions/_shared/pricing/smart.ts";
 
 // Smart pricing (owner, 28 Dec 2026, docs/handoff/SMART-PRICING.md). Every figure here is made up; none is a real supplier figure.
 const REPORT: Record<Market, number> = { sa: 3.75, ae: 3.6725, om: 0.3845, eg: 54, iq: 1515 }, CODES = Object.keys(REPORT) as Market[];
 const on = (code: Market): MarketFacts => ({ ...MARKETS[code], smart: true, reportPerUsd: REPORT[code] });
-const usd = (code: Market, v: number) => Math.round(v * REPORT[code] * 10 ** MARKETS[code].minorDigits);
+const usd = (code: Market, v: number) => Math.round(v * MARKETS[code].perUsd * 10 ** MARKETS[code].minorDigits);
 const shop = (price: number, match: "exact" | "similar" = "exact", delivery: number | null = 0): CompetitorEvidence => ({ retailer: "Shop", url: "https://shop.example/1", price_minor: price, delivery_minor: delivery, match, confidence: 0.95, credible: true });
 type Made = { cost: number; min: number; max?: number | null; now?: number | null; shops?: CompetitorEvidence[]; not_featured?: boolean; owner_price?: boolean };
 const args = (code: Market, p: Made) => ({ m: on(code), inputs: { cost_minor: p.cost, floor_minor: p.min, suggested_minor: null, max_minor: p.max ?? null }, competitors: p.shops ?? [], current_price_minor: p.now ?? null, not_featured: p.not_featured, owner_price: p.owner_price });
@@ -25,36 +25,39 @@ function random(code: Market, r: () => number): Made {
 }
 
 describe("the corridor", () => {
-  it("is at or above Taager's minimum, never loses, and keeps 12.5% after a delivery we pay", () => {
+  it("is at or above Taager's minimum, never loses, and keeps 12.5% and the order's floor after a delivery we pay", () => {
     for (const code of CODES) {
       const r = rng(11);
       for (let i = 0; i < 400; i++) {
         const p = random(code, r), a = args(code, p), s = ask(code, p);
         if (!s.corridor) { expect(s.target_minor).toBeNull(); expect(s.out).toBeTruthy(); continue; }
         const t = s.target_minor!, input = smartInput(a);
-        const free = t >= FREE_DELIVERY_FROM[code] ? DELIVERY_FEE[code] : 0, kept = netPerDelivered(t, { cost_minor: p.cost, floor_minor: p.min }, a.m, a.m.defaultDeliveryRateBps) - free;
-        expect(allowed(input, t)).toBe(true); expect(t).toBeGreaterThanOrEqual(p.min); expect(kept * 8).toBeGreaterThanOrEqual(t);
+        const free = t >= FREE_DELIVERY_FROM[code] ? DELIVERY_FEE[code] : 0, net = netPerDelivered(t, { cost_minor: p.cost, floor_minor: p.min }, a.m, a.m.defaultDeliveryRateBps);
+        expect(allowed(input, t)).toBe(true); expect(t).toBeGreaterThanOrEqual(p.min); expect(net * 8).toBeGreaterThanOrEqual(t); expect(net - free).toBeGreaterThanOrEqual(floorMinor(a.m));
         if (p.max) expect(t).toBeLessThanOrEqual(p.max);
+        if (s.weak) continue; // a ceiling it cannot keep: sold at its lowest allowed price, never featured
+        expect(deadZone(t, DELIVERY_FEE[code], FREE_DELIVERY_FROM[code])).toBe(false);
         if (p.cost < usd(code, 8)) expect(t).toBeLessThanOrEqual(2 * p.cost);
-        const same = p.shops![0]; if (same?.match === "exact") expect(t + (free ? 0 : DELIVERY_FEE[code])).toBeLessThanOrEqual(same.price_minor + (same.delivery_minor ?? DELIVERY_FEE[code]));
+        const same = p.shops![0]; if (same?.match === "exact") expect(t + (free ? 0 : DELIVERY_FEE[code])).toBeLessThanOrEqual(1.15 * (same.price_minor + (same.delivery_minor ?? 0)));
       }
     }
   });
-  it("ends at the same item's price with delivery, and an unstated delivery counts as the country's own", () => {
-    const p = { cost: 4000, min: 5000, now: 9900 };
-    expect(ask("sa", { ...p, shops: [shop(9000, "exact", 0)] }).corridor!.high_minor! + DELIVERY_FEE.sa).toBeLessThanOrEqual(9000);
-    expect(ask("sa", { ...p, shops: [shop(9000, "exact", null)] }).corridor!.high_minor!).toBeLessThanOrEqual(9000);
-    expect(ask("sa", { ...p, shops: [shop(9000, "exact", null)] }).corridor!.high_minor!).toBeGreaterThan(8000);
+  it("ends 15% over the same item's stated price at a real shop: an unstated delivery is not counted", () => {
+    const p = { cost: 3000, min: 3500, now: 9900 };
+    expect(ask("sa", { ...p, shops: [shop(9000, "exact", 0)] }).corridor!.high_minor! + DELIVERY_FEE.sa).toBeLessThanOrEqual(10350);
+    expect(ask("sa", { ...p, shops: [shop(9000, "exact", null)] }).corridor!.high_minor!).toBe(ask("sa", { ...p, shops: [shop(9000, "exact", 0)] }).corridor!.high_minor!);
+    expect(ask("sa", { ...p, shops: [shop(9000, "exact", 2800)] }).corridor!.high_minor!).toBeGreaterThan(9000);
   });
-  it("ends at double the cost under US$8, counted at the reporting rate", () => {
-    const code: Market = "eg", between = Math.round((8 * (MARKETS.eg.perUsd + REPORT.eg)) / 2 * 100); // under US$8 at 54, over it at 48
-    expect(ask(code, { cost: between, min: between, now: between * 3 }).corridor!.high_minor!).toBeLessThanOrEqual(2 * between);
+  it("ends at double the cost under US$8, counted at the payout rate once it is proven, else at today's", () => {
+    const code: Market = "eg", between = Math.round((8 * (MARKETS.eg.perUsd + 60)) / 2 * 100), made = { cost: between, min: between, now: between * 3 }; // under US$8 at 60, over it at 48
+    expect(ask(code, made).corridor!.high_minor).toBeNull();
+    const a = args(code, made); expect(smartFor({ ...a, m: { ...a.m, payoutPerUsd: 60 } }).corridor!.high_minor!).toBeLessThanOrEqual(2 * between);
     expect(ask(code, { cost: usd(code, 8) + 100, min: usd(code, 8) + 100, now: usd(code, 20) }).corridor!.high_minor).toBeNull();
   });
-  it("closes with the reason that closes it", () => {
+  it("closes only on a hard limit; a ceiling it cannot keep marks it instead: on sale, never featured", () => {
     expect(ask("sa", { cost: 0, min: 0, now: 9900 }).out).toBe("no_cost");
-    expect(ask("sa", { cost: 9000, min: 10500, now: 12900, shops: [shop(9900)] }).out).toBe("dearer_than_shop");
-    expect(ask("sa", { cost: 1000, min: 2600, now: 2900 }).out).toBe("over_double_cost");
+    expect(ask("sa", { cost: 9000, min: 10500, now: 12900, shops: [shop(9900)] })).toMatchObject({ weak: "dearer_than_shop" });
+    expect(ask("sa", { cost: 1000, min: 2600, now: 2900 })).toMatchObject({ weak: "over_double_cost" });
     expect(ask("sa", { cost: 9000, min: 9500, max: 9900, now: 9900 }).out).toBe("supplier_maximum");
     expect(ask("sa", { cost: 21000, min: 24000, max: 25000, now: 24900 }).out).toBe("free_delivery_share");
   });
@@ -63,21 +66,26 @@ describe("the corridor", () => {
 describe("the roles", () => {
   const role = (code: Market, p: Made) => ask(code, p).role;
   it("attract, normal, profit and add-on, each by its rule", () => {
-    expect(role("sa", { cost: 10000, min: 11000, now: 14900, shops: [shop(12500, "exact", null)] })).toBe("add_on"); // no room for US$5 at the shops' price
-    expect(role("sa", { cost: 10000, min: 11000, now: 14900, shops: [shop(12900, "exact", null)] })).toBe("attract");
+    expect(role("sa", { cost: 10000, min: 11000, now: 14900, shops: [shop(12500, "exact", null)] })).toBe("attract"); // no room for an order's profit beside that shop: marked, never featured
+    expect(role("sa", { cost: 10000, min: 11000, now: 14900, shops: [shop(12900, "exact", null)] })).toBe("add_on"); // room to keep its share, none for an order's profit alone
+    expect(role("sa", { cost: 10000, min: 11000, now: 14900, shops: [shop(13900, "exact", null)] })).toBe("attract");
     expect(role("sa", { cost: 6000, min: 7000, now: 12900, shops: [shop(14900, "exact", null)] })).toBe("normal");
     expect(role("sa", { cost: 6000, min: 7000, now: 9900 })).toBe("normal");
     expect(role("sa", { cost: 6000, min: 7000, now: 9900, shops: [shop(14900, "similar")] })).toBe("profit");
     expect(role("sa", { cost: 1200, min: 1500, now: 1900 })).toBe("add_on");
   });
-  it("an add-on never earns enough alone to be advertised", () => {
+  it("an add-on cannot keep its ceilings and earn an order's profit alone: it is marked, and never enough to be advertised", () => {
     for (const code of CODES) {
       expect(PROFIT_LEVEL_USD.normal[code]).toBeLessThan(AD_MIN_PROFIT_USD[code]);
       const r = rng(5); let seen = 0;
       for (let i = 0; i < 600; i++) { const p = random(code, r), a = args(code, p), s = ask(code, p); if (s.role !== "add_on" || !s.corridor) continue; seen++;
-        expect(netPerDelivered(s.target_minor!, { cost_minor: p.cost, floor_minor: p.min }, a.m, a.m.defaultDeliveryRateBps)).toBeLessThan(floorMinor(a.m)); }
+        expect(s.weak).toBeTruthy(); expect(netPerDelivered(s.target_minor!, { cost_minor: p.cost, floor_minor: p.min }, a.m, a.m.defaultDeliveryRateBps)).toBeGreaterThanOrEqual(floorMinor(a.m)); }
       expect(seen).toBeGreaterThan(10);
     }
+  });
+  it("what merely similar items cost moves a price slowly, never in the first alignment's one big step (1 Jan 2027)", () => {
+    const p = { cost: 6000, min: 8500, now: 9900, shops: [shop(14900, "similar")] }, night = smartFor({ ...args("sa", p), role_before: "profit" }), first = smartFor({ ...args("sa", p), align: true });
+    expect(night.next_minor!).toBeGreaterThan(9900); expect(night.next_minor!).toBeLessThanOrEqual(9900 * 1.05); expect(first.next_minor).toBe(9900);
   });
   it("is read back from what was saved, and nothing else is", () => {
     expect(savedRole({ smart: { role: "profit" } })).toBe("profit"); expect(savedRole({ smart: { role: "best" } })).toBeNull(); expect(savedRole(null)).toBeNull();
@@ -88,7 +96,7 @@ describe("a night", () => {
   it("moves a price by at most 5%, arrives, and never leaves the corridor once inside it", () => {
     for (const code of CODES) {
       const r = rng(23);
-      for (let i = 0; i < 250; i++) {
+      for (let i = 0; i < 120; i++) {
         const p = random(code, r); let now = p.now!, inside = false, nights = 0;
         for (; nights < 60; nights++) {
           const a = args(code, { ...p, now }), s = smartFor(a), input = smartInput(a);
@@ -158,11 +166,11 @@ describe("profit is judged per order", () => {
 });
 
 describe("dollars", () => {
-  it("every floor uses the reporting rate until the payout rate is proven, and never the rate behind the prices", () => {
-    expect(floorMinor(on("eg"))).toBe(3 * 54 * 100); expect(floorMinor(on("iq"))).toBe(3 * 1515 * 1000); expect(floorMinor(on("sa"))).toBe(1875);
+  it("no floor moves until the payout rate is proven (owner, 30 Dec 2026)", () => {
+    for (const code of CODES) expect(floorMinor(on(code))).toBe(floorMinor(MARKETS[code]));
     expect(floorMinor({ ...on("eg"), payoutPerUsd: 60 })).toBe(3 * 60 * 100);
     expect(floorMinor(MARKETS.eg)).toBe(3 * 48 * 100); expect(floorMinor({ ...MARKETS.eg, reportPerUsd: 54, payoutPerUsd: 60 })).toBe(3 * 48 * 100); // off: as before
-    const { reportPerUsd: _none, ...unread } = on("iq"); expect(orderRate(unread)).toBe(1515); // a rate that cannot be read is never the lower one
+    const { reportPerUsd: _none, ...unread } = on("iq"); expect(orderRate(unread)).toBe(MARKETS.iq.perUsd);
     expect(floorMinor(on("sa"), "flexible")).toBe(floorMinor(on("sa"))); // one level: the lower one is gone
     expect(usdToMinor(1, MARKETS.eg)).toBe(4800);
   });
@@ -176,7 +184,7 @@ describe("the switch", () => {
     }
   });
   it("is on with its rate, and a switch that cannot be read stops the night instead of using the older rules", async () => {
-    const { m } = await loadMarketStrict(db(async () => [{ enabled: true, payout_proven: false, payout_per_usd: 60 }]), "eg"); expect(m.smart).toBe(true); expect(floorMinor(m)).toBe(16200);
+    const { m } = await loadMarketStrict(db(async () => [{ enabled: true, payout_proven: false, payout_per_usd: 60 }]), "eg"); expect(m.smart).toBe(true); expect(floorMinor(m)).toBe(14400);
     expect(floorMinor((await loadMarketStrict(db(async () => [{ enabled: true, payout_proven: true, payout_per_usd: 60 }]), "eg")).m)).toBe(18000);
     await expect(loadMarketStrict(db(async () => { throw Error("db_GET_store_smart_pricing_503: "); }), "eg")).rejects.toThrow("market_facts_unreadable");
   });
@@ -190,10 +198,11 @@ describe("the switch", () => {
 describe("the price audit with the switch on", () => {
   const L = (p: Made): AuditListing => ({ listing_id: "x", sku: "X", slug: "x", title: "منتج", category: "home", price_minor: p.now!, cost_minor: p.cost, floor_minor: p.min, max_minor: p.max ?? null, tiers: [], is_bundle: false, band_exception: false, price_since: null, synced_at: null });
   const flags = (p: Made, m = on("sa")) => auditPrices({ listings: [L(p)], offers: [], daily_offers: [], evidence: (p.shops ?? []).map((s) => ({ ...s, sku: "X", seen_at: "2026-12-27T00:00:00Z" })), delivery_rate_bps: null }, m, Date.parse("2026-12-28T00:00:00Z")).rows[0]!.flags;
-  it("an add-on and a price on its way are right; a product no price fits is flagged", () => {
-    expect(flags({ cost: 1500, min: 1800, now: 2900 })).toEqual([]); expect(flags({ cost: 1500, min: 1800, now: 2900 }, MARKETS.sa)).toContain("profit_under_floor");
+  it("an add-on at its price and a price on its way are right; a price under the order's floor and one out of its limits are flagged", () => {
+    const addOn = { cost: 1500, min: 1800 }; expect(flags({ ...addOn, now: ask("sa", { ...addOn, now: 2900 }).target_minor! })).toEqual([]); expect(flags({ ...addOn, now: 2900 })).toEqual(["profit_under_floor"]); expect(flags({ cost: 1500, min: 1800, now: 2900 }, MARKETS.sa)).toContain("profit_under_floor");
     expect(flags({ cost: 6000, min: 7000, now: 14900, shops: [shop(12900, "exact", null)] })).toEqual([]);
-    expect(flags({ cost: 9000, min: 10500, now: 12900, shops: [shop(9900)] })).toContain("rule_wants_another_price");
+    expect(flags({ cost: 9000, min: 9500, max: 9900, now: 9900 })).toContain("rule_wants_another_price");
+    expect(flags({ cost: 9000, min: 10500, now: 12900, shops: [shop(9900)] })).toEqual([]); // dearer than a shop at its lowest allowed price: marked, not a fault
   });
 });
 

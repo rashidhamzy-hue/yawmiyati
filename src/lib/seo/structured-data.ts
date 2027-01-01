@@ -3,7 +3,6 @@
  * commerce facts and release-gated public catalog listings. No ratings,
  * reviews, brands, "was" prices or stock counts are ever invented.
  */
-import {deliveredOn,listingShown,shownMinor} from "@/lib/store/delivered-prices";
 import {deliveryCharge} from "@/lib/store/delivery-fees";
 import {verifiedBrand} from "./verified-brand";
 import {markets,type MarketCode} from "@/lib/store/markets";
@@ -44,7 +43,7 @@ export function breadcrumbNode(market:MarketCode,trail:readonly {name:string;suf
  */
 function shippingDetails(market:MarketCode,minor:number,threshold:number|null){
  const f=commerceFacts[market],currency=markets[market].currency;
- const rate={value:deliveredOn(market)?"0":minorToDecimal(String(deliveryCharge(market,minor,threshold).fee_minor),markets[market].minorDigits)};
+ const rate={value:minorToDecimal(String(deliveryCharge(market,minor,threshold).fee_minor),markets[market].minorDigits)};
  return {"@type":"OfferShippingDetails",
   shippingRate:{"@type":"MonetaryAmount",...rate,currency},
   shippingDestination:{"@type":"DefinedRegion",addressCountry:f.countryCode},
@@ -80,7 +79,7 @@ export function productNode(market:MarketCode,listing:PublicListing|PublicDetail
   ...(description?{description}:{}),
   ...(gallery.length?{image:gallery}:{}),
   offers:{"@type":"Offer",url,priceCurrency:listing.currency,
-   price:minorToDecimal(String(listingShown(listing)),markets[market].minorDigits),
+   price:minorToDecimal(listing.price_minor,markets[market].minorDigits),
    // An owner-approved time-limited price carries its real end date (never invented).
    ...("sale" in listing&&listing.sale?{priceValidUntil:listing.sale.ends_at.slice(0,10)}:{}),
    availability:"https://schema.org/InStock",itemCondition:"https://schema.org/NewCondition",
@@ -107,7 +106,7 @@ export function bundleNode(market:MarketCode,set:{slug:string;title:string;price
  const url=marketUrl(market,"/set/"+set.slug),shipping=shippingDetails(market,set.price_minor,threshold),returns=returnPolicy(market);
  const images=pieces.map(p=>p.image).filter((i):i is string=>typeof i==="string"&&i.startsWith("https://"));
  return {"@type":"Product","@id":url+"#set",name:set.title.trim(),url,sku:set.slug,...(set.tagline?{description:set.tagline}:{}),...(images.length?{image:images}:{}),
-  offers:{"@type":"Offer",url,priceCurrency:markets[market].currency,price:minorToDecimal(String(shownMinor(market,set.price_minor)),markets[market].minorDigits),
+  offers:{"@type":"Offer",url,priceCurrency:markets[market].currency,price:minorToDecimal(String(set.price_minor),markets[market].minorDigits),
    availability:"https://schema.org/InStock",itemCondition:"https://schema.org/NewCondition",acceptedPaymentMethod:{"@type":"PaymentMethod",name:"Cash on delivery"},seller:{"@id":ORG_ID},
    includesObject:pieces.map(p=>({"@type":"TypeAndQuantityNode",amountOfThisGood:p.quantity,typeOfGood:{"@type":"Product",name:p.title.trim(),...(productSuffix(p.slug)?{url:marketUrl(market,productSuffix(p.slug)!)}:{})}})),
    shippingDetails:shipping,...(returns?{hasMerchantReturnPolicy:returns}:{})}};

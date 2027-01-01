@@ -17,13 +17,12 @@ describe("signals rest on our own prices and offers, or are not said",()=>{
    expect(String(shop["dailyIntro"])).not.toContain("فقط");expect(marketDictionary(m).meta.todayOffersDescription).not.toMatch(/فقط|أسعار خاصة/);
    // Free delivery is never said as if every order had it, and the progress bar is not labelled "reached".
    expect(freeSentence("200")).toBe("وإذا بلغ مجموع منتجاتك 200 أو أكثر، فالتوصيل مجاني. كل المنتجات تدخل في الحساب.");
-   expect(marketDictionary(m).shop.freeDeliveryProgress).not.toBe(marketDictionary(m).shop.freeDeliveryReached);
   }
  });
  it("the product page shows no low-stock chip, and the free-delivery bar is labelled as progress",()=>{
   const page=readFileSync("src/components/store/ReleasedProductPage.tsx","utf8"),bar=readFileSync("src/components/store/FreeDeliveryBar.tsx","utf8");
   expect(page).not.toMatch(/data-stock-signal|copy\.lowStock/);expect(page).not.toContain("low_stock:");
-  expect(bar).toContain("aria-label={copy.freeDeliveryProgress}");expect(bar).not.toContain("aria-label={copy.freeDeliveryReached}");
+  expect(bar).toContain("aria-label={copy.freeDeliveryProgress}");expect(bar).not.toContain("aria-label={priceWords.free}");
  });
 });
 describe("the general address, in nouns too",()=>{

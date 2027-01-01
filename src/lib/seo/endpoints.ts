@@ -8,7 +8,6 @@
  * a search engine or Merchant Center that reads "this store has no products" drops them.
  */
 import {storyCopy} from "@/lib/store/story-copy";
-import {deliveredOn,listingShown,shownMinor} from "@/lib/store/delivered-prices";
 import {deliveryCharge} from "@/lib/store/delivery-fees";
 import {MARKETS as BRAIN_MARKETS} from "../../../supabase/functions/_shared/brain/markets";
 import {metaCopy} from "@/lib/store/meta-copy";
@@ -169,7 +168,7 @@ export async function marketSitemapXml(market:MarketCode,read:CatalogReader=defa
 }
 
 function displayPrice(row:PublicListing,market:MarketCode){
- return minorToDecimal(String(listingShown(row)),markets[market].minorDigits)+" "+row.currency;
+ return minorToDecimal(row.price_minor,markets[market].minorDigits)+" "+row.currency;
 }
 
 /** llms.txt (llmstxt.org): a plain summary AI assistants can read and cite. */
@@ -182,7 +181,7 @@ export async function llmsTxt(read:CatalogReader=defaultCatalog):Promise<string>
   "- Each store delivers inside its own country only.",
   "- Language: Arabic. Every store is written in the same clear standard Arabic; only local facts differ (currency, delivery fee and time, country).",
   "- Payment: cash on delivery only. No card is needed to order.",
-  "- Prices shown are the product price; the delivery fee is added once per order and the full total is shown before ordering."+(MARKET_CODES.some(deliveredOn)?" In a store whose section says so, every price already includes delivery.":""),"",
+  "- Prices shown are the product price; the delivery fee is added once per order and the full total is shown before ordering.","",
  ];
  for(const market of MARKET_CODES){
   const id=marketIdentity[market],copy=customerServiceCopy[market],facts=commerceFacts[market];
@@ -196,7 +195,7 @@ export async function llmsTxt(read:CatalogReader=defaultCatalog):Promise<string>
    `- Payment: ${copy.payment}`,
    `- [Store facts (JSON)](${SITE_ORIGIN}/api/store-facts/${market}.json): the same published policies, machine-readable`,
    `- [Offers and sets](${marketUrl(market,"/offers")})`);
-  if(!deliveredOn(market))lines.push(`- Delivery fee (machine-readable): ${facts.flatShipping} ${markets[market].currency} per order`);
+  lines.push(`- Delivery fee (machine-readable): ${facts.flatShipping} ${markets[market].currency} per order`);
   const products=await released(read,market);
   for(const slug of listedSectionSlugs(market,products)){
    const page=planCategorySeo(market,slug);
@@ -251,15 +250,15 @@ const feedTitle=(title:string)=>clip(title.replace(/\s+/g," ").trim(),150);
 function feedItem(platform:FeedPlatform,market:MarketCode,row:PublicListing,freeFrom:number|null,out=false):string|null{
  if(!row.image)return null;
  const facts=commerceFacts[market],currency=markets[market].currency,digits=markets[market].minorDigits;
- const url=marketUrl(market,productSuffix(row.slug)!),on=deliveredOn(market),price=(minor:string)=>`${minorToDecimal(String(shownMinor(market,minor)),digits)} ${currency}`;
+ const url=marketUrl(market,productSuffix(row.slug)!),price=(minor:string)=>`${minorToDecimal(String(minor),digits)} ${currency}`;
  const section=feedSection(platform,row.approved_category_slugs?.[0]),sectionName=section?shopCopy(market).sectionNames[section]:undefined;
  // What an order of this alone pays for delivery: the page's and the cart's own rule (0 with delivery inside the price).
- const fee=on?0:deliveryCharge(market,Number(row.price_minor),freeFrom).fee_minor;
+ const fee=deliveryCharge(market,Number(row.price_minor),freeFrom).fee_minor;
  const shipping=feedShipping(platform,facts.countryCode,(fee?minorToDecimal(String(fee),digits):"0")+" "+currency);
- // The feed carries the very figure the product page shows (delivery inside it while the store's switch is on; then no usual price beside it).
+ // The feed carries the very figure the product page shows (delivery is never inside it).
  // An owner-approved time-limited price: list price as the price, the offer as sale price, with its real end date.
  // In Saudi Arabia no page says a saving or an old price (pair-reason.ts), so its feeds carry the price alone.
- const sale=row.sale&&!on&&saysSaving(market)?`<g:price>${price(row.sale.list_price_minor)}</g:price><g:sale_price>${price(row.price_minor)}</g:sale_price><g:sale_price_effective_date>${minuteOf(new Date().toISOString().slice(0,10)+"T00:00:00Z")}/${minuteOf(row.sale.ends_at)}</g:sale_price_effective_date>`
+ const sale=row.sale&&saysSaving(market)?`<g:price>${price(row.sale.list_price_minor)}</g:price><g:sale_price>${price(row.price_minor)}</g:sale_price><g:sale_price_effective_date>${minuteOf(new Date().toISOString().slice(0,10)+"T00:00:00Z")}/${minuteOf(row.sale.ends_at)}</g:sale_price_effective_date>`
   :`<g:price>${price(row.price_minor)}</g:price>`;
  // No brand unless the product page confirmed the maker (verified-brand.ts); the store's name is never a brand.
  const brand=verifiedBrand(row);
@@ -277,12 +276,12 @@ function setItem(platform:FeedPlatform,market:MarketCode,set:StoreBundle,rows:re
  const parts=set.items.flatMap(i=>{const row=rows.find(r=>r.listing_id===i.listing_id);return row?[{row,quantity:i.quantity}]:[];}),image=parts[0]?.row.image;
  if(!image||parts.length!==set.items.length||!SET_SLUG.test(set.slug)||set.slug.startsWith("sim-")||set.slug.includes("demo")||parts.reduce((s,p)=>s+Number(p.row.price_minor)*p.quantity,0)<=set.price_minor)return null;
  const digits=markets[market].minorDigits,currency=markets[market].currency,money=(minor:number)=>minorToDecimal(String(minor),digits)+" "+currency;
- const fee=deliveredOn(market)?0:deliveryCharge(market,set.price_minor,freeFrom).fee_minor;
+ const fee=deliveryCharge(market,set.price_minor,freeFrom).fee_minor;
  const id=xmlEscape(feedId(set.slug)),section=feedSection(platform,parts[0]!.row.approved_category_slugs?.[0]),sectionName=section?shopCopy(market).sectionNames[section]:undefined;
  // What is in the set, piece by piece: a list must describe the whole of what is sold, and its picture shows the first piece.
  const holds=metaCopy(market).setHolds(listOf(parts.map(p=>p.row.title))),line=set.tagline&&!PRICE_PROMISE.test(set.tagline)?set.tagline.trim()+" "+holds:holds;
  return `<item><g:id>${id}</g:id>${platform==="tiktok"?`<g:sku_id>${id}</g:sku_id>`:""}<title>${xmlEscape(feedTitle(setNameFor(market,set,parts.map(p=>p.row.title),140)))}</title><description>${xmlEscape(line)}</description><link>${xmlEscape(marketUrl(market,"/set/"+set.slug))}</link>`+
-  `<g:image_link>${xmlEscape(feedPicture(platform,image))}</g:image_link><g:price>${money(Number(shownMinor(market,set.price_minor)))}</g:price><g:availability>${IN_STOCK[platform]}</g:availability><g:condition>new</g:condition>`+
+  `<g:image_link>${xmlEscape(feedPicture(platform,image))}</g:image_link><g:price>${money(Number(BigInt(set.price_minor)))}</g:price><g:availability>${IN_STOCK[platform]}</g:availability><g:condition>new</g:condition>`+
   `<g:identifier_exists>no</g:identifier_exists><g:is_bundle>yes</g:is_bundle>${sectionName?`<g:product_type>${xmlEscape(sectionName)}</g:product_type>`:""}${section&&GOOGLE_CATEGORY[section]?`<g:google_product_category>${GOOGLE_CATEGORY[section]}</g:google_product_category>`:""}${feedShipping(platform,commerceFacts[market].countryCode,fee?money(fee):"0 "+currency)}</item>`;
 }
 /**

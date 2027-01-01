@@ -39,8 +39,8 @@ import {perPiece} from "../../supabase/functions/_shared/pricing/per-piece";
 const unitEach=(total:bigint,quantity:number)=>perPiece(total,quantity,"sa").minor,unitEachExact=(total:bigint,quantity:number)=>perPiece(total,quantity,"sa").exact;
 import {customerServiceCopy} from "@/lib/store/customer-service-copy";
 describe("honest copy (8 Dec 2026)",()=>{
- it("a deal's per-piece figure is exact only when the total splits into whole units",()=>{
-  expect(unitEach(135900n,2)).toBe(68000n);expect(unitEachExact(135900n,2)).toBe(false);
+ it("a deal's per-piece figure is exact only when the total splits into money that exists",()=>{
+  expect(unitEach(135900n,2)).toBe(67950n);expect(unitEachExact(135900n,2)).toBe(true);expect(unitEach(10000n,3)).toBe(3350n);expect(unitEachExact(10000n,3)).toBe(false);
   expect(unitEachExact(136000n,2)).toBe(true);expect(unitEachExact(30000n,3)).toBe(true);
  });
  it("no store promises order tracking; Egypt's order form states the parcel rule",()=>{

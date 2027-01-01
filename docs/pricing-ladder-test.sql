@@ -25,7 +25,6 @@ begin
  if (res->>'published')::int <> 2 then raise exception 'publish %', res; end if;
  select listing_id into la from public.brain_listings where store_code = 'ae' and sku = 'LADA';
  select listing_id into lb from public.brain_listings where store_code = 'ae' and sku = 'LADB';
- if (select bool_or(delivery_in_prices) from public.store_commerce_facts) then raise exception 'delivery must be shown separately in every store'; end if;
 
  -- A kitchen product gets its pair like any other, and the rules put it on.
  perform public.brain_offers_save_core('ae', jsonb_build_array(jsonb_build_object('kind','quantity','listing_id',la,'quantity',2,'price_minor',26800),
@@ -40,12 +39,9 @@ begin
  perform public.brain_offers_save_core('ae', jsonb_build_array(jsonb_build_object('kind','quantity','listing_id',lb,'quantity',2,'price_minor',29700)));
  if (select status from public.store_offers where id = ob) <> 'proposed' then raise exception 'refused step stays away'; end if;
 
- -- The nightly step takes a step off, whatever the switch says; the switch only writes where the delivery stands.
+ -- The nightly step takes a step off, whatever else is set.
  n := public.brain_ladder_night('ae', false, array[oa]);
  if n <> 1 or (select status from public.store_offers where id = oa) <> 'rejected' then raise exception 'retire %', n; end if;
- perform public.brain_ladder_night('ae', true, null);
- if (select array_agg(store_code) from public.store_commerce_facts where delivery_in_prices) <> array['ae'] then raise exception 'switch on, one store only'; end if;
- perform public.brain_ladder_night('ae', false, null);
  -- A price the owner approved: set with its mark, kept in the figures the nightly step reads, refused outside the limits, released.
  res := public.brain_owner_prices('ae', '[{"sku":"LADA","price_minor":15900},{"sku":"LADB","price_minor":9000},{"sku":"NONE","price_minor":9000}]');
  if (res->>'set')::int <> 1 or res->'refused'->0->>'why' <> 'under_supplier_minimum' or res->'refused'->1->>'why' <> 'not_in_store' then raise exception 'owner prices %', res; end if;

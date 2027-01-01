@@ -1,7 +1,5 @@
-import {AmountOff} from "./AmountOff";
 import {offerHeads} from "@/lib/store/offer-heads";
 import {whole as wholeNumbers} from "@/lib/store/whole-numbers";
-import {deliveredOn,formatShown,shownMinor} from "@/lib/store/delivered-prices";
 import {featuredOnly} from "@/lib/store/featured";
 import {CatalogUnavailable} from "./CatalogUnavailable";
 import {useEffect,useMemo,useRef,useState,type ReactNode} from "react";
@@ -40,7 +38,7 @@ export {promotedSets,resolveSets};
 const setHref=(market:MarketCode,slug:string)=>`/${market}/set/${encodeURIComponent(slug)}`;
 function AddSet({market,set,wide=false,compact=false,quiet=false}:{market:MarketCode;set:Resolved;wide?:boolean;compact?:boolean;/** In a list of cards the button is outlined: the filled colour is kept for the order button. */quiet?:boolean}){
  const copy=shopCopy(market),cart=useShopCart(market),inCart=cart.lines.some(l=>l.kind==="bundle"&&l.bundle_id===set.bundle.id);
- const add=()=>{addToCart(market,{kind:"bundle",bundle_id:set.bundle.id,slug:set.bundle.slug,title:set.bundle.title,image:set.parts[0]!.row.image??null,quantity:1});track("add_to_cart",{market,slug:set.bundle.slug,quantity:1,value_minor:String(shownMinor(market,set.bundle.price_minor)),source:"set"});};
+ const add=()=>{addToCart(market,{kind:"bundle",bundle_id:set.bundle.id,slug:set.bundle.slug,title:set.bundle.title,image:set.parts[0]!.row.image??null,quantity:1});track("add_to_cart",{market,slug:set.bundle.slug,quantity:1,value_minor:String(set.bundle.price_minor),source:"set"});};
  return inCart?<a href={"/"+market+"/cart"} className={"btn-outline whitespace-nowrap "+(wide?"w-full":"")+(compact?" min-h-11 px-3 text-sm":"")}><Check className="h-4 w-4" aria-hidden="true"/>{copy.viewCart}</a>
   :<button type="button" onClick={add} className={(quiet?"btn-outline":"btn-primary")+" whitespace-nowrap "+(wide?"w-full":"")+(compact?" min-h-11 px-3 text-sm":"")} data-add-set="">{copy.addSet}</button>;
 }
@@ -69,7 +67,7 @@ function SetCard({market,set,first=false}:{market:MarketCode;set:Resolved;first?
    <h3 className="font-sans text-sm font-semibold leading-6"><a href={href} aria-label={set.bundle.title} className="flex min-h-11 flex-col justify-center gap-1 hover:underline">
     {two?set.parts.map(p=><span key={p.row.listing_id} className="line-clamp-2 leading-5" data-pair-name="">{wholeNumbers(shortName(p.row.title))}</span>):<span className="line-clamp-2">{wholeNumbers(set.bundle.title)}</span>}</a></h3>
    {reason&&<p className="text-xs leading-5 text-muted-foreground" data-pair-reason={reason}>{pageCopy(market).pairReasons[reason]}</p>}
-   <p className="flex flex-wrap items-baseline gap-x-2"><span className="text-2xs font-medium text-muted-foreground">{copy.priceTogether}</span><span className="ym-price text-base sm:text-lg">{formatShown(set.bundle.price_minor,market)}</span>{saysSaving(market)&&<span className="text-xs text-muted-foreground">{copy.insteadOf(formatShown(set.separate,market))}</span>}</p>
+   <p className="flex flex-wrap items-baseline gap-x-2"><span className="text-2xs font-medium text-muted-foreground">{copy.priceTogether}</span><span className="ym-price text-base sm:text-lg">{formatPrice(set.bundle.price_minor,market)}</span>{saysSaving(market)&&<span className="text-xs text-muted-foreground">{copy.insteadOf(formatPrice(set.separate,market))}</span>}</p>
    {saysSaving(market)&&<p className="text-xs font-semibold text-sale" data-set-saving="">{copy.save(formatSaving(set.saving,market))}</p>}
    <div className="mt-auto pt-1"><AddSet market={market} set={set} wide compact quiet/></div>
   </div>
@@ -186,7 +184,7 @@ function SetBuy({market,set}:{market:MarketCode;set:Resolved}){
  useEffect(()=>{document.body.classList.add("yawmiyati-product-page");return()=>document.body.classList.remove("yawmiyati-product-page");},[]);
  const add=(go:boolean)=>{
   if(!inCart)addToCart(market,{kind:"bundle",bundle_id:set.bundle.id,slug:set.bundle.slug,title:set.bundle.title,image:set.parts[0]!.row.image??null,quantity:1});
-  track("add_to_cart",{market,slug:set.bundle.slug,quantity:1,value_minor:String(shownMinor(market,set.bundle.price_minor)),source:go?"set_order_now":"set"});
+  track("add_to_cart",{market,slug:set.bundle.slug,quantity:1,value_minor:String(set.bundle.price_minor),source:go?"set_order_now":"set"});
   if(go)window.location.assign("/"+market+(canOrder.current?"/checkout":"/cart"));else{setAdded(true);window.setTimeout(()=>setAdded(false),4000);}
  };
  return <div className="space-y-1" data-buy-box="">
@@ -198,7 +196,7 @@ function SetBuy({market,set}:{market:MarketCode;set:Resolved}){
   <p role="status" aria-live="polite" className={"flex min-h-6 items-center gap-2 text-sm font-medium text-success "+(added?"":"invisible")}><Check className="h-4 w-4" aria-hidden="true"/>{copy.addedToCart} · <a href={"/"+market+"/cart"} className="underline underline-offset-4">{copy.viewCart}</a></p>
   <div data-buy-bar="" aria-hidden={!pinned} className={"ym-order-bar transition-transform duration-200 md:hidden "+(pinned?"translate-y-0":"translate-y-full")}>
    <div className="mx-auto flex max-w-xl items-center gap-3">
-    <div className="min-w-0 flex-1"><p className="truncate text-2xs text-muted-foreground">{copy.setPieces(set.parts.length)}</p><p className="ym-price text-lg leading-6">{formatShown(set.bundle.price_minor,market)}</p></div>
+    <div className="min-w-0 flex-1"><p className="truncate text-2xs text-muted-foreground">{copy.setPieces(set.parts.length)}</p><p className="ym-price text-lg leading-6">{formatPrice(set.bundle.price_minor,market)}</p></div>
     <button type="button" tabIndex={pinned?0:-1} className="btn-primary min-w-[9.5rem] flex-none" onClick={()=>add(true)}>{copy.orderNow}</button>
    </div>
   </div>
@@ -222,7 +220,7 @@ function SetPiece({market,part,page:whole,index}:{market:MarketCode;part:{row:Pu
    {page?line&&<p className="text-sm leading-6 text-muted-foreground md:line-clamp-2">{line}</p>:<span className="ym-skeleton h-4 w-3/4" aria-hidden="true"/>}
    {page&&page.bullets.length>0&&<ul className="mt-1 space-y-1 text-note leading-6">{page.bullets.slice(0,3).map((b,i)=><li key={i} className="flex items-start gap-2"><Check className="mt-1 h-3.5 w-3.5 shrink-0 text-primary" aria-hidden="true"/><span className="min-w-0 break-words">{b}</span></li>)}</ul>}
    <p className="mt-auto flex flex-wrap items-center justify-between gap-x-3 gap-y-1 pt-2 text-sm md:mt-auto md:border-t md:border-border md:pt-3">
-    <span><span className="ym-price font-semibold tabular-nums md:text-base">{formatShown(part.row.price_minor,market)}</span>{part.quantity>1&&<bdi className="ms-1.5 font-bold tabular-nums">× {part.quantity}</bdi>}</span>
+    <span><span className="ym-price font-semibold tabular-nums md:text-base">{formatPrice(part.row.price_minor,market)}</span>{part.quantity>1&&<bdi className="ms-1.5 font-bold tabular-nums">× {part.quantity}</bdi>}</span>
     <a href={href} className="ym-link gap-1" aria-label={copy.productDetails+": "+(page?.title||part.row.title)}>{copy.productDetails}<ChevronLeft className="h-4 w-4" aria-hidden="true"/></a>
    </p>
   </div>
@@ -235,7 +233,7 @@ export function StoreSetPage({market,slug}:{market:MarketCode;slug:string}){
  const all=resolveSets(offers.bundles,rows),set=all.find(s=>s.bundle.slug===slug);
  const pages=useSetPieces(market,set?set.parts:null);
  const setSlug=set?.bundle.slug;
- useEffect(()=>{if(setSlug)track("set_viewed",{market,slug:setSlug,pieces:set!.parts.length,value_minor:String(shownMinor(market,set!.bundle.price_minor))});},[market,setSlug]); // eslint-disable-line react-hooks/exhaustive-deps
+ useEffect(()=>{if(setSlug)track("set_viewed",{market,slug:setSlug,pieces:set!.parts.length,value_minor:String(set!.bundle.price_minor)});},[market,setSlug]); // eslint-disable-line react-hooks/exhaustive-deps
  const ld=set?bundleNode(market,set.bundle,set.parts.map(p=>({title:p.row.title,slug:p.row.slug,quantity:p.quantity,image:p.row.image?SITE_ORIGIN+productMediaPath(p.row.image):null})),offers.free_delivery?.threshold_minor??null):null;
  // The gallery: the cover of all pieces first, then each piece's approved first picture, once (1 Jan 2027: the pieces' further
  // supplier pictures carry sales text, and each piece is shown in full right below and on its own page).
@@ -262,7 +260,7 @@ export function StoreSetPage({market,slug}:{market:MarketCode;slug:string}){
         {set.bundle.tagline&&<p className="ym-body">{set.bundle.tagline}</p>}
        </div>
        <div className="space-y-2">
-        <p className="flex flex-wrap items-baseline gap-x-3 gap-y-1"><span className="ym-price ym-price-lg" data-price="">{formatShown(set.bundle.price_minor,market)}</span>{saysSaving(market)&&<span className="text-sm text-muted-foreground">{copy.insteadOf(formatShown(set.separate,market))}</span>}{deliveredOn(market)&&<span className="text-sm font-medium text-muted-foreground" data-with-delivery="">{copy.withDelivery}</span>}</p>
+        <p className="flex flex-wrap items-baseline gap-x-3 gap-y-1"><span className="ym-price ym-price-lg" data-price="">{formatPrice(set.bundle.price_minor,market)}</span>{saysSaving(market)&&<span className="text-sm text-muted-foreground">{copy.insteadOf(formatPrice(set.separate,market))}</span>}</p>
         <PriceDelivery market={market} minor={set.bundle.price_minor}/>
         {saysSaving(market)&&<p className="text-sm font-semibold text-sale" data-set-saving="">{copy.setSave(formatSaving(set.saving,market))}</p>}
        </div>
@@ -270,7 +268,6 @@ export function StoreSetPage({market,slug}:{market:MarketCode;slug:string}){
        {/* The set's price, the pieces' price and the saving are said once, beside the price above; each piece's own price is on its
            card below. (A box here added the same figures up again.) With delivery inside the prices, one line is still needed:
            each piece holds delivery once, and the set pays it once. */}
-       {deliveredOn(market)&&<p className="flex justify-between gap-3 text-sm text-muted-foreground" data-delivery-once=""><span>{copy.deliveryOnce}</span><AmountOff minor={shownMinor(market,0)*BigInt(set.parts.length-1)} market={market}/></p>}
        <DoorFacts market={market}/>
       </div>
      </div>

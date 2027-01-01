@@ -15,7 +15,7 @@ vi.mock("@/lib/store/owner-session",async(orig)=>({...(await orig<typeof import(
 vi.mock("@/lib/analytics/analytics",()=>({track:vi.fn(),holdPurchaseContact:()=>{}}));
 import {parsePublicListings,type PublicListing} from "@/lib/store/public-catalog";
 import {byRank} from "@/lib/store/store-catalog";
-import {cartAddOns,sameness} from "@/lib/store/recommendations";
+import {cartAddOns,cartClosers,sameness} from "@/lib/store/recommendations";
 import {isFeatured} from "@/lib/store/featured";
 import {CART_ADD_ONS,ROWS_MAX,assistantView,cartView,computeView,parseViewParams,rawListing,viewParams} from "@/lib/store/catalog-views";
 import {parseViewAnswer,readCatalogView,readWorkerView} from "@/lib/store/catalog-view-client";
@@ -76,7 +76,7 @@ const allowedFor=(inCart:readonly PublicListing[])=>RANKED.filter(r=>keepsTheRul
 
 const ORIGIN="https://example.supabase.co";
 /** The database behind the Worker: the catalogue in pages of 100. `catalogue:false`: it fails. */
-function database(rows:PublicListing[],o:{catalogue?:boolean}={}){
+function database(rows:PublicListing[],o:{catalogue?:boolean;closer?:(b:Record<string,unknown>)=>unknown}={}){
  const calls:string[]=[],raw=rows.map(rawListing);
  const request=vi.fn(async(url:unknown,init?:RequestInit)=>{
   const fn=String(url).split("/rpc/")[1]??"",body=JSON.parse(String(init?.body??"{}")) as Record<string,unknown>;
@@ -85,6 +85,7 @@ function database(rows:PublicListing[],o:{catalogue?:boolean}={}){
    if(o.catalogue===false)return new Response("{}",{status:500});
    const offset=Number(body["p_offset"]??0);return Response.json(raw.slice(offset,offset+Number(body["p_limit"]??50)));
   }
+  if(fn==="public_cart_closer"&&o.closer)return Response.json(o.closer(body));
   return new Response("null");
  }) as unknown as typeof fetch;
  return {deps:{request,plain:request,origin:ORIGIN,key:"sb_publishable_test"},calls,raw};
@@ -165,6 +166,27 @@ const HEALTH=["عندي ألم في الرقبة، ماذا تنصحني؟","م�
 const POLICY=["كيف أدفع؟","كم رسوم التوصيل؟","ما سياسة الاسترجاع؟","ما هي الأقسام عندكم؟","مرحبا","وين طلبي؟"];
 const PRODUCT=["هدية لأمي بأقل من 200","أي شيء تحت 50","ما العروض اليوم؟","أريد دراجة هوائية","أريد "+NAMED(BIG[40]!),NAMED(BIG[900]!),NAMED(BIG[2100]!)+" بأقل من 300",NAMED(HIDDEN),
  assistantCopy("sa").productQuestionLead+BIG[333]!.title,assistantCopy("sa").productQuestionLead+HIDDEN.title,assistantCopy("sa").productQuestionLead+"منتج غير موجود","ما رأيك في الطقس"];
+
+describe("the product that completes free delivery is chosen on the server (1 Jan 2027)",()=>{
+ const inCart=cartOf(1,301),ids=inCart.map(r=>r.listing_id),gap=2500,choices=cartClosers(inCart,RANKED,BigInt(gap));
+ const list=(rows:readonly PublicListing[],closer?:string)=>slugs(cartAddOns(inCart,rows,CART_ADD_ONS,BigInt(gap),closer));
+ it("it chooses only among products that fit equally well and close the distance; the page shows that one first",async()=>{
+  expect(choices.length).toBeGreaterThan(2);const pick=choices.at(-1)!,asked:Record<string,unknown>[]=[];
+  const db=database(BIG,{closer:b=>{asked.push(b);return pick;}}),res=await ask("cart","store=sa&ids="+ids.join(",")+"&gap="+gap,db),body=await res.json() as {closer?:string};
+  expect(res.status).toBe(200);expect(asked).toEqual([{p_store:"sa",p_cart:ids,p_choices:choices}]);expect(body.closer).toBe(pick);
+  const view=parseViewAnswer("cart",body,"sa"),shown=list(view.rows,view.closer);
+  expect(shown[0]).toBe(BIG.find(r=>r.listing_id===pick)!.slug);expect(shown).toEqual(list(RANKED,pick));expect(keepsTheRule(inCart,view.rows.filter(r=>shown.includes(r.slug)))).toBe(true);
+  // The answer holds the products as every page gets them, and one id: no profit, no cost.
+  expect(Object.keys(body).sort()).toEqual(["closer","rows"]);expect(JSON.stringify(body)).not.toMatch(/profit|cost|margin/i);
+ });
+ it.each([["nothing",null],["a product that was not offered","00000000-0000-4000-8000-000000000000"],["a figure",12]])("the database answers %s: the cart keeps its own order",async(_n,said)=>{
+  const body=await (await ask("cart","store=sa&ids="+ids.join(",")+"&gap="+gap,database(BIG,{closer:()=>said}))).json() as {closer?:string};
+  expect(body.closer).toBeUndefined();expect(list(parseViewAnswer("cart",body,"sa").rows)).toEqual(list(RANKED));
+ });
+ it("free delivery reached or not offered: the database is not asked",async()=>{
+  const db=database(BIG,{closer:()=>choices[0]});await ask("cart","store=sa&ids="+ids.join(","),db);expect(db.calls).not.toContain("public_cart_closer");
+ });
+});
 
 describe("the assistant's view is the products its answer shows",()=>{
  it.each([...PRODUCT,...POLICY,...HEALTH])("«%s»: the same answer from the view's rows as from the whole catalogue",q=>{

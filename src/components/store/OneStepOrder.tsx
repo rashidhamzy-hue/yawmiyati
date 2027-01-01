@@ -1,3 +1,4 @@
+import {priceWords} from "@/lib/store/price-copy";
 import {useEffect,useRef} from "react";
 import type {MarketCode} from "@/lib/store/markets";
 import {formatPrice} from "@/lib/store/public-catalog";
@@ -45,6 +46,6 @@ export default function OneStepOrder({market,line,products,total,ownerTest,offer
   </dl>
   {order.notice&&<Notice alert className="font-medium" data-order-notice="">{order.notice}</Notice>}
   <button type="button" disabled={order.sending} aria-disabled={order.sending} aria-busy={order.sending} data-submit-order="" data-checkout={ownerTest?"owner-test":"on"} data-form-valid={order.formValid}
-   onClick={()=>void order.send({lines:[line],total,can:true,ownerTest,quantity_offer:offer,set:isSet})} className="btn-primary w-full disabled:opacity-60">{order.sending?copy.orderSending:copy.sendOrder}</button>
+   onClick={()=>void order.send({lines:[line],total,can:true,ownerTest,quantity_offer:offer,set:isSet})} className="btn-primary w-full disabled:opacity-60">{order.sending?copy.orderSending:quote?priceWords.goOn:copy.sendOrder}</button>
  </div>;
 }

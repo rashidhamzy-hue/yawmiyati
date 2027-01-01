@@ -66,9 +66,9 @@ export function DoorFacts({market,oneStep=false}:{market:MarketCode;oneStep?:boo
  const rows:{id:keyof typeof FACT_ICON;label:string;lines:string[];more:string[]}[]=[
   oneStep?{id:"call",label:shop.confirmHeading,lines:[shop.reassureCall],more:[]}
    :{id:"payment",label:service.paymentHeadingCash,lines:[shop.reassureCall,service.orderNote].filter(Boolean),more:[]},
-  // The full sentence with its city split (owner, 26 Dec 2026), then that the fee is one for the order. A store without a
+  // The full sentence with its city split (owner, 26 Dec 2026). That the fee is one for the order stands under the price. A store without a
   // confirmed time has one sentence only: it stays where it is, and the row opens what is new.
-  {id:"delivery",label:shop.delivery,lines:[service.deliveryShort||service.delivery,holiday].filter((x):x is string=>!!x),more:[service.deliveryShort?service.delivery:"",service.deliveryShort?holiday:"",shop.deliveryOnceNote].filter((x):x is string=>!!x)},
+  {id:"delivery",label:shop.delivery,lines:[service.deliveryShort||service.delivery,holiday].filter((x):x is string=>!!x),more:[service.deliveryShort?service.delivery:"",service.deliveryShort?holiday:""].filter((x):x is string=>!!x)},
   {id:"returns",label:service.returnsHeading,lines:[service.returnsShort],more:sentencesOf(service.returns).filter(s=>s!==service.orderNote)},
  ];
  return <section aria-label={shop.serviceFacts} data-service-facts="">

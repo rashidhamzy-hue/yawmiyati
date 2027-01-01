@@ -9,15 +9,15 @@ import {pageCopy} from "@/lib/store/page-copy";
 import {PairRow} from "./PairRow";
 
 /**
- * Under the order buttons: a second product that goes with this one (at most two, each a real offer of the store). A pair is
- * drawn only with a reason a shopper would name (pair-reason.ts) and only while neither product is nearly out; a product
+ * Under the order buttons: a second product that goes with this one (one, a real offer of the store). A pair is
+ * drawn only for a product without a quantity price, only with a reason a shopper would name (pair-reason.ts) and only while neither product is nearly out; a product
  * without such a pair shows nothing here (owner, 30 Dec 2026: before, any two products of paired sections stood here).
  * One small request for this product's own related rows, after the page is idle.
  */
 export default function MatchingProducts({market,detail}:{market:MarketCode;detail:PublicDetail}){
  const copy=shopCopy(market),pc=pageCopy(market),offers=useStoreOffers(market),catalog=useCatalogRows(market,"related",{slug:detail.slug});
  if(catalog.state!=="ready")return null;
- const pairs=pairsOf(detail.listing_id,offers.bundles,catalog.rows).flatMap(p=>{const reason=pairReason(p.main.title,p.second.title);return reason&&!nearlyOut(offers,p.main.listing_id)&&!nearlyOut(offers,p.second.listing_id)?[{p,reason}]:[];}).slice(0,2);
+ const pairs=pairsOf(detail.listing_id,offers.bundles,catalog.rows).flatMap(p=>{const reason=pairReason(p.main.title,p.second.title);return reason&&!nearlyOut(offers,p.main.listing_id)&&!nearlyOut(offers,p.second.listing_id)?[{p,reason}]:[];}).slice(0,1);
  if(!pairs.length)return null;
  const title=saysSaving(market)?copy.pairTitle:pc.pairWith;
  return <section aria-label={title} data-matching-products="pairs">

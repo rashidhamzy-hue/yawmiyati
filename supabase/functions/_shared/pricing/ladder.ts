@@ -4,17 +4,15 @@
 // A step's price is a SHOWN price in the market's style (with delivery inside where the store's prices include it), so all
 // three steps read alike; what is stored is its base price. «بدل» compares with buying the same pieces singly in ONE order
 // (delivery counted once), never with a former price. A step that cannot keep every rule is left out, with its reason.
-import { basePrice, feeShown, styleAbove, styleBelow } from "./delivered.ts";
-import { MAX_SAVING_BPS, MIN_SAVING_BPS, ORDER_MIN_MARGIN_BPS, hasFreeDelivery } from "./offer-rules.ts";
-import { deliveredOn, type PriceMarket } from "./switch.ts";
+import { styleAbove, styleBelow } from "./price-style.ts";
+import { MAX_SAVING_BPS, MIN_SAVING_BPS, ORDER_MIN_MARGIN_BPS } from "./offer-rules.ts";
+import type { PriceMarket } from "./switch.ts";
 
 export const LADDER = [{ quantity: 2, off: 0.10 }, { quantity: 3, off: 0.15 }] as const;
 export type LadderInput = {
   market: PriceMarket;
   /** One piece today (minor units, without delivery). */
   price_minor: number;
-  /** The store's switch (pricing/switch.ts); given only by tests and reports that compare both states. */
-  delivered?: boolean;
   featured: boolean;
   /** Taager charges more per piece for several, or the owner named it: single pieces only. */
   singles_only?: boolean;
@@ -30,14 +28,14 @@ export type LadderInput = {
   /** Smart pricing (smart.ts): the ORDER earns the floor, so one piece alone may earn less. Every step still earns it. */
   order_only?: boolean;
 };
-export type LadderStep = { quantity: number; price_minor: number; shown_minor: number; singles_shown_minor: number; saving_minor: number };
+export type LadderStep = { quantity: number; price_minor: number; saving_minor: number };
 export type LadderReason = "not_featured" | "singles_only" | "single_under_floor" | "own_pack" | "no_minimum" | "no_price_fits";
 export type Ladder = { steps: LadderStep[]; missing: { quantity: number; reason: LadderReason }[] };
 
 export function quantityLadder(a: LadderInput): Ladder {
-  const on = a.delivered ?? deliveredOn(a.market), fee = feeShown(a.market, on), single = basePrice(a.market, a.price_minor, on);
+  const single = a.price_minor;
   // Where orders can ship free, a deal keeps the share of its price that pays for that (offer-rules.ts).
-  const share = hasFreeDelivery(a.market, on) ? ORDER_MIN_MARGIN_BPS : 0;
+  const share = ORDER_MIN_MARGIN_BPS;
   const none = (reason: LadderReason): Ladder => ({ steps: [], missing: LADDER.map((l) => ({ quantity: l.quantity, reason })) });
   if (!a.featured) return none("not_featured");
   if (a.singles_only) return none("singles_only");
@@ -61,12 +59,11 @@ export function quantityLadder(a: LadderInput): Ladder {
     // Every price of the style inside the limits; the one nearest to the usual 10% / 15% off wins, the dearer on a tie.
     const target = singles * (1 - off);
     let best: number | null = null;
-    for (let shown: number | null = styleAbove(a.market, singles + fee); shown !== null && shown - fee >= bottom; shown = styleBelow(a.market, shown)) {
-      const p = shown - fee;
+    for (let p: number | null = styleAbove(a.market, singles); p !== null && p >= bottom; p = styleBelow(a.market, p)) {
       if (fits(p) && (best === null || Math.abs(p - target) < Math.abs(best - target))) best = p;
     }
     if (best === null) { missing.push({ quantity, reason: "no_price_fits" }); continue; }
-    steps.push({ quantity, price_minor: best, shown_minor: best + fee, singles_shown_minor: singles + fee, saving_minor: singles - best });
+    steps.push({ quantity, price_minor: best, saving_minor: singles - best });
     last = { quantity, price: best };
   }
   return { steps, missing };

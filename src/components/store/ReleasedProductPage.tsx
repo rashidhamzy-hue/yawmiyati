@@ -1,5 +1,4 @@
 import {OfferLabel} from "./OfferLabel";
-import {deliveredOn,formatShown,shownMinor} from "@/lib/store/delivered-prices";
 import {setAssistantPage} from "@/lib/store/assistant-page";
 import {lazy,Suspense,useEffect,useMemo,useState,type ReactNode} from "react";
 import {bundleKinds,bundlePieces,isPackaging} from "@/lib/store/bundle-pieces";
@@ -21,7 +20,7 @@ import {customerServiceCopy} from "@/lib/store/customer-service-copy";
 import {oneStepOn} from "@/lib/store/one-step-order";
 import {ProductBenefits,ProductParts} from "./ProductParts";
 import {sayOnce} from "@/lib/store/say-once";
-import {priceForQuantity} from "@/lib/store/shop-cart";
+import {useShopCart,priceForQuantity} from "@/lib/store/shop-cart";
 import {guideTip} from "@/lib/store/guide-tip";
 import {saysSaving} from "@/lib/store/pair-reason";
 import {pageCopy} from "@/lib/store/page-copy";
@@ -67,12 +66,14 @@ export function ProductPageView({page:approved,detail,market,takesOrders=false}:
  // The guide's tip is one of the page's own steps (guide-tip.ts): said as her tip, and not again among the steps.
  const {tip,steps}=useMemo(()=>guideTip(said.how_to_use),[said]),page=useMemo(()=>tip?{...said,how_to_use:steps}:said,[said,tip,steps]);
  const [quantity,setQuantity]=useState(1),[cartFree,setCartFree]=useState(false);
+ // The cart already holds another product: what is missing to free delivery is then said once, by the bar that counts the cart.
+ const others=useShopCart(market).lines.some(l=>l.kind!=="item"||l.listing_id!==detail.listing_id);
  const pieces=bundlePieces(page.bundle),isSet=bundleKinds(page.bundle)>=2,perUnit=isSet?1:Math.max(1,pieces);
  // An approved time-limited price that is still running replaces the normal price everywhere on the page.
  const sale=page.sale&&BigInt(page.sale.price_minor)<BigInt(detail.price_minor)?page.sale:null;
  const price=sale?String(sale.price_minor):detail.price_minor;
  // Funnel step 1 (view): what the shopper was shown, never who she is.
- useEffect(()=>{track("product_viewed",{market,slug:detail.slug,value_minor:String(shownMinor(market,price)),on_offer:!!sale,quantity_offers:page.quantity_offers.length,is_set:isSet});},[market,detail.slug]); // eslint-disable-line react-hooks/exhaustive-deps
+ useEffect(()=>{track("product_viewed",{market,slug:detail.slug,value_minor:String(price),on_offer:!!sale,quantity_offers:page.quantity_offers.length,is_set:isSet});},[market,detail.slug]); // eslint-disable-line react-hooks/exhaustive-deps
  // What the assistant may say about this product: the page's own verified facts, while the page is open.
  useEffect(()=>{const {title,benefit_line,bullets,in_box,how_to_use,specs,faq}=approved;setAssistantPage({slug:detail.slug,title,benefit_line,bullets,in_box,how_to_use,specs,faq});return()=>setAssistantPage(null);},[detail.slug,approved]);
  const lead=page.benefit_line||page.subtitle;
@@ -90,11 +91,11 @@ export function ProductPageView({page:approved,detail,market,takesOrders=false}:
      <h1 className="ym-h2 break-words">{page.title}</h1>
      {lead&&<p className="ym-body order-last md:order-none" data-benefit-line="">{lead}</p>}
      <div className="space-y-1.5">
-      <p className="flex flex-wrap items-baseline gap-x-3 gap-y-1"><span className={"ym-price ym-price-lg "+(sale?"text-sale":"")} data-price="">{formatShown(price,market)}</span>{deliveredOn(market)&&<span className="text-sm font-medium text-muted-foreground" data-with-delivery="">{copy.withDelivery}</span>}
+      <p className="flex flex-wrap items-baseline gap-x-3 gap-y-1"><span className={"ym-price ym-price-lg "+(sale?"text-sale":"")} data-price="">{formatPrice(price,market)}</span>
        {/* Crossed out only when the database confirms the product was sold at that price before the offer. */}
        {sale?.was_price_minor&&saysSaving(market)&&<s className="text-base text-muted-foreground" data-was-price="">{formatPrice(String(sale.was_price_minor),market)}</s>}</p>
       {sale&&<p className="text-sm font-semibold text-sale" data-price-today="">{copy.priceToday}{sale.was_price_minor&&saysSaving(market)?" · "+copy.save(formatSaving(sale.was_price_minor-sale.price_minor,market)):""}</p>}
-      <PriceDelivery market={market} minor={priceForQuantity(BigInt(price),page.quantity_offers,quantity).total} cartFree={cartFree}/>
+      <PriceDelivery market={market} minor={priceForQuantity(BigInt(price),page.quantity_offers,quantity).total} cart={cartFree?"free":others&&!oneStep?"has":"empty"}/>
       {/* The one-step order (one-step-order.ts): how she pays is on the first screen, and the facts box below does not say it again. */}
       {oneStep&&<p className="flex items-center gap-1.5 text-sm font-semibold" data-first-screen-cod=""><FACT_ICON.payment className="h-4 w-4 shrink-0 text-primary" aria-hidden="true"/>{customerServiceCopy[market].paymentHeadingCash}</p>}
      </div>
@@ -108,10 +109,11 @@ export function ProductPageView({page:approved,detail,market,takesOrders=false}:
     </nav>}
     <div className="min-w-0 max-lg:order-4"><SafePart name="buy_box"><BuyBox market={market} target={{...choice,price_minor:price}} offers={page.quantity_offers} onQuantity={setQuantity} perUnit={perUnit} deliveryFree={cartFree} {...(oneStep?{oneStep:{ready:idle,isSet}}:{})} onTakesOrders={setTakes}/></SafePart>{idle&&<SafePart name="few_left"><Suspense fallback={null}><FewLeft market={market} listing={choice.listing_id}/></Suspense></SafePart>}</div>
     {/* A second product at a lower price with this one; without such an offer and without a quantity price, what goes with it. */}
-    {idle&&<div className="min-w-0 empty:hidden max-lg:order-7"><SafePart name="matching"><Suspense fallback={null}><MatchingProducts market={market} detail={detail}/></Suspense></SafePart></div>}
+    {/* One push on a screen (owner, 1 Jan 2027): the quantity price or one partner product, never both. */}
+    {idle&&!page.quantity_offers.length&&<div className="min-w-0 empty:hidden max-lg:order-7"><SafePart name="matching"><Suspense fallback={null}><MatchingProducts market={market} detail={detail}/></Suspense></SafePart></div>}
     {/* Drawn only when the cart already holds something else (FreeDelivery.tsx); its code and the cart's prices load once the page is idle. */}
     {/* Not beside the order form: it speaks of the cart, and the form orders this product alone. */}
-    {!deliveredOn(market)&&!oneStep&&<div className="min-w-0 empty:hidden max-lg:order-8"><SafePart name="free_delivery">{idle&&<Suspense fallback={null}><ProductFreeDelivery market={market} choice={{...choice,quantity}} offers={page.quantity_offers} onFree={setCartFree}/></Suspense>}</SafePart></div>}
+    {!oneStep&&<div className="min-w-0 empty:hidden max-lg:order-8"><SafePart name="free_delivery">{idle&&<Suspense fallback={null}><ProductFreeDelivery market={market} choice={{...choice,quantity}} offers={page.quantity_offers} onFree={setCartFree}/></Suspense>}</SafePart></div>}
     {/* What happens at the door, from the confirmed facts of this country only (customer-service-copy.ts): how she pays, what
         delivery costs and how long it takes where a time is confirmed, and the returns window. The full sentences are one tap away. */}
     <div className="min-w-0 max-lg:order-9"><DoorFacts market={market} oneStep={oneStep}/></div>

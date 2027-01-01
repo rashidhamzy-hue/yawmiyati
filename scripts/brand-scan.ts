@@ -38,8 +38,12 @@ const IDENTIFIERS: { why: string; re: RegExp }[] = [
 ];
 export type Finding = { file: string; line: number; what: string; text: string };
 
+/** Arabic vowel marks are no letters: «يوميّاتي» is the same name as «يومياتي» (it stood in seven search titles unseen until 1 Jan 2027). */
+const VOWEL_MARKS = /[\u064b-\u0652\u0670\u0640]/g;
+const bare = (s: string) => s.replace(VOWEL_MARKS, "");
+
 function checkText(findings: Finding[], file: string, line: number, text: string) {
-  for (const d of DISPLAY) if (d.re.test(text)) { findings.push({ file, line, what: d.what, text }); return; }
+  for (const d of DISPLAY) if (d.re.test(bare(text))) { findings.push({ file, line, what: d.what, text }); return; }
   if (!/yawmiyati/i.test(text)) return;
   let rest = text;
   for (const id of IDENTIFIERS) rest = rest.replace(id.re, "");
@@ -50,7 +54,7 @@ function checkText(findings: Finding[], file: string, line: number, text: string
 export function scanSource(file: string, source: string): Finding[] {
   const findings: Finding[] = [];
   if (file === CONFIG || SKIP.test(file)) return findings;
-  if (!/yawmiyati/i.test(source) && !DISPLAY.some((d) => d.re.test(source))) return findings;
+  if (!/yawmiyati/i.test(source) && !DISPLAY.some((d) => d.re.test(bare(source)))) return findings;
   const sf = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true, file.endsWith("x") ? ts.ScriptKind.TSX : ts.ScriptKind.TS);
   const visit = (node: ts.Node) => {
     const text = ts.isStringLiteralLike(node) || ts.isTemplateHead(node) || ts.isTemplateMiddle(node) || ts.isTemplateTail(node) || ts.isJsxText(node) || ts.isRegularExpressionLiteral(node)

@@ -133,8 +133,10 @@ describe("five stores, one structure",()=>{
    const s=shape(container);cleanup();return s;
   });
   // The order note is a per-country fact (customer-service-copy.ts): a store without one draws no line for it.
+  // A store with one delivery sentence has nothing to open in that row, so the row is no button there.
   // So is the delivery time (owner, 26 Dec 2026): a store with a confirmed time shows its full sentence in the fold.
-  const withoutNote=(s:string)=>s.replaceAll(" span[data-order-note]","").replaceAll(" p[data-delivery-full]","");
+  const plainRow=(s:string)=>s.replace(/ li\[data-fact\](?: details\[data-fact-more\] summary| div) svg path path path circle circle span span span\[data-fact-short\](?: span svg path div\[data-fact-full\])? span(?= li)| li\[data-fact\](?: details\[data-fact-more\] summary| div) svg path path path circle circle span span span\[data-fact-short\](?: span svg path div\[data-fact-full\])?(?: span)?/," delivery-row");
+  const withoutNote=(s:string)=>plainRow(s.replaceAll(" span[data-order-note]","").replaceAll(" p[data-delivery-full]",""));
   for(const s of drawn)expect(withoutNote(s)).toBe(withoutNote(drawn[0]!));
  });
  it.each(MARKETS)("%s: the path starts at home, links its steps and ends with the page itself",market=>{

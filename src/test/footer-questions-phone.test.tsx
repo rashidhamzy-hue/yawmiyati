@@ -19,7 +19,7 @@ describe("footer on phones",()=>{
   const footer=container.querySelector("footer")!,copy=chromeCopy(market);
   const hrefs=Array.from(footer.querySelectorAll("a")).map(a=>a.getAttribute("href"));
   const p="/"+market;
-  expect(hrefs).toEqual([p,p+"#discover",p+"/search",p+"/offers",p+"/info/help",p+"/info/shipping-returns",p+"/info/about",p+"/info/privacy",p+"/info/terms",...BRAND.social.map(s=>s.url),"mailto:"+BRAND.contact,"/sa","/ae","/om","/eg","/iq"]);
+  expect(hrefs).toEqual([p,p+"#discover",p+"/search",p+"/search?sort=newest",p+"/offers",p+"/info/help",p+"/info/shipping-returns",p+"/info/about",p+"/info/privacy",p+"/info/terms",...BRAND.social.map(s=>s.url),"mailto:"+BRAND.contact,"/sa","/ae","/om","/eg","/iq"]);
   // Nothing is folded: no accordion, no closed group, nothing hidden at any width.
   expect(footer.querySelector("details,summary,[data-footer-group],[hidden]")).toBeNull();
   expect(Array.from(footer.querySelectorAll("[class]")).filter(e=>/(^|\s)(max-\S+:|sm:|md:|lg:)?hidden(\s|$)/.test(e.getAttribute("class")!))).toEqual([]);
@@ -27,7 +27,7 @@ describe("footer on phones",()=>{
   expect(columns.map(c=>c.querySelector("h2")?.textContent)).toEqual([copy.footShop,copy.footHelp,copy.footAbout]);
   expect(columns.map(c=>c.getAttribute("aria-label"))).toEqual([copy.footShop,copy.footHelp,copy.footAbout]);
   expect(columns.map(c=>Array.from(c.querySelectorAll("a")).map(a=>[a.textContent,a.getAttribute("href")]))).toEqual([
-   [[copy.footerBySection,p+"#discover"],[copy.navAll,p+"/search"],[copy.footerOffers,p+"/offers"]],
+   [[copy.footerBySection,p+"#discover"],[copy.navAll,p+"/search"],[copy.navNew,p+"/search?sort=newest"],[copy.footerOffers,p+"/offers"]],
    [[copy.footerHelp,p+"/info/help"],[copy.footerShipping,p+"/info/shipping-returns"]],
    [[copy.footerAbout,p+"/info/about"],[copy.footerPrivacy,p+"/info/privacy"],[copy.footerTerms,p+"/info/terms"]]]);
   // A phone taps a link directly: each one is a row of at least 44 px, reachable by keyboard.

@@ -1,6 +1,6 @@
+import {priceWords,severalPieces} from "@/lib/store/price-copy";
 import {formatSaving} from "@/lib/store/piece-price";
 import {whole} from "@/lib/store/whole-numbers";
-import {deliveredOn,formatShown,listingShown} from "@/lib/store/delivered-prices";
 import {Check,Plus} from "lucide-react";
 import {OfferLabel,offerKindOf} from "./OfferLabel";
 import {createContext,useContext,useState,type ReactNode} from "react";
@@ -12,7 +12,6 @@ import {addToCart} from "@/lib/store/shop-cart";
 import {track} from "@/lib/analytics/analytics";
 import {saysSaving} from "@/lib/store/pair-reason";
 import {useFreeFrom} from "@/lib/store/page-seed";
-import {hasFreeDelivery} from "../../../supabase/functions/_shared/pricing/offer-rules";
 
 export type TileImage={url:string;alt:string;srcSet?:string}|null|undefined;
 export const listingImage=(item:PublicListing):TileImage=>item.image?productTileImage(item.image,item.title):null;
@@ -33,30 +32,29 @@ export function ProductTile({item,market,image,eager=false,lead=false,className=
  const [added,setAdded]=useState(false);
  const kind=offerKindOf(item);
  const was=saysSaving(market)?item.sale?.was_price_minor:undefined;
- const from=useFreeFrom(market);
- const quiet=item.kind!=="bundle"&&item.offer?"quantity":from!==null&&hasFreeDelivery(market)&&!deliveredOn(market)&&BigInt(item.price_minor)>=BigInt(from)?"free":null;
+ const quiet=useQuietLine(item,market);
  const saving=was&&BigInt(was)>BigInt(item.price_minor)?String(BigInt(was)-BigInt(item.price_minor)):null;
  // One piece at the price on the card; quantity deals are chosen on the product page or in the cart (which prices them the same).
- const add=()=>{addToCart(market,{kind:"item",listing_id:item.listing_id,slug:item.slug,title:item.title,image:item.image??null,quantity:1});track("add_to_cart",{market,slug:item.slug,quantity:1,value_minor:String(listingShown(item)),source:"tile"});setAdded(true);window.setTimeout(()=>setAdded(false),2500);};
+ const add=()=>{addToCart(market,{kind:"item",listing_id:item.listing_id,slug:item.slug,title:item.title,image:item.image??null,quantity:1});track("add_to_cart",{market,slug:item.slug,quantity:1,value_minor:item.price_minor,source:"tile"});setAdded(true);window.setTimeout(()=>setAdded(false),2500);};
  return <article className={"group relative min-w-0 "+className} data-product-tile="" data-slug={item.slug}>
   <a href={href} className="flex h-full flex-col rounded-card">
    <div className="ym-photo relative" data-tile-frame="">
     {picture?<img src={picture.url} {...(picture.srcSet?{srcSet:picture.srcSet,sizes}:{})} alt={picture.alt||item.title} width={360} height={360} loading={eager||lead?"eager":"lazy"} {...(lead?{fetchPriority:"high" as const}:{decoding:"async" as const})} data-tile-picture={lead?"lead":eager?"eager":"lazy"} className="transition-transform duration-500 group-hover:scale-[1.03]"/>
      :<span className="grid h-full w-full place-items-center font-display text-2xl text-muted-foreground/50" aria-hidden="true">{copy.brand}</span>}
     {/* One label at most (OfferLabel.tsx): what the product IS (a set), then today's price, then a price for two; else "new". */}
-    {kind?<OfferLabel market={market} kind={kind} className="pointer-events-none absolute start-2 top-2"/>
+    {kind?<OfferLabel market={market} kind={kind} {...(item.from?{pieces:item.from.quantity}:{})} className="pointer-events-none absolute start-2 top-2"/>
      :item.is_new&&<span className="pointer-events-none absolute start-2 top-2" data-tile-badge="new"><span className="ym-chip bg-card text-primary shadow-soft">{copy.newChip}</span></span>}
    </div>
    <div className="flex flex-1 flex-col px-0.5 pt-2.5">
     {/* Up to three lines: every title in the five stores (35 to 66 letters, 13 Dec 2026) is read whole on a 360 px phone; two lines cut 10 of the first 12 Saudi cards. The height is kept, so prices in a row line up. */}
     <h3 className="line-clamp-3 min-h-[4.2rem] font-sans text-sm font-medium leading-[1.4rem] text-foreground group-hover:underline sm:min-h-[2.8rem]">{whole(item.title)}</h3>
-    <p className="mt-1 flex flex-wrap items-baseline gap-x-2"><span className={"ym-price text-base sm:text-lg "+(item.sale?"text-sale":"")}>{formatShown(item.price_minor,market)}</span>{deliveredOn(market)&&<span className="text-2xs font-medium text-muted-foreground" data-with-delivery="">{copy.withDelivery}</span>}
+    <p className="mt-1 flex flex-wrap items-baseline gap-x-2"><span className={"ym-price text-base sm:text-lg "+(item.sale?"text-sale":"")}>{formatPrice(item.price_minor,market)}</span>
      {was&&<s className="text-xs text-muted-foreground">{formatPrice(was,market)}</s>}</p>
     {/* One line under the price: the saving in money when there is a usual price to compare with, else that this is today's price. */}
     {item.sale?(saving?<p className="mt-0.5 text-xs font-semibold text-sale" data-tile-saving="">{copy.save(formatSaving(saving,market))}</p>
      :<p className="mt-0.5 text-2xs font-medium text-sale" data-price-today="">{copy.priceToday}</p>)
      /* Else one quiet, true line (1 Jan 2027): a price for two exists, or this piece alone reaches the store's free delivery. */
-     :quiet&&<p className="mt-0.5 text-2xs font-medium text-muted-foreground" data-tile-line={quiet}>{quiet==="quantity"?copy.tileQuantity:copy.tileFreeDelivery}</p>}
+     :quiet&&<p className="mt-0.5 text-2xs font-medium text-muted-foreground" data-tile-line={quiet.kind}>{quiet.text}</p>}
    </div>
   </a>
   {/* Outside the link: a 44 px button on the picture's lower corner (session 8 decision: cards can add to the cart). */}
@@ -64,10 +62,19 @@ export function ProductTile({item,market,image,eager=false,lead=false,className=
   <span role="status" aria-live="polite" className="sr-only">{added?copy.addedToCart:""}</span>
  </article>;
 }
+/**
+ * The one quiet line under a price, always with its figure: what several pieces cost together and each («قطعتان بـ 179 ر.س (89.50 ر.س للقطعة)»),
+ * how many pieces a ready set holds, or that this product alone reaches the store's free delivery. Nothing known, nothing said.
+ */
+function useQuietLine(item:PublicListing,market:MarketCode):{kind:"quantity"|"set"|"free";text:string}|null{
+ const from=useFreeFrom(market);
+ if(item.kind==="bundle"&&item.pieces)return {kind:"set",text:priceWords.setOf(item.pieces)};
+ if(item.from)return {kind:"quantity",text:severalPieces(item.from.price_minor,item.from.quantity,market)};
+ return from!==null&&BigInt(item.price_minor)>=BigInt(from)?{kind:"free",text:shopCopy(market).tileFreeDelivery}:null;
+}
 /** What a card says under its price, the same on every size of card: the saving or "today's price", else one quiet true line. */
 function useTileFacts(item:PublicListing,market:MarketCode){
- const from=useFreeFrom(market),was=saysSaving(market)?item.sale?.was_price_minor:undefined;
- const quiet=item.kind!=="bundle"&&item.offer?"quantity" as const:from!==null&&hasFreeDelivery(market)&&!deliveredOn(market)&&BigInt(item.price_minor)>=BigInt(from)?"free" as const:null;
+ const was=saysSaving(market)?item.sale?.was_price_minor:undefined,quiet=useQuietLine(item,market);
  return {was,quiet,kind:offerKindOf(item)};
 }
 /**
@@ -83,13 +90,13 @@ export function WideTile({item,market,eyebrow,className=""}:{item:PublicListing;
    <div className="ym-photo relative w-[44%] shrink-0 self-center sm:w-1/2">
     {picture?<img src={picture.url} {...(picture.srcSet?{srcSet:picture.srcSet,sizes:PRODUCT_TILE_SIZES}:{})} alt={picture.alt||item.title} width={360} height={360} loading="lazy" decoding="async" className="transition-transform duration-500 group-hover:scale-[1.03]"/>
      :<span className="grid h-full w-full place-items-center font-display text-2xl text-muted-foreground/50" aria-hidden="true">{copy.brand}</span>}
-    {kind&&<OfferLabel market={market} kind={kind} className="pointer-events-none absolute start-2 top-2"/>}
+    {kind&&<OfferLabel market={market} kind={kind} {...(item.from?{pieces:item.from.quantity}:{})} className="pointer-events-none absolute start-2 top-2"/>}
    </div>
    <div className="flex min-w-0 flex-1 flex-col justify-center py-1">
     {eyebrow&&<p className="ym-eyebrow mb-1">{eyebrow}</p>}
     <h3 className="line-clamp-3 font-display text-base font-bold leading-7 text-heading group-hover:underline sm:text-lg">{whole(item.title)}</h3>
-    <p className="mt-2 flex flex-wrap items-baseline gap-x-2"><span className={"ym-price text-lg sm:text-xl "+(item.sale?"text-sale":"")}>{formatShown(item.price_minor,market)}</span>{was&&<s className="text-xs text-muted-foreground">{formatPrice(was,market)}</s>}</p>
-    {item.sale?<p className="mt-0.5 text-2xs font-medium text-sale">{copy.priceToday}</p>:quiet&&<p className="mt-0.5 text-2xs font-medium text-muted-foreground" data-tile-line={quiet}>{quiet==="quantity"?copy.tileQuantity:copy.tileFreeDelivery}</p>}
+    <p className="mt-2 flex flex-wrap items-baseline gap-x-2"><span className={"ym-price text-lg sm:text-xl "+(item.sale?"text-sale":"")}>{formatPrice(item.price_minor,market)}</span>{was&&<s className="text-xs text-muted-foreground">{formatPrice(was,market)}</s>}</p>
+    {item.sale?<p className="mt-0.5 text-2xs font-medium text-sale">{copy.priceToday}</p>:quiet&&<p className="mt-0.5 text-2xs font-medium text-muted-foreground" data-tile-line={quiet.kind}>{quiet.text}</p>}
     <span className="ym-link mt-2 self-start text-sm" aria-hidden="true">{copy.productDetails}</span>
    </div>
   </a>
@@ -102,7 +109,7 @@ export function RowTile({item,market,className=""}:{item:PublicListing;market:Ma
    <div className="ym-photo w-20 shrink-0">{picture?<img src={picture.url} {...(picture.srcSet?{srcSet:picture.srcSet,sizes:PRODUCT_THUMB_SIZES}:{})} alt={picture.alt||item.title} width={360} height={360} loading="lazy" decoding="async"/>:<span className="grid h-full w-full place-items-center font-display text-sm text-muted-foreground/50" aria-hidden="true">{copy.brand}</span>}</div>
    <div className="min-w-0 flex-1">
     <h3 className="line-clamp-2 font-sans text-sm font-medium leading-[1.4rem] text-foreground group-hover:underline">{whole(item.title)}</h3>
-    <p className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1"><span className={"ym-price text-base "+(item.sale?"text-sale":"")}>{formatShown(item.price_minor,market)}</span>{kind?<OfferLabel market={market} kind={kind} className="shadow-none"/>:quiet==="free"&&<span className="text-2xs font-medium text-muted-foreground" data-tile-line="free">{copy.tileFreeDelivery}</span>}</p>
+    <p className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1"><span className={"ym-price text-base "+(item.sale?"text-sale":"")}>{formatPrice(item.price_minor,market)}</span>{kind&&<OfferLabel market={market} kind={kind} {...(item.from?{pieces:item.from.quantity}:{})} className="shadow-none"/>}{quiet&&<span className="text-2xs font-medium text-muted-foreground" data-tile-line={quiet.kind}>{quiet.text}</span>}</p>
    </div>
   </a>
  </article>;

@@ -11,7 +11,6 @@
  * Pure: no network, no state. The same input gives the same shelves, the same order and the same ranking as the page
  * computed before (src/test/catalog-views.test.ts compares them on a 3,200-product catalogue).
  */
-import {listingShown} from "./delivered-prices";
 import {PUBLIC_CATEGORY_SLUGS,type PublicCategorySlug,type PublicListing} from "./public-catalog";
 import type {MarketCode} from "./markets";
 import {marketExperience} from "./market-experience";
@@ -25,7 +24,7 @@ import {subSectionOf} from "./sub-sections";
 import {storeOrder} from "./store-order";
 import {normalizeSearch,smartCatalogSearch} from "./smart-search";
 import {filterApprovedListings,type ApprovedSort} from "./approved-product-experience";
-import {cartAddOns,completeTheSet,matchingProducts,relatedProducts,pageEnd} from "./recommendations";
+import {cartAddOns,cartClosers,completeTheSet,matchingProducts,relatedProducts,pageEnd} from "./recommendations";
 import {assistantRows} from "./shop-assistant";
 
 export const VIEW_KINDS=["home","section","search","related","rows","offers","sections","cart","assistant"] as const;
@@ -92,7 +91,7 @@ export function sectionView(rows:readonly PublicListing[],query:SectionQuery):Se
  const {slug,page=1,sort="featured"}=query,sec=sectionOf(rows,slug);
  const q=query.q?normalizeSearch(query.q):"",onlyOffers=!!query.offers&&sec.offerCount>0;
  const plain=!query.sub&&!onlyOffers&&!q&&query.min===undefined&&query.max===undefined;
- const list=plain?sec.all:sec.all.filter(x=>{const price=Number(listingShown(x));
+ const list=plain?sec.all:sec.all.filter(x=>{const price=Number(x.price_minor);
   return (!query.sub||sec.subOf.get(x.listing_id)===query.sub)&&(!onlyOffers||onOffer(x))&&(!q||normalizeSearch(x.title).includes(q))&&(query.min===undefined||price>=query.min)&&(query.max===undefined||price<=query.max);});
  const sorted=sort==="featured"?list:sortSection(list,sort),from=(page-1)*SECTION_PAGE;
  return {slug,page,total:sec.all.length,offerCount:sec.offerCount,subs:sec.subs,listed:sorted.length,rows:sorted.slice(from,from+SECTION_PAGE)};
@@ -160,17 +159,24 @@ export function rowsView(rows:readonly PublicListing[],query:RowsQuery):RowsView
 export const CART_ADD_ONS=3;
 /** `ids`: the products of the cart's lines. `pieces`: the pieces of the sets in it. `gap`: how far the cart is from free delivery (minor units; 0: not offered or reached). */
 export type CartQuery={ids?:readonly string[];pieces?:readonly string[];gap?:number};
+/** `closer`: the product the server chose to complete free delivery. Only its id: why it was chosen never leaves the database. */
+export type CartView=RowsView&{closer?:string};
 /**
  * All the cart page shows of the catalogue (26 Dec 2026): its lines' products and its sets' pieces as they are sold
  * today (price, picture, whether they count toward free delivery), and the three suggestions under them
  * («أضف إلى طلبك»: recommendations.ts `cartAddOns`, never a "not featured" product). The page works the suggestions out
  * from these rows with the same function and gets the same three: a product that is not here could not have been one.
  */
-export function cartView(rows:readonly PublicListing[],query:CartQuery):RowsView{
+export function cartView(rows:readonly PublicListing[],query:CartQuery,closer?:string|null):CartView{
  const ids=new Set((query.ids??[]).slice(0,ROWS_MAX)),keep=new Set([...ids,...(query.pieces??[]).slice(0,ROWS_MAX)]);
  const ranked=rankedOf(rows),inCart=ranked.filter(r=>ids.has(r.listing_id));
- for(const r of cartAddOns(inCart,ranked,CART_ADD_ONS,BigInt(query.gap??0)))keep.add(r.listing_id);
- return {rows:ranked.filter(r=>keep.has(r.listing_id))};
+ for(const r of cartAddOns(inCart,ranked,CART_ADD_ONS,BigInt(query.gap??0),closer))keep.add(r.listing_id);
+ return {rows:ranked.filter(r=>keep.has(r.listing_id)),...(closer?{closer}:{})};
+}
+/** What the server may choose from for this cart: nothing when free delivery is not offered, is reached, or no fitting product closes the distance alone. */
+export function cartChoice(rows:readonly PublicListing[],query:CartQuery):{cart:string[];choices:string[]}{
+ const ids=new Set((query.ids??[]).slice(0,ROWS_MAX)),ranked=rankedOf(rows),inCart=ranked.filter(r=>ids.has(r.listing_id));
+ return {cart:inCart.map(r=>r.listing_id),choices:query.gap?cartClosers(inCart,ranked,BigInt(query.gap)):[]};
 }
 
 // ---------------------------------------------------------------- the assistant's product answers
@@ -204,7 +210,7 @@ export function sectionsView(rows:readonly PublicListing[]):SectionsView{return 
 export type ViewQuery={home:Record<string,never>;section:SectionQuery;search:SearchQuery&{
   /** The search sheet: the best `size` answers as a plain list (no paging, no chips). */
   quick?:boolean};related:{slug:string};rows:RowsQuery;offers:Record<string,never>;sections:Record<string,never>;cart:CartQuery;assistant:{q:string}};
-export type ViewAnswer={home:RowsView;section:SectionView;search:SearchView;related:RowsView;rows:RowsView;offers:RowsView;sections:SectionsView;cart:RowsView;assistant:AssistantView};
+export type ViewAnswer={home:RowsView;section:SectionView;search:SearchView;related:RowsView;rows:RowsView;offers:RowsView;sections:SectionsView;cart:CartView;assistant:AssistantView};
 const SLUG=/^[^/?#\\\s,]{1,200}$/u,ID=/^[A-Za-z0-9_-]{1,80}$/;
 const whole=(v:string|null,min:number,max:number):number|undefined|null=>{if(v===null||v==="")return undefined;if(!/^\d{1,15}$/.test(v))return null;const n=Number(v);return n>=min&&n<=max?n:null;};
 /** The query string of a view (`store` is added by the caller). Only what differs from the default is written. */
@@ -277,7 +283,8 @@ export function rawListing(row:PublicListing):Record<string,unknown>{
   ...(row.not_featured?{not_featured:true}:{}),...(row.updated_at?{updated_at:row.updated_at}:{}),
   ...(row.approved_category_slugs?{approved_category_slugs:[...row.approved_category_slugs],category_release:"owner_approved"}:{}),
   ...(row.popularity_rank!==undefined?{popularity_rank:row.popularity_rank}:{}),...(row.image?{image:row.image}:{}),...(row.rank!==undefined?{rank:row.rank}:{}),
-  ...(row.kind?{kind:row.kind}:{}),...(row.offer?{offer:true}:{})};
+  ...(row.kind?{kind:row.kind}:{}),...(row.offer?{offer:true}:{}),
+  ...(row.from?{from_quantity:row.from.quantity,from_price_minor:Number(row.from.price_minor)}:{}),...(row.pieces?{pieces:row.pieces}:{}),...(row.first_seen?{first_seen:row.first_seen}:{})};
 }
 /** A view as it travels: the same answer with each product as the database's own row. */
 export function rawView<K extends ViewKind>(kind:K,view:ViewAnswer[K]):Record<string,unknown>{

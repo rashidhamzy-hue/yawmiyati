@@ -9,8 +9,8 @@
 // - Free delivery means we absorb the delivery fee from profit: only for an order that reaches the store's one amount (pricing/offer-rules.ts).
 // All money is integer minor units. No price is proposed without Taager's cost.
 import { minorToReportUsd, minorToUsd, orderRate, reported, usdToMinor, worstDeliveryFee, type MarketFacts } from "./markets.ts";
-import { FREE_DELIVERY_FROM, ORDER_MIN_MARGIN_BPS, PROFIT_LEVEL_USD, hasFreeDelivery, type ProfitLevel } from "../pricing/offer-rules.ts";
-import { CHEAP_COST_USD, SMART_OUT, allowed, oneChange, smartPrice, type SmartAnswer, type SmartInput, type SmartRole } from "../pricing/smart.ts";
+import { FREE_DELIVERY_FROM, ORDER_MIN_MARGIN_BPS, PROFIT_LEVEL_USD, type ProfitLevel } from "../pricing/offer-rules.ts";
+import { CHEAP_COST_USD, SMART_OUT, allowed, oneChange, smartPrice, type SmartAnswer, type SmartInput, type SmartRole, type SmartWeak } from "../pricing/smart.ts";
 
 export type ProfitInputs = { cost_minor: number; floor_minor: number | null };
 
@@ -63,8 +63,10 @@ export type CompetitorEvidence = {
 /** Evidence as stored: where it came from and when it was seen. */
 export type DatedEvidence = CompetitorEvidence & { source?: string | null; seen_at?: string | null };
 export const RESELLER_SOURCE = "taager_reseller", RESELLER_FRESH_DAYS = 3;
-/** Research is refreshed after 14 days; the price audit calls evidence stale two days after that. */
-export const RESEARCH_STALE_DAYS = 16;
+/** The price audit calls evidence stale after this long: what is older is no longer used at all. */
+export const RESEARCH_STALE_DAYS = 30;
+/** A comparison older than this counts no more, for prices, marks and ads alike (owner, 1 Jan 2027; the same figure in `price_rules`). */
+export const COMPARISON_DAYS = 30;
 /**
  * The shop a URL belongs to: host plus the storefront path before "/product/" ("souqwaffar.com/sa/2"). One company
  * can run several storefronts on one host with different prices, so the host alone is not the shop.
@@ -76,18 +78,21 @@ export const storeOf = (url: string): string => {
  * Shops that sell Taager's own products: they are other Taager sellers, not the market (owner, 14 Dec 2026: "Souq
  * Waffar is another Taager seller and no longer counts as a market check"). Their prices never set or judge ours.
  */
-export const TAAGER_SELLER_HOSTS = ["souqwaffar.com"];
+export const TAAGER_SELLER_HOSTS = ["souqwaffar.com", "hayak.store", "assisnal.com", "yousrystore.com", "souq-riyad.com", "darikostore.com", "souqzeen.com", "akuiraq.com", "iraqshop.online"]; // the same list as the table similar_stores
 export const isTaagerSeller = (r: { url?: string | null; source?: string | null }): boolean => {
   if (r.source === RESELLER_SOURCE) return true;
   const host = storeOf(r.url ?? "").split("/")[0];
   return TAAGER_SELLER_HOSTS.some((h) => host === h || host.endsWith("." + h));
 };
 /**
- * The rows a price may be compared with today (one rule for re-pricing and the price audit): every row except those
- * of Taager sellers (read by SKU, or found by web research). Until 14 Dec 2026 fresh Souq Waffar prices counted.
+ * The rows a price may be compared with today (one rule for re-pricing, the price audit and the database's `real_shop_doors`):
+ * none of a Taager seller, none older than COMPARISON_DAYS, and once a product was looked up by hand (source "owner") nothing
+ * that was read before that day. Rows without a date are new ones that were not saved yet.
  */
-export function usableEvidence<T extends DatedEvidence>(rows: T[], _now: number): T[] {
-  return rows.filter((r) => !isTaagerSeller(r));
+export function usableEvidence<T extends DatedEvidence>(rows: T[], now: number, days = COMPARISON_DAYS): T[] {
+  const at = (r: DatedEvidence) => (r.seen_at ? Date.parse(r.seen_at) : now), list = rows.filter((r) => !isTaagerSeller(r) && at(r) > now - days * 86_400_000);
+  const byHand = Math.max(-Infinity, ...list.filter((r) => r.source === "owner").map(at));
+  return list.filter((r) => at(r) > byHand - 86_400_000);
 }
 
 /** Relative demand at our delivered total vs the market's delivered reference (no data -> 1). */
@@ -134,7 +139,7 @@ export function netPerDelivered(price: number, inp: ProfitInputs, m: MarketFacts
 export const marginBps = (net: number, price: number): number => (price > 0 ? Math.floor((net * 10000) / price) : 0);
 /** The floor in US dollars for this market: its own figure when it has one (Saudi US$5), the general US$2 otherwise. */
 export const floorUsd = (m: MarketFacts, level: ProfitLevel = "normal"): number => PROFIT_LEVEL_USD[level][m.code];
-/** With smart pricing on there is one level, for a whole order, and its dollars are counted at the reporting rate (markets.ts orderRate). */
+/** With smart pricing on there is one level, for a whole order, and its dollars are counted as markets.ts orderRate says. */
 export const floorMinor = (m: MarketFacts, level: ProfitLevel = "normal"): number => (m.smart ? usdToMinor(floorUsd(m), reported(m, orderRate(m))) : usdToMinor(floorUsd(m, level), m));
 
 export type MarketReference = { basis: "exact" | "similar" | "none"; count: number; ignored: number; median_minor: number | null; cheapest_minor: number | null; cheapest_retailer: string | null;
@@ -211,7 +216,7 @@ export type PriceDecision = {
   taager_position?: "below_minimum" | "within" | "above_maximum" | "unknown";
   taager_minimum_minor?: number | null;
   /** Smart pricing only (pricing/smart.ts): the product's role, its corridor and where its price is going. */
-  smart?: { role: SmartRole; low_minor: number; high_minor: number | null; target_minor: number };
+  smart?: { role: SmartRole; /** A ceiling it cannot keep: on sale, never featured. */ weak?: SmartWeak; low_minor: number; high_minor: number | null; target_minor: number };
   notes: string[];
 };
 
@@ -388,7 +393,8 @@ export function lowestEarning(args: { cost_minor: number; floor_minor: number | 
 }
 /** A nightly re-price also knows whether the owner approved this price (`pricing.owner_price`, set by brain_owner_prices). */
 type RepriceArgs = Parameters<typeof decidePrice>[0] & { current_price_minor: number; exception_approved?: boolean; not_featured?: boolean ; owner_price?: boolean;
-  /** Smart pricing: the role saved with the price; null when none was saved yet, absent when the caller does not track roles. */ role_before?: SmartRole | null };
+  /** Smart pricing: the role saved with the price; null when none was saved yet, absent when the caller does not track roles. */ role_before?: SmartRole | null;
+  similar_door_minor?: number | null; align?: boolean };
 /**
  * A price the owner approved stays while it earns the floor inside Taager's limits, whatever shops charge (owner,
  * 26 Dec 2026). Once it does not, the ordinary rules apply.
@@ -466,18 +472,25 @@ function repriceByRules(args: RepriceArgs): Reprice {
 }
 
 // ---- smart pricing (owner, 28 Dec 2026; pricing/smart.ts, docs/handoff/SMART-PRICING.md): only in a store whose switch is on ----
-type SmartArgs = Omit<Parameters<typeof decidePrice>[0], "level"> & { current_price_minor: number | null; not_featured?: boolean; owner_price?: boolean };
+type SmartArgs = Omit<Parameters<typeof decidePrice>[0], "level"> & { current_price_minor: number | null; not_featured?: boolean; owner_price?: boolean;
+  /** The cheapest similar store with its delivery (table similar_store_prices), and the store's one first alignment. */ similar_door_minor?: number | null; align?: boolean };
+/** The most a door total may be: this share over theirs. */
+export const atMost = (theirs: number, aboveBps: number): number => Math.floor((theirs * (10000 + aboveBps)) / 10000);
+/** The owner's 15% over the same item at a real shop, its stated total (an unstated delivery is not counted): PASS or FAIL. */
+export const REAL_SHOP_ABOVE_BPS = 1500;
 /** The figures of one product as the smart rules want them. */
 export function smartInput(args: SmartArgs): SmartInput {
   const { m } = args, { cost_minor: cost, floor_minor: min } = args.inputs, max = args.inputs.max_minor && args.inputs.max_minor > 0 ? args.inputs.max_minor : null;
   const rate = args.deliveryRateBps ?? m.defaultDeliveryRateBps, c = cost ?? 0, fee = worstDeliveryFee(m), ref = marketReference(args.competitors, cost, m.shippingMinor);
   return { market: m.code, cost_minor: cost, min_minor: min, max_minor: max, now_minor: args.current_price_minor, start_minor: args.inputs.suggested_minor,
     net: (p) => netPerDelivered(p, { cost_minor: c, floor_minor: min }, m, rate), net_cautious: (p) => netPerDelivered(p, { cost_minor: c, floor_minor: null }, m, rate),
-    fee_minor: fee, free_from_minor: hasFreeDelivery(m.code) ? FREE_DELIVERY_FROM[m.code] : null,
+    fee_minor: fee, free_from_minor: FREE_DELIVERY_FROM[m.code],
     order_floor_minor: floorMinor(m), cheap_cost_minor: usdToMinor(CHEAP_COST_USD, reported(m, orderRate(m))),
     // Similar items carry the 10% allowance of marketReference, and no delivery is added where a shop states none.
-    shop: ref.basis === "exact" ? { basis: "exact", door_minor: ref.cheapest_delivered_minor! } : ref.basis === "similar" ? { basis: "similar", door_minor: ref.median_minor! } : { basis: "none" },
-    not_featured: args.not_featured, owner_price: args.owner_price };
+    shop: ref.basis === "exact" ? { basis: "exact", door_minor: ref.cheapest_delivered_minor!, pass_minor: atMost(ref.cheapest_minor!, m.rules?.real_above_bps ?? REAL_SHOP_ABOVE_BPS) } : ref.basis === "similar" ? { basis: "similar", door_minor: ref.median_minor! } : { basis: "none" },
+    // Only where the store has such a rule (Saudi Arabia). The cheapest similar store never touches `shop`, which is what a PASS is read from.
+    similar_cap_minor: m.rules?.similar_above_bps != null && (args.similar_door_minor ?? 0) > 0 ? atMost(args.similar_door_minor!, m.rules.similar_above_bps) : null,
+    align: args.align, not_featured: args.not_featured, owner_price: args.owner_price };
 }
 export const smartFor = (args: SmartArgs): SmartAnswer => smartPrice(smartInput(args));
 
@@ -493,7 +506,7 @@ function smartDecision(args: Omit<SmartArgs, "current_price_minor">, s: SmartAns
     positioning: ref.cheapest_minor === null ? "unknown" : door < ref.cheapest_minor ? "cheaper" : door <= (ref.median_minor ?? ref.cheapest_minor) * 1.03 ? "matched" : "dearer",
     conversion_factor: Math.round(conversionFactor(door, ref.cheapest_minor) * 100) / 100, delivery_rate_bps: rate, needs_owner_review: false, band_exception: null, headroom_minor: 0, below_band_option: null, price_blocks_sales: false,
     taager_position: min === null ? "unknown" : at < min ? "below_minimum" : args.inputs.max_minor && at > args.inputs.max_minor ? "above_maximum" : "within", taager_minimum_minor: min,
-    smart: { role: s.role, low_minor: s.corridor.low_minor, high_minor: s.corridor.high_minor, target_minor: s.target_minor! }, notes: [s.why] };
+    smart: { role: s.role, ...(s.weak ? { weak: s.weak } : {}), low_minor: s.corridor.low_minor, high_minor: s.corridor.high_minor, target_minor: s.target_minor! }, notes: [s.why] };
 }
 
 /**
@@ -504,8 +517,8 @@ function smartReprice(args: RepriceArgs): Reprice {
   const input = smartInput(args), s = smartPrice(input), now = args.current_price_minor, next = s.next_minor;
   if (!s.corridor || next === null) return { action: "pause", reason: s.out ? SMART_OUT[s.out] : s.why, decision: smartDecision(args, s) };
   const outside = !allowed(input, now), tonight = oneChange({ outside, role_before: args.role_before === undefined ? s.role : args.role_before, role: s.role, price_moves: next !== now });
-  if (tonight === "role") return { action: "keep", reason: "Its role changes tonight; the price waits for another night.", decision: smartDecision(args, s, now) };
+  if (tonight === "role" && !args.align) return { action: "keep", reason: "Its role changes tonight; the price waits for another night.", decision: smartDecision(args, s, now) };
   if (next === now) return { action: "keep", reason: s.why, decision: smartDecision(args, s, now) };
-  return { action: "change", reason: s.why + (next === s.target_minor ? "" : " One step of at most 5% tonight.") + (s.rests ? " It rests until its price is back inside the limits." : ""),
+  return { action: "change", reason: s.why + (args.align ? " The store's first alignment." : next === s.target_minor ? "" : " One step of at most 5% tonight.") + (s.rests ? " It rests until its price is back inside the limits." : ""),
     new_price_minor: next, forced: true, decision: smartDecision(args, s, next) };
 }

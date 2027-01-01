@@ -1,4 +1,3 @@
-import {deliveredOn,formatShown} from "@/lib/store/delivered-prices";
 import {offerHeads} from "@/lib/store/offer-heads";
 import {whole} from "@/lib/store/whole-numbers";
 import {PageHeader} from "./PageParts";
@@ -36,7 +35,7 @@ export const DAILY_HOME_MIN=1;
 export const DAILY_ROW_MIN=4;
 /** One offer. It carries the same data attributes as a product tile, so list impressions and clicks are counted with the placement "daily_offers". */
 function OfferCard({market,offer,eager=false,lead=false,wide=false,rail=false,roomy=false}:{market:MarketCode;offer:DailyOffer;eager?:boolean;lead?:boolean;wide?:boolean;rail?:boolean;/** Four or five offers on a wide screen: the cards are larger, so their pictures are too. */roomy?:boolean}){
- const copy=shopCopy(market),price=formatShown(offer.price_minor,market);
+ const copy=shopCopy(market),price=formatPrice(offer.price_minor,market);
  // What she saves, stated plainly (owner, 5 Dec 2026: "it only gives the price"): the usual price crossed out and the
  // discount only when the database confirms it (was_price). One way to show it: the crossed-out price and «وفّر».
  const usual=saysSaving(market)?offer.was_price_minor:null;
@@ -54,7 +53,7 @@ function OfferCard({market,offer,eager=false,lead=false,wide=false,rail=false,ro
     <p className="mt-1 flex flex-wrap items-baseline gap-x-2"><span className="ym-price text-base text-sale sm:text-lg">{price}</span>
      {usual!==null&&<s className="text-xs text-muted-foreground">{formatPrice(usual,market)}</s>}</p>
     {savedLine||<p className="mt-0.5 text-2xs font-medium text-sale" data-price-today="">{copy.priceToday}</p>}
-    {deliveredOn(market)&&<p className="mt-0.5 text-2xs font-medium text-muted-foreground" data-with-delivery="">{copy.withDelivery}</p>}
+    
    </div>
   </a>
  </article>;

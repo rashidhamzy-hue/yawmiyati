@@ -36,7 +36,7 @@ describe("the look", () => {
 describe("a dry order", () => {
   it("reads the price from the shop's own product data, in every currency", async () => {
     for (const [store, currency, minor, other] of [["sa", "SAR", 19900, 19800], ["sa", "SAR", 4950, 49500], ["om", "OMR", 7900, 790], ["iq", "IQD", 16500000, 1650000], ["eg", "EGP", 124900, 12490]] as const) {
-      const node = productNode(store, { listing_id: "1", slug: "a-product", title: "منتج", price_minor: minor, currency, category: "home" } as unknown as Parameters<typeof productNode>[1]); expect(node).not.toBeNull();
+      const node = productNode(store, { listing_id: "1", slug: "a-product", title: "منتج", price_minor: String(minor), currency, category: "home" } as unknown as Parameters<typeof productNode>[1]); expect(node).not.toBeNull();
       const f = vi.fn(async (u: URL | string) => (String(u).startsWith("https://s.example") ? new Response(JSON.stringify(node)) : Response.json({ status: "dry_ok" }))) as unknown as typeof fetch;
       const go = async (price: number) => (await look(deps(f), [{ kind: "dry_order", store, free_from: null, products: [{ listing_id: "1", slug: "a-product", price_minor: price, sale_price_minor: null }] }])).results[0];
       expect(await go(minor)).toMatchObject({ ok: true }); expect(await go(other)).toMatchObject({ ok: false, why: "price" });
