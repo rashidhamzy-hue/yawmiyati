@@ -2,21 +2,23 @@
 
 Ordering, the catalogue pause, real syncs, nightly work, ads, the paid helper and indexing stayed off the whole time. Nobody was contacted, nothing spent. Guide: `SYNC-RHYTHM.md`.
 
-**Status: [pull request 1006](https://github.com/rashidhamzy-hue/yawmiyati/pull/1006) is open; nothing below is on the real database yet.** To continue: read this file, the branch `claude/busy-hopper-1prd1j` and the migration list; merge when green, then
-apply `20270131090000_sync_rhythm`, `20270131100000_fresh_before_sending`, `20270131110000_gone_and_visits`, `20270131120000_quiet_mode` in this order with Staging SQL (not 03:15 to 04:05 UTC).
+**Status: merged and deployed 1 January 2027, 13:10 UTC ([pull request 1006](https://github.com/rashidhamzy-hue/yawmiyati/pull/1006), all 23 checks green).** Migrations `20270131090000_sync_rhythm`, `20270131100000_fresh_before_sending`,
+`20270131110000_gone_and_visits`, `20270131120000_quiet_mode` applied right after with Staging SQL; each has its undo file. No server function changed. Read afterwards: no store open, every rhythm Off, no reminder sent, 268 MB.
+
+**The database is free.**
 
 ## 1. What changed
 
 | Item | How sure |
 |---|---|
-| One sync setting per store, "Automatic" with its reason, planned opening, limits in the database, proposals by Telegram | DATABASE-TESTED (practice copy), `/admin` checked at 1280, 390 and 360 px |
+| One sync setting per store, "Automatic" with its reason, planned opening, limits in the database, proposals by Telegram | DATABASE-TESTED on a practice copy; live and Off in all five stores, its clock ran at 13:18 UTC without an error. `/admin` checked on a local shop at 390 and 360 px |
 | Bookmark v15: asks what is due, does only that, stops | SOURCE-ONLY against the real Taager; proven against the pretend Taager (three test programs, all passed) |
 | Hot list, its own pages, alone in a minute or two | the same |
 | A waiting order with old figures offers the small sync; price and stock checked again after it | DATABASE-TESTED |
 | One reminder with the reason, never at night, never twice, none while Off | DATABASE-TESTED |
-| Out of stock, removed, off sale; feeds "out of stock" for 7 days; 410 page with products | DATABASE-TESTED; 200, 301, 404 and 410 seen on the built store in Cloudflare's own runtime, the 410 page at 360, 390 and 1280 px |
-| Quiet mode: ten idle jobs every 30 minutes while nothing can happen | DATABASE-TESTED |
-| Pictures under `/media/` kept up to 2 GB, no videos | CI-PASSED when the checks are green |
+| Out of stock, removed, off sale; feeds "out of stock" for 7 days; 410 page with products | VERIFIED LIVE: two removed products (Saudi Arabia, Egypt) answer 410 with four others, an unknown address 404. 301, 200 out of stock and the 7 days in the feeds: DATABASE-TESTED and on the built store |
+| Quiet mode: ten idle jobs every 30 minutes while nothing can happen | VERIFIED LIVE that it is on and no job fails; the waking up is DATABASE-TESTED |
+| Pictures under `/media/` kept up to 2 GB, no videos | VERIFIED LIVE: the bucket fills, the size note `media-room.json` is written, the same picture 0.42 s, then 0.13 s |
 | The other uses of `env` and `ctx` in `src/server.ts` | repaired, see section 2 |
 
 ## 2. What `env` and `ctx` were hiding
@@ -35,7 +37,8 @@ The readers of the pages used to stand in one place for everybody. With a real `
 
 ## 3. Numbers
 
-- Unit tests 3,056 passed. Undo: 54 files back and forth, the database the same each time.
+- **Live check** ("Staging storefront QA (live)", once, five stores): 170 pages, 0 problems; the owner's page signed out at 1280 and 390 px, 0 problems.
+- Unit tests 3,058 passed. Undo: 54 files back and forth, the database the same each time.
 - One-change simulation: 24 changes, 18 places, five stores, 31,726 checks, 0 wrong (`ONE-CHANGE-2026-12-28.md`).
 - Pictures counted: 2,395 of Taager (21 KB on average in a sample of 24, 10 KB the small file), 2,240 of our own, 928 videos that are not kept.
 
@@ -63,6 +66,7 @@ If the owner page does not answer: press **Choose myself**, `full`, `sa,ae`. Any
 
 1. **The bookmark has never met the real Taager in v15.** The first run above is the proof.
 2. **How long a change takes live** was worked out from the waits in the code, not measured: two minutes for stock and sales, up to three and a half for a new price (SYNC-RHYTHM.md, section 6). Measure it in the first real sync.
-3. The automatic rhythm has only seen made-up orders, visits and ads. Look at its sentence once a week after the launch.
-4. Visits are counted from a sample, and anybody can raise the number: at worst one reminder a day too many.
-5. Sale days stand in the database until the end of 2027.
+3. The gain in section 2 was measured on a built copy. Live, the first `/sa` after the deploy took 3.3 s, later ones 0.3 to 0.7 s: three single looks from one place, not a measurement.
+4. The automatic rhythm has only seen made-up orders, visits and ads. Look at its sentence once a week after the launch.
+5. Visits are counted from a sample, and anybody can raise the number: at worst one reminder a day too many.
+6. Sale days stand in the database until the end of 2027.
