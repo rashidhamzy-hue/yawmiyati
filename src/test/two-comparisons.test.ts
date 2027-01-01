@@ -1,5 +1,4 @@
-import { execFileSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { MARKETS } from "../../supabase/functions/_shared/brain/markets";
 import { isTaagerSeller, marketReference, TAAGER_SELLER_HOSTS, usableEvidence } from "../../supabase/functions/_shared/brain/economics";
@@ -40,7 +39,9 @@ describe("real shops and similar stores", () => {
     for (const m of Object.values(MARKETS)) expect(m.rules).toBeUndefined();
   });
   it("the attached research and its figures are not in the repository", () => {
-    const files = execFileSync("git", ["ls-files"], { encoding: "utf8", maxBuffer: 1 << 26 });
+    // Read from the folders, not from git: the rename proof runs the tests in a plain copy of the store.
+    const files = [".", ...["docs", "scripts", "src", "supabase", "tools", "public"]].flatMap((d) => readdirSync(d, { recursive: d !== "." })).join("\n");
+    expect(files).toContain("SESSION-M2.md");
     expect(files).not.toMatch(/market-check-ads-2027|similar-stores-2027|comparisons\.json/);
   });
 });
