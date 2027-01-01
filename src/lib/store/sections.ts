@@ -31,8 +31,8 @@ export type SectionPictures=Partial<Record<PublicCategorySlug,string>>;
  * For each section without its own photograph: the picture of its best-ranked product (no picture is used twice). Outside
  * the car section a power tool, dash cam or gaming product pictures a section only when nothing else can (fill-week rule 3).
  */
-export function sectionPictures(rows:readonly {not_featured?:boolean;title?:string;approved_category_slugs?:readonly string[]|null;image?:string|null;rank?:number|null}[]):SectionPictures{
- const ranked=rows.map((row,i)=>({row,i})).sort((a,b)=>(a.row.rank??1e9)-(b.row.rank??1e9)||a.i-b.i).map(x=>x.row);
+export function sectionPictures(rows:readonly {not_featured?:boolean;title?:string;approved_category_slugs?:readonly string[]|null;image?:string|null;rank?:number|null;lead?:string}[]):SectionPictures{
+ const ranked=rows.map((row,i)=>({row,i})).sort((a,b)=>(a.row.lead?0:1)-(b.row.lead?0:1)||(a.row.rank??1e9)-(b.row.rank??1e9)||a.i-b.i).map(x=>x.row);
  const pictures:SectionPictures={},used=new Set<string>();
  for(const slug of PUBLIC_CATEGORY_SLUGS){
   if(SECTION_OWN_PHOTO.has(slug))continue;

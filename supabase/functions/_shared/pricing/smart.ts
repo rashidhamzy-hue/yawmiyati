@@ -8,8 +8,10 @@
 //             A product that cannot keep a ceiling stays on sale at its lowest allowed price and is never featured (`weak`).
 //   role      attract (same item elsewhere, thin margin) · normal · profit (looked for, only similar items found) ·
 //             add_on (inside its ceilings one piece cannot earn an order's profit: never the main product, never advertised).
-//   step      one night moves a price by at most 5%, and one thing changes per product. The one first alignment of a store that
-//             never sold anything (`align`) goes straight to the price.
+//   step      one night moves a price by at most 5%, and one thing changes per product. In the one first alignment of a store that
+//             never sold anything (`align`) a price falls the whole way and rises by at most `first_rise_bps`; the rest climbs 5% a night.
+//   brake     in every store no price rises to where it costs more at the door than `rise_cap_minor` (the cheapest similar store and a little;
+//             owner, 1 Jan 2027). It never takes a price down: only Saudi Arabia follows similar stores downwards (`similar_cap_minor`).
 // Pure: the caller gives the sums (brain/economics.ts smartFor) and the percentages (table `price_rules`).
 import { styleAbove, styleBelow, styleFrom } from "./price-style.ts";
 import { ORDER_MIN_MARGIN_BPS } from "./offer-rules.ts";
@@ -58,7 +60,8 @@ export type SmartInput = {
   shop: SmartShop;
   /** Saudi Arabia: the most our door total may be beside the cheapest similar store (other sellers of the same suppliers). Null: no such check. */
   similar_cap_minor?: number | null;
-  /** The store's one first alignment: straight to the price, no step of 5%. */ align?: boolean;
+  /** Every store: the most our door total may be after a RISE. Null: no similar store is known. */ rise_cap_minor?: number | null;
+  /** The store's one first alignment: down straight to the price, up by at most `first_rise_bps`. */ align?: boolean; first_rise_bps?: number;
   not_featured?: boolean; owner_price?: boolean;
 };
 export type SmartOut = "no_cost" | "free_delivery_share" | "supplier_maximum" | "several_limits";
@@ -163,15 +166,17 @@ function prices(a: SmartInput, from: number, to: number, fits: (price: number) =
   return out;
 }
 
-/** Tonight's price on the way to `target`: at most 5%, in the market's style where it has a price in reach. Never out of the corridor once inside it. */
-export function nightStep(a: SmartInput, now: number, target: number): number {
-  const reach = Math.floor((now * NIGHT_MOVE_BPS) / 10000);
-  if (Math.abs(target - now) <= reach) return target;
-  const up = target > now, edge = up ? now + reach : now - reach, inside = allowed(a, now), fits = (p: number) => p > 0 && (up ? p > now && p <= edge : p < now && p >= edge) && (!inside || allowed(a, p));
+/** May a price go up to this one? What a shopper pays at the door is compared, delivery included. */
+export const riseFits = (a: SmartInput, price: number): boolean => a.rise_cap_minor == null || doorOf(a, price) <= a.rise_cap_minor;
+/** Tonight's price on the way to `target`: at most 5% (`most`), in the market's style where it has a price in reach. Never out of the corridor once inside it. */
+export function nightStep(a: SmartInput, now: number, target: number, most = NIGHT_MOVE_BPS): number {
+  const reach = Math.floor((now * most) / 10000), up = target > now;
+  if (Math.abs(target - now) <= reach && (!up || riseFits(a, target))) return target;
+  const edge = up ? Math.min(now + reach, target) : now - reach, inside = allowed(a, now), fits = (p: number) => p > 0 && (up ? p > now && p <= edge && riseFits(a, p) : p < now && p >= edge) && (!inside || allowed(a, p));
   for (let p: number | null = up ? styleBelow(a.market, edge + 1) : styleFrom(a.market, edge); p !== null && (up ? p > now : p < now); p = up ? styleBelow(a.market, p) : styleAbove(a.market, p)) if (fits(p)) return p;
   const tick = TICK[a.market];
   for (let p = up ? Math.floor(edge / tick) * tick : Math.ceil(edge / tick) * tick; up ? p > now : p < now; p += up ? -tick : tick) if (fits(p)) return p;
-  return !inside || allowed(a, edge) ? edge : now;
+  return (!inside || allowed(a, edge)) && (!up || riseFits(a, edge)) ? edge : now;
 }
 
 export function smartPrice(a: SmartInput): SmartAnswer {
@@ -221,7 +226,9 @@ export function smartPrice(a: SmartInput): SmartAnswer {
   if (now === null) return { role, corridor, weak, target_minor: target, next_minor: target, rests: false, why };
   const inside = allowed(a, now);
   if (inside && Math.abs(target - now) * 10000 < STILL_RIGHT_BPS * now && !(exact && door(now) * 10000 > (a.shop as { door_minor: number }).door_minor * UNDER_SHOP_BPS && target < now)) return { role, corridor, weak, target_minor: now, next_minor: now, rests, why: "Still right." };
-  return { role, corridor, weak, target_minor: target, next_minor: a.align ? target : nightStep(a, now, target), rests, why };
+  const next = a.align && target <= now ? target : nightStep(a, now, target, a.align ? a.first_rise_bps ?? NIGHT_MOVE_BPS : NIGHT_MOVE_BPS);
+  if (next === now && target > now && !riseFits(a, target)) return { role, corridor, weak: weak ?? (zone ? "under_free_delivery" : null), target_minor: now, next_minor: now, rests, why: "It would have to rise, but a similar store sells it for less: the price stays." };
+  return { role, corridor, weak, target_minor: target, next_minor: next, rests, why };
 }
 
 // ---- one thing a night ---------------------------------------------------------------------------------------------

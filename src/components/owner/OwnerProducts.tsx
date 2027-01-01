@@ -1,8 +1,10 @@
 // The owner's page "Products" (27 Dec 2026). Fifty products at a time from the server; eight columns, everything else in
-// the panel of one product. Nothing here is approved, changed or saved, except a recall (OwnerRecall.tsx).
+// the panel of one product. Nothing here is approved, changed or saved, except a recall (OwnerRecall.tsx) and the place of a
+// product: "Show first", "Never first" and the score of its picture (OwnerPlace.tsx).
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { X } from "lucide-react";
 import { OwnerRecalls, RecallThis } from "@/components/owner/OwnerRecall";
+import { PlaceOfProduct } from "@/components/owner/OwnerPlace";
 import type { OwnerPageProps } from "@/components/owner/OwnerShell";
 import { SECTION_NAMES } from "@/lib/store/brain-client";
 import type { MarketCode } from "@/lib/store/markets";
@@ -13,7 +15,7 @@ import { OFFER_WORDS, type OfferType } from "../../../supabase/functions/_shared
 
 const VIEW_NAMES: [View, string][] = [["all", "All"], ["ads", "Ready for ads"], ["dearer", "Dearer than shops"], ["low_profit", "Lowest profit"], ["out_of_stock", "Out of stock"], ["gone", "No longer at Taager"], ["no_shop", "No shop price"], ["hidden", "Hidden and why"]];
 const VIEW_IDS = VIEW_NAMES.map(([v]) => v);
-const SORT_NAMES: [Sort, string][] = [["orders", "Orders, 30 days"], ["views", "Views, 30 days"], ["profit", "Profit in dollars"], ["profit_pct", "Profit in percent"], ["price", "Our price"], ["gap_pct", "Against the shops"], ["shop", "Cheapest shop price"], ["stock", "Stock"], ["cost", "Taager cost"], ["minimum", "Taager minimum"], ["delivery", "Delivery"], ["offers", "Offers"], ["ad", "Ready for ads"], ["title", "Name"], ["store", "Store"], ["taager_id", "Taager ID"], ["sku", "SKU"]];
+const SORT_NAMES: [Sort, string][] = [["place", "Place in the store"], ["picture", "Picture score"], ["orders", "Orders, 30 days"], ["views", "Views, 30 days"], ["profit", "Profit in dollars"], ["profit_pct", "Profit in percent"], ["price", "Our price"], ["gap_pct", "Against the shops"], ["shop", "Cheapest shop price"], ["stock", "Stock"], ["cost", "Taager cost"], ["minimum", "Taager minimum"], ["delivery", "Delivery"], ["offers", "Offers"], ["ad", "Ready for ads"], ["title", "Name"], ["store", "Store"], ["taager_id", "Taager ID"], ["sku", "SKU"]];
 const usd = (n: number | null) => (n === null ? "–" : (n < 0 ? "-$" : "$") + Math.abs(n).toFixed(2));
 const day = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : "date not known");
 const select = "h-11 w-full min-w-0 rounded-control border bg-card px-2 text-sm font-semibold";
@@ -85,7 +87,7 @@ export function OwnerProducts({ origin, publicKey, token }: OwnerPageProps) {
       <div role="group" aria-label="Quick views" className="hidden flex-wrap gap-1.5 sm:flex">{VIEW_NAMES.map(([v, name]) => <button key={v} type="button" data-view={v} aria-pressed={f.view === v} onClick={() => change({ view: v, sort: "" })} className={"ym-option px-3 text-xs" + (f.view === v ? " ym-option-on" : "")}>{name}{counts && v !== "low_profit" ? <span className="font-normal text-muted-foreground"> {counts[v].toLocaleString("en-US")}</span> : null}</button>)}</div>
       <div className="grid grid-cols-2 gap-2 sm:hidden">
         <select aria-label="Quick view" value={f.view} onChange={(e) => change({ view: e.target.value as View, sort: "" })} className={select}>{VIEW_NAMES.map(([v, name]) => <option key={v} value={v}>{name}{counts && v !== "low_profit" ? ` (${counts[v]})` : ""}</option>)}</select>
-        <select aria-label="Sort by" value={f.sort} onChange={(e) => change({ sort: e.target.value as Sort, dir: ["title", "store", "sku", "taager_id"].includes(e.target.value) ? "asc" : "desc" })} className={select}><option value="">Usual order</option>{SORT_NAMES.map(([v, n]) => <option key={v} value={v}>{n}</option>)}</select>
+        <select aria-label="Sort by" value={f.sort} onChange={(e) => change({ sort: e.target.value as Sort, dir: ["title", "store", "sku", "taager_id", "place"].includes(e.target.value) ? "asc" : "desc" })} className={select}><option value="">Usual order</option>{SORT_NAMES.map(([v, n]) => <option key={v} value={v}>{n}</option>)}</select>
       </div>
     </section>
 
@@ -93,7 +95,7 @@ export function OwnerProducts({ origin, publicKey, token }: OwnerPageProps) {
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
         <p ref={top} role="status" className="scroll-mt-4 text-sm font-bold" data-total="">{loading && !data ? "Reading your products…" : `${(data?.total ?? 0).toLocaleString("en-US")} ${data?.total === 1 ? "product" : "products"}`}{loading && data ? <span className="font-normal text-muted-foreground"> · updating…</span> : null}</p>
         <div className="flex items-center gap-3">
-          <label className="hidden items-center gap-2 text-xs text-muted-foreground sm:flex">Sort by<select value={f.sort} onChange={(e) => change({ sort: e.target.value as Sort, dir: ["title", "store", "sku", "taager_id"].includes(e.target.value) ? "asc" : "desc" })} className="h-11 rounded-control border bg-card px-2 text-sm font-semibold text-foreground"><option value="">Usual order</option>{SORT_NAMES.map(([v, n]) => <option key={v} value={v}>{n}</option>)}</select></label>
+          <label className="hidden items-center gap-2 text-xs text-muted-foreground sm:flex">Sort by<select value={f.sort} onChange={(e) => change({ sort: e.target.value as Sort, dir: ["title", "store", "sku", "taager_id", "place"].includes(e.target.value) ? "asc" : "desc" })} className="h-11 rounded-control border bg-card px-2 text-sm font-semibold text-foreground"><option value="">Usual order</option>{SORT_NAMES.map(([v, n]) => <option key={v} value={v}>{n}</option>)}</select></label>
           <button type="button" onClick={() => void download()} disabled={!data?.total || saving === "Preparing…"} className="min-h-11 text-sm font-semibold text-primary underline disabled:opacity-50">{saving || "Download"}</button>
         </div>
       </div>
@@ -101,10 +103,11 @@ export function OwnerProducts({ origin, publicKey, token }: OwnerPageProps) {
       {data && data.total === 0 && <p className="py-4 text-sm text-muted-foreground" data-empty="">{filtered ? "No product matches. Change the filters above." : "No products in the store yet."}</p>}
       {data && data.total > 0 && <>
         <table className="hidden w-full text-left text-sm sm:table">
-          <thead className="text-xs text-muted-foreground"><tr>{head("title", "Product", "asc", false)}{head("store", "Store", "asc", false)}{head("price", "Our price")}{head("profit", "Profit")}{head("gap_pct", "Against shops")}{head("stock", "Stock")}{head("ad", "Ads")}</tr></thead>
+          <thead className="text-xs text-muted-foreground"><tr>{head("title", "Product", "asc", false)}{head("store", "Store", "asc", false)}{head("place", "Place", "asc")}{head("price", "Our price")}{head("profit", "Profit")}{head("gap_pct", "Against shops")}{head("stock", "Stock")}{head("ad", "Ads")}</tr></thead>
           <tbody>{data.rows.map((r) => <tr key={r.id} data-product={r.sku} className={"border-t" + (loading ? " opacity-60" : "")}>
             <td className="py-1.5 pr-3"><button type="button" onClick={() => setOpen(r)} className="flex min-h-11 w-full items-center gap-3 text-left"><Picture row={r} size="small" /><span className="min-w-0"><span dir="auto" className="line-clamp-2 max-w-sm font-semibold leading-6 hover:underline">{r.title}</span>{r.hidden_why && <span className="block text-xs text-gold-foreground">Hidden: {r.hidden_why}</span>}</span></button></td>
             <td className="pr-2">{r.store.toUpperCase()}</td>
+            <td className="pl-4 text-right tabular-nums">{r.place ?? "–"}{r.picture_score !== null && <span className="block whitespace-nowrap text-xs text-muted-foreground">Picture {r.picture_score}/5</span>}</td>
             <td className="pl-4 text-right tabular-nums">{usd(r.price)}</td>
             <td className="pl-4 text-right tabular-nums">{usd(r.profit)}{r.profit_pct !== null && <span className="block text-xs text-muted-foreground">{r.profit_pct}%</span>}</td>
             <td className={"pl-4 text-right " + (r.gap_pct === null ? "text-muted-foreground" : r.gap_pct > 0 ? "font-semibold" : "")}>{against(r)}</td>
@@ -115,7 +118,7 @@ export function OwnerProducts({ origin, publicKey, token }: OwnerPageProps) {
         <ul className="divide-y sm:hidden">{data.rows.map((r) => <li key={r.id} data-product-card={r.sku} className={loading ? "opacity-60" : ""}><button type="button" onClick={() => setOpen(r)} className="flex w-full items-start gap-3 py-2 text-left">
           <Picture row={r} size="small" />
           <span className="min-w-0 flex-1 text-sm"><span dir="auto" className="line-clamp-2 font-semibold leading-6">{r.title}</span>
-            <span className="block text-xs">{r.store.toUpperCase()} · {usd(r.price)} · Profit {usd(r.profit)}{r.profit_pct !== null ? ` (${r.profit_pct}%)` : ""}</span>
+            <span className="block text-xs">{r.store.toUpperCase()}{r.place !== null ? ` · Place ${r.place}` : ""} · {usd(r.price)} · Profit {usd(r.profit)}{r.profit_pct !== null ? ` (${r.profit_pct}%)` : ""}</span>
             {r.hidden_why ? <span className="block text-xs text-gold-foreground">Hidden: {r.hidden_why}</span> : <span className="block text-xs text-muted-foreground">{r.gap_pct === null ? "No shop price" : against(r) + (r.gap_pct ? " than shops" : " as shops")} · Stock: {r.stock}{r.ad_ok && <b className="text-success"> · Ready for ads</b>}</span>}
           </span></button></li>)}</ul>
         {data.pages > 1 && <nav aria-label="Pages" className="flex items-center justify-between gap-3 border-t pt-2 text-sm">
@@ -126,17 +129,17 @@ export function OwnerProducts({ origin, publicKey, token }: OwnerPageProps) {
       </>}
       {data && <p className="mt-1 text-xs text-muted-foreground">{data.last_full_sync ? `Stock and Taager prices as of the full sync of ${day(data.last_full_sync)}.` : "No full Taager sync yet."} Profit is for one delivered piece.</p>}
     </section>
-    {open && <Details key={open.id} pages={pages} row={open} onClose={() => setOpen(null)} onRecall={() => { setRecalls((n) => n + 1); void load(); }} />}
+    {open && <Details key={open.id} pages={pages} row={open} onClose={() => setOpen(null)} onRecall={() => { setRecalls((n) => n + 1); void load(); }} onPlace={load} />}
   </div>;
 }
 
-function Details({ pages, row, onClose, onRecall }: { pages: OwnerPages; row: ProductRow; onClose: () => void; onRecall: () => void }) {
+function Details({ pages, row, onClose, onRecall, onPlace }: { pages: OwnerPages; row: ProductRow; onClose: () => void; onRecall: () => void; onPlace: () => Promise<void> }) {
   const box = useRef<HTMLDialogElement>(null);
   const [d, setD] = useState<ProductDetails | null>(null);
   const [error, setError] = useState("");
-  const [copied, setCopied] = useState(false);
+  const [copied, setCopied] = useState(false), [again, setAgain] = useState(0);
   useEffect(() => { const b = box.current; if (b && !b.open) { if (typeof b.showModal === "function") b.showModal(); else b.setAttribute("open", ""); } }, []);
-  useEffect(() => { let alive = true; pages.product(row.store, row.id).then((x) => { if (alive) setD(x); }).catch((e) => { if (alive) setError(pageProblem(e)); }); return () => { alive = false; }; }, [pages, row]);
+  useEffect(() => { let alive = true; pages.product(row.store, row.id).then((x) => { if (alive) setD(x); }).catch((e) => { if (alive) setError(pageProblem(e)); }); return () => { alive = false; }; }, [pages, row, again]);
   const r = d?.row ?? row, line = (name: string, value: React.ReactNode) => <div className="flex justify-between gap-4 border-t py-1.5"><dt className="text-muted-foreground">{name}</dt><dd className="min-w-0 text-right font-semibold">{value}</dd></div>;
   const shop = (s: NonNullable<ProductRow["shop"]>) => <><a href={s.url} target="_blank" rel="noreferrer noopener" className="text-primary underline">{s.name}</a>, {usd(s.delivered_usd)}<span className="block text-xs font-normal text-muted-foreground">{s.delivery_stated ? "with its delivery" : "with the usual delivery; the shop states none"}, seen {day(s.seen_at)}</span></>;
   return <dialog ref={box} onClose={onClose} onClick={(e) => { if (e.target === box.current) box.current?.close?.(); }} aria-labelledby="product-name" dir="ltr" data-product-panel=""
@@ -149,6 +152,7 @@ function Details({ pages, row, onClose, onRecall }: { pages: OwnerPages; row: Pr
           : <button type="button" onClick={() => void navigator.clipboard?.writeText(r.sku).then(() => setCopied(true))} className="btn-outline btn-compact">{copied ? "SKU copied" : "Copy SKU for Taager"}</button>}</div>
       {!r.taager_url && <p className="text-xs text-muted-foreground">Taager's page address is not known for this product. Search Taager with its SKU.</p>}
       {(d?.hidden_story ?? r.hidden_why) && <div className="rounded-card border border-gold/60 bg-gold-soft px-3 py-2 text-sm" data-hidden-why=""><b>Hidden from shoppers.</b> {d?.hidden_story ?? r.hidden_why}</div>}
+      {(d?.row ?? r).shown && <PlaceOfProduct pages={pages} row={r} after={async () => { setAgain((n) => n + 1); await onPlace(); }} />}
       <section><h3 className="text-sm font-extrabold">How its price was decided</h3>
         {d ? <ul className="mt-1 list-disc space-y-1 pl-5 text-sm" data-price-story="">{d.price_story.map((t) => <li key={t}>{t}</li>)}</ul> : error ? <p role="alert" className="text-sm">{error}</p> : <p role="status" className="text-sm text-muted-foreground">Reading…</p>}</section>
       <dl className="text-sm">

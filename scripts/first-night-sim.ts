@@ -89,6 +89,7 @@ const good = await night(null);
 console.log(`a whole night: ${good.ok ? "green" : "red"} in ${good.took} ms, ${good.names.length} lines ${JSON.stringify(good.red)} ${good.stopped}`);
 ok(good.ok === true && !good.stopped, "the first night after the pause is good", good.red.concat(good.stopped));
 ok((await sql("select done_at is not null as v from public.price_alignment where store_code = $1", [S]))[0]!["v"] === true, "and the store's prices were aligned in it, once (1 Jan 2027)");
+ok(Number((await sql("select count(*)::int n from public.product_rank r where r.store_code = $1 and r.place is not null and r.rebuilt_at > now() - interval '10 minutes'", [S]))[0]!["n"]) > 0, "and the order of the products was made in it (session M5)");
 ok(!(await gateSays())["night"], "and the gate's line about the night is green", await gateSays());
 ok(!await secondTry(), "a good night is not run again");
 const lost = await night(null, false);

@@ -21,7 +21,9 @@ export const riyadhDate = (ms: number) => new Date(ms + RIYADH).toISOString().sl
 
 const secs = (ms: number) => { const s = Math.floor(ms / 1000); if (!Number.isSafeInteger(s) || s <= 0) throw Error("invalid_period"); return s; };
 const at = (p: Period) => `timestamp >= toDateTime(${secs(p.from)}) and timestamp < toDateTime(${secs(p.to)})`;
-const where = (stores: readonly Market[]) => { if (!stores.length || !stores.every(isMarket)) throw Error("invalid_store"); return `properties.market in (${stores.map((s) => `'${s}'`).join(", ")}) and properties.staging = false`; };
+/** A shop run on somebody's own computer (an address that begins with 127.) is a test, never a visitor: 328 made-up events of 1 January 2027 stand in the data. */
+export const REAL_VISIT = "not startsWith(ifNull(toString(properties.$host), ''), '127.')";
+const where = (stores: readonly Market[]) => { if (!stores.length || !stores.every(isMarket)) throw Error("invalid_store"); return `properties.market in (${stores.map((s) => `'${s}'`).join(", ")}) and properties.staging = false and ${REAL_VISIT}`; };
 const STEPS = "('$pageview','product_viewed','add_to_cart','checkout_started','order_submitted')";
 
 /** Totals of the period and of the one before, and how many visits reached each step. */

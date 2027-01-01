@@ -1,6 +1,8 @@
 import type {PublicListing} from "./public-catalog";
 import {withoutOpenedCategories} from "./opened-categories";
 import {featuredOnly} from "./featured";
+import {sameness} from "./recommendations";
+import {headWord,subSectionOf} from "./sub-sections";
 /** A shelf needs this many products to read as a shelf. */
 export const SHELF_MIN=3;
 /** The shelf under the opening picture appears with at least this many products; a thinner store starts with its sections. */
@@ -12,6 +14,19 @@ export const HOME_FIRST_SHELF=8;
 export const HOME_SHELF_ITEMS=6,HOME_SHELVES=2,HOME_MORE=0;
 export type HomeShelfSection={slug:string;name:string};
 export type HomeShelfPlan<C extends {slug:string}>={rows:PublicListing[];picks:PublicListing[];moving:PublicListing[];fresh:PublicListing[];sectionShelves:{c:C;items:PublicListing[]}[];more:PublicListing[]};
+/**
+ * The first `n` of a list that read as a choice: no two look-alikes, at most two of one use, filled up in the list's own order where that leaves room; the
+ * pictures on a white ground together, then the rooms (or the other way round, as the best one is). Only for a catalogue with the store's marks. It reads
+ * the list from the top and needs nothing else, so the browser, which holds only the chosen products, gets the same shelf.
+ */
+function varied(items:readonly PublicListing[],n:number):PublicListing[]{
+ if(!items.some(r=>r.lead))return items.slice(0,n);
+ const got:PublicListing[]=[],use=(r:PublicListing)=>{const c=r.approved_category_slugs?.[0]??"";return c+"/"+((c&&subSectionOf(r.title,c))||headWord(r.title));};
+ const alike=(r:PublicListing)=>got.some(x=>sameness(x.title,r.title)>=0.5);
+ for(const most of [2,n])for(const r of items){if(got.length>=n)break;if(!got.includes(r)&&!alike(r)&&got.filter(x=>use(x)===use(r)).length<most)got.push(r);}
+ const ground=got[0]?.lead==="scene"?"scene":"white";
+ return [...got.filter(r=>r.lead===ground||r.lead==="first"),...got.filter(r=>r.lead!==ground&&r.lead!=="first")];
+}
 /**
  * Which products each shelf of the home page holds (25 Dec 2026: taken out of the component, unchanged, so the server can
  * work out the same shelves and send the browser only their products: src/lib/store/catalog-views.ts, `homeView`).
@@ -31,7 +46,7 @@ export function homeShelfPlan<C extends {slug:string}>(all:readonly PublicListin
  // shelves). A shelf takes only what no shelf above it has shown, and appears only if enough is left to fill it; the
  // section itself stays one tap away in the strip above.
  const seen=new Set(picked);
- const take=(items:readonly PublicListing[],min:number)=>{const left=items.filter(i=>!seen.has(i.listing_id)).slice(0,HOME_SHELF_ITEMS);if(left.length<min)return [];left.forEach(i=>seen.add(i.listing_id));return left;};
+ const take=(items:readonly PublicListing[],min:number)=>{const left=varied(items.filter(i=>!seen.has(i.listing_id)),HOME_SHELF_ITEMS);if(left.length<min)return [];left.forEach(i=>seen.add(i.listing_id));return left;};
  const moving=take(rows.filter(r=>r.trending&&!r.is_new),4);
  const fresh=take(rows.filter(r=>r.is_new),4);
  const special=(moving.length>=4?1:0)+(fresh.length>=4?1:0),sectionShelves:{c:C;items:PublicListing[]}[]=[];

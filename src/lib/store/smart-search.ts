@@ -164,7 +164,7 @@ export function smartCatalogSearch(query:string,listings:readonly PublicListing[
   return {listing,title,words,inTitle,inSection,titled:inTitle.filter(Boolean).length,covered:qs.filter((_,i)=>inTitle[i]||inSection[i]).length};
  });
  const sum=(xs:readonly number[])=>xs.reduce((a,b)=>a+b,0);
- const byScore=(a:{score:number;listing:PublicListing},b:{score:number;listing:PublicListing})=>b.score-a.score||Number(a.listing.rank??0)-Number(b.listing.rank??0)||a.listing.title.localeCompare(b.listing.title,"ar");
+ const byScore=(a:{score:number;listing:PublicListing},b:{score:number;listing:PublicListing})=>b.score-a.score||Number(a.listing.rank??1e9)-Number(b.listing.rank??1e9)||a.listing.title.localeCompare(b.listing.title,"ar");
  // 1. Every word answered, at least one of them by the title.
  const full=rows.filter(r=>r.covered===qs.length&&r.titled>0).map(r=>({listing:r.listing,score:1000+sum(r.inTitle)+sum(r.inSection)+(r.title===phrase?200:r.title.startsWith(phrase)?60:r.title.includes(phrase)?30:0)})).sort(byScore);
  const out:PublicListing[]=[],seen=new Set<string>();

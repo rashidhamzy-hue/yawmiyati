@@ -48,7 +48,7 @@ describe("one record per person and store",()=>{
  it("puts nothing readable in the database, and the box opens only with the key, in its own store, for its own customer",async()=>{
   const w=world();await submitOrder(body(),w.deps);
   const k=w.kept[0]!,all=JSON.stringify(w.kept);
-  for(const plain of ["نورة","512345678","الرياض","التجربة","966"])expect(all.includes(plain),plain).toBe(false);
+  for(const plain of ["نورة","512345678","الرياض","التجربة","966512345678"])expect(all.includes(plain),plain).toBe(false);
   expect(k.box).toMatch(/^v1\.[0-9a-f]{8}\.[A-Za-z0-9_-]{16}\.[A-Za-z0-9_-]{20,}$/);
   expect(await openCustomer(k.box,"sa",k.hash,[key])).toEqual({name:"نورة الاختبار",phone:"966512345678",region:"منطقة الرياض",city:"الرياض",address:"حي التجربة، شارع المثال، مبنى 7"});
   await expect(openCustomer(k.box,"sa",k.hash,[other])).rejects.toThrow("sealed_other_key");

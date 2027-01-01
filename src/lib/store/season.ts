@@ -1,3 +1,4 @@
+import {byTitle} from "./by-title";
 import {localDay,onDay} from "./calendar";
 import type {MarketCode} from "./markets";
 import type {PublicListing} from "./public-catalog";
@@ -24,10 +25,10 @@ const KINDS:readonly [SeasonKind,RegExp][]=[
 ];
 /** Carts and boxes for shopping too, whatever else the title lists. */
 const ALL_YEAR=/(^| )(ال|لل)?تسوق( |$)/;
-export function seasonKinds(title:string):SeasonKind[]{
+export const seasonKinds:(title:string)=>readonly SeasonKind[]=byTitle(title=>{
  const t=normalizeSearch(title);if(ALL_YEAR.test(t))return [];
  return KINDS.flatMap(([kind,re])=>re.test(t)?[kind]:[]);
-}
+});
 /** Months (1 to 12) in which a kind is out of season. */
 const COOL=[11,12,1,2,3],WARM=[4,5,6,7,8,9,10];
 /** Camping and trips: the Gulf goes out in winter and not in the summer heat; Iraq not in its cold months; Egypt all year. */
