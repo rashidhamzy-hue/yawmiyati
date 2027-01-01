@@ -30,6 +30,12 @@ describe("real shops and similar stores", () => {
     for (const n of ["0.6", "0.4"]) { expect(body).toContain("confidence >= " + n); expect(ref).toContain("confidence >= " + n); }
     expect(body).toContain("mid.m * 0.4 and mid.m * 3"); expect(ref).toContain("mid * 0.4 && r.total <= mid * 3");
   });
+  it("the nightly read of the similar stores asks only for columns the table has (1 Jan 2027: a wrong name would have stopped the Saudi prices)", () => {
+    const table = sql.slice(sql.indexOf("create table public.similar_store_prices"), sql.indexOf(");", sql.indexOf("create table public.similar_store_prices")));
+    const ask = /"similar_store_prices", `([^`]+)`/.exec(readFileSync("supabase/functions/_shared/learn/daily.ts", "utf8"))![1]!, q = new URLSearchParams(ask.replace(/\$\{[^}]+\}/g, "1"));
+    const names = [...q.get("select")!.split(","), ...q.get("order")!.split(","), ...[...q.keys()].filter((k) => !["select", "order", "limit", "offset"].includes(k))];
+    expect(names.length).toBeGreaterThan(5); for (const n of names) expect(table).toMatch(new RegExp("\\b" + n + " (text|bigint|date)"));
+  });
   it("only Saudi Arabia follows similar stores, and no store's own file names a percentage", () => {
     for (const m of Object.values(MARKETS)) expect(m.rules).toBeUndefined();
   });

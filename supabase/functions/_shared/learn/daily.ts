@@ -516,7 +516,7 @@ export async function similarDoors(db: Pick<Db, "select">, market: string, m: Ma
   const out = new Map<string, number>(); if (!m.smart || m.rules?.similar_above_bps == null) return out;
   const since = new Date(now - m.rules.days * 86_400_000).toISOString().slice(0, 10);
   for (let from = 0; ; from += 1000) {
-    const rows = await db.select<{ sku: string; price_minor: number; delivery_minor: number }>("similar_store_prices", `select=sku,price_minor,delivery_minor&store_code=eq.${market}&checked_on=gt.${since}&order=sku,store_name&limit=1000&offset=${from}`);
+    const rows = await db.select<{ sku: string; price_minor: number; delivery_minor: number }>("similar_store_prices", `select=sku,price_minor,delivery_minor&store_code=eq.${market}&checked_on=gt.${since}&order=sku,url&limit=1000&offset=${from}`);
     for (const r of rows) out.set(r.sku, Math.min(out.get(r.sku) ?? Infinity, Number(r.price_minor) + Number(r.delivery_minor)));
     if (rows.length < 1000) return out;
   }

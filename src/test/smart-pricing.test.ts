@@ -83,6 +83,10 @@ describe("the roles", () => {
       expect(seen).toBeGreaterThan(10);
     }
   });
+  it("what merely similar items cost moves a price slowly, never in the first alignment's one big step (1 Jan 2027)", () => {
+    const p = { cost: 6000, min: 7000, now: 9900, shops: [shop(14900, "similar")] }, night = smartFor({ ...args("sa", p), role_before: "profit" }), first = smartFor({ ...args("sa", p), align: true });
+    expect(night.next_minor!).toBeGreaterThan(9900); expect(night.next_minor!).toBeLessThanOrEqual(9900 * 1.05); expect(first.next_minor).toBe(9900);
+  });
   it("is read back from what was saved, and nothing else is", () => {
     expect(savedRole({ smart: { role: "profit" } })).toBe("profit"); expect(savedRole({ smart: { role: "best" } })).toBeNull(); expect(savedRole(null)).toBeNull();
   });

@@ -212,7 +212,8 @@ export function smartPrice(a: SmartInput): SmartAnswer {
     } else {
       target = now !== null && allowed(a, now) ? now : nearest(calm, start); why = now !== null && !CEILINGS.dearer_than_similar(a, now) ? "A similar store is cheaper: the price comes within reach of it." : "No shop sells the same item: the price stays inside its limits.";
     }
-    if (role === "profit" && a.shop.basis === "similar") {
+    // Slowly only, 5% a night: what other, merely similar items cost is too little to rest the first alignment's one big step on.
+    if (role === "profit" && a.shop.basis === "similar" && !a.align) {
       const shop = a.shop.door_minor, room = calm.filter((p) => p > target && door(p) <= shop);
       if (room.length) { target = last(room); why = "Only similar items at the shops: it may earn more, and stays under what they cost."; }
     }
