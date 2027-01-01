@@ -157,8 +157,9 @@ const handler = {
     }
     if (new URL(request.url).pathname.startsWith("/media/")) {
       // Our own copies live in R2 (binding MEDIA); the edge cache sits in front so repeat views cost nothing.
-      const store = { bucket: mediaBucket(env), ctx: ctx as MediaContext, toJpeg: async (webp: ArrayBuffer) => (await import("./lib/store/feed-picture.server")).webpToJpeg(webp) };
-      const product = /^\/media\/[pvj]\//.test(new URL(request.url).pathname);
+      const store = { bucket: mediaBucket(env), ctx: ctx as MediaContext, toJpeg: async (webp: ArrayBuffer) => (await import("./lib/store/feed-picture.server")).webpToJpeg(webp),
+        toWebp: async (jpeg: ArrayBuffer, width: number) => (await import("./lib/store/light-picture.server")).jpegToWebp(jpeg, width) };
+      const product = /^\/media\/[pvjw]\//.test(new URL(request.url).pathname);
       try {
         return await edgeCached(request, ctx as MediaContext, async () =>
           (product ? await handleProductMedia(request, fetch, store) : await handleEditorialMedia(request, fetch, store))!);

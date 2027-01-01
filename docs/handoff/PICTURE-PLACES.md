@@ -36,3 +36,9 @@ All five stores share one picture per place. Since 31 Dec 2026 three places shar
 `src/lib/store/picture-places.ts` (places), `PlacePicture.tsx` (draws), `HomeParts.tsx` (the four steps, the promises, the section tiles). Width and height are always stated; only the first big picture loads early (`first`), a smaller picture of the first screen loads with the page without jumping the queue (`soon`), everything else when it comes near.
 Tests: `src/test/picture-places.test.tsx`. On 30 Dec 2026 a test copy with coloured shapes in all places but the thank-you page was walked at 360, 390 and 1280 px: no picture broken or loaded twice, no sideways scroll,
 layout movement at most 0.003 (the limit for "good" is 0.1).
+
+## Replaced on 1 January 2027 (session L)
+
+`page-delivery-returns` (the cream van with the green band, as everywhere else) and `promise-door` (a cream door, as in the steps): the
+owner's own files, placed as they are. Since then only the first picture of a page (`first`) is urgent; every other drawing is fetched with low
+priority (`PlacePicture.tsx`), so ten small drawings no longer hold the main picture back.

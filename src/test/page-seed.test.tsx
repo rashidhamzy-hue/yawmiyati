@@ -45,7 +45,7 @@ describe("session 8: pages arrive with the products the server already read",()=
   for(const m of ["sa","ae","om","eg","iq"])for(const f of [`${m}.set.$slug.tsx`,`${m}.offers_.today.tsx`]){
    const src=readFileSync(`src/routes/${f}`,"utf8");
    // A set page's loader also answers 404 for a set the store does not have (setSeedOr404, 13 Dec 2026).
-   expect(src,f).toMatch(new RegExp(`loader:(async)?\\(\\{?(params)?\\}?\\)=>(setSeedOr404\\(params\\.slug,await )?loadPageSeed\\("${m}"`));expect(src,f).toContain("<PageSeedProvider seed={seed}>");
+   expect(src,f).toMatch(new RegExp(`loader:(async)?\\(\\{?(params)?\\}?\\)=>(setSeedOr404\\(params\\.slug,await |todaySeedOrRedirect\\("${m}",await )?loadPageSeed\\("${m}"`));expect(src,f).toContain("<PageSeedProvider seed={seed}>");
   }
  });
  it("a set the store does not have is a 404 only when the server read the offers",async()=>{

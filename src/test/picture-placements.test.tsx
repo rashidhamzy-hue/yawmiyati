@@ -39,9 +39,8 @@ describe("the files a product picture has",()=>{
  it("the browser is offered exactly the files the picture path serves: the card file(s) and the full picture",()=>{
   expect(productMediaSrcSet(id)).toBe(`/media/p/360/${id} 360w, /media/p/${id} 1200w`);
   expect(productMediaSrcSet(id).split(", ")).toHaveLength(PRODUCT_MEDIA_SIZES.length+1);
-  // Every address in it is one the Worker accepts, for a supplier picture and for a studio picture.
-  for(const picture of [id,"studio-11111111-2222-4333-8444-555555555555.jpg"])
-   for(const candidate of productMediaSrcSet(picture).split(", "))expect(productUpstream(new URL("https://yawmiyati.shop"+candidate.split(" ")[0])),candidate).not.toBeNull();
+  // Every address in it is one the Worker accepts (a studio picture's own addresses: light-pictures.test.ts).
+  for(const candidate of productMediaSrcSet(id).split(", "))expect(productUpstream(new URL("https://yawmiyati.shop"+candidate.split(" ")[0])),candidate).not.toBeNull();
  });
  it("a width nobody has made is not an address (no middle width until both sources can serve it)",()=>{
   for(const width of [480,640,800])expect(productUpstream(new URL(`https://yawmiyati.shop/media/p/${width}/${id}`))).toBeNull();

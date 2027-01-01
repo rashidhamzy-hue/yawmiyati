@@ -47,7 +47,7 @@ berry on a highlight, 5.24:1. When a component starts putting one token's text o
 pair to the script.
 
 ## Type
-Headings `font-display` = Baloo Bhaijaan 2 (`src/fonts/heading-arabic.woff2`: Arabic letters, weights 600 to 800, 23 KB); text = Readex Pro Variable. Both self-hosted.
+Headings `font-display` = Baloo Bhaijaan 2 (`src/fonts/heading-arabic.woff2`: Arabic letters, weights 600 to 800, 23 KB); text = Readex Pro Variable, with its digits and signs (`src/fonts/text-digits.woff2`) and English letters (`text-letters.woff2`) cut out of its Latin file. Both self-hosted.
 Utilities: `ym-h1`, `ym-h2`, `ym-h3`, `ym-body`, `ym-eyebrow`, `ym-price`, `ym-price-lg` (the price that leads a product
 or offer page, 28 px), `ym-display` (the headline over the home photograph), `ym-wordmark` (the wordmark in the header).
 Arabic body line height is 1.75–1.9. Sizes come from the scale: Tailwind's steps (`text-xs` 12 px … `text-6xl`) plus three

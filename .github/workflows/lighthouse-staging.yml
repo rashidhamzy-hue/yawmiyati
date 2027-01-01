@@ -12,12 +12,49 @@ on:
         options:
           - https://yawmiyati-storefront-staging.rashid-hamzy.workers.dev
           - https://souqhana.com # the brand's address
+      main_picture:
+        description: Instead of the audit, measure only the main picture of every page type, five times, on souqhana.com (middle value)
+        type: boolean
+        default: false
+      pages:
+        description: "main_picture only: your own list, e.g. home=sa,heavy=eg/p/slug (empty = one page of every type)"
+        default: ""
+      warn:
+        description: "main_picture only: fail when a middle value is over 2.5 s"
+        type: boolean
+        default: true
+  # The main picture, every Monday (owner, 1 Jan 2027): after the nightly run, so the two never load the database together.
+  schedule:
+    - cron: "40 5 * * 1"
   push:
     branches: [qa/lighthouse-staging, 'perf/**']
 permissions:
   contents: read
 jobs:
+  # Fails, and so sends GitHub's e-mail, when the MIDDLE of five runs of a page type is over 2.5 s. One unlucky run never does.
+  main-picture:
+    if: inputs.main_picture || github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        store: [sa, ae, eg, om]
+        part: ["1/3", "2/3", "3/3"]
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm install --no-save --prefix "$RUNNER_TEMP/lh" lighthouse@12 > /dev/null
+      - name: Main picture of every page type, five runs each
+        env:
+          PAGES: ${{ inputs.pages }}
+        run: LH="$RUNNER_TEMP/lh/node_modules/.bin/lighthouse" node scripts/main-picture.mjs --store ${{ matrix.store }} --part ${{ matrix.part }} --runs 5 --pages "$PAGES" ${{ inputs.warn == false && github.event_name != 'schedule' && '--no-warn' || '' }}
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: main-picture-${{ matrix.store }}-${{ strategy.job-index }}
+          path: lh/
   audit:
+    if: ${{ !inputs.main_picture && github.event_name != 'schedule' }}
     runs-on: ubuntu-latest
     timeout-minutes: 40
     env:
