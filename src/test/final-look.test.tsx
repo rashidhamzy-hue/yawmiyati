@@ -62,17 +62,17 @@ describe("section tiles never leave one alone in a row",()=>{
  it("on a phone, a tablet and a computer, for every number of sections a store can list",()=>{
   for(let n=1;n<=14;n++){
    const d=drawn(n),plan=tilePlan(n),where=(w:string)=>n+" sections, "+w;
-   // What is drawn is what the plan says: every section once, the offers always and in gold, all products only where the plan asks.
+   // What is drawn is what the plan says: every section once, the offers always, one column wide like a section and on the ground of its drawing, all products only where the plan asks.
    expect(d.sections).toBe(n);expect(d.kinds).toEqual(plan.all?["offers","all"]:["offers"]);expect(d.hrefs).toEqual(plan.all?["/sa/offers","/sa/search"]:["/sa/offers"]);
-   expect(d.gold).toContain("bg-gold");expect(d.total).toBe(n+d.kinds.length);expect(d.columns).toEqual(plan.columns);
+   expect(d.gold).toContain("bg-offers-tile");expect(d.spans[n]).toEqual({phone:1,tablet:1,wide:1});expect(d.total).toBe(n+d.kinds.length);expect(d.columns).toEqual(plan.columns);
    expect(d.spans.slice(0,n).every(s=>s.phone===1&&s.tablet===1&&s.wide===1),where("a section is one column wide")).toBe(true);
    expect(d.spans.slice(n).map(s=>s.phone)).toEqual(plan.phoneSpan.slice(0,d.kinds.length));expect(d.spans.slice(n).map(s=>s.tablet)).toEqual(plan.tabletSpan.slice(0,d.kinds.length));
    // A phone always has four in a row, and every row is full.
    const sum=(w:"phone"|"tablet"|"wide")=>d.spans.reduce((a,s)=>a+s[w],0);
    expect(d.columns.phone).toBe(4);expect(sum("phone")%4,where("phone")).toBe(0);
-   // A tablet and a computer: one row (no tile alone under it), or rows that are all full. No tile is wider than two columns.
+   // A tablet and a computer: one row (no tile alone under it), or rows that are all full. No tile is wider than two columns (on a phone three, for all products only).
    for(const w of ["tablet","wide"] as const){const cols=d.columns[w];if(sum(w)>cols)expect(sum(w)%cols,where(w+": "+sum(w)+" columns of tiles in rows of "+cols)).toBe(0);}
-   expect(d.spans.every(s=>s.phone<=2&&s.tablet<=2&&s.wide<=2)).toBe(true);
+   expect(d.spans.every(s=>s.phone<=3&&s.tablet<=2&&s.wide<=2)).toBe(true);
    // The one row itself is full from four tiles on a tablet and from seven on a computer; with fewer the tiles keep their size and the row ends early.
    if(d.total>=4)expect(sum("tablet")%d.columns.tablet,where("tablet")).toBe(0);
    if(d.total>=7)expect(sum("wide")%d.columns.wide,where("computer")).toBe(0);

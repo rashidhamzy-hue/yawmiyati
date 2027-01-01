@@ -40,7 +40,8 @@ She appears only in these moments, never on every screen, never over a button:
 
 | Moment | Picture place | Where |
 |---|---|---|
-| Welcome on the home page | `guide-waving` (hero) | `HomeParts.tsx` `HomeHero` |
+| Welcome on the home page | inside the picture itself: `home-hero` (no separate figure since 1 Jan 2027; Ramadan and Eid keep `guide-ramadan`) | `HomeParts.tsx` `HomeHero` |
+| A new talk in the helper's window | `helper-greeting` | `ShoppingAssistant.tsx` |
 | No search result, empty section | `no-result` | `PageParts.tsx` `EmptyState` |
 | Empty cart | `empty-cart` | `StoreCommerceGuard.tsx` |
 | Order received (thank-you, order lookup) | `order-received` | `StoreCommerceGuard.tsx` |
@@ -131,3 +132,11 @@ What every later change must keep. Details and reasons: `SESSION-M4.md`.
 - The story line («تسوّق كما في السوق: …») is the last thing before the footer, on the home page and on About only.
 - The home hero's heading stays on one line on a phone; its picture is at most 240 px high there.
 - Every word: `src/lib/store/story-copy.ts`; the final Arabic is in `SESSION-M6.md`.
+
+## 11. The five pictures of 1 January 2027 (session M9)
+
+- **Home hero**: she stands at her stall in the picture, so nothing is drawn over it. Up to 1023 px the words stand under the picture, from 1024 px beside her on the plain wall. Her
+  bubble has a long tail towards her (`.ym-hero-says`). The season looks keep their own classes (`SEASON_HERO`).
+- **«العروض» tile**: always one column, the same square as a section, on every screen; only «كل المنتجات» widens to end a row (`tilePlan`).
+- **Helper's window**: she waves from behind the greeting in the room the questions leave free; the window is not taller for it, and she is not there while the keyboard is open.
+- The share picture keeps its own scene (`scripts/share-scene.webp`): two of her would stand in it otherwise.
