@@ -1,6 +1,7 @@
 import {describe,expect,it} from "vitest";
 import type {PublicListing} from "@/lib/store/public-catalog";
-import {SECTION_SORTS,onOffer,sortSection,supplierNumber} from "@/lib/store/section-browse";
+import {SECTION_SORTS,listSortOf,onOffer,sectionSortOf,sortSection,supplierNumber} from "@/lib/store/section-browse";
+import {LIST_SORTS,storeOrder} from "@/lib/store/store-order";
 
 const row=(slug:string,price:number,extra:Partial<PublicListing>={}):PublicListing=>({listing_id:slug,slug,title:slug,price_minor:String(price),currency:"SAR",...extra});
 const rows=[
@@ -27,8 +28,20 @@ describe("section page: sort and the on-offer filter",()=>{
  it("offers first: lower price now, quantity deal, the rest",()=>{
   expect(slugs(sortSection(rows,"offers"))).toEqual(["pan-200","mixer-300","kettle-100","grater-250","cup-50","no-number"]);
  });
- it("on offer means a lower price now, not a quantity deal",()=>{
-  expect(slugs(rows.filter(onOffer))).toEqual(["pan-200"]);
+ it("on offer means every card that carries an offer label: a lower price now or a quantity price, and nothing else",()=>{
+  expect(slugs(rows.filter(onOffer))).toEqual(["mixer-300","pan-200"]);
+  expect(onOffer(row("plain-1",100))).toBe(false);expect(onOffer(row("new-1",100,{is_new:true}))).toBe(false);expect(onOffer(row("flag-off-1",100,{offer:false}))).toBe(false);
+ });
+ it("the four orders the shopper chooses between each name one of the section's own, and come back the same",()=>{
+  expect(LIST_SORTS.map(sectionSortOf)).toEqual(["featured","newest","low","high"]);
+  for(const s of LIST_SORTS)expect(listSortOf(sectionSortOf(s))).toBe(s);
+  // «العروض أولًا» is still read in an old address; the picker shows it as the default order.
+  expect(listSortOf("offers")).toBe("best");
+ });
+ it("the store's order: never-featured products last, then the store's rank, unranked after, ties as they came",()=>{
+  const list=[row("d-4",1),row("c-3",1,{rank:2}),row("h-8",1,{rank:1,not_featured:true}),row("b-2",1,{rank:1}),row("a-1",1),row("e-5",1,{rank:2})];
+  expect(slugs(storeOrder(list))).toEqual(["b-2","c-3","e-5","d-4","a-1","h-8"]);
+  expect(slugs(list)).toEqual(["d-4","c-3","h-8","b-2","a-1","e-5"]);
  });
  it("never loses or repeats a product, and never changes the list it was given",()=>{
   const before=slugs(rows);

@@ -1,0 +1,71 @@
+# Session M4: the look, from 7 to 9.5 (1 Jan 2027)
+
+The job: lift the look of all five stores on phone and desktop, inside the design system (`src/styles.css`, `ym-*`).
+Ten points from the owner. The work goes out in finished parts, each its own pull request that leaves the store whole.
+Session M1 runs beside this one and owns the database: M4 made no migration, no database write, and no change in
+`supabase/functions`, `src/server.ts`, the cart, the order forms, the order send code, the thank-you page, the order
+look-up or `/admin`.
+
+**When told "continue": read this file and `main` first.** The table says what is done; "Next" says where to go on.
+
+## Where the work stands
+
+| Part | Points | State |
+|---|---|---|
+| A | 1 all products and section pages, 2 sort, 3 filter, the quiet line of 10 | in the pull request of part A |
+| B | 4 offers page and one label everywhere, 5 set page | not started |
+| C | 6 home page, 7 header, menu, top strip, 8 footer | not started |
+| D | 9 helper window on the phone, 10 small things | not started |
+| End | before and after pictures in all five stores, second round, Lighthouse compare, main picture, live check | "before" pictures taken from `main` (local shop) |
+
+## Part A: what changed
+
+**1. All products and section pages**
+- The order of "all products", and of every section, is one function: `storeOrder(rows)` in `src/lib/store/store-order.ts`.
+  Today: products marked `not_featured` last, then the store's public `rank` (lowest first), products without a rank after
+  them, ties as the database gave them. **M5 replaces the body of this one function**; the Worker's views, the first HTML
+  and the browser all call it (`catalog-views.ts`, `section-browse.ts`).
+- 24 products a page (`SEARCH_PAGE`, `SECTION_PAGE`), then «عرض المزيد», which is a real link to `?page=N` (a search engine
+  and a browser without JavaScript follow it).
+- The sections above "all products" are one scrolling row of chips, each with the section's small picture (`SectionChips`).
+- A section page opens with its band (name, count, one line, its picture), then its sub-sections as one scrolling row of
+  chips with their counts, then the products. The search field inside a section is gone (the header's search stays).
+
+**2. Sort**
+- No native select anywhere a shopper sorts. `SortPicker` (`src/components/store/ListTools.tsx`): on a phone a sheet that
+  slides up from the bottom with four big choices; from 640 px a small menu under its button. «الأنسب» (default, the
+  store's order), «الأحدث», «السعر: من الأقل», «السعر: من الأعلى». Sorting by name is gone.
+- The sheet is a `role="dialog"` built from a `div` (old phones have no `<dialog>`): Escape closes, Tab stays inside,
+  focus goes back to the button, the page behind does not scroll on a phone. Height `85vh` with `85dvh` where known.
+
+**3. Filter**
+- The word «تصفية» is in no shopper dictionary any more (it still stands in the preview and simulation fixtures, which
+  no shopper sees).
+- Chips «السعر», «العروض فقط», «القسم» from 640 px. On a phone one sliders button opens them all in one sheet; its
+  accessible name is «السعر والعروض والقسم». What is chosen shows as small chips with ×, and «مسح الكل» clears.
+- «العروض فقط» now means every card that carries an offer label: today's price or a price for two (before: today's
+  price only).
+
+**10 (one line). A quiet line under a card's price**: «×2 بسعر خاص» where the product has a quantity price, else
+«التوصيل مجاني» where this one piece reaches the store's free-delivery amount (the live amount of the first HTML).
+Nothing where neither is true, and nothing under a card that already says «سعر اليوم».
+
+## What M5 and M6 must know
+
+- **The order**: replace `storeOrder` only. It gets the rows of one store and returns them ordered; it must stay pure
+  and fast (it runs in the Worker on every list view).
+- **«الأحدث» and «وصل حديثًا»**: the public row knows only `is_new` (a yes or no for about 30 days), no date. «الأحدث»
+  puts `is_new` first, then the later supplier number at the end of the slug. A real `first_seen` date in the public
+  row would make both true to the day.
+- **«×2 بسعر خاص»**: the public row carries only `offer: true`, not from how many pieces or at what price. Every
+  quantity ladder seen starts at two pieces; if Taager ever gives a price from three only, the line would be wrong. A
+  field with the smallest quantity and its price in the public row would settle it, and would let a card on the offers
+  page say the price for two and per piece without reading each product's page.
+
+## Measurements
+
+(filled at the end: sideways scroll, Lighthouse compare, main picture, live check)
+
+## Honest score per page type
+
+(filled at the end)

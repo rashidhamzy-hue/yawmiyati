@@ -10,6 +10,8 @@ import {shopCopy} from "@/lib/store/shop-copy";
 import {addToCart} from "@/lib/store/shop-cart";
 import {track} from "@/lib/analytics/analytics";
 import {saysSaving} from "@/lib/store/pair-reason";
+import {useFreeFrom} from "@/lib/store/page-seed";
+import {hasFreeDelivery} from "../../../supabase/functions/_shared/pricing/offer-rules";
 
 export type TileImage={url:string;alt:string;srcSet?:string}|null|undefined;
 export const listingImage=(item:PublicListing):TileImage=>item.image?productTileImage(item.image,item.title):null;
@@ -30,6 +32,8 @@ export function ProductTile({item,market,image,eager=false,lead=false,showOffer=
  const [added,setAdded]=useState(false);
  const badge=item.kind==="bundle"?"bundle":showOffer&&item.offer?"offer":item.is_new?"new":null;
  const was=saysSaving(market)?item.sale?.was_price_minor:undefined;
+ const from=useFreeFrom(market);
+ const quiet=item.kind!=="bundle"&&item.offer?"quantity":from!==null&&hasFreeDelivery(market)&&!deliveredOn(market)&&BigInt(item.price_minor)>=BigInt(from)?"free":null;
  const saving=was&&BigInt(was)>BigInt(item.price_minor)?String(BigInt(was)-BigInt(item.price_minor)):null;
  // One piece at the price on the card; quantity deals are chosen on the product page or in the cart (which prices them the same).
  const add=()=>{addToCart(market,{kind:"item",listing_id:item.listing_id,slug:item.slug,title:item.title,image:item.image??null,quantity:1});track("add_to_cart",{market,slug:item.slug,quantity:1,value_minor:String(listingShown(item)),source:"tile"});setAdded(true);window.setTimeout(()=>setAdded(false),2500);};
@@ -52,8 +56,10 @@ export function ProductTile({item,market,image,eager=false,lead=false,showOffer=
     <p className="mt-1 flex flex-wrap items-baseline gap-x-2"><span className={"ym-price text-base sm:text-lg "+(item.sale?"text-sale":"")}>{formatShown(item.price_minor,market)}</span>{deliveredOn(market)&&<span className="text-2xs font-medium text-muted-foreground" data-with-delivery="">{copy.withDelivery}</span>}
      {was&&<s className="text-xs text-muted-foreground">{formatPrice(was,market)}</s>}</p>
     {/* One line under the price: the saving in money when there is a usual price to compare with, else that this is today's price. */}
-    {item.sale&&(saving?<p className="mt-0.5 text-xs font-semibold text-sale" data-tile-saving="">{copy.save(formatSaving(saving,market))}</p>
-     :<p className="mt-0.5 text-2xs font-medium text-sale" data-price-today="">{copy.priceToday}</p>)}
+    {item.sale?(saving?<p className="mt-0.5 text-xs font-semibold text-sale" data-tile-saving="">{copy.save(formatSaving(saving,market))}</p>
+     :<p className="mt-0.5 text-2xs font-medium text-sale" data-price-today="">{copy.priceToday}</p>)
+     /* Else one quiet, true line (1 Jan 2027): a price for two exists, or this piece alone reaches the store's free delivery. */
+     :quiet&&<p className="mt-0.5 text-2xs font-medium text-muted-foreground" data-tile-line={quiet}>{quiet==="quantity"?copy.tileQuantity:copy.tileFreeDelivery}</p>}
    </div>
   </a>
   {/* Outside the link: a 44 px button on the picture's lower corner (session 8 decision: cards can add to the cart). */}

@@ -187,6 +187,8 @@ async function lighthousePart(){
 // ---- Part 2: a real browser at 390 px ----
 const QUIET_MS=500;
 /** Runs `act`, then waits until <main> has stopped changing for QUIET_MS. Times are from the action. */
+/** Chooses an order in the sort picker under `root`: best, newest, low or high (`data-sort-choice`). */
+async function pickSort(p,root,choice){await p.locator(root+" [data-sort-open]").first().click();await p.locator(root+' [data-pop] [data-sort-choice="'+choice+'"]').first().click();}
 async function timed(p,act,changed){
  await p.evaluate(()=>{
   const w=window;w.__m={first:null,last:null,long:0,t0:performance.now()};
@@ -259,14 +261,15 @@ async function browserPage(browser,page){
    // Letter by letter, as a thumb types: the long tasks are what the shopper feels as a stuck keyboard.
    await input.fill("");await p.waitForTimeout(700);
    out.searchLetterByLetter=await timed(p,()=>input.pressSequentially(page.word,{delay:120}),resultsShown);
-   const sort=p.locator("main select").first();
-   if(await sort.count())out.searchSort=await timed(p,()=>sort.selectOption({index:1}),resultsShown);
+   // The sort is a picker (ListTools.tsx), not a native select: its button opens a dialog, a choice closes it.
+   const sort=p.locator("main [data-sort-open]").first();
+   if(await sort.count())out.searchSort=await timed(p,()=>pickSort(p,"main","low"),resultsShown);
   }else out.searchTyped={note:"no search field found"};
  }
  if(page.kind==="section"){
-  const sort=p.locator("select[data-sort]");
-  if(await sort.count())out.sort=await timed(p,()=>sort.selectOption("low"),shownOf);
-  if(await sort.count())await timed(p,()=>sort.selectOption("featured"),shownOf);
+  const sort=p.locator("[data-section-products] [data-sort-open]");
+  if(await sort.count())out.sort=await timed(p,()=>pickSort(p,"[data-section-products]","low"),shownOf);
+  if(await sort.count())await timed(p,()=>pickSort(p,"[data-section-products]","best"),shownOf);
   const chips=p.locator("[data-sub-sections] [data-sub]");
   out.subSectionChips=await chips.count();
   if(out.subSectionChips>1){out.filterChip=await timed(p,()=>chips.nth(1).click(),shownOf);await timed(p,()=>chips.nth(0).click(),shownOf);}

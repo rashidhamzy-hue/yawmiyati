@@ -67,13 +67,39 @@ const cardProbe=()=>{
 };
 const sectionProbe=()=>{
  const grid=document.querySelector("[data-section-products]");
- const sort=grid?.querySelector("[data-sort]");
+ const sort=grid?.querySelector("[data-sort]"),shown=n=>!!n&&n.getBoundingClientRect().width>0;
  const count=(grid?.querySelector("h2")?.parentElement?.textContent||"").match(/\d+/g);
  return {cards_rendered:grid?grid.querySelectorAll("[data-product-tile]").length:0,count_text:count?count.join(","):null,
-  sort:sort?[...sort.options].map(o=>o.value):[],sub_sections:[...(grid?.querySelectorAll("[data-sub]")??[])].map(n=>n.getAttribute("data-sub")||"all"),
-  filter_toggle:!!grid?.querySelector("[data-filter-toggle]"),offer_filter:!!grid?.querySelector("[data-filter-offer]"),price_filter:!!grid?.querySelector("[data-price-range],#category-filters"),
+  sort_value:sort?sort.getAttribute("data-sort-value"):null,native_select:!!grid?.querySelector("select"),sub_sections:[...(grid?.querySelectorAll("[data-sub]")??[])].map(n=>n.getAttribute("data-sub")||"all"),
+  filter_toggle:shown(grid?.querySelector("[data-filter-toggle]")),price_chip:shown(grid?.querySelector("[data-chip-price]")),offer_filter:!!grid?.querySelector("[data-filter-offer]"),active_filters:[...(grid?.querySelectorAll("[data-active-filter]")??[])].map(n=>n.getAttribute("data-active-filter")),
   more_button:!!grid?.querySelector("[data-load-more],button.btn-outline"),dom_nodes:document.querySelectorAll("*").length};
 };
+/**
+ * The sort and the filters are pickers (ListTools.tsx, 1 Jan 2027), not a native select and a panel: their choices exist
+ * only while their dialog is open. Each is opened, read and closed with Escape. `sort`: the choices' values, as before.
+ * On a phone one button opens the price, «العروض فقط» and the section in one sheet; from 640 px the price is its own chip.
+ */
+async function pickerProbe(page){
+ const out={sort:[],sort_labels:[],price_filter:false,offer_filter_in_sheet:false};
+ const closed=async()=>{await page.keyboard.press("Escape");await page.locator("[data-pop]").first().waitFor({state:"detached",timeout:5000});};
+ try{
+  const sort=page.locator("[data-section-products] [data-sort-open]").first();
+  if(await sort.count()){
+   await sort.click();await page.locator("[data-section-products] [data-pop] [data-sort-choice]").first().waitFor({timeout:5000});
+   const got=await page.evaluate(()=>[...document.querySelectorAll("[data-section-products] [data-pop] [data-sort-choice]")].map(n=>[n.getAttribute("data-sort-choice"),(n.textContent||"").trim(),n.getAttribute("aria-checked")]));
+   out.sort=got.map(x=>x[0]);out.sort_labels=got.map(x=>x[1]);out.sort_chosen=got.find(x=>x[2]==="true")?.[0]??null;
+   await closed();
+  }
+  const narrow=page.locator("[data-section-products] [data-filter-toggle]:visible, [data-section-products] [data-chip-price]:visible").first();
+  if(await narrow.count()){
+   await narrow.click();
+   out.price_filter=await page.locator("[data-section-products] [data-pop] [data-price-range]").first().waitFor({timeout:5000}).then(()=>true,()=>false);
+   out.offer_filter_in_sheet=await page.locator("[data-section-products] [data-pop] [data-filter-offer]").count()>0;
+   await closed();
+  }
+ }catch(e){out.picker_error=String(e&&e.message||e).slice(0,160);}
+ return out;
+}
 
 /** PROBE_DUMP=1: prints the public catalogue answers (what any visitor's browser reads) in base64 chunks, for offline measuring. */
 async function dump(){
@@ -113,7 +139,7 @@ async function main(){
      await open("/"+m);
      o.home={...(await page.evaluate(homeProbe)),consent:await page.evaluate(consentProbe)};
      o.home_cards=await page.evaluate(cardProbe);
-     if(biggest){await open("/"+m+"/c/"+biggest[0]);o.section={...(await page.evaluate(sectionProbe)),consent:await page.evaluate(consentProbe),cards:await page.evaluate(cardProbe)};}
+     if(biggest){await open("/"+m+"/c/"+biggest[0]);o.section={...(await page.evaluate(sectionProbe)),consent:await page.evaluate(consentProbe),cards:await page.evaluate(cardProbe)};Object.assign(o.section,await pickerProbe(page));}
      if(product){
       await open("/"+m+"/p/"+encodeURIComponent(product));
       o.product={consent:await page.evaluate(consentProbe),json_ld:await page.evaluate(()=>[...document.querySelectorAll('script[type="application/ld+json"]')].flatMap(s=>{try{const j=JSON.parse(s.textContent||"");return (Array.isArray(j)?j:j["@graph"]||[j]).map(x=>x["@type"]);}catch{return ["unparsable"];}})),

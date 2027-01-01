@@ -22,6 +22,7 @@ import {homeShelfPlan,HOME_FIRST_SHELF,HOME_FIRST_SHELF_MIN} from "./home-shelve
 import {listedSections,sectionCounts,sectionPictures,type SectionCounts,type SectionPictures} from "./sections";
 import {SECTION_PAGE,isSectionSort,onOffer,sortSection,type SectionSort} from "./section-browse";
 import {subSectionOf} from "./sub-sections";
+import {storeOrder} from "./store-order";
 import {normalizeSearch,smartCatalogSearch} from "./smart-search";
 import {filterApprovedListings,type ApprovedSort} from "./approved-product-experience";
 import {cartAddOns,completeTheSet,matchingProducts,relatedProducts,pageEnd} from "./recommendations";
@@ -51,7 +52,7 @@ function sectionOf(rows:readonly PublicListing[],slug:string){
  let bySlug=sectionMemo.get(rows);if(!bySlug){bySlug=new Map();sectionMemo.set(rows,bySlug);}
  let hit=bySlug.get(slug);
  if(!hit){
-  const all=rankedOf(rows).filter(row=>row.approved_category_slugs?.some(s=>s===slug)),subOf=new Map<string,string|null>(),subs:Record<string,number>={};
+  const all=storeOrder(rows).filter(row=>row.approved_category_slugs?.some(s=>s===slug)),subOf=new Map<string,string|null>(),subs:Record<string,number>={};
   for(const row of all){const id=subSectionOf(row.title,slug);subOf.set(row.listing_id,id);if(id)subs[id]=(subs[id]??0)+1;}
   hit={all,subOf,subs,offerCount:all.filter(onOffer).length};bySlug.set(slug,hit);
  }
@@ -98,9 +99,11 @@ export function sectionView(rows:readonly PublicListing[],query:SectionQuery):Se
 }
 
 // ---------------------------------------------------------------- search and "all products"
-export const SEARCH_PAGE=12;
-export const SEARCH_SORTS=["default","price_asc","price_desc","title"] as const;
+export const SEARCH_PAGE=24;
+export const SEARCH_SORTS=["default","newest","price_asc","price_desc","title"] as const;
 export type SearchQuery={q?:string;category?:string;sort?:ApprovedSort;min?:number;max?:number;page?:number;
+ /** «العروض فقط»: only products whose card carries an offer label (section-browse.ts `onOffer`). */
+ offers?:boolean;
  /** Products a page: 12 on the search page, 10 in the search sheet. */
  size?:number};
 /**
@@ -115,10 +118,14 @@ function categoriesOf(rows:readonly PublicListing[]):PublicCategorySlug[]{
  if(!hit){const counts=sectionCounts(rows);hit=PUBLIC_CATEGORY_SLUGS.filter(s=>(counts[s]??0)>0);categoriesMemo.set(rows,hit);}
  return hit;
 }
-/** `rows`: the catalogue in the order the database sends it (the order "all products" lists it in). */
+const orderedMemo=new WeakMap<readonly PublicListing[],PublicListing[]>();
+/** "All products" stands in the store's own order (store-order.ts), worked out once per catalogue. */
+function orderedOf(rows:readonly PublicListing[]):PublicListing[]{let hit=orderedMemo.get(rows);if(!hit){hit=storeOrder(rows);orderedMemo.set(rows,hit);}return hit;}
+/** `rows`: the catalogue as the database sends it. Without a word the list stands in the store's own order; with one, the search ranks it. */
 export function searchView(rows:readonly PublicListing[],market:MarketCode,query:SearchQuery):SearchView{
  const {q="",category="all",sort="default",page=1,size=SEARCH_PAGE}=query;
- const inCategory=category==="all"?rows:rows.filter(row=>row.approved_category_slugs?.includes(category as PublicCategorySlug));
+ const base=q.trim()?rows:orderedOf(rows),wanted=query.offers?base.filter(onOffer):base;
+ const inCategory=category==="all"?wanted:wanted.filter(row=>row.approved_category_slugs?.includes(category as PublicCategorySlug));
  const result=filterApprovedListings(inCategory,market,{query:q,sort,page,pageSize:size,...(query.min!==undefined?{minPriceMinor:query.min}:{}),...(query.max!==undefined?{maxPriceMinor:query.max}:{})});
  // «قد يعجبك» when a search finds nothing: the store's own ranking (rank), best first. Never a "not featured" product.
  const mayLike=q.trim()&&result.total===0?featuredOnly(rows).sort((a,b)=>Number(a.rank??Number.MAX_SAFE_INTEGER)-Number(b.rank??Number.MAX_SAFE_INTEGER)).slice(0,4):[];
@@ -204,7 +211,7 @@ const whole=(v:string|null,min:number,max:number):number|undefined|null=>{if(v==
 export function viewParams<K extends ViewKind>(kind:K,query:ViewQuery[K]):URLSearchParams{
  const p=new URLSearchParams(),set=(k:string,v:string|number|undefined|false)=>{if(v!==undefined&&v!==false&&v!=="")p.set(k,String(v));};
  if(kind==="section"){const q=query as SectionQuery;set("slug",q.slug);set("page",q.page&&q.page>1?q.page:undefined);set("sort",q.sort&&q.sort!=="featured"?q.sort:undefined);set("offers",q.offers?1:undefined);set("sub",q.sub);set("q",q.q?.trim());set("min",q.min);set("max",q.max);}
- else if(kind==="search"){const q=query as ViewQuery["search"];set("q",q.q?.trim());set("category",q.category&&q.category!=="all"?q.category:undefined);set("sort",q.sort&&q.sort!=="default"?q.sort:undefined);set("min",q.min);set("max",q.max);set("page",q.page&&q.page>1?q.page:undefined);set("size",q.size&&q.size!==SEARCH_PAGE?q.size:undefined);set("quick",q.quick?1:undefined);}
+ else if(kind==="search"){const q=query as ViewQuery["search"];set("q",q.q?.trim());set("category",q.category&&q.category!=="all"?q.category:undefined);set("sort",q.sort&&q.sort!=="default"?q.sort:undefined);set("min",q.min);set("max",q.max);set("offers",q.offers?1:undefined);set("page",q.page&&q.page>1?q.page:undefined);set("size",q.size&&q.size!==SEARCH_PAGE?q.size:undefined);set("quick",q.quick?1:undefined);}
  else if(kind==="related")set("slug",(query as ViewQuery["related"]).slug);
  else if(kind==="rows"){const q=query as RowsQuery;set("ids",q.ids?.join(","));set("slugs",q.slugs?.join(","));}
  else if(kind==="cart"){const q=query as CartQuery;set("ids",q.ids?.join(","));set("pieces",q.pieces?.join(","));set("gap",q.gap&&q.gap>0?q.gap:undefined);}
@@ -236,7 +243,7 @@ export function parseViewParams<K extends ViewKind>(kind:K,p:URLSearchParams):Vi
  }
  const category=p.get("category")??"all",sort=p.get("sort")??"default",page=whole(p.get("page"),1,9999),size=whole(p.get("size"),1,48);
  if((category!=="all"&&!PUBLIC_CATEGORY_SLUGS.some(s=>s===category))||!(SEARCH_SORTS as readonly string[]).includes(sort)||page===null||size===null)return null;
- return done({q,category,sort:sort as ApprovedSort,page:page??1,size:size??SEARCH_PAGE,quick:p.get("quick")==="1",...bounds});
+ return done({q,category,sort:sort as ApprovedSort,page:page??1,size:size??SEARCH_PAGE,quick:p.get("quick")==="1",...(p.get("offers")==="1"?{offers:true}:{}),...bounds});
 }
 /** `sets`: the store's offers of two products (the offers and "related" views only; the Worker reads them from the store's offers). */
 export function computeView<K extends ViewKind>(kind:K,rows:readonly PublicListing[],market:MarketCode,query:ViewQuery[K],sets:readonly SetPieces[]=[]):ViewAnswer[K]{
