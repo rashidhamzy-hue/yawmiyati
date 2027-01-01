@@ -12,7 +12,7 @@ import {customerServiceCopy} from "@/lib/store/customer-service-copy";
 import {offerFixturesRequested,previewCatalogActive,useOfferVersions} from "@/lib/store/offer-source";
 import {useOfferCart} from "@/lib/store/offer-cart";
 import {lazy,Suspense,useEffect,useState} from "react";
-import {fetchCheckoutState,orderingPaused,placedOrder,type PlacedOrder} from "@/lib/store/order-client";
+import {fetchCheckoutState,orderingPaused,placedOrder,whenItOpens,type PlacedOrder} from "@/lib/store/order-client";
 import {shopCopy} from "@/lib/store/shop-copy";
 import {formatPrice} from "@/lib/store/public-catalog";
 import {fetchOrderStatus,orderKey,orderNumberOf,type OrderStatusAnswer,type PublicStatus} from "@/lib/store/order-status";
@@ -65,6 +65,7 @@ export function StoreCommerceGuard({market,type}:{market:MarketCode;type:keyof t
   if(offers.state!=="off")return;
   let live=true;void fetchCheckoutState(market).then(on=>{if(live){setCheckoutOn(on);setPaused(orderingPaused(market));}});return()=>{live=false;};
  },[market,type,offers.state]);
+ useEffect(()=>!checkoutOn&&offers.state==="off"&&type!=="order"?whenItOpens(market,()=>setCheckoutOn(true)):undefined,[market,type,offers.state,checkoutOn]);
  // The order page with nothing to order (an old link, an emptied cart) goes back to the cart; nobody lands on a form that cannot be sent.
  // (Read from storage here: the hook's cart is empty on the first paint, before the stored cart arrives.)
  // Never in the preview or fixture catalogue, which has its own cart and order page.

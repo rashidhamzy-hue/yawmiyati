@@ -118,6 +118,10 @@ export function ownerPagesClient(origin: string, publicKey: string, token: strin
     problems: () => rpc<ProblemsNow>("owner_problems", {}),
     /** The launch gate of every store, its cap of orders a day and its test window (docs/handoff/LAUNCH-GATE.md). */
     launch: () => rpc<Gate[]>("owner_launch", {}),
+    /** The owner's own test orders of the last 7 days, all stores (nothing of them reaches Taager). */
+    testOrders: () => rpc<TestOrders[]>("owner_test_orders", {}),
+    /** Quiet opening, or "nobody here can receive a test order" (docs/handoff/QUIET-OPENING.md). */
+    setOpening: (store: MarketCode, what: "quiet" | "no_receiver", on: boolean) => rpc<{ quiet: boolean; no_receiver: boolean }>("owner_opening_set", { p_store: store, p_what: what, p_on: on }),
     /** Ends the pause of the catalogue work; the night starts again (docs/handoff/CATALOGUE-PAUSE.md). */
     resumeCatalogue: () => rpc<{ ended: boolean }>("owner_catalogue_resume", {}),
     stopOrdering: (store: MarketCode | null) => rpc<MarketCode[]>("owner_stop_ordering", { p_store: store }),
@@ -187,6 +191,7 @@ export type RecallChoice = { store: MarketCode; sku: string; title: string; imag
 /** What customers asked in the last two weeks: a question without an answer, or a product we do not have. No person is in it. */
 export type HelperAsked = { store: MarketCode; kind: "question" | "product"; words: string; times: number };
 export type HelperWeek = { on: boolean; asked: HelperAsked[]; answers: { id: string; store: MarketCode; words: string; answer: string; at: string }[] };
+export type TestOrders = { store: MarketCode; visible: boolean; checkout: boolean; orders: { order_number: string; created_at: string; deleted_at: string; would_do: string; would_reasons: string[] | null; total_usd: number | null; products: { quantity: number; title: string }[] | null }[] };
 export type Recall = { recall: string; at: string; reason: string; ended_at: string | null; items: { store: MarketCode; sku: string; title: string | null }[]; orders: number };
 export type { RecallPerson };
 export type OwnerPages = ReturnType<typeof ownerPagesClient>;

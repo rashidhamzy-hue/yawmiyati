@@ -91,7 +91,7 @@ const TAKE_AWAY=()=>{const drop=(o,...names)=>{for(const n of names)try{if(o)del
    if(OUT)await g.screenshot({path:`${OUT}/walk-${name.replace(/\W+/g,"-")}-form.png`});
    await send.scrollIntoViewIfNeeded();{const f=await free(send);ok(!f,"send button: "+f);}
    await send.tap();
-   if(mode==="older"&&sent.length+await g.locator("[data-order-notice]").waitFor({timeout:8000}).then(()=>1,()=>0)>1&&!/\/order\//.test(g.url())){ok(await g.locator("#cod-name").inputValue()==="سارة أحمد","after the new total: the form is empty");await send.tap();}
+   if(mode==="older"&&await g.locator("[data-order-notice]").waitFor({timeout:8000}).then(()=>1,()=>0)+sent.length>1&&!/\/order\//.test(g.url())){ok(await g.locator("#cod-name").inputValue()==="سارة أحمد","after the new total: the form is empty");await send.tap();}
   if(mode==="slow"){await g.locator("[data-order-notice]").waitFor({timeout:15000}).catch(()=>{});ok(await g.locator("#cod-name").inputValue()==="سارة أحمد","after a lost answer: the form is empty");await send.tap();}
    await g.waitForURL(/\/order\//,{timeout:20000}).catch(()=>{});ok(/\/order\//.test(g.url()),"the order did not reach its page");
    await g.waitForFunction(n=>document.querySelector("main")?.innerText.includes(n)||[...document.querySelectorAll("main input")].some(i=>i.value.includes(n)),market.toUpperCase()+"-1000001",{timeout:15000}).catch(()=>{});await side("thank-you");

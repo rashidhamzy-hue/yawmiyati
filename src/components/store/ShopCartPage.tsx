@@ -13,7 +13,7 @@ import {useCartRows} from "@/lib/store/catalog-view-client";
 import {CART_ADD_ONS,type CartQuery} from "@/lib/store/catalog-views";
 import {lineLimit,useStoreOffers,type StoreBundle} from "@/lib/store/store-offers";
 import {MAX_LINES,MAX_LINE_QUANTITY,cartCount,clearCart,lineId,removeClosed,priceForQuantity,setLineQuantity,useShopCart,type CartLine,type QuantityOffer} from "@/lib/store/shop-cart";
-import {checkoutUnanswered,fetchCheckoutState,orderingPaused,type ClosedLine} from "@/lib/store/order-client";
+import {checkoutUnanswered,fetchCheckoutState,orderingPaused,whenItOpens,type ClosedLine} from "@/lib/store/order-client";
 import {useOrderSend} from "@/lib/store/use-order-send";
 import {fetchOwnerTestMode} from "@/lib/store/owner-session";
 import {deliveryFee} from "@/lib/store/delivery-fees";
@@ -130,6 +130,7 @@ export function ShopCartPage({market,type}:{market:MarketCode;type:"cart"|"check
   // No answer on a bad line is not "closed": the order page stays, and the server says no if the store is closed.
   setCheckoutOn(on||(type==="checkout"&&checkoutUnanswered(market)));}});return()=>{live=false;};},[market,type]);
  const canOrder=checkoutOn===true||ownerTest,orderingOff=checkoutOn===false&&!ownerTest;
+ useEffect(()=>orderingOff?whenItOpens(market,()=>setCheckoutOn(true)):undefined,[market,orderingOff]);
  const shown=useRef<{rows:readonly PublicListing[];bundles:readonly StoreBundle[]}>({rows:NO_ROWS,bundles:[]});
  // The name she knows: a pair is named by the product inside it that is closed, a set by its own name.
  const pairOf=(id:string)=>shown.current.bundles.find(b=>b.id===id&&b.theme==="pair"),rowOf=(id:string)=>shown.current.rows.find(r=>r.listing_id===id);

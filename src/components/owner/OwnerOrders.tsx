@@ -9,6 +9,7 @@ import { ago, NOT_AVAILABLE, STORE_NAME, STORE_ORDER, weekCells } from "@/lib/st
 import { card, heading, muted, Part, useAct } from "@/components/owner/owner-parts";
 import { DeskCases, DeskMoreLists, useDesk } from "@/components/owner/OwnerDesk";
 import { openNames, OrderTools, StatusNames } from "@/components/owner/OwnerOrderTools";
+import { OwnerTestOrders } from "@/components/owner/OwnerTestOrders";
 import { OwnerStock } from "@/components/owner/OwnerStock";
 import type { OwnerPageProps } from "@/components/owner/OwnerShell";
 
@@ -68,6 +69,7 @@ export function OwnerOrders({ origin, publicKey, token }: OwnerPageProps) {
         <tbody>{STORE_ORDER.map((m) => { const cells = stores[m] ? weekCells(stores[m]!.week, takes(m)) : "Reading…";
           return <tr key={m} data-orders-line={m} className="border-t"><th scope="row" className="py-2 text-left font-bold">{STORE_NAME[m]}</th>{typeof cells === "string" ? <td colSpan={4} className={muted}>{cells}</td> : cells.map((c, i) => <td key={i} className="pl-1.5">{c}</td>)}</tr>; })}</tbody></table>
     </section></Part>
+    <Part><OwnerTestOrders pages={pages} /></Part>
     <Part><OwnerStock pages={pages} /></Part>
     <Part><DeskMoreLists pages={pages} /></Part>
     <Part><OrderTools brain={brain} act={act} busy={busy} blocked={STORE_ORDER.flatMap((m) => (stores[m]?.blocked ?? []).map((b) => ({ m, b })))} /></Part>

@@ -203,7 +203,7 @@ export async function submitOrder(input: unknown, d: SubmitDeps): Promise<Submit
       const gate = await d.rpc("order_gate_preview", { ...hashes, p_facts: { ...facts, total_minor: quote.total_minor, pieces: quote.pieces } });
       if (!rec(gate) || typeof gate.action !== "string") throw Error("bad_answer");
       const r = await d.rpc("order_test_begin", { p_store: market, p_event_id: eventId, p_owner: owner, p_gate: { action: gate.action, reasons: Array.isArray(gate.reasons) ? gate.reasons : [] },
-        p_quote: { ...publicQuote(quote), items: quote.items } });
+        p_quote: { ...publicQuote(quote), items: quote.items }, p_phone_hash: phoneKey });
       if (!rec(r) || typeof r.order_number !== "string" || typeof r.action !== "string") throw Error("bad_answer");
       if (r.action === "refuse") return out(200, { status: "refused", test: true });
       const next = r.action === "allow" ? "call" : "review";

@@ -38,6 +38,15 @@ begin
  if t not in ('sent','not_linked') or exists (select 1 from public.helper_asked where norm = 'قديم') then raise exception 'weekly step: %', t; end if;
  update public.helper_learning set week_lines = 1 where only_row;
  if public.public_helper_note('sa','question','سطر اخر جديد') <> 'full' then raise exception 'week limit'; end if;
+ -- One sender notes a small share of the day, whatever part of his IPv6 block he writes from; another is still heard; the mark says nothing (20270130110000).
+ update public.helper_learning set week_lines = 1000, notes = 0, day_most = 1000, sender_most = 15 where only_row; delete from public.helper_senders where true;
+ for i in 1..40 loop perform set_config('request.headers', '{"cf-connecting-ip":"2a02:1:2:3::' || to_hex(i) || '"}', true); perform public.public_helper_note('sa','question','كلام غريب من شخص واحد رقم ' || chr(1575 + i % 20) || chr(1576 + i / 20)); end loop;
+ if (select notes from public.helper_learning) <> 15 then raise exception 'one sender noted %', (select notes from public.helper_learning); end if;
+ perform set_config('request.headers', '{"cf-connecting-ip":"203.0.113.9"}', true);
+ if public.public_helper_note('sa','question','سؤال من شخص اخر') <> 'ok' then raise exception 'the other sender is not heard'; end if;
+ if (select count(*) from public.helper_senders) <> 2 or exists (select 1 from public.helper_senders where mark !~ '^[0-9a-f]{64}$') then raise exception 'marks'; end if;
+ update public.helper_senders set day = day - 1 where true; t := (select sender_salt from public.helper_learning); perform public.public_helper_note('sa','question','سؤال من شخص اخر');
+ if (select count(*) from public.helper_senders) <> 1 or (select sender_salt from public.helper_learning) = t then raise exception 'yesterday stays'; end if;
  perform public.owner_helper_switch(false);
  if public.public_helper_note('sa','question','سؤال') <> 'off' or public.public_helper_answers('sa') <> '[]' then raise exception 'off is off'; end if;
 end $$;

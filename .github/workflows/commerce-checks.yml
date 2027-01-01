@@ -221,7 +221,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: ["order-speed-sim.ts --speed", "order-speed-sim.ts --same", "g1-rehearsal.ts", "order-never-lost-sim.ts"]
+        part: ["order-speed-sim.ts --speed", "order-speed-sim.ts --same", "g1-rehearsal.ts", "order-never-lost-sim.ts", "quiet-opening-sim.ts"]
     steps:
       - uses: actions/checkout@v4
       - uses: oven-sh/setup-bun@v2

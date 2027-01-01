@@ -7,7 +7,7 @@
 begin;
 do $$
 declare u uuid; stranger uuid := '00000000-0000-4000-8000-0000000000aa'; res jsonb; a jsonb; b jsonb; ok boolean; n integer; counts jsonb; after jsonb;
-  ev uuid := '12121212-1212-4212-8212-121212121212'; h text := repeat('a', 64); bh text := repeat('b', 64);
+  ev uuid := '12121212-1212-4212-8212-121212121212'; ev2 uuid := '34343434-1212-4212-8212-121212121212'; h text := repeat('a', 64); bh text := repeat('b', 64);
   quote jsonb := '{"subtotal_minor":16000,"saving_minor":2000,"delivery_minor":2800,"total_minor":18800,"free_delivery":"","items":[{"sku":"TG-A","slug":"glass-jar-set","quantity":2,"total_minor":16000,"name":"سارة","phone":"0512345678"}]}';
 begin
  select user_id into u from public.dashboard_members where store_code='sa' limit 1;
@@ -75,8 +75,26 @@ begin
 
  -- 5. Nothing a person typed is kept: no such column, and the items hold only slug, SKU, quantity and line total.
  if exists (select 1 from information_schema.columns where table_schema='public' and table_name='store_test_orders'
-             and column_name ~ 'name|phone|address|city|email|notes|hash') then raise exception 'a personal column exists'; end if;
+             and column_name ~ 'name|phone|address|city|email|notes|hash' and column_name <> 'phone_hash') then raise exception 'a personal column exists'; end if;
  if (select items::text from public.store_test_orders where store_code='sa') ~ 'سارة|0512345678|name|phone' then raise exception 'personal data in items'; end if;
+
+ -- 5b. What comes after the order (20270130090000): the thank-you page's steps, the look-up by phone, one Telegram message, and /admin -> Orders.
+ delete from public.owner_channel_outbox where true;
+ update public.owner_channel set tg_user=7,tg_chat=7,linked_by=u,linked_at=now() where true;
+ b:=public.order_test_begin('sa',ev2,u,'{"action":"hold","reasons":["first_order"]}',quote,h);
+ if public.public_order_status('sa',b->>'order_number',ev2)->>'status'<>'placed' then raise exception 'thank-you page does not know it'; end if;
+ if public.public_order_status('sa',b->>'order_number',ev) is not null or public.public_order_status('ae',b->>'order_number',ev2) is not null then raise exception 'another attempt or store reads it'; end if;
+ if public.order_status_by_phone('sa',b->>'order_number',h,bh)->>'result'<>'found' then raise exception 'look-up: %',public.order_status_by_phone('sa',b->>'order_number',h,bh); end if;
+ if public.order_status_by_phone('sa',b->>'order_number',repeat('9',64),bh)->>'result'<>'not_found' then raise exception 'another phone finds it'; end if;
+ if (select count(*) from public.owner_channel_outbox where kind='order_test')<>1 then raise exception 'telegram: %',(select jsonb_agg(kind) from public.owner_channel_outbox); end if;
+ if (select payload::text from public.owner_channel_outbox where kind='order_test') ~ 'سارة|0512345678|phone|address' then raise exception 'a person in the message'; end if;
+ perform set_config('request.jwt.claim.sub',u::text,true); perform set_config('request.jwt.claims',jsonb_build_object('sub',u,'role','authenticated')::text,true);
+ if (select count(*) from jsonb_array_elements(public.owner_test_orders()) s, jsonb_array_elements(s->'orders') o where o->>'order_number'=b->>'order_number')<>1 then raise exception 'admin list'; end if;
+ perform set_config('request.jwt.claim.sub',stranger::text,true); perform set_config('request.jwt.claims',jsonb_build_object('sub',stranger,'role','authenticated')::text,true);
+ begin perform public.owner_test_orders(); ok:=false; exception when insufficient_privilege then ok:=true; end;
+ if not ok then raise exception 'a stranger lists test orders'; end if;
+ if exists (select 1 from public.store_orders) or exists (select 1 from public.order_copies) or exists (select 1 from public.stock_holds) then raise exception 'a test order left something a real order is sent from'; end if;
+ delete from public.store_test_orders where event_id=ev2; delete from public.owner_channel_outbox where true;
 
  -- 6. The owner sees it (inside the owner page's one call), with the total in US dollars; real order list untouched.
  perform set_config('request.jwt.claim.sub',u::text,true);

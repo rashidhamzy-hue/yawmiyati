@@ -7,8 +7,8 @@ export type OnceRead = "price_audit_input_core" | "brain_daily_offer_inputs" | "
  * Asks them in one call; whatever does not come back that way is asked by its own name, so the answer never depends on the
  * short cut (29 Dec 2026: with Taager's offers the Saudi night passed the function's 150 seconds, mostly on repeated work).
  */
-export async function readOnce(db: Pick<Db, "rpc">, market: string, what: readonly OnceRead[]): Promise<Partial<Record<OnceRead, unknown>>> {
-  const all = await db.rpc<Partial<Record<OnceRead, unknown>> | null>("store_read_once", { p_store: market, p_what: [...what] }).catch(() => null);
+export async function readOnce(db: Pick<Db, "rpc">, market: string, what: readonly OnceRead[], failed?: (e: unknown) => void): Promise<Partial<Record<OnceRead, unknown>>> {
+  const all = await db.rpc<Partial<Record<OnceRead, unknown>> | null>("store_read_once", { p_store: market, p_what: [...what] }).catch((e) => { failed?.(e); return null; });
   const out: Partial<Record<OnceRead, unknown>> = all && typeof all === "object" && !Array.isArray(all) ? { ...all } : {};
   for (const name of what) if (!(name in out)) out[name] = await db.rpc(name, { p_store: market });
   return out;

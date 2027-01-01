@@ -51,6 +51,15 @@ export function parseOrderAnswer(data:unknown):OrderAnswer{
 const states=new Map<MarketCode,{at:number;on:boolean;paused:boolean}>();
 /** Ordering is only paused, because the last Taager sync is too old to say what is in stock: another sentence than a store that never opened. */
 export const orderingPaused=(market:MarketCode):boolean=>states.get(market)?.paused===true;
+const AGAIN_MS=60_000;
+/** A closed store on a page that stays open: asked again when she comes back to it, and once a minute while she looks at it, until it opens. */
+export function whenItOpens(market:MarketCode,opened:()=>void,ask:(m:MarketCode)=>Promise<boolean>=fetchCheckoutState):()=>void{
+ let live=true,asking=false;
+ const look=()=>{if(!live||asking||document.visibilityState==="hidden")return;asking=true;void ask(market).then(on=>{asking=false;if(on&&live){stop();opened();}},()=>{asking=false;});};
+ const stop=()=>{live=false;clearInterval(timer);document.removeEventListener("visibilitychange",look);};
+ const timer=setInterval(look,AGAIN_MS+500);document.addEventListener("visibilitychange",look);
+ return stop;
+}
 /** The last question got no answer at all, twice: that is not "closed" (1 Jan 2027). Somebody who already stands on the order page keeps it, and the server decides. */
 const silent=new Set<MarketCode>();
 export const checkoutUnanswered=(market:MarketCode):boolean=>silent.has(market);
