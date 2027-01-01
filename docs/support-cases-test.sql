@@ -91,7 +91,7 @@ begin
         ('om', 'OM-3000007', gen_random_uuid(), 'sent',     'allow', 1, 0, 1, '[]', h, h, 8007, noon - interval '5 days'),     ('om', 'OM-3000008', gen_random_uuid(), 'sent', 'allow', 1, 0, 1, '[]', h, h, 8008, noon - interval '5 days');
  insert into public.order_quality_queue(store_code, order_ref, phone_hash, reasons, created_at) values ('ae', 'AE-3000003', h, '{duplicate_order}', noon - interval '25 hours');
  insert into public.order_tracking(store_code, woo_order_id, order_number, status, placed_at, modified_at, confirmed_at, shipped_at, delivered_at, closed_at, total_minor, delivery_minor, updated_at)
- values ('ae', 8004, 'AE-3000004', 'placed', noon - interval '97 hours', noon, null, null, null, null, 1, 0, noon), ('ae', 8005, 'AE-3000005', 'shipped', noon - interval '6 days', noon, noon - interval '5 days', noon - interval '4 days', null, null, 1, 0, noon),
+ values ('ae', 8004, 'AE-3000004', 'placed', noon - interval '97 hours', noon, null, null, null, null, 1, 0, noon), ('ae', 8005, 'AE-3000005', 'shipped', noon - interval '10 days', noon, noon - interval '9 days', noon - interval '8 days', null, null, 1, 0, noon),
         ('ae', 8006, 'AE-3000006', 'delivered', noon - interval '9 days', noon, noon - interval '8 days', noon - interval '7 days', noon - interval '6 days', noon, 1, 0, noon);
  update public.order_tracking set status = 'returned', updated_at = noon where woo_order_id = 8006;
  perform public.support_watch(noon); perform public.support_watch(noon + interval '1 minute');
