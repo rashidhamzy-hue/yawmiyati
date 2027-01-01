@@ -99,7 +99,7 @@ export function HomePromises({market,title}:{market:MarketCode;/** Another headi
  const story=storyCopy();
  const to=["/"+market+"/info/shipping-returns",null,null,null] as const;
  const card="flex h-full w-full flex-col items-center gap-1.5 rounded-card bg-card p-3 text-center ring-1 ring-border sm:flex-row sm:gap-3 sm:p-4 sm:text-start";
- return <section aria-labelledby="promises-title" data-home-promise="" data-home-part="" className={title?"w-full":"mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8"}>
+ return <section data-home-promises="" aria-labelledby="promises-title" data-home-promise="" data-home-part="" className={title?"w-full":"mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8"}>
   <h2 id="promises-title" className="ym-h2">{title??story.promisesTitle}</h2>
   <ul className="mt-4 grid grid-cols-2 gap-2.5 lg:grid-cols-4">{story.promises.map(([title,line],i)=>{
    const inside=<><PlacePicture id={PROMISE_PLACES[i]!} sizes="56px" className="h-12 w-12 shrink-0 object-contain sm:h-14 sm:w-14"/><span className="min-w-0"><span className="block font-display text-sm font-bold leading-5 text-heading sm:text-base sm:leading-6">{title}</span><span className="mt-0.5 block text-xs leading-5 text-muted-foreground">{line}</span></span></>;
