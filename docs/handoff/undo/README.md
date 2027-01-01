@@ -6,4 +6,6 @@
 4. **Putting a migration in again** needs a new time **and** a new name as well. Under its old name the workflow answers "ALREADY APPLIED, nothing done" and is green, although the change is not there.
 5. `recall-undo.sql` refuses while a recall is open, because the product would be on sale again at once.
 
+6. The three of 1 January 2027 (`one-sender-undo.sql`, `quiet-opening-undo.sql`, `test-orders-whole-undo.sql`) go back in that order. Before `quiet-opening-undo.sql` decide every order that waits with the reason "first order" in `/admin`, or it is sent by itself.
+
 Proof: `scripts/local-db/undo-test.sh` (CI): all of them back, newest first, and in again.

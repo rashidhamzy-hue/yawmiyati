@@ -39,7 +39,7 @@ const REASON: Record<string, string> = {
   invalid_name: "The name does not look real.", unreal_name: "The name is a joke or an insult.", unreal_phone: "The phone number looks made up.", duplicate_order: "The same phone just ordered the same basket.",
   too_many_orders_phone: "Too many orders from this phone in an hour.", too_many_pieces_phone: "Too many pieces for one phone number at the same time.", too_many_orders_browser: "Many orders from the same kind of phone on one connection.", many_orders_connection: "Many orders from one internet connection.",
   connection_flood: "A flood of orders from one internet connection.", trouble_connection: "Most orders from this internet connection ended badly this week.", refused_before: "This phone refused a parcel in the last 90 days.",
-  refused_twice: "This phone refused two parcels.", day_cap: "The store has reached its orders for today. The order itself looks fine.", no_answer_before: "This phone did not answer Taager's calls before.", cancelled_before: "You cancelled a held order from this phone before.", large_order: "An unusually big order.", very_large_order: "The amount is very high.",
+  refused_twice: "This phone refused two parcels.", first_order: "First order of this customer in this store. It goes to Taager only when you say so.", day_cap: "The store has reached its orders for today. The order itself looks fine.", no_answer_before: "This phone did not answer Taager's calls before.", cancelled_before: "You cancelled a held order from this phone before.", large_order: "An unusually big order.", very_large_order: "The amount is very high.",
   robot: "The robot check says this was a program.", robot_unproved: "The robot check got no proof of a person.",
 };
 export const reason = (r: string): string => REASON[r] ?? r.replace(/_/g, " ").replace(/^./, (c) => c.toUpperCase()) + ".";
@@ -64,6 +64,9 @@ export function render(i: Item): Out {
   switch (i.kind) {
     case "taager_sync": return syncMessage(p as unknown as Parameters<typeof syncMessage>[0]);
     case "order_new": return { text: [title("New order", c), ...products(c)].join("\n") };
+    case "order_test": { const would = String(p["would"]);
+      return { text: [title("Your test order", c), ...products(c), "", "Nothing was sent to Taager. It is deleted after 7 days.", would === "allow" ? "A real order like this would go to Taager at once." : would === "refuse" ? "A real order like this would be refused." : "A real order like this would wait for you.", ...(c.reasons ?? []).map((r) => "Why: " + esc(reason(r)))].join("\n") }; }
+    case "closed_unproven": return { text: [`<b>${store(String(p["store"]))} was closed</b>`, "It was open without a test window and without having passed the launch gate.", "", "Customers: they see that ordering opens soon.", `To do: open it in ${ADMIN}, Settings, when its gate is green. If you did not open it yourself, tell Claude.`].join("\n") };
     case "orders_new": return { text: [`<b>${many(Number(p["orders"]), "new order")}</b>`, ...perStore(p, (x) => many(x.orders, "order") + (x.usd ? ", " + usd(x.usd) : ""))].join("\n") };
     case "order_held": return withButtons([title("Order waiting for you", c), ...products(c), ...(c.reasons?.length ? ["", ...c.reasons.map((r) => "Why: " + esc(reason(r)))] : [])].join("\n"), i.buttons);
     case "orders_held": return { text: [`<b>${many(Number(p["orders"]), "more order")} waiting for you</b>`, ...perStore(p, (x) => many(x.orders, "order")), "", "Type <b>orders</b> to decide five at a time."].join("\n") };

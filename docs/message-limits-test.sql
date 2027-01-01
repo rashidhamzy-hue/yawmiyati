@@ -36,6 +36,12 @@ begin
   select count(*) into n from public.owner_channel_outbox; if n > 26 then raise exception '3: % messages in an hour', n; end if;
   if (select count(*) from public.support_cases where store_code = 'ae' and state <> 'closed') <> 121 then raise exception '3: not all kept'; end if;
   set local role anon; begin perform count(*) from public.message_limits; raise exception 'anon reads the limits'; exception when insufficient_privilege then null; end; reset role;
+
+  -- 4. Three connections of one stranger, each up to its own end: they use only their usual share of the store's day, and a customer is still heard (20270130110000).
+  delete from public.customer_messages where true; delete from public.support_cases where true;
+  for i in 1..360 loop perform public.customer_case_save('eg', gen_random_uuid(), 'spam ' || i, '+2010' || lpad(i::text, 8, '0'), 'phone', null, 'other', 'stranger' || i % 4, 'p' || i); end loop;
+  r := public.customer_case_save('eg', gen_random_uuid(), 'أين طلبي؟', '+201099998887', 'phone', null, 'late', 'own', 'real4');
+  if r->>'state' <> 'saved' or (select m.quiet from public.customer_messages m where m.contact_hash = 'real4') then raise exception '4: one stranger used up the day: %', r; end if;
   raise notice 'PASSED message limits';
 end $$;
 rollback;

@@ -25,7 +25,9 @@ const totals=(placed,confirmed,shipped,delivered,refused,returned,profit)=>({pla
 const report=(m,t)=>({store:m,days:7,min_orders:5,refused_parcel_cost_usd:null,totals:t,products:[],status_names:[],conflicts:[],last_read:iso(-2*H),last_error:null});
 // Today, money and cases (owner_desk, 28 Dec 2026): invented words, numbers and contacts.
 const GATE_LINES=["taager_file","held_file","stock_control","prices_offers","offers_confirmed","night","order_site","order_search","dry_order","backup","telegram","order_protection","daily_cap","customer_pages","problems","test_order"];
-const LAUNCH=["sa","ae","om","eg","iq"].map(m=>({store:m,for:"customers",open:false,window_ends:null,cap:m==="ae"?10:null,today:0,ready:false,red:3,lines:GATE_LINES.map(line=>({line,ok:!["stock_control","daily_cap","test_order"].includes(line),why:line==="stock_control"?"off":"none",when_red:"warns",because:"An old copy hurts nobody today."}))}));
+const LAUNCH=["sa","ae","om","eg","iq"].map(m=>({store:m,for:"customers",open:false,window_ends:null,cap:m==="ae"?10:null,today:0,quiet:m==="ae",no_receiver:m==="om",ready:false,red:3,lines:GATE_LINES.map(line=>({line,ok:!["stock_control","daily_cap","test_order"].includes(line),why:line==="stock_control"?"off":"none",when_red:"warns",because:"An old copy hurts nobody today."}))}));
+// The owner's own test orders (1 Jan 2027). Invented.
+const TEST_ORDERS=[{order_number:"SA-7000001",created_at:iso(-2*H),total_usd:41.87,would_do:"hold",would_reasons:["first_order"],products:[{quantity:2,title:"منتج تجريبي للمطبخ باسم طويل جدًا لاختبار السطر"}]},{order_number:"SA-7000002",created_at:iso(-30*H),total_usd:null,would_do:"allow",would_reasons:[],products:[{quantity:1,title:"منتج تجريبي"}]}];
 const deskStore=(m,x={})=>({store:m,ordering:false,orders_today:0,on_way_orders:0,on_way_usd:0,earned_usd:0,received_usd:0,received_30_usd:0,expected_usd:0,last_payout:null,no_cost:0,refunds_open:0,refunds_open_usd:0,last_sync:iso(-12*H),...x});
 const desk=(x={},per={})=>({stores:STORES.map(m=>deskStore(m,per[m])),cases_open:0,cases_late:0,cases:[],...x});
 const B={call:[["cancelled","Cancelled at Taager"],["solved","Solved, order goes on"],["too_late","Too late, already shipped"],["later","Remind me tomorrow"]],ret:[["taager","Sent to Taager"],["agreed","Refund agreed"],["solved","Solved without money"],["no_refund","No refund is due"],["later","Remind me tomorrow"]],refund:[["paid_all","Paid back all, delivery too"],["paid_products","Paid back the products only"],["no_refund","No refund is due"],["later","Remind me tomorrow"]]};
@@ -85,6 +87,8 @@ function answer(state,writes){
   if(url.pathname==="/functions/v1/yawmiyati-owner")return route.fulfill({json:{sender:false}});
   const fn=(/\/rest\/v1\/rpc\/([a-z0-9_]+)$/.exec(url.pathname)||[])[1],m=body.p_store;
   if(fn==="owner_launch")return route.fulfill({json:LAUNCH});
+  if(fn==="owner_test_orders")return route.fulfill({json:STORES.map(x=>({store:x,visible:true,checkout:false,orders:x==="sa"?TEST_ORDERS:[]}))});
+  if(fn==="owner_opening_set"){writes.push("opening:"+m+":"+body.p_what+":"+body.p_on);return route.fulfill({json:{quiet:body.p_on,no_receiver:false}});}
   if(fn==="owner_problems")return route.fulfill({json:state.problems||{open:[],problems:[],usage:[],looks:[]}});
   if(fn==="owner_held_files")return route.fulfill({json:state.held||{files:[],products:[]}});
   if(fn==="owner_orders_waiting")return route.fulfill({json:state.not_sent||[]});
@@ -261,6 +265,14 @@ document.getElementById('go').onclick=async()=>{admin=window.open(${JSON.stringi
    const home=await page.screenshot({fullPage:true});
    if(name==="after-launch"){
     await visit("orders","[data-owner-orders]");const said=await page.locator("[data-orders-line=eg]").innerText();
+    {const t=page.locator("[data-test-orders]");await t.scrollIntoViewIfNeeded();const words=await t.innerText();
+     for(const need of ["Your test orders","Nothing is sent to Taager","SA-7000001","$41.87","A real one would wait for you because","A real one would go to Taager at once."])if(!words.includes(need))bad(w,name,'the test orders do not say "'+need+'"');
+     if(await page.locator("[data-test-store]").count()!==5)bad(w,name,"not five stores to order in");await picture("test-orders");
+     await visit("settings","[data-settings]");await page.locator("#stores summary,#stores button").first().click();for(const g of ["sa","ae","om"])await page.locator(`[data-gate=${g}] summary`).first().click();
+     if(await page.locator("[data-gate=sa] [data-no-receiver],[data-gate=ae] [data-no-receiver]").count())bad(w,name,"Saudi Arabia or the UAE offers the no-receiver switch");
+     if(!/Quiet opening is on/.test(await page.locator("[data-opening=ae]").innerText())||!/Quiet opening is off/.test(await page.locator("[data-opening=sa]").innerText()))bad(w,name,"the quiet opening is not shown as it is");
+     await page.locator("[data-gate=om] [data-opening=om]").scrollIntoViewIfNeeded();await picture("quiet-opening");const before=writes.length;await page.locator("[data-quiet=sa]").click();await page.waitForTimeout(300);if(!writes.slice(before).includes("opening:sa:quiet:true"))bad(w,name,"quiet opening could not be switched on: "+writes.slice(before));writes.splice(before);
+     const over=await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth);if(over>1)bad(w,name,"the opened gate scrolls sideways by "+over+"px");await visit("orders","[data-owner-orders]");}
     if(said.replace(/\s+/g," ")!=="Egypt 41 18 18 4")bad(w,name,"the week's orders for Egypt are missing: "+said);
     await page.locator("[data-status-name]").waitFor({timeout:8000}).catch(()=>bad(w,name,"Taager's unknown word is not asked"));
     if(await page.locator("[data-held-order]").count()!==1)bad(w,name,"the held order is not listed");

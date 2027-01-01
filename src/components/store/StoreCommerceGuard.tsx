@@ -12,7 +12,7 @@ import {customerServiceCopy} from "@/lib/store/customer-service-copy";
 import {offerFixturesRequested,previewCatalogActive,useOfferVersions} from "@/lib/store/offer-source";
 import {useOfferCart} from "@/lib/store/offer-cart";
 import {lazy,Suspense,useEffect,useState} from "react";
-import {fetchCheckoutState,orderingPaused,placedOrder,type PlacedOrder} from "@/lib/store/order-client";
+import {fetchCheckoutState,orderingPaused,placedOrder,whenItOpens,type PlacedOrder} from "@/lib/store/order-client";
 import {shopCopy} from "@/lib/store/shop-copy";
 import {formatPrice} from "@/lib/store/public-catalog";
 import {fetchOrderStatus,orderKey,orderNumberOf,type OrderStatusAnswer,type PublicStatus} from "@/lib/store/order-status";
@@ -30,6 +30,7 @@ const ShopCartPage=lazy(()=>import("./ShopCartPage").then(m=>({default:m.ShopCar
 // As tall as the screen (3 Dec: a short skeleton put the footer on screen; when the cart arrived the footer jumped down,
 // layout shift 0.59-0.69 on every cart page). Now the footer starts below the fold and nothing visible moves.
 const cartFallback=<div className="mx-auto min-h-[calc(100svh-4rem)] max-w-3xl px-4 py-8" aria-busy="true" data-cart-skeleton=""><div className="ym-skeleton h-8 w-32"/><div className="ym-skeleton mt-6 h-64 sm:h-[480px]"/><div className="ym-skeleton mt-6 h-24"/></div>;
+import {fetchOwnerTestMode} from "@/lib/store/owner-session";
 import {readCart,useShopCart} from "@/lib/store/shop-cart";
 const content={cart:{image:CART_PHOTO,icon:ShoppingBag},checkout:{image:img["cat-kitchen"],icon:ShieldCheck},order:{image:img["cat-organize"],icon:PackageSearch}} as const;
 const ON_ITS_WAY:ReadonlySet<PublicStatus>=new Set(["confirmed","shipped","delivered"]);
@@ -42,6 +43,9 @@ export function StoreCommerceGuard({market,type}:{market:MarketCode;type:keyof t
  // An order just placed in this tab: the order page thanks her and shows the number (nothing personal is kept).
  // The store's accounts stay out of the footer where nothing may lead away from the order (cart, order form) and where the thank-you page shows them itself.
  const [placed,setPlaced]=useState<PlacedOrder|null>(null),[checkoutOn,setCheckoutOn]=useState(false),[paused,setPaused]=useState(false);
+ // The owner finds his own test order in a closed store too (1 Jan 2027): nobody else is offered the look-up there.
+ const [owner,setOwner]=useState(false);
+ useEffect(()=>{let live=true;if(type==="order"&&offers.state==="off")void fetchOwnerTestMode(market).then(on=>{if(live)setOwner(on);});return()=>{live=false;};},[market,type,offers.state]);
  const quiet=type!=="order"||!!placed;
  // The order's status, for the browser that placed it (it holds the order's event id). Nothing to show: today's page.
  const [tracked,setTracked]=useState<OrderStatusAnswer|null>(null);
@@ -65,6 +69,7 @@ export function StoreCommerceGuard({market,type}:{market:MarketCode;type:keyof t
   if(offers.state!=="off")return;
   let live=true;void fetchCheckoutState(market).then(on=>{if(live){setCheckoutOn(on);setPaused(orderingPaused(market));}});return()=>{live=false;};
  },[market,type,offers.state]);
+ useEffect(()=>!checkoutOn&&offers.state==="off"&&type!=="order"?whenItOpens(market,()=>setCheckoutOn(true)):undefined,[market,type,offers.state,checkoutOn]);
  // The order page with nothing to order (an old link, an emptied cart) goes back to the cart; nobody lands on a form that cannot be sent.
  // (Read from storage here: the hook's cart is empty on the first paint, before the stored cart arrives.)
  // Never in the preview or fixture catalogue, which has its own cart and order page.
@@ -112,7 +117,7 @@ export function StoreCommerceGuard({market,type}:{market:MarketCode;type:keyof t
      {/* The "not open yet" line is for a market whose order submission is still switched off. */}
      {!placed&&!tracked&&(type==="order"||!checkoutOn)&&<p className="mt-3 text-sm leading-7 text-muted-foreground sm:mt-5 sm:text-base sm:leading-8">{type==="order"?copy.tracking:paused?shop.orderingPaused:copy.preCheckoutNotice}</p>}
      {/* A pause for new orders (a late sync) never hides the orders that were placed. */}
-     {type==="order"&&(checkoutOn||paused)&&!placed&&!tracked&&<OrderLookupForm market={market} initialNumber={addressNumber} onStatus={setLookedUp} key={addressNumber}/>}
+     {type==="order"&&(checkoutOn||paused||owner)&&!placed&&!tracked&&<OrderLookupForm market={market} initialNumber={addressNumber} onStatus={setLookedUp} key={addressNumber}/>}
      {type==="order"&&!placed&&!tracked&&!(checkoutOn||paused)&&<p className="mt-2 text-sm leading-7" data-order-check="">{pc.orderCheckNumber}</p>}
      {type!=="order"&&<p className="mt-2 text-sm">{copy.payment}</p>}
      <div className="mt-6 flex flex-wrap gap-3 sm:mt-8">

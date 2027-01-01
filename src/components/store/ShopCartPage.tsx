@@ -13,7 +13,7 @@ import {useCartRows} from "@/lib/store/catalog-view-client";
 import {CART_ADD_ONS,type CartQuery} from "@/lib/store/catalog-views";
 import {lineLimit,useStoreOffers,type StoreBundle} from "@/lib/store/store-offers";
 import {MAX_LINES,MAX_LINE_QUANTITY,cartCount,clearCart,lineId,removeClosed,priceForQuantity,setLineQuantity,useShopCart,type CartLine,type QuantityOffer} from "@/lib/store/shop-cart";
-import {fetchCheckoutState,orderingPaused,type ClosedLine} from "@/lib/store/order-client";
+import {checkoutUnanswered,fetchCheckoutState,orderingPaused,whenItOpens,type ClosedLine} from "@/lib/store/order-client";
 import {useOrderSend} from "@/lib/store/use-order-send";
 import {fetchOwnerTestMode} from "@/lib/store/owner-session";
 import {deliveryFee} from "@/lib/store/delivery-fees";
@@ -126,8 +126,11 @@ export function ShopCartPage({market,type}:{market:MarketCode;type:"cart"|"check
  // Owner test mode (session 7): a signed-in owner of this store can run the whole checkout while it is off. The page only
  // shows the form; the server decides from the session token whether the order is accepted as a test order.
  const [ownerTest,setOwnerTest]=useState(false);
- useEffect(()=>{let live=true;void Promise.all([fetchCheckoutState(market),fetchOwnerTestMode(market)]).then(([on,owner])=>{if(live){setOwnerTest(owner);setCheckoutOn(on);}});return()=>{live=false;};},[market]);
+ useEffect(()=>{let live=true;void Promise.all([fetchCheckoutState(market),fetchOwnerTestMode(market)]).then(([on,owner])=>{if(live){setOwnerTest(owner);
+  // No answer on a bad line is not "closed": the order page stays, and the server says no if the store is closed.
+  setCheckoutOn(on||(type==="checkout"&&checkoutUnanswered(market)));}});return()=>{live=false;};},[market,type]);
  const canOrder=checkoutOn===true||ownerTest,orderingOff=checkoutOn===false&&!ownerTest;
+ useEffect(()=>orderingOff?whenItOpens(market,()=>setCheckoutOn(true)):undefined,[market,orderingOff]);
  const shown=useRef<{rows:readonly PublicListing[];bundles:readonly StoreBundle[]}>({rows:NO_ROWS,bundles:[]});
  // The name she knows: a pair is named by the product inside it that is closed, a set by its own name.
  const pairOf=(id:string)=>shown.current.bundles.find(b=>b.id===id&&b.theme==="pair"),rowOf=(id:string)=>shown.current.rows.find(r=>r.listing_id===id);
@@ -196,7 +199,9 @@ export function ShopCartPage({market,type}:{market:MarketCode;type:"cart"|"check
  const plainAdds=addOns.filter(a=>!pairs.some(p=>p.second.listing_id===a.listing_id));
  // What the cart page already shows is no pick: her lines, the second products and the suggestions.
  const shownIds=[...priced.lines.flatMap(p=>p.row?[p.row.listing_id]:[]),...pairs.map(p=>p.second.listing_id),...plainAdds.map(a=>a.listing_id)];
- const canSend=canOrder&&!priced.blocked&&!sending;
+ // The button is grey only while an order is on its way (1 Jan 2027). A line this page believes to be closed does not lock it: the page reads a copy of the
+ // catalogue that can be older than the product, so the order server decides: it names what is really closed, or answers with the true total to confirm.
+ const canSend=!sending;
  const confirmOrder=()=>order.send({lines:cart.lines,total,can:canSend,ownerTest,quantity_offer:usesOffer,set:hasSet});
  const title=(p:PricedLine)=>p.row?.title??p.bundle?.title??p.line.title;
  const picture=(p:PricedLine)=>p.row?.image??p.line.image??(p.bundle?rows.find(r=>r.listing_id===p.bundle!.items[0]!.listing_id)?.image:undefined)??null;
@@ -254,7 +259,7 @@ export function ShopCartPage({market,type}:{market:MarketCode;type:"cart"|"check
    <div className="min-w-0 lg:col-start-1">{list}</div>
    <div className="space-y-3 lg:sticky lg:top-28 lg:col-start-2 lg:row-span-2 lg:row-start-1" data-cart-side="">{summary}
     {blockedNote}
-    {canOrder&&<a href={priced.blocked?undefined:path+"/checkout"} aria-disabled={priced.blocked} className={"btn-primary hidden w-full md:flex "+(priced.blocked?"pointer-events-none opacity-50":"")} data-continue="">{copy.continueToOrder}<ArrowLeft className="h-4 w-4" aria-hidden="true"/></a>}
+    {canOrder&&<a href={path+"/checkout"} className="btn-primary hidden w-full md:flex" data-continue="">{copy.continueToOrder}<ArrowLeft className="h-4 w-4" aria-hidden="true"/></a>}
    </div>
    <div className="min-w-0 lg:col-start-1 lg:row-start-2">
     {pairs.length>0&&<section aria-label={copy.pairCartTitle} className="mb-6"><h2 className="ym-h3 mb-3">{copy.pairCartTitle}</h2><ul className="grid gap-2">{pairs.map(p=><PairRow key={p.bundle.id} market={market} pair={p} source="cart_pair" named/>)}</ul></section>}
@@ -268,7 +273,7 @@ export function ShopCartPage({market,type}:{market:MarketCode;type:"cart"|"check
   {suggested.current&&<SafePart name="cart_picks"><div className="-mx-4 mt-8 sm:-mx-6 lg:-mx-8"><PicksForYou market={market} skip={shownIds} where="cart"/></div></SafePart>}
   {hasOrderBar&&<div className="ym-order-bar md:hidden" data-order-bar="cart">
    <div className="mx-auto flex max-w-xl items-center gap-3"><div className="min-w-0 flex-1"><p className="text-2xs text-muted-foreground">{copy.totalAtDoor}</p><p className="ym-price text-lg leading-6">{formatPrice(total,market)}</p></div>
-    <a href={priced.blocked?undefined:path+"/checkout"} aria-disabled={priced.blocked} className={"btn-primary min-w-[9.5rem] flex-none "+(priced.blocked?"pointer-events-none opacity-50":"")}>{copy.continueToOrder}</a></div>
+    <a href={path+"/checkout"} className="btn-primary min-w-[9.5rem] flex-none">{copy.continueToOrder}</a></div>
   </div>}
  </section>;
 

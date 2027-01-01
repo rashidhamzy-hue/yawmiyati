@@ -55,7 +55,8 @@ export const isSelfHealing = (problems: unknown): boolean => Array.isArray(probl
 const counts = (c: unknown): ProductCounts => ({ ...EMPTY_COUNTS, ...(c && typeof c === "object" ? c as Partial<ProductCounts> : {}) });
 
 /** What a night step needs around it: where its result, its notes and its errors go. */
-type Night = { steps: Record<string, string>; notes: string[]; attempt: <T>(name: string, fn: () => Promise<T>, fallback: T) => Promise<T> };
+type Night = { steps: Record<string, string>; notes: string[]; attempt: <T>(name: string, fn: () => Promise<T>, fallback: T) => Promise<T>;
+  /** A part that failed while the night could go on without it (session M1): its own red line, never hidden behind the step that used it. */ lost: (name: string, e: unknown) => void };
 const nightOf = (): Night & { took: Record<string, number> } => {
   const steps: Record<string, string> = {}, notes: string[] = [];
   // What each step took, kept in the health record: the Saudi loop grew to 144 s unseen and ran past the function's 150 s
@@ -66,7 +67,8 @@ const nightOf = (): Night & { took: Record<string, number> } => {
     try { const v = await fn(); steps[name] ??= "ok"; return v; } catch (e) { steps[name] = "failed: " + String(e).slice(0, 160); notes.push(`${name} failed (${String(e).slice(0, 120)}); the rest of the brief is unaffected.`); return fallback; }
     finally { took[name] = Date.now() - from; }
   };
-  return { steps, notes, took, attempt };
+  const lost = (name: string, e: unknown) => { steps[name] = "failed: " + String(e).slice(0, 160); };
+  return { steps, notes, took, attempt, lost };
 };
 const nightLines = (steps: Record<string, string>, took: Record<string, number>) => Object.entries(steps).map(([name, v]) => ({ name: "nightly " + name, ok: !String(v).startsWith("failed"), detail: String(v).slice(0, 300), cost_microusd: 0, ms: took[name] ?? 0 }));
 /** One call of the night may take 150 seconds. How long each half took is written beside its steps; above 100 seconds the owner is told once
@@ -83,7 +85,7 @@ const ahead = <T>(p: Promise<T>): (() => Promise<T>) => { const done = p.then((v
 const FIRST_STORE = "sa";
 
 /** Steps 7c6 to 7h: the checks of the store, after prices and offers are settled. They change nothing on the store. */
-async function storeChecks(d: Pick<DailyDeps, "db" | "market" | "fetchImpl" | "now">, { steps, notes, attempt }: Night): Promise<void> {
+async function storeChecks(d: Pick<DailyDeps, "db" | "market" | "fetchImpl" | "now">, { steps, notes, attempt, lost }: Night): Promise<void> {
   const f = d.fetchImpl ?? fetch;
   // Read ahead for step 7g: loading every main picture takes about 20 seconds, nearly all of it waiting for the network,
   // so it runs beside the other checks.
@@ -105,7 +107,7 @@ async function storeChecks(d: Pick<DailyDeps, "db" | "market" | "fetchImpl" | "n
 
   // 7d. The store check (the rules, over every product on the store): its summary goes into the brief's notes.
   await attempt("store_check", async () => {
-    const c = (await readOnce(d.db, d.market, ["store_check_core"])).store_check_core as { products?: { problems?: string[] }[]; products_on_store?: number; counts?: Record<string, number>; sections?: { category: string; visible: number; thin: boolean }[] } | null;
+    const c = (await readOnce(d.db, d.market, ["store_check_core"], (e) => lost("shared_read_checks", e))).store_check_core as { products?: { problems?: string[] }[]; products_on_store?: number; counts?: Record<string, number>; sections?: { category: string; visible: number; thin: boolean }[] } | null;
     const all = Array.isArray(c?.products) ? c.products : [];
     // A product hidden only because Taager is out of stock needs nobody: it comes back by itself (7 Dec 2026).
     const selfHealing = all.filter((p) => isSelfHealing(p.problems)).length, flagged = all.length - selfHealing;
@@ -143,7 +145,7 @@ async function storeChecks(d: Pick<DailyDeps, "db" | "market" | "fetchImpl" | "n
   await attempt("integrity", async () => {
     const sql = (await d.db.rpc<SqlIntegrity>("store_integrity_check", { p_store: d.market })) ?? {};
     let pages: PageIntegrity | null = null;
-    try { pages = await pageIntegrity(); } catch { pages = null; }
+    try { pages = await pageIntegrity(); } catch (e) { pages = null; lost("page_texts", e); }
     steps.integrity = `${Number(sql.galleries_unreviewed) || 0} galleries, ${Number(sql.sections_unreviewed) || 0} sections, ${Number(sql.gallery_repeats) || 0} repeats, `
       + (pages ? `${pages.invented_figures} figures, ${pages.feminine} feminine, ${pages.broken_pictures} broken of ${pages.pictures_checked} pictures` : "pages not read");
     const note = integrityNote(sql, pages);
@@ -163,10 +165,10 @@ async function storeChecks(d: Pick<DailyDeps, "db" | "market" | "fetchImpl" | "n
 
 /** The first call changed prices and offers, so the store's prepared copy is rebuilt at the next minute. The checks read that copy: they
  *  wait for it, 70 seconds at most. Side by side on 29 Dec 2026 the rebuild took 51 seconds and the store check found no time. */
-async function shopRebuilt(d: Pick<DailyDeps, "db" | "market" | "pause">): Promise<void> {
+async function shopRebuilt(d: Pick<DailyDeps, "db" | "market" | "pause">, lost: Night["lost"]): Promise<void> {
   const pause = d.pause ?? ((ms: number) => new Promise<void>((done) => setTimeout(done, ms)));
   for (let i = 0; i < 14; i++) {
-    const open = await d.db.select<{ id: number }>("public_snapshot_changes", `select=id&or=(store_code.is.null,store_code.eq.${d.market})&limit=1`).catch(() => []);
+    const open = await d.db.select<{ id: number }>("public_snapshot_changes", `select=id&or=(store_code.is.null,store_code.eq.${d.market})&limit=1`).catch((e) => { lost("rebuild_wait", e); return []; });
     if (!open.length) return;
     await pause(5_000);
   }
@@ -178,7 +180,7 @@ async function shopRebuilt(d: Pick<DailyDeps, "db" | "market" | "pause">): Promi
  */
 export async function runDailyChecks(d: Pick<DailyDeps, "db" | "market" | "fetchImpl" | "now" | "pause">, day: string): Promise<Record<string, string>> {
   const night = nightOf(), started = Date.now();
-  await shopRebuilt(d);
+  await shopRebuilt(d, night.lost);
   await storeChecks(d, night);
   const { steps, notes, took } = night;
   const saved = (await d.db.select<{ brief: Brief }>("brain_briefs", `select=brief&store_code=eq.${d.market}&day=eq.${day}`))[0]?.brief;
@@ -197,9 +199,9 @@ export async function runDaily(d: DailyDeps): Promise<DailyResult> {
   // review and rewrite steps stop in time and leave the rest to the hourly jobs (session 8: 25 reviews in a row could not fit).
   const loopStarted = Date.now();
   // Market figures after Taager's own information pages; falls back to the figures on file when none are stored.
-  const { m, stored: pageFacts } = await loadMarket(d.db, d.market);
+  const night = nightOf(), { steps, notes, took, attempt, lost } = night;
+  const { m, stored: pageFacts } = await loadMarket(d.db, d.market, (e) => lost("dollar_rate", e));
   const today = new Date(now).toISOString().slice(0, 10), yesterday = new Date(now - 86_400_000).toISOString().slice(0, 10);
-  const { steps, notes, took, attempt } = nightOf();
   notes.push(...m.factsNotes);
   if (m.factsNotes.some((n) => n.startsWith(MARKET_FACTS_UNREADABLE))) steps.market_figures = "failed: " + m.factsNotes.find((n) => n.startsWith(MARKET_FACTS_UNREADABLE))!.slice(0, 200);
   const settings = (await d.db.select<{ daily_budget_microusd: number; delivery_rate_bps: number | null; stock_max_age_hours: number; autopilot_enabled?: boolean; research_model?: string; max_searches_per_product?: number; content_model?: string; propose_new_products?: boolean }>("brain_settings", `select=daily_budget_microusd,delivery_rate_bps,stock_max_age_hours,autopilot_enabled,research_model,content_model,max_searches_per_product,propose_new_products&store_code=eq.${d.market}`))[0]
@@ -208,7 +210,7 @@ export async function runDaily(d: DailyDeps): Promise<DailyResult> {
   // While it is off this loop makes NO paid call: no shopper review, no rewrite, no research refresh. Everything else
   // (sync check, re-prices by the rules, offers, audits, the brief) needs no AI and runs as usual. If the question itself
   // cannot be answered the loop behaves as paused: a missed review costs nothing, an unwanted one costs money.
-  const aiPaused = await d.db.rpc<boolean>("brain_ai_paused", {}).then((v) => v === true, () => true);
+  const aiPaused = await d.db.rpc<boolean>("brain_ai_paused", {}).then((v) => v === true, (e) => { lost("ai_pause", e); return true; });
   const aiKey = aiPaused ? null : d.anthropicKey ?? null;
   if (aiPaused && d.anthropicKey) { steps.ai = "paused"; notes.push("AI is paused (owner's switch): no page review, rewrite or shop-price refresh ran, and nothing was spent."); }
   const lastRun = await attempt("planning_rate", async () => (await d.db.select<{ summary: Record<string, unknown> }>("brain_runs", `select=summary&store_code=eq.${d.market}&order=created_at.desc&limit=1`))[0]?.summary ?? {}, {});
@@ -355,7 +357,7 @@ export async function runDaily(d: DailyDeps): Promise<DailyResult> {
   //      The deal list below reads the same costs and offers, so they are read together.
   let dealReads: Awaited<ReturnType<typeof readOnce>> | undefined;
   await attempt("taager_bundles", async () => {
-    dealReads = await readOnce(d.db, d.market, ["brain_bundle_inputs", "brain_deal_inputs", "brain_daily_offer_inputs"]);
+    dealReads = await readOnce(d.db, d.market, ["brain_bundle_inputs", "brain_deal_inputs", "brain_daily_offer_inputs"], (e) => lost("shared_read", e));
     const rows = dealReads.brain_bundle_inputs as BundleInput[] | null;
     steps.taager_bundles = await d.db.rpc("brain_bundle_queue_save", { p_store: d.market, p_rows: rankBundles(Array.isArray(rows) ? rows : [], m, { now }) });
   }, undefined);
@@ -367,7 +369,7 @@ export async function runDaily(d: DailyDeps): Promise<DailyResult> {
   //     They go live at midnight in the market's own time zone: those passing every check by the rules, the rest after "Approve all".
   let dailyOffers: DailyOffersBrief | null = null;
   await attempt("daily_offers", async () => {
-    const inp = (await readOnce(d.db, d.market, ["brain_daily_offer_inputs"])).brain_daily_offer_inputs as (DailyInputs & { yesterday?: { day: string; starts_at: string; ends_at: string; slugs: string[] } }) | null;
+    const inp = (await readOnce(d.db, d.market, ["brain_daily_offer_inputs"], (e) => lost("shared_read_offers", e))).brain_daily_offer_inputs as (DailyInputs & { yesterday?: { day: string; starts_at: string; ends_at: string; slugs: string[] } }) | null;
     if (!inp?.target?.day) { steps.daily_offers = "not available"; return; }
     const y = inp.yesterday;
     if (y && Array.isArray(y.slugs) && y.slugs.length) {
@@ -380,7 +382,7 @@ export async function runDaily(d: DailyDeps): Promise<DailyResult> {
     // switched it off; 4 Dec: a day nobody approved showed one lonely offer). The rest wait for the owner.
     const auto = await d.db.rpc<{ enabled?: boolean; approved?: number }>("brain_daily_offers_autopilot", { p_store: d.market, p_day: inp.target.day });
     // Today too, when it has fewer offers than the home section needs.
-    const top = inp.today ? await topUpDailyToday(d.db, d.market, m, inp.today).catch(() => null) : null;
+    const top = inp.today ? await topUpDailyToday(d.db, d.market, m, inp.today).catch((e) => { lost("offers_today", e); return null; }) : null;
     if (top && top.saved) notes.push(`Daily offers: today had ${top.had}; ${top.saved} added, ${top.approved ?? 0} live for the day by the rules.`);
     const b = (await d.db.rpc<{ stats?: DailyOffersBrief["stats"]; waiting?: number; approved_tomorrow?: number; live_today?: number }>("brain_daily_offers_brief", { p_store: d.market })) ?? {};
     dailyOffers = { for_day: inp.target.day, proposed: proposals.length,
@@ -432,14 +434,14 @@ export async function runDaily(d: DailyDeps): Promise<DailyResult> {
   //      15-50% band, the floor, the cheapest exact seller, every live deal). Saved; the store check below shows the
   //      flags per product, so a wrong price is in /admin the next morning.
   await attempt("price_audit", async () => {
-    const r = await runPriceAudit(d.db, d.market, m, now);
+    const r = await runPriceAudit(d.db, d.market, m, now, true, (e) => lost("shared_read_audit", e));
     const parts = Object.entries(r.counts).sort((a, b) => b[1]! - a[1]!).map(([k, n]) => `${n} ${k.replace(/_/g, " ")}`);
     steps.price_audit = `${r.flagged} flagged of ${r.products}`;
     notes.push(r.flagged ? `Price audit: ${r.flagged} of ${r.products} live prices break a rule (${parts.join(", ")}).` : `Price audit: all ${r.products} live prices pass every rule.`);
   }, undefined);
 
   // 7c6 to 7h. The checks of the store itself. At night they are a second call with its own 150 seconds.
-  if (d.checksLater) steps.checks = CHECKS_OPEN; else await storeChecks(d, { steps, notes, attempt });
+  if (d.checksLater) steps.checks = CHECKS_OPEN; else await storeChecks(d, night);
 
   // 8. The brief.
   const spent = await attempt("spend", async () => Number(await d.db.rpc<number>("brain_spent_today", { p_store: d.market })) || 0, 0);
@@ -455,7 +457,7 @@ export async function runDaily(d: DailyDeps): Promise<DailyResult> {
   const onStore: Record<string, number> = {};
   for (const l of listings) if (l.hidden_reason === null && l.category) onStore[l.category] = (onStore[l.category] ?? 0) + 1;
   // Before its database update, or when it cannot be read: the list on file.
-  const days = parseCalendar(await d.db.select("calendar_dates", "select=key,starts,ends,expected,closed,says").catch(() => null));
+  const days = parseCalendar(await d.db.select("calendar_dates", "select=key,starts,ends,expected,closed,says").catch((e) => { lost("calendar", e); return null; }));
   const brief = buildBrief({
     market: d.market, m, day: today, window_days: WINDOW_DAYS, planningDeliveryBps: planning, products: win.map(toBrief), yesterday: day1.map(toBrief), sources: [...merged.values()],
     orders: { placed: orderRows.length, delivered: n("delivered"), refused: n("refused"), returned: n("returned"), unreachable: n("unreachable"), cancelled: n("cancelled"), open: n("placed") + n("confirmed") + n("shipped"),
@@ -497,8 +499,8 @@ export async function auditPlanningBps(db: Pick<Db, "select">, market: string, m
 }
 
 /** The price audit over every live product, with the pricing rules themselves (brain/price-audit.ts). Saved unless `save` is false. */
-export async function runPriceAudit(db: Db, market: Market, m: MarketFacts, now: number, save = true): Promise<AuditResult> {
-  const inp = ((await readOnce(db, market, ["price_audit_input_core"])).price_audit_input_core as Partial<AuditInput> | null) ?? {};
+export async function runPriceAudit(db: Db, market: Market, m: MarketFacts, now: number, save = true, readFailed?: (e: unknown) => void): Promise<AuditResult> {
+  const inp = ((await readOnce(db, market, ["price_audit_input_core"], readFailed)).price_audit_input_core as Partial<AuditInput> | null) ?? {};
   const arr = <T>(v: unknown): T[] => (Array.isArray(v) ? v as T[] : []);
   // The audit judges prices with the same delivery rate the re-price used to set them (14 Dec 2026: Egypt's audit
   // used the market default while the nightly re-price used the planning rate from the latest build, so two prices set

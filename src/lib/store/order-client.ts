@@ -51,7 +51,19 @@ export function parseOrderAnswer(data:unknown):OrderAnswer{
 const states=new Map<MarketCode,{at:number;on:boolean;paused:boolean}>();
 /** Ordering is only paused, because the last Taager sync is too old to say what is in stock: another sentence than a store that never opened. */
 export const orderingPaused=(market:MarketCode):boolean=>states.get(market)?.paused===true;
-/** Has the owner switched order submission on for this market? False on any doubt. */
+const AGAIN_MS=60_000;
+/** A closed store on a page that stays open: asked again when she comes back to it, and once a minute while she looks at it, until it opens. */
+export function whenItOpens(market:MarketCode,opened:()=>void,ask:(m:MarketCode)=>Promise<boolean>=fetchCheckoutState):()=>void{
+ let live=true,asking=false;
+ const look=()=>{if(!live||asking||document.visibilityState==="hidden")return;asking=true;void ask(market).then(on=>{asking=false;if(on&&live){stop();opened();}},()=>{asking=false;});};
+ const stop=()=>{live=false;clearInterval(timer);document.removeEventListener("visibilitychange",look);};
+ const timer=setInterval(look,AGAIN_MS+500);document.addEventListener("visibilitychange",look);
+ return stop;
+}
+/** The last question got no answer at all, twice: that is not "closed" (1 Jan 2027). Somebody who already stands on the order page keeps it, and the server decides. */
+const silent=new Set<MarketCode>();
+export const checkoutUnanswered=(market:MarketCode):boolean=>silent.has(market);
+/** Has the owner switched order submission on for this market? False on any doubt. Asked a second time when a slow line gave no answer. */
 export async function fetchCheckoutState(market:MarketCode,request:typeof fetch=fetch):Promise<boolean>{
  const {origin,key}=catalogConfig;
  if(!origin||!key)return false;
@@ -59,13 +71,15 @@ export async function fetchCheckoutState(market:MarketCode,request:typeof fetch=
  if(request===fetch&&(offerFixturesRequested||previewCatalogActive()))return false;
  const hit=states.get(market);
  if(request===fetch&&hit&&Date.now()-hit.at<60_000)return hit.on;
- try{
+ for(let tried=0;tried<2;tried++)try{
   const response=await request(new URL("/rest/v1/rpc/order_checkout_state",origin),{method:"POST",headers:{apikey:key,"Content-Type":"application/json"},body:JSON.stringify({p_store:market}),cache:"no-store",redirect:"error",signal:AbortSignal.timeout(8000)});
   const data:unknown=response.ok?await response.json():null;
-  const on=rec(data)&&data["market"]===market&&data["checkout"]===true;
+  if(request===fetch&&!(rec(data)&&data["market"]===market))throw Error("No answer");
+  const on=rec(data)&&data["market"]===market&&data["checkout"]===true;silent.delete(market);
   if(request===fetch)states.set(market,{at:Date.now(),on,paused:!on&&rec(data)&&data["market"]===market&&data["why"]==="sync"});
   return on;
- }catch{return false;}
+ }catch{if(request!==fetch)return false;}
+ silent.add(market);return false;
 }
 
 export type OrderRequest={market:MarketCode;event_id:string;lines:readonly CartLine[];form:CodForm;destination:string|null;expected_total_minor:number;

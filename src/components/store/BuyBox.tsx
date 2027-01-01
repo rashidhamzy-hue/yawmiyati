@@ -6,7 +6,7 @@ import {formatPrice} from "@/lib/store/public-catalog";
 import {addToCart,priceForQuantity,type QuantityOffer} from "@/lib/store/shop-cart";
 import {shopCopy} from "@/lib/store/shop-copy";
 import {track} from "@/lib/analytics/analytics";
-import {fetchCheckoutState,orderingPaused} from "@/lib/store/order-client";
+import {fetchCheckoutState,orderingPaused,whenItOpens} from "@/lib/store/order-client";
 import {fetchOwnerTestMode} from "@/lib/store/owner-session";
 import {deliveryCharge} from "@/lib/store/delivery-fees";
 import {useStoreOffers} from "@/lib/store/store-offers";
@@ -51,7 +51,9 @@ export function BuyBox({market,target,offers,onQuantity,perUnit=1,deliveryFree=f
  // One-step order: null until the store has said whether it takes orders (the form's place is kept meanwhile), then the form or, with ordering off, today's buttons.
  const [open,setOpen]=useState<"on"|"owner"|"off"|null>(null),[wanted,setWanted]=useState(false),[quote,setQuote]=useState<OrderQuote|null>(null),place=useRef<HTMLDivElement>(null);
  const form=!!oneStep&&open!=="off";
- useEffect(()=>{let live=true;void Promise.all([fetchCheckoutState(market),fetchOwnerTestMode(market)]).then(([on,owner])=>{if(live){canOrder.current=on||owner;setClosed(!(on||owner));setOpen(on?"on":owner?"owner":"off");onTakesOrders?.(on||owner);}});return()=>{live=false;};},[market]); // eslint-disable-line react-hooks/exhaustive-deps
+ useEffect(()=>{let live=true;void Promise.all([fetchCheckoutState(market),fetchOwnerTestMode(market)]).then(([on,owner])=>{if(live){canOrder.current=on||owner;setClosed(!(on||owner));setOpen(on?"on":owner?"owner":"off");onTakesOrders?.(on||owner);}});return()=>{live=false;};},[market]);
+ // «يُفتح قريبًا» leaves a page that stayed open, as soon as the store takes orders.
+ useEffect(()=>closed?whenItOpens(market,()=>{canOrder.current=true;setClosed(false);setOpen("on");onTakesOrders?.(true);}):undefined,[market,closed]); // eslint-disable-line react-hooks/exhaustive-deps
  const chosen=options.find(o=>o.quantity===quantity)??options[0]!;
  // "Best value" is the choice with the lowest price per piece (cross-multiplied, no rounding); a tie goes to the smaller pack.
  const best=options.reduce((m,o)=>o.total*BigInt(m.quantity)<m.total*BigInt(o.quantity)?o:m,options[0]!);

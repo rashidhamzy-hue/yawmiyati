@@ -296,14 +296,14 @@ async function smartSwitch(db: Reader, market: Market): Promise<Pick<MarketFacts
   const r = rows?.[0], paid = Number(r?.payout_per_usd);
   return r?.enabled === true ? { smart: true, ...(r.payout_proven === true && paid > 0 ? { payoutPerUsd: paid } : {}) } : {};
 }
-export async function loadMarket(db: Reader, market: Market): Promise<{ m: MarketFacts & { factsNotes: string[] }; stored: StoredFact[] }> {
+export async function loadMarket(db: Reader, market: Market, rateFailed?: (e: unknown) => void): Promise<{ m: MarketFacts & { factsNotes: string[] }; stored: StoredFact[] }> {
   try {
     const rows = await db.select<{ fact_key: string; value: Record<string, unknown>; decision: FactDecision; summary: string; source_path: string; source_read_at: string | null; changed_at: string | null; previous_value: Record<string, unknown> | null }>(
       "taager_market_facts", `select=fact_key,value,decision,summary,source_path,source_read_at,changed_at,previous_value&market=eq.${market}&is_current=eq.true&limit=40`);
     const stored: StoredFact[] = rows.map((r) => ({ key: r.fact_key, value: r.value, decision: r.decision, summary: r.summary, source_path: r.source_path, source_read_at: r.source_read_at, changed_at: r.changed_at, previous_value: r.previous_value }));
     const guards = (await db.select<Guards>("store_commerce_facts", `select=delivery_fee_minor,vat_added_profit_bps,refusal_charge_minor&store_code=eq.${market}`))[0] ?? null;
     // Only what the owner reads: a rate that cannot be read leaves the figures at the price rate, and stops nothing.
-    const rate = Number(await db.select<{ per_usd: number }>("reporting_rates", `select=per_usd&store_code=eq.${market}`).then((r) => r[0]?.per_usd, () => 0));
+    const rate = Number(await db.select<{ per_usd: number }>("reporting_rates", `select=per_usd&store_code=eq.${market}`).then((r) => r[0]?.per_usd, (e) => { rateFailed?.(e); return 0; }));
     const m = marketFromGuards(MARKETS[market], stored, guards);
     const smart = await smartSwitch(db, market);
     return { m: { ...m, ...(rate > 0 ? { reportPerUsd: rate } : {}), ...smart }, stored };

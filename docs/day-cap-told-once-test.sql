@@ -15,7 +15,7 @@ begin
   insert into public.order_quality_queue(store_code, order_ref, phone_hash, reasons, created_at) values ('ae', 'AE-6700003', repeat('d', 64), '{unreal_name}', noon + interval '70 minutes');
   perform public.owner_channel_collect_orders(noon + interval '71 minutes'); select count(*) into n from public.owner_channel_outbox where kind = 'order_held'; if n <> 3 then raise exception 'a suspicious order is lost in the group: %', n; end if;
 
-  alter table public.stores disable trigger user; update public.stores set checkout_enabled = (code = 'ae') where true; alter table public.stores enable trigger user;
+  alter table public.stores disable trigger user; update public.stores set checkout_enabled = (code = 'ae') where true; alter table public.stores enable trigger user; update public.store_opening set opened_as = 'customers' where store_code = 'ae';
   delete from public.store_orders where store_code = 'ae'; update public.store_day_caps set per_day = 10 where store_code = 'ae';
   for n in 1..12 loop
     insert into public.store_orders(event_id, store_code, order_number, status, gate_action, phone_hash, subtotal_minor, delivery_minor, total_minor, items, basket_hash, region) values (gen_random_uuid(), 'ae', 'AE-68' || lpad(n::text, 5, '0'), 'sent', 'allow', lpad(n::text, 64, '5'), 100, 0, 100, '[]', repeat('1', 64), 'Riyadh');
