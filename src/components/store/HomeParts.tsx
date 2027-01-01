@@ -116,7 +116,7 @@ export function homePairs(bundles:ReturnType<typeof useStoreOffers>,rows:readonl
   if(b.price_minor>=Number(main.price_minor)+Number(second.price_minor))return [];
   const reason=pairReason(main.title,second.title);
   return reason?[{slug:b.slug,reason,main,second,price:b.price_minor}]:[];
- }).sort((a,b)=>(a.main.rank??1e9)-(b.main.rank??1e9)||a.slug.localeCompare(b.slug)).filter(p=>!seen.has(p.reason)&&!!seen.add(p.reason)).slice(0,limit);
+ }).sort((a,b)=>(a.main.lead&&a.second.lead?0:1)-(b.main.lead&&b.second.lead?0:1)||(a.main.rank??1e9)-(b.main.rank??1e9)||a.slug.localeCompare(b.slug)).filter(p=>!seen.has(p.reason)&&!!seen.add(p.reason)).slice(0,limit);
 }
 /** Two pairs that go well together: why, both pictures, and what both cost. Drawn only when the store has such pairs. */
 export function HomePairs({market}:{market:MarketCode}){

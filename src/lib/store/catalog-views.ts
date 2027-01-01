@@ -13,15 +13,14 @@
  */
 import {PUBLIC_CATEGORY_SLUGS,type PublicCategorySlug,type PublicListing} from "./public-catalog";
 import type {MarketCode} from "./markets";
-import {marketExperience} from "./market-experience";
-import {curateCatalog} from "./curated-merchandising";
+import {homeOrder} from "./curated-merchandising";
 import {featuredOnly} from "./featured";
-import {offSeasonKinds,seasonOrder} from "./season";
+import {offSeasonKinds} from "./season";
 import {homeShelfPlan,HOME_FIRST_SHELF,HOME_FIRST_SHELF_MIN} from "./home-shelves";
 import {listedSections,sectionCounts,sectionPictures,type SectionCounts,type SectionPictures} from "./sections";
 import {SECTION_PAGE,isSectionSort,onOffer,sortSection,type SectionSort} from "./section-browse";
 import {subSectionOf} from "./sub-sections";
-import {storeOrder} from "./store-order";
+import {seasonKey,sectionOrder,storeOrder} from "./store-order";
 import {normalizeSearch,smartCatalogSearch} from "./smart-search";
 import {filterApprovedListings,type ApprovedSort} from "./approved-product-experience";
 import {cartAddOns,cartClosers,completeTheSet,matchingProducts,relatedProducts,pageEnd} from "./recommendations";
@@ -43,17 +42,17 @@ export function curatedOf(rows:readonly PublicListing[],market:MarketCode,now:nu
  // The Worker keeps one catalogue across the turn of a season: the answer is kept per season too.
  const key=market+":"+offSeasonKinds(market,now).join();
  let byMarket=curatedMemo.get(rows);if(!byMarket){byMarket=new Map();curatedMemo.set(rows,byMarket);}
- let hit=byMarket.get(key);if(!hit){hit=seasonOrder(curateCatalog(rankedOf(rows),marketExperience[market].categoryOrder),market,now);byMarket.set(key,hit);}
+ let hit=byMarket.get(key);if(!hit){hit=homeOrder(rankedOf(rows),market,now);byMarket.set(key,hit);}
  return hit;
 }
 const sectionMemo=new WeakMap<readonly PublicListing[],Map<string,{all:PublicListing[];subOf:Map<string,string|null>;subs:Record<string,number>;offerCount:number}>>();
 function sectionOf(rows:readonly PublicListing[],slug:string){
  let bySlug=sectionMemo.get(rows);if(!bySlug){bySlug=new Map();sectionMemo.set(rows,bySlug);}
- let hit=bySlug.get(slug);
+ const key=slug+":"+seasonKey(rows);let hit=bySlug.get(key);
  if(!hit){
-  const all=storeOrder(rows).filter(row=>row.approved_category_slugs?.some(s=>s===slug)),subOf=new Map<string,string|null>(),subs:Record<string,number>={};
+  const all=sectionOrder(rows,slug),subOf=new Map<string,string|null>(),subs:Record<string,number>={};
   for(const row of all){const id=subSectionOf(row.title,slug);subOf.set(row.listing_id,id);if(id)subs[id]=(subs[id]??0)+1;}
-  hit={all,subOf,subs,offerCount:all.filter(onOffer).length};bySlug.set(slug,hit);
+  hit={all,subOf,subs,offerCount:all.filter(onOffer).length};bySlug.set(key,hit);
  }
  return hit;
 }
@@ -93,7 +92,8 @@ export function sectionView(rows:readonly PublicListing[],query:SectionQuery):Se
  const plain=!query.sub&&!onlyOffers&&!q&&query.min===undefined&&query.max===undefined;
  const list=plain?sec.all:sec.all.filter(x=>{const price=Number(x.price_minor);
   return (!query.sub||sec.subOf.get(x.listing_id)===query.sub)&&(!onlyOffers||onOffer(x))&&(!q||normalizeSearch(x.title).includes(q))&&(query.min===undefined||price>=query.min)&&(query.max===undefined||price<=query.max);});
- const sorted=sort==="featured"?list:sortSection(list,sort),from=(page-1)*SECTION_PAGE;
+ // A narrower list («العروض فقط», one sub-section, a price) is arranged again: its own first screen, by the same rule.
+ const sorted=sort!=="featured"?sortSection(list,sort):plain||q?list:storeOrder(list,{section:slug}),from=(page-1)*SECTION_PAGE;
  return {slug,page,total:sec.all.length,offerCount:sec.offerCount,subs:sec.subs,listed:sorted.length,rows:sorted.slice(from,from+SECTION_PAGE)};
 }
 
@@ -117,17 +117,19 @@ function categoriesOf(rows:readonly PublicListing[]):PublicCategorySlug[]{
  if(!hit){const counts=sectionCounts(rows);hit=PUBLIC_CATEGORY_SLUGS.filter(s=>(counts[s]??0)>0);categoriesMemo.set(rows,hit);}
  return hit;
 }
-const orderedMemo=new WeakMap<readonly PublicListing[],PublicListing[]>();
+const orderedMemo=new WeakMap<readonly PublicListing[],{key:string;rows:PublicListing[]}>();
 /** "All products" stands in the store's own order (store-order.ts), worked out once per catalogue. */
-function orderedOf(rows:readonly PublicListing[]):PublicListing[]{let hit=orderedMemo.get(rows);if(!hit){hit=storeOrder(rows);orderedMemo.set(rows,hit);}return hit;}
+function orderedOf(rows:readonly PublicListing[]):PublicListing[]{const key=seasonKey(rows);let hit=orderedMemo.get(rows);if(!hit||hit.key!==key){hit={key,rows:storeOrder(rows)};orderedMemo.set(rows,hit);}return hit.rows;}
 /** `rows`: the catalogue as the database sends it. Without a word the list stands in the store's own order; with one, the search ranks it. */
 export function searchView(rows:readonly PublicListing[],market:MarketCode,query:SearchQuery):SearchView{
  const {q="",category="all",sort="default",page=1,size=SEARCH_PAGE}=query;
  const base=q.trim()?rows:orderedOf(rows),wanted=query.offers?base.filter(onOffer):base;
- const inCategory=category==="all"?wanted:wanted.filter(row=>row.approved_category_slugs?.includes(category as PublicCategorySlug));
+ const chosen=category==="all"?wanted:wanted.filter(row=>row.approved_category_slugs?.includes(category as PublicCategorySlug));
+ // A narrower list without a word is arranged again: the offers, or one section, have a first screen of their own.
+ const inCategory=q.trim()||chosen===base?chosen:storeOrder(chosen,category==="all"?{}:{section:category});
  const result=filterApprovedListings(inCategory,market,{query:q,sort,page,pageSize:size,...(query.min!==undefined?{minPriceMinor:query.min}:{}),...(query.max!==undefined?{maxPriceMinor:query.max}:{})});
- // «قد يعجبك» when a search finds nothing: the store's own ranking (rank), best first. Never a "not featured" product.
- const mayLike=q.trim()&&result.total===0?featuredOnly(rows).sort((a,b)=>Number(a.rank??Number.MAX_SAFE_INTEGER)-Number(b.rank??Number.MAX_SAFE_INTEGER)).slice(0,4):[];
+ // «قد يعجبك» when a search finds nothing: the first four of the home page's own order. Never a "not featured" product.
+ const mayLike=q.trim()&&result.total===0?curatedOf(rows,market).slice(0,4):[];
  return {total:result.total,pages:result.pages,page:result.page,products:result.products,categories:categoriesOf(rows),mayLike};
 }
 /** The search sheet's short list: the best answers to the word, as the sheet ranked them itself. */
@@ -197,8 +199,8 @@ export const OFFERS_READY=8,OFFERS_DEALS=12;
  */
 export function offersView(rows:readonly PublicListing[],pieceIds:readonly string[]):RowsView{
  const ranked=rankedOf(rows),promoted=featuredOnly(ranked),keep=new Set<string>(pieceIds);
- for(const r of promoted.filter(r=>r.kind==="bundle").slice(0,OFFERS_READY+1))keep.add(r.listing_id);
- for(const r of promoted.filter(r=>r.offer&&r.kind!=="bundle").slice(0,OFFERS_DEALS))keep.add(r.listing_id);
+ for(const r of storeOrder(promoted.filter(r=>r.kind==="bundle")).slice(0,OFFERS_READY+1))keep.add(r.listing_id);
+ for(const r of storeOrder(promoted.filter(r=>r.offer&&r.kind!=="bundle")).slice(0,OFFERS_DEALS))keep.add(r.listing_id);
  return {rows:ranked.filter(r=>keep.has(r.listing_id))};
 }
 
@@ -280,7 +282,7 @@ export function rawListing(row:PublicListing):Record<string,unknown>{
  return {listing_id:row.listing_id,slug:row.slug,title:row.title,price_minor:sale?sale.list_price_minor:row.price_minor,currency:row.currency,
   ...(sale?{sale_price_minor:Number(row.price_minor),sale_ends_at:sale.ends_at,...(sale.was_price_minor?{was_price_minor:Number(sale.was_price_minor)}:{})}:{}),
   ...(row.is_new?{is_new:true}:{}),...(row.trending?{trending:true}:{}),
-  ...(row.not_featured?{not_featured:true}:{}),...(row.updated_at?{updated_at:row.updated_at}:{}),
+  ...(row.not_featured?{not_featured:true}:{}),...(row.lead?{lead:row.lead}:{}),...(row.updated_at?{updated_at:row.updated_at}:{}),
   ...(row.approved_category_slugs?{approved_category_slugs:[...row.approved_category_slugs],category_release:"owner_approved"}:{}),
   ...(row.popularity_rank!==undefined?{popularity_rank:row.popularity_rank}:{}),...(row.image?{image:row.image}:{}),...(row.rank!==undefined?{rank:row.rank}:{}),
   ...(row.kind?{kind:row.kind}:{}),...(row.offer?{offer:true}:{}),

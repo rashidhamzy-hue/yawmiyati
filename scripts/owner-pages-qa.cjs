@@ -29,6 +29,8 @@ const STATES=[["products-0","products",0,"before"],["products-1","products",1,"b
     if(call==="owner_recall_find")return route.fulfill({json:["sa","ae","eg"].map((store,i)=>({store,sku:"QA"+i,title:"سخان ماء كهربائي صغير قابل للحمل",image:null,itself:!i,likely:i<2,recalled:false}))});
     if(call==="owner_recall")return route.fulfill({json:{recall:"r2",stopped:2}});
     if(call==="yawmiyati-order-send")return route.fulfill({json:{people:[{store:"sa",order:"SA-1000001",at:new Date().toISOString(),state:"shipped",pieces:2,name:"سارة",phone:"+966500000000",why:null},{store:"eg",order:"EG-1000002",at:new Date().toISOString(),state:"sent",pieces:1,name:null,phone:null,why:"site"}]}});
+    if(call==="owner_product_place")return route.fulfill({json:"done"});
+    if(call==="owner_picture_score")return route.fulfill({json:"never_promoted"});
     if(u.pathname.startsWith("/rest/")){const r=await fetch(`http://127.0.0.1:${port}/rpc/${u.pathname.split("/").pop()}/${when}`);return route.fulfill({json:await r.json()});}
     if(u.pathname!=="/functions/v1/yawmiyati-owner")return route.fulfill({json:null});
     const r=await fetch(`http://127.0.0.1:${port}/${count}/${when}`,{method:"POST",body:route.request().postData()});
@@ -65,6 +67,14 @@ const STATES=[["products-0","products",0,"before"],["products-1","products",1,"b
      await p.locator("[data-total]").filter({hasNotText:/2,000|updating/}).waitFor({timeout:10000});await rows.first().getByRole("button").click();
      await p.locator("[data-price-story] li").first().waitFor({timeout:10000});if(!(await p.locator("[data-hidden-why]").count()))bad("a hidden product does not say why");
      await wide("panel");await p.screenshot({path:path.join(out,`product-panel-${w}.png`)});
+     // A hidden product has no place; one on sale says its place and why, and takes the owner's word.
+     if(await p.locator("[data-product-place]").count())bad("a hidden product has a place");
+     await p.keyboard.press("Escape");await p.locator("[data-product-panel]").waitFor({state:"detached",timeout:5000});
+     if(w>=640)await p.locator("[data-view=all]").click();else await p.getByLabel("Quick view",{exact:true}).selectOption("all");
+     await p.locator("[data-total]").filter({hasText:"2,000 products"}).waitFor({timeout:10000});await rows.first().getByRole("button").click();
+     await p.locator("[data-place-why]").waitFor({timeout:10000});await wide("place");await p.locator("[data-product-place]").screenshot({path:path.join(out,`place-${w}.png`)});
+     await p.getByRole("button",{name:"Show first"}).click();await p.getByText(/^Saved\. The store shows it/).waitFor({timeout:10000});if(!asked.some(x=>x.startsWith("owner_product_place:")&&x.includes('"first"')))bad("show first was not sent");
+     await p.locator("[data-product-place] select").selectOption("5");await p.getByText(/sold but never promoted/).waitFor({timeout:10000});
      await p.locator("[data-recall-open]").click();await p.locator("[data-recall-form]").scrollIntoViewIfNeeded();await wide("recall form");if(!(await p.locator("[data-recall-now]").isDisabled()))bad("a recall without a reason");
      const flat=await p.locator("[data-recall-form] label,[data-recall-form] button").evaluateAll(all=>all.filter(e=>e.offsetHeight&&e.offsetHeight<44).length);if(flat)bad(flat+" small targets in the recall form");
      await p.getByLabel(/Why\?/).fill("The plug gets hot");await p.screenshot({path:path.join(out,`recall-form-${w}.png`)});

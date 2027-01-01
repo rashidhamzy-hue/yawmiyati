@@ -406,6 +406,16 @@ export async function runDaily(d: DailyDeps): Promise<DailyResult> {
   //     the rules (brain_settings.offers_by_rules); the rest wait for the owner. Every read re-checks them.
   await attempt("standing_offers", async () => { const r = await proposeStandingOffers(d.db, d.market, m, true, repriceOut.changed); steps.standing_offers = r.summary; if (r.note) notes.push(r.note); }, undefined);
 
+  // 7d. The store's rank (owner, 1 Jan 2027, docs/handoff/PRODUCT-ORDER.md): which products show first, from today's prices and offers. The database holds every
+  //     figure; here only the counts. Pictures nobody scored yet are named: they count as a 3 and greet no visitor until a session has looked at them.
+  await attempt("rank", async () => {
+    const { data, error } = await d.db.rpc("store_rank_rebuild", { p_store: d.market });
+    if (error) throw Error(error.message);
+    const r = (data ?? {}) as { products?: number; first_screen?: number; not_scored?: number; moved?: number; own_results?: string };
+    steps.rank = `${r.products ?? 0} products in order, ${r.first_screen ?? 0} good enough for a first screen, ${r.moved ?? 0} changed; our own results: ${r.own_results ?? "too early"}`;
+    if (r.not_scored) notes.push(`${r.not_scored} product picture(s) have no score yet (pictures_to_score('${d.market}')): they stand lower until a session has looked at them.`);
+  }, undefined);
+
   // 7c2. The shopper's review: pages new or changed since their last review (at most 25 a day, about $0.02 each).
   //      A page that would mislead a shopper about what she receives is paused at once, with the reason for the owner.
   if (aiKey) await attempt("shopper_review", async () => {

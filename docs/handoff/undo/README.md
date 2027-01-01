@@ -11,5 +11,6 @@
 7. The four of session M2 (`pages-of-session-m2`, `public-row-facts`, `smart-finished`, `two-comparisons`) go back in that order. `smart-finished-undo.sql` switches smart pricing off everywhere; prices that moved stay. `two-comparisons-undo.sql` drops the imported prices of similar stores: keep the owner's file.
 
 8. Session M5: `first-alignment-brake-undo.sql` takes the brake away, so the first alignment may again raise a price all the way at once. Take it back only when every store's first alignment is over.
+9. Session M5: `right-products-first-undo.sql` takes away the rank, the picture scores and the owner's two buttons; the brain's old score decides the order again. The scores are lost: copy `picture_scores` and `product_place_choices` first if they may be wanted. Run it before number 8.
 
 Proof: `scripts/local-db/undo-test.sh` (CI): all of them back, newest first, and in again.
