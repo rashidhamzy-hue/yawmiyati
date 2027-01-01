@@ -8,9 +8,9 @@
  */
 import type {PostHog} from "posthog-js";
 import {pageContext} from "./page-context";
-import {attributionProps,forgetClickIds,persistAttributionAfterConsent} from "./attribution";
+import {attributionProps,captureOnce,forgetClickIds,persistAttributionAfterConsent} from "./attribution";
 import {sendEarlyExit} from "./early-exit";
-import {ga4Configured} from "./ga4-settings";
+import {firstTime,type EventName} from "./events";
 import {anyAdsConfigured as adsConfigured} from "./ads-channels";
 import {inAppBrowser} from "./in-app-browser";
 import {ADS_HASHED_CONTACT,ADS_LIVE} from "./ads-switch";
@@ -24,12 +24,12 @@ let client:PostHog|null=null;
 let loading:Promise<PostHog|null>|null=null;
 const queue:[string,Record<string,unknown>][]=[];
 
-// Measuring has three readers: PostHog (its key), Google Analytics (its ID, and the owner's switch) and, only while the ads
+// Measuring has two readers: PostHog (its key) and, only while the ads
 // switch is on and a channel's Pixel ID is set, the ad channels (Snapchat, Meta, TikTok: ads-channels.ts).
 // Any one is enough for the consent prompt to be asked; with neither, nothing here runs.
 export function analyticsEnabled(){return typeof window!=="undefined"&&analyticsConfigured();}
 /** Same answer on the server and in the browser (build-time settings), so SSR and hydration agree. */
-export function analyticsConfigured(){return !!key||adsConfigured()||ga4Configured();}
+export function analyticsConfigured(){return !!key||adsConfigured();}
 /**
  * Inline <head> script: hides the server-rendered consent prompt before first paint
  * when this visitor already answered, so it never flashes and never becomes a late LCP.
@@ -42,8 +42,9 @@ export function readConsent():Consent{
 
 function baseProps(){
  const ctx=pageContext(window.location.pathname);
+ // staging: a preview or a shop on somebody's own computer. The owner's reports leave those out.
  // in_app_browser: the visit is inside the Snapchat, Instagram or Facebook app's own browser (where ad traffic lands). A label only.
- return {...ctx,...attributionProps(),app:"storefront",staging:window.location.hostname.endsWith("workers.dev"),in_app_browser:inAppBrowser(window.navigator.userAgent)};
+ return {...ctx,...attributionProps(),app:"storefront",staging:/workers\.dev$|(^|\.)localhost$|^127\./.test(window.location.hostname),in_app_browser:inAppBrowser(window.navigator.userAgent)};
 }
 
 export function initAnalytics():Promise<PostHog|null>{
@@ -80,16 +81,18 @@ function armExit(){
  if(exitArmed)return;exitArmed=true;
  window.addEventListener("pagehide",()=>{if(!client&&key&&queue.length)sendEarlyExit(host,key,queue.splice(0),readConsent()==="granted");});
 }
-export function track(event:string,props:Record<string,unknown>={}){
- if(!analyticsEnabled())return;
+/** Counts one event of the list in events.ts. What the list calls the same thing is counted once. */
+export function track(event:EventName,props:Record<string,unknown>={}){
+ if(!analyticsEnabled()||!firstTime(event,props,window.location.pathname))return;
+ // A page's own parts may report before the frame has read where she came from: read it first, so no event lacks its source.
+ captureOnce();
  const payload={...baseProps(),...props};
  // Before the library has started, events wait in a small queue; AnalyticsRoot starts it on the first
  // interaction or a few seconds after load, so analytics never competes with the page's first paint.
  if(client)client.capture(event,payload);else if(key&&queue.length<60){queue.push([event,payload]);armExit();}
  // Ad twins (Snapchat, Meta and TikTok: Pixel + server event, one shared event id for all of them, made by ads-dispatch.ts):
  // only while the ads switch is on (ads-switch.ts), a channel's Pixel ID is set, and the visitor accepted the consent prompt.
- // Google Analytics gets the same five events under the same consent (ga4-events.ts).
- if(adsConfigured()||ga4Configured())toAds(event,payload);
+ if(adsConfigured())toAds(event,payload);
 }
 
 // What happened on the page she is reading before she answered the consent prompt. An ad's visitor lands on a product
@@ -107,7 +110,6 @@ const sendAds=(event:string,payload:Record<string,unknown>)=>{
  if(event==="order_submitted")purchaseContact=null;
  // After the page has loaded and is idle, so a Pixel never competes with the first paint (ads-dispatch.ts).
  if(adsConfigured())void import("./ads-dispatch").then(m=>{m.dispatchAdsWhenIdle(event,payload,"granted",{contact});}).catch(()=>undefined);
- if(ga4Configured())void Promise.all([import("./ga4-events"),import("./when-idle")]).then(([g,w])=>{w.whenIdle(()=>{g.forwardToGa4(event,payload,"granted");});}).catch(()=>undefined);
 };
 function toAds(event:string,payload:Record<string,unknown>){
  const consent=readConsent();
@@ -125,13 +127,12 @@ export function trackPageview(){
  track("$pageview",{$current_url:window.location.href});
 }
 
-/** Everything that was held for the ad channels and Google is dropped, and no click id is kept. */
+/** Everything that was held for the ad channels is dropped, and no click id is kept. */
 function refused(){
  beforeConsent=[];purchaseContact=null;forgetClickIds();
- if(!adsConfigured()&&!ga4Configured())return;
+ if(!adsConfigured())return;
  void import("./when-idle").then(m=>{m.dropIdle();}).catch(()=>undefined);
  void import("./tracking-switches").then(m=>{m.dropWaiting();}).catch(()=>undefined);
- if(ga4Configured())void import("./ga4-events").then(m=>{m.ga4Refused();}).catch(()=>undefined);
 }
 
 export function setConsent(value:"granted"|"denied"){

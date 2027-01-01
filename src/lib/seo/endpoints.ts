@@ -288,7 +288,7 @@ function setItem(platform:FeedPlatform,market:MarketCode,set:StoreBundle,rows:re
 /**
  * One catalogue file per store, the same products and the same figures for every platform. The public catalogue holds only
  * what is on sale and in stock (a product out of stock leaves it the same night), and an item's id is the product slug:
- * exactly the content id every Pixel, server event and Google Analytics sends (`ads-event.ts`), so a platform can match an
+ * exactly the content id every Pixel and server event sends (`ads-event.ts`), so a platform can match an
  * event to a product. src/test/tracking-feeds.test.ts compares the two.
  */
 async function feedXml(platform:FeedPlatform,market:MarketCode,read:CatalogReader,readFree:FreeFromReader,readFeedSets:FeedSetReader,readAbsent:AbsentReader=defaultAbsent):Promise<string>{

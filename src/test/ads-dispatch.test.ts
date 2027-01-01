@@ -180,11 +180,11 @@ describe("inAppBrowser(userAgent): the TikTok, Snapchat, Instagram and Facebook 
    "","Snapchatty/1.0","MyInstagramClone"])expect(inAppBrowser(ua),ua).toBeNull();
   for(const v of [null,undefined,42,{},["Snapchat"]])expect(inAppBrowser(v)).toBeNull();
  });
- it("is a label on analytics events only",async()=>{
-  // The only module that reads it is analytics.ts (an event property); no component and no page logic does.
+ it("is a label for counting only: on events, and as the source of a visit that says nothing else",async()=>{
+  // Only the two counting modules read it; no component and no page logic does.
   const {readdirSync,readFileSync,statSync}=await import("node:fs"),path=await import("node:path");
   const root=path.resolve(__dirname,".."),walk=(dir:string):string[]=>readdirSync(dir).flatMap(n=>{const p=path.join(dir,n);return statSync(p).isDirectory()?walk(p):[p];});
   const users=walk(root).filter(f=>/\.tsx?$/.test(f)&&!f.includes(path.sep+"test"+path.sep)).filter(f=>/in-app-browser["']|inAppBrowser\(/.test(readFileSync(f,"utf8"))).map(f=>path.relative(root,f)).sort();
-  expect(users).toEqual(["lib/analytics/analytics.ts","lib/analytics/in-app-browser.ts"]);
+  expect(users).toEqual(["lib/analytics/analytics.ts","lib/analytics/attribution.ts","lib/analytics/in-app-browser.ts"]);
  });
 });

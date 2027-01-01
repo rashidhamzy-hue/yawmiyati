@@ -7,6 +7,10 @@ Our own orders are the truth. A platform's figure only ever stands beside them.
 
 **Decided (owner, 30 Dec 2026, session 33):** the product lists for TikTok and Snapchat stay as they are. The first ads do not need them.
 
+**Changed 1 Jan 2027 (session M9):** Google Analytics left the storefront: no script, no ID, no event, no word on the privacy page. Its switch in `/admin`, its column in the database
+and its part of the daily comparison are still there, do nothing, and are on the list for the database sessions (`SESSION-M9.md`). Every event, its one meaning and when it counts again:
+`src/lib/analytics/events.ts`, the only place; `track()` takes no other name. Proof of source and counting in a real browser: `scripts/visit-source-walk.cjs`.
+
 ## 1. What is switched where
 
 `/admin` → Settings → **Tracking**: eight switches in the table `tracking_switches`, all off after the migration.
@@ -15,48 +19,48 @@ Our own orders are the truth. A platform's figure only ever stands beside them.
 |---|---|---|---|
 | Where each order came from | `order_source` | first and last source, click ids and the consent answer in the order | nothing. **Switch it on before the first visitor: what is not kept that day cannot be found later** |
 | Table by country and source | `source_report` | the table on the Analytics page | best together with `order_source` |
-| Google Analytics | `ga4` | the five events to Google Analytics 4 | `VITE_GA4_ID` |
+| Google Analytics | `ga4` | **nothing any more** (1 Jan 2027); leave it off | |
 | TikTok | `tiktok` | the five events to TikTok | `ADS_LIVE`, `VITE_TIKTOK_PIXEL_ID`, `TIKTOK_EVENTS_TOKEN` |
 | Product list for Google / Snapchat / TikTok | `feed_google`, `feed_snapchat`, `feed_tiktok` | the feed address answers | nothing |
 | Daily check of the platforms | `reconcile` | the daily comparison | `order_source` on; a connected platform |
 
 `ADS_LIVE` (`src/lib/analytics/ads-switch.ts`, still `false`) stays the one switch over Snapchat, Meta **and TikTok**. It is a code change plus its
-guard `ads-switch-off.test.ts`. Google Analytics is not an ad platform and does not depend on it. A switch that cannot be read never counts as on.
+guard `ads-switch-off.test.ts`. A switch that cannot be read never counts as on.
 The Worker and the browser keep the answer for a short time, so a change can take about ten minutes to reach an open page.
 
 ## 2. The five events
 
-| When | PostHog (our own) | Snapchat | Meta | TikTok | Google Analytics 4 |
-|---|---|---|---|---|---|
-| every page | `$pageview` | `PAGE_VIEW` | `PageView` | `Pageview` | `page_view` |
-| a product page opens | `product_viewed` | `VIEW_CONTENT` | `ViewContent` | `ViewContent` | `view_item` |
-| a product or set is added | `add_to_cart` | `ADD_CART` | `AddToCart` | `AddToCart` | `add_to_cart` |
-| the order form opens with products | `checkout_viewed` | `START_CHECKOUT` | `InitiateCheckout` | `InitiateCheckout` | `begin_checkout` |
-| the order is accepted | `order_submitted` | `PURCHASE` | `Purchase` | `Purchase` | `purchase` |
+| When | PostHog (our own) | Snapchat | Meta | TikTok |
+|---|---|---|---|---|
+| every page | `$pageview` | `PAGE_VIEW` | `PageView` | `Pageview` |
+| a product page opens | `product_viewed` | `VIEW_CONTENT` | `ViewContent` | `ViewContent` |
+| a product or set is added | `add_to_cart` | `ADD_CART` | `AddToCart` | `AddToCart` |
+| the order form opens with products | `checkout_viewed` | `START_CHECKOUT` | `InitiateCheckout` | `InitiateCheckout` |
+| the order is accepted | `order_submitted` | `PURCHASE` | `Purchase` | `Purchase` |
 
 `checkout_started` (PostHog only) is the first letter typed in the form. The owner's table and the funnels call that "order form started".
 
 ### Parameters
 
-| Parameter | Snapchat, Meta | TikTok | Google Analytics 4 |
-|---|---|---|---|
-| shared event id | as in `ADS-READINESS.md` | `event_id` in the Pixel and on the server | `event_id` (information only) |
-| product ids (the slug) | `item_ids` / `content_ids` | `contents[].content_id`, `content_type: product` | `items[].item_id` |
-| pieces | yes | `contents[].quantity`, one product only | `items[].quantity`, one product only |
-| value and currency | the price the shopper saw, store currency | the same | the same; **Iraq in US dollars** (Google has no Iraqi dinar), at the store's fixed rate of 1,310 |
-| order number | purchase only | `order_id` | `transaction_id` |
-| ad click id | `ScCid` / `fbclid` | `user.ttclid`, server only | Google reads `gclid`, `gbraid`, `wbraid` from the address |
-| phone | purchase only, SHA-256, server only | `user.phone`, the same, with the leading `+` | never |
-| visitor's address and browser name | server only | `user.ip`, `user.user_agent`, and its own cookie `_ttp` | Google's own script |
-| page address | without what follows `?` | without what follows `?` | only `utm_*` and Google's click ids; an order page is `/sa/order`, without the number |
-| country store | separate per Pixel, if set | the same | `store` |
+| Parameter | Snapchat, Meta | TikTok |
+|---|---|---|
+| shared event id | as in `ADS-READINESS.md` | `event_id` in the Pixel and on the server |
+| product ids (the slug) | `item_ids` / `content_ids` | `contents[].content_id`, `content_type: product` |
+| pieces | yes | `contents[].quantity`, one product only |
+| value and currency | the price the shopper saw, store currency | the same |
+| order number | purchase only | `order_id` |
+| ad click id | `ScCid` / `fbclid` | `user.ttclid`, server only |
+| phone | purchase only, SHA-256, server only | `user.phone`, the same, with the leading `+` |
+| visitor's address and browser name | server only | `user.ip`, `user.user_agent`, and its own cookie `_ttp` |
+| page address | without what follows `?` | without what follows `?` |
+| country store | separate per Pixel, if set | the same |
 
 Never sent anywhere: name, address, e-mail, the phone itself, a supplier cost, a profit.
 
 A purchase's id is `purchase.<order number>` on every platform. Other events get one new id, shared by the browser and the server.
 
 ### Consent
-- Before an answer nothing goes to Snapchat, Meta, TikTok or Google; not even our own switches are asked for. The page's events wait in memory. "Yes" sends
+- Before an answer nothing goes to Snapchat, Meta or TikTok; not even our own switches are asked for. The page's events wait in memory. "Yes" sends
   them once. "No" drops them, with the phone and the ad's click id. If the visitor goes to another page without answering, that page's waiting events are gone.
 - PostHog works before an answer without a cookie, as before. Session recording is now off in the code for everybody, and the consent text no longer mentions it.
 - Google runs in consent mode: everything denied first, then measuring alone allowed. The three advertising permissions stay denied.
@@ -122,7 +126,7 @@ yes**, because the others are never sent. More than 10% apart, in either directi
 | Platform | Where its count comes from |
 |---|---|
 | Meta | read by itself: server purchases of the Pixel. Secrets `META_ADS_TOKEN` and `META_PIXEL` (Supabase, the ones the ads clock uses) |
-| Google Analytics | read by itself, order by order. Secrets `GA4_PROPERTY_ID`, `GA4_CLIENT_EMAIL`, `GA4_PRIVATE_KEY` |
+| Google Analytics | (no longer fed, 1 Jan 2027) read by itself, order by order. Secrets `GA4_PROPERTY_ID`, `GA4_CLIENT_EMAIL`, `GA4_PRIVATE_KEY` |
 | Snapchat | it only gives programs the purchases it credits to its ads, not those it received. The owner types the figure from Events Manager (Analytics → What the platforms counted) |
 | TikTok | no confirmed way to read it was found. The owner types the figure |
 
@@ -145,7 +149,7 @@ visits left out. Funnels: Saudi Arabia `YQqdMOW4`, UAE `rAOmkdwb`, Oman `pbBkn3n
 
 | Name | Where | Secret |
 |---|---|---|
-| `VITE_TIKTOK_PIXEL_ID` (or `_SA`, `_AE`, `_OM`, `_EG`, `_IQ`), `VITE_GA4_ID` | Cloudflare, **build** variables of the storefront | no |
+| `VITE_TIKTOK_PIXEL_ID` (or `_SA`, `_AE`, `_OM`, `_EG`, `_IQ`) | Cloudflare, **build** variables of the storefront | no |
 | `TIKTOK_EVENTS_TOKEN` | Cloudflare, Worker secret | yes |
 | `TIKTOK_TEST_EVENT_CODE` | Cloudflare, Worker secret, only while testing, then delete it | yes |
 | `GA4_PROPERTY_ID`, `GA4_CLIENT_EMAIL`, `GA4_PRIVATE_KEY` | Supabase, Edge Function secrets | the key is |
@@ -167,14 +171,10 @@ Snapchat's and Meta's own are in `ADS-READINESS.md`.
 A DNS change needs the owner's yes; Claude makes none by itself. Sources: [Google](https://support.google.com/webmasters/answer/9008080),
 [Bing](https://blogs.bing.com/webmaster/september-2019/Import-sites-from-Search-Console-to-Bing-Webmaster-Tools).
 
-**Google Analytics**: analytics.google.com → Admin → Create property (time zone Riyadh, currency US dollar) → Web stream `https://yawmiyati.shop` → copy the ID that starts with `G-`. In the
-stream's **Enhanced measurement**, open the gear and switch **"Page changes based on browser history events" off**, or pages count twice. For the daily check: Google Cloud → a service account
-with the **Google Analytics Data API** on → its e-mail as **Viewer** in the property → its key into the three Supabase secrets.
-
 **TikTok**: ads.tiktok.com → Tools → Events → Web events → create a Pixel, manual setup with Events API → copy the Pixel ID and generate the access token.
 
-**Order of switching on**: 1. `order_source` and `source_report` right after the migrations and deploys. 2. `ga4`. 3. The feeds, when the catalogue is set up. 4. `ADS_LIVE` and `tiktok` with the launch
-decision. 5. `reconcile` last.
+**Order of switching on**: 1. `order_source` and `source_report` right after the migrations and deploys. 2. The feeds, when the catalogue is set up. 3. `ADS_LIVE` and `tiktok` with the launch
+decision. 4. `reconcile` last.
 
 ## 11. For the merge session
 
@@ -197,7 +197,6 @@ migrations and an order through the real database functions in a throw-away data
 
 Not proven:
 - That TikTok accepts our events. Its public pages do not confirm the success code `0`, the header name or the currencies OMR, EGP and IQD. One test event with `TIKTOK_TEST_EVENT_CODE` shows it.
-- That Google shows the five events: check with its DebugView. That Meta's and Google's counts arrive in the shape we expect.
+- That Meta's counts arrive in the shape we expect.
 - That any platform accepts a feed: upload one and read its report.
-- Google Analytics misses visitors who block its script. That is normal and one reason its count may differ.
 - The last message of a visitor who leaves at once: PostHog's live page has not been seen receiving one.

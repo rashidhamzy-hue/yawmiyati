@@ -6,18 +6,15 @@
  *   products_seen     {slugs[], placement}      cards that were at least half visible for a moment (listing impressions)
  *   product_clicked   {slug, placement, position}  a click from a card to its product page (CTR from listing)
  *   product_scroll    {slug, depth}             25 / 50 / 75 / 100 % of the product page, once each
- *   search_no_results {query}                   a search that found nothing (what shoppers want and we do not sell)
+ * The list of every event and its one meaning is events.ts.
  * One listener per page, passive, started only after the first interaction with the rest of analytics.
  */
 import {track} from "./analytics";
 import {pageContext} from "./page-context";
 
-/** Every commerce event name, in one place: the scorecards (HogQL) and the Meta events read the same names. */
+/** Short handles for the names of events.ts that are used here and by the order form. */
 export const COMMERCE_EVENTS={
- listSeen:"products_seen",listClick:"product_clicked",view:"product_viewed",scroll:"product_scroll",addToCart:"add_to_cart",
- offerSelected:"offer_selected",setViewed:"set_viewed",freeDeliveryReached:"free_delivery_reached",
- orderFormStart:"checkout_started",orderSubmitted:"order_submitted",
- assistantOpened:"assistant_opened",assistantAnswer:"assistant_answer",searchTyped:"search_typed",searchSubmitted:"search_submitted",searchNoResults:"search_no_results",
+ listSeen:"products_seen",listClick:"product_clicked",scroll:"product_scroll",orderSubmitted:"order_submitted",
 } as const;
 
 export const SCROLL_MARKS=[25,50,75,100] as const;

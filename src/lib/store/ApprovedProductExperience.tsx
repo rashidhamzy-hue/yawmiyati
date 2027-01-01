@@ -17,6 +17,7 @@ import { pageCopy } from "./page-copy";
 import { presentApprovedDetail, type ApprovedExtra, type ApprovedSort } from "./approved-product-experience";
 import { SEARCH_PAGE, searchView, viewParams, type SearchQuery, type SearchView } from "./catalog-views";
 import { readCatalogView } from "./catalog-view-client";
+import { SEARCH_SETTLED_MS, searchSeen } from "@/lib/analytics/search-seen";
 import { previewCatalogActive } from "./offer-source";
 /** How long the search page waits after a keystroke before it asks for results. */
 export const SEARCH_TYPING_MS=220;
@@ -126,6 +127,9 @@ export function ApprovedCatalogBrowser({market,products,images={},initialQuery="
   // «قد يعجبك» when a search finds nothing: the store's own ranking (rank), best first.
   const mayLike=q&&view?view.mayLike:[];
   const total=view?.total??0,shown=(views??[]).flatMap(v=>v.products),from=(start-1)*SEARCH_PAGE,upTo=from+shown.length,nextPage=start+(views?.length??1);
+  // What she searched for and how much of it we have, once the answer to exactly these words is there. Filters are not a new search.
+  const answered=!!q&&unfiltered&&!!loaded&&counted===q;
+  useEffect(()=>{if(!answered)return;const t=setTimeout(()=>searchSeen(market,q,total),SEARCH_SETTLED_MS);return()=>clearTimeout(t);},[answered,market,q,total]);
   const price={min,max,setMin:(v:string)=>{typed.current=true;setMin(v);again();},setMax:(v:string)=>{typed.current=true;setMax(v);again();},invalid:invalidRange,currency:marketIdentity[market].currencyLabel};
   const offers={on:offersOnly,toggle:()=>{setOffersOnly(v=>!v);again();}};
   const group={value:category==="all"?"":category,onChange:(slug:string)=>{setCategory(slug||"all");again();},options:[{id:"",label:pc.allSections},...available.map(s=>({id:s.slug as string,label:s.name}))]};

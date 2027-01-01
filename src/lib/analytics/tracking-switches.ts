@@ -1,5 +1,5 @@
 /**
- * The owner's switches for TikTok and Google Analytics (Settings → Tracking), as the browser sees them. They live in the
+ * The owner's switch for TikTok (Settings → Tracking), as the browser sees it. It lives in the
  * database, so the owner turns them on and off without a new build; the Worker answers them at /api/tracking-settings.
  *
  * Asked only when a channel that needs them is configured AND the visitor accepted the consent prompt. Three answers: on,
@@ -7,8 +7,7 @@
  * waits is kept in memory until the answer comes (`whenKnown`), and a failed read is asked again with the next event.
  * The last answer is kept for the browser session (no personal data) so that the next page need not wait.
  */
-/** `iqd_per_usd`: the store's dollar rate for Iraq (reporting_rates), because Google does not know the dinar. */
-export type TrackingSwitches={tiktok:boolean;ga4:boolean;iqd_per_usd?:number};
+export type TrackingSwitches={tiktok:boolean};
 export const TRACKING_SETTINGS_PATH="/api/tracking-settings";
 const KEY="yawmiyati.switches.v1",KEEP_MS=10*60_000,MAX_WAITING=40;
 
@@ -18,7 +17,7 @@ let waiting:((s:TrackingSwitches)=>void)[]=[];
 export function parseSwitches(v:unknown):TrackingSwitches|null{
  if(!v||typeof v!=="object")return null;
  const r=v as Record<string,unknown>;
- return typeof r["tiktok"]==="boolean"&&typeof r["ga4"]==="boolean"?{tiktok:r["tiktok"],ga4:r["ga4"],...(typeof r["iqd_per_usd"]==="number"&&r["iqd_per_usd"]>0?{iqd_per_usd:r["iqd_per_usd"]}:{})}:null;
+ return typeof r["tiktok"]==="boolean"?{tiktok:r["tiktok"]}:null;
 }
 /** What is known now, without asking. Null = not known. */
 export function switchesNow(now=Date.now()):TrackingSwitches|null{

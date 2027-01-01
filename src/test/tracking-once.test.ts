@@ -1,27 +1,27 @@
 import {afterEach,beforeEach,describe,expect,it,vi} from "vitest";
-// The whole path the pages use, track() and setConsent(), to all four platforms together. The ads switch is put ON for this file only.
+// The whole path the pages use, track() and setConsent(), to all three platforms together. The ads switch is put ON for this file only.
 vi.mock("@/lib/analytics/ads-switch",()=>({ADS_LIVE:true,ADS_HASHED_CONTACT:true}));
 const captured:[string,Record<string,unknown>][]=[];
 vi.mock("posthog-js",()=>({default:{init:vi.fn(),register:vi.fn(),capture:(e:string,p:Record<string,unknown>)=>{captured.push([e,p]);},set_config:vi.fn()}}));
 
-const SNAP="00000000-1111-2222-3333-444444444444",META="1234567890123456",TIKTOK="C0FAKEPIXEL0FAKEPIXE",GA="G-FAKE123456"; // obviously fake
+const SNAP="00000000-1111-2222-3333-444444444444",META="1234567890123456",TIKTOK="C0FAKEPIXEL0FAKEPIXE"; // obviously fake
 const W=window as unknown as Record<string,unknown>;
 let posts:{path:string;body:Record<string,unknown>}[]=[],switches:Response|(()=>Promise<Response>)=Response.json({});
 const VIEW={market:"sa",slug:"milk-frother",value_minor:"8900"},CART={...VIEW,quantity:1},FORM={market:"sa",slugs:["milk-frother"],value_minor:"8900",quantity:1},ORDER={...FORM,order_number:"SA-1000001",value_minor:"11700"};
-const scripts=()=>[...document.querySelectorAll<HTMLScriptElement>("script[src]")].map(s=>s.src).filter(s=>/tiktok|sc-static|facebook|googletagmanager/.test(s));
+const scripts=()=>[...document.querySelectorAll<HTMLScriptElement>("script[src]")].map(s=>s.src).filter(s=>/tiktok|sc-static|facebook|google/.test(s));
 /** A new page (or a second tab): memory is fresh, the browser's storage stays. */
 async function page(path="/sa/p/milk-frother"){
- vi.resetModules();for(const k of ["ttq","TiktokAnalyticsObject","snaptr","fbq","_fbq","gtag","dataLayer"])delete W[k];
+ vi.resetModules();for(const k of ["ttq","TiktokAnalyticsObject","snaptr","fbq","_fbq"])delete W[k];
  document.head.querySelectorAll("script").forEach(s=>s.remove());window.history.replaceState({},"",path);
  return import("@/lib/analytics/analytics");
 }
 const settle=()=>new Promise(r=>setTimeout(r,120));
 const sent=(path:string)=>posts.filter(p=>p.path===path).map(p=>p.body["name"]);
 const pixels=()=>({snap:((W["snaptr"] as {queue?:unknown[][]}|undefined)?.queue??[]).filter(q=>q[0]==="track").map(q=>q[1]),meta:((W["fbq"] as {queue?:unknown[][]}|undefined)?.queue??[]).filter(q=>q[0]==="trackSingle").map(q=>q[2]),
- tiktok:((W["ttq"] as unknown[][]|undefined)??[]).filter(q=>q[0]==="track").map(q=>q[1]),ga4:((W["dataLayer"] as IArguments[]|undefined)??[]).map(a=>[...a] as unknown[]).filter(a=>a[0]==="event").map(a=>a[1])});
+ tiktok:((W["ttq"] as unknown[][]|undefined)??[]).filter(q=>q[0]==="track").map(q=>q[1])});
 beforeEach(()=>{
- localStorage.clear();sessionStorage.clear();posts=[];captured.length=0;switches=async()=>Response.json({tiktok:true,ga4:true});
- vi.stubEnv("VITE_SNAP_PIXEL_ID",SNAP);vi.stubEnv("VITE_META_PIXEL_ID",META);vi.stubEnv("VITE_TIKTOK_PIXEL_ID",TIKTOK);vi.stubEnv("VITE_GA4_ID",GA);
+ localStorage.clear();sessionStorage.clear();posts=[];captured.length=0;switches=async()=>Response.json({tiktok:true});
+ vi.stubEnv("VITE_SNAP_PIXEL_ID",SNAP);vi.stubEnv("VITE_META_PIXEL_ID",META);vi.stubEnv("VITE_TIKTOK_PIXEL_ID",TIKTOK);
  vi.stubGlobal("requestIdleCallback",(f:()=>void)=>{f();return 1;});
  vi.stubGlobal("fetch",vi.fn(async(u:unknown,i?:RequestInit)=>{const path=String(u);if(path==="/api/tracking-settings")return typeof switches==="function"?switches():switches;posts.push({path,body:JSON.parse(String(i?.body??"{}"))});return new Response(null,{status:204});}));
 });
@@ -33,20 +33,19 @@ describe("every event reaches every platform once",()=>{
   localStorage.setItem("yawmiyati.consent.v1","granted");
   const a=await page("/sa/cart");a.holdPurchaseContact({phone:"0512345678"});a.track("order_submitted",ORDER);await settle();
   for(const p of SERVER)expect(sent(p),p).toHaveLength(1);
-  expect(pixels()).toEqual({snap:["PURCHASE"],meta:["Purchase"],tiktok:["Purchase"],ga4:["purchase"]});
+  expect(pixels()).toEqual({snap:["PURCHASE"],meta:["Purchase"],tiktok:["Purchase"]});
   expect(new Set(posts.map(p=>p.body["event_id"]))).toEqual(new Set(["purchase.SA-1000001"]));
-  // Google confirms; then the same order is reported again in the same page (a retry) …
-  for(const e of (W["dataLayer"] as IArguments[]))(e[2] as {event_callback?:()=>void}|undefined)?.event_callback?.();
+  // The same order is reported again in the same page (a retry) …
   a.track("order_submitted",ORDER);await settle();
   // … after a reload, and in a second tab.
-  for(let i=0;i<2;i++){const b=await page("/sa/cart");b.track("order_submitted",ORDER);await settle();expect(pixels()).toEqual({snap:[],meta:[],tiktok:[],ga4:[]});}
+  for(let i=0;i<2;i++){const b=await page("/sa/cart");b.track("order_submitted",ORDER);await settle();expect(pixels()).toEqual({snap:[],meta:[],tiktok:[]});}
   expect(posts).toHaveLength(3);
  });
  it("the other four events: one report, one event per platform with one shared id; opening the form again on the same page is not a second start",async()=>{
   localStorage.setItem("yawmiyati.consent.v1","granted");const a=await page("/sa/cart");
   a.trackPageview();a.track("product_viewed",VIEW);a.track("add_to_cart",CART);a.track("checkout_viewed",FORM);a.track("checkout_viewed",{...FORM,value_minor:"9900"});await settle();
   for(const p of SERVER)expect(sent(p),p).toHaveLength(4);
-  expect(Object.values(pixels()).map(x=>x.length)).toEqual([4,4,4,4]);
+  expect(Object.values(pixels()).map(x=>x.length)).toEqual([4,4,4]);
   for(let i=0;i<4;i++)expect(new Set(SERVER.map(p=>posts.filter(x=>x.path===p)[i]!.body["event_id"])).size).toBe(1);
  });
 });
@@ -55,7 +54,7 @@ describe("consent",()=>{
   const a=await page();a.trackPageview();a.track("product_viewed",VIEW);await settle();
   expect(posts).toEqual([]);expect(fetch).not.toHaveBeenCalled();expect(scripts()).toEqual([]);
   a.setConsent("granted");await settle();
-  for(const p of SERVER)expect(sent(p),p).toHaveLength(2);expect(pixels().ga4).toEqual(["page_view","view_item"]);
+  for(const p of SERVER)expect(sent(p),p).toHaveLength(2);
  });
  it("a refusal drops everything held: the events, the phone and the ad's click ids, now and on every later page",async()=>{
   window.history.replaceState({},"","/sa");const {captureAttribution,keptClickIds,getAttribution}=await import("@/lib/analytics/attribution");
