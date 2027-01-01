@@ -1,5 +1,5 @@
 import {cleanup,render} from "@testing-library/react";
-import {afterEach,describe,expect,it,vi} from "vitest";
+import {afterEach,beforeEach,describe,expect,it,vi} from "vitest";
 import {readFileSync,readdirSync} from "node:fs";
 import path from "node:path";
 vi.mock("../lib/store/staging-public-config",()=>({publicBrowserConfig:()=>({origin:"",key:""})}));
@@ -10,6 +10,10 @@ import {customerServiceCopy,topStrip} from "../lib/store/customer-service-copy";
 import {FREE_DELIVERY_FROM} from "../../supabase/functions/_shared/pricing/offer-rules";
 import {pageCopy} from "../lib/store/page-copy";
 import {shopCopy} from "../lib/store/shop-copy";
+
+// An ordinary day: in Ramadan and on the Eids the delivery facts add a sentence of their own, and these tests turned red from 8 February to 11 March 2027.
+const ORDINARY_DAY=new Date("2027-01-20T09:00:00Z");
+beforeEach(()=>{vi.useFakeTimers({toFake:["Date"],now:ORDINARY_DAY});});afterEach(()=>{vi.useRealTimers();});
 
 /**
  * One look, one voice, one set of components (26 Dec 2026, docs/handoff/CONSISTENCY-REVIEW-2026-12-26.md). The review

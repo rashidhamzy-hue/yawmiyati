@@ -14,7 +14,8 @@ export function connectionOf(address: string): string {
   return all.slice(0, 4).map((x) => x.replace(/^0+(?=.)/, "")).join(":") + "::/64";
 }
 /**
- * Presses a minute, counted in memory only and never kept. One phone number: a finger that presses again and again. One address: only a
+ * Presses a minute, counted in memory only and never kept. One phone number on one connection: a finger that presses again and again
+ * (a stranger elsewhere who types her number does not use up her presses). One address: only a
  * number no crowd reaches, against a program that would keep the server busy; a whole mobile network can be behind one address, and that
  * alone never turns an order away (docs/handoff/ORDER-NEVER-LOST.md, section 6). A question about an order's status counts per device, as before.
  */
@@ -29,8 +30,8 @@ export function callLimit(perPhone = 6, perAddress = 300) {
   };
   return (input: unknown, address: string, device: string, now = Date.now()): boolean => {
     const at = connectionOf(address), body = (input && typeof input === "object" ? input : {}) as { action?: unknown; form?: { phone?: unknown } | null };
-    const phone = typeof body.form?.phone === "string" ? body.form.phone.normalize("NFKC").replace(/[^\p{Nd}]/gu, "").slice(-9) : "";
-    const who = body.action === undefined && phone ? "p:" + phone : "d:" + address + "|" + device.slice(0, 200);
+    const phone = typeof body.form?.phone === "string" ? body.form.phone.normalize("NFKC").replace(/[٠-٩]/g, (c) => String(c.charCodeAt(0) - 0x660)).replace(/[۰-۹]/g, (c) => String(c.charCodeAt(0) - 0x6f0)).replace(/\D/g, "").slice(-9) : "";
+    const who = body.action === undefined && phone ? "p:" + phone + "|" + at : "d:" + address + "|" + device.slice(0, 200);
     return under("a:" + at, perAddress, now) && under(who, perPhone, now);
   };
 }

@@ -56,7 +56,7 @@ create table storage.objects(id uuid primary key default gen_random_uuid(), name
 insert into cron.job(schedule,command,jobname) values('* * * * *','select ''CANARYcron''','j'); insert into vault.secrets(name,secret) values('k','CANARYkeysecret-in-vault');
 alter table cron.job enable row level security; create policy cron_job_policy on cron.job using (username = current_user);
 grant usage on schema net, cron to postgres with grant option; grant execute on function net.http_get(text,jsonb,jsonb,integer) to anon;
-create table public.store_orders(id bigserial primary key, name text, phone text); create table public.customers(id int, name text); create table public.order_lines(id int);
+create table public.store_orders(id bigserial primary key, name text, phone text); create table public.customer_records(id int, name text); create table public.order_lines(id int);
 insert into public.store_orders(name,phone) select 'CANARYname '||i,'CANARYphone '||i from generate_series(1,500) i;
 create function public.touch() returns event_trigger language plpgsql as 'begin end'; create event trigger ddl_watch on ddl_command_end execute function public.touch(); alter event trigger ddl_watch owner to supabase_admin;
 create publication supabase_realtime; alter default privileges for role supabase_admin in schema public grant all on tables to anon;

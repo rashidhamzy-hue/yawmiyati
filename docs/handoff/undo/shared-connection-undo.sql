@@ -1,3 +1,8 @@
+-- Refuses while a newer migration has changed one of these functions: this file writes them back whole and would take that change away too.
+do $$ declare r record; begin for r in select * from (values
+  ('public.order_risk(text,text,text,text,jsonb)', 'd34144b0badbed53fe8ad8d5fa8c43de'),
+  ('public.order_unanswered(timestamp with time zone)', '8fa54049feebecf6b326cb87bfcd7fe1')) v(fn, was) loop
+  if to_regprocedure(r.fn) is null or (select md5(p.prosrc) from pg_proc p where p.oid = to_regprocedure(r.fn)) <> r.was then raise exception 'undo the newer migrations first: % was changed after this one', r.fn; end if; end loop; end $$;
 -- UNDO of supabase/migrations/20270111120000_shared_connection.sql (docs/handoff/ORDER-NEVER-LOST.md). Not a migration: to use it, copy it to supabase/migrations/
 -- under a new time and apply it with Staging SQL. The connection counts towards a refusal again, and the waiting rule cancels again. Tested by scripts/local-db/undo-test.sh.
 create function pg_temp.swap(p_fn text, p_now text, p_back text) returns void language plpgsql as $$

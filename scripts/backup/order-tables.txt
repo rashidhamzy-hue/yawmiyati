@@ -9,3 +9,4 @@ ad_order_checks
 taager_order_charges
 support_cases
 support_case_events
+order_quality_queue

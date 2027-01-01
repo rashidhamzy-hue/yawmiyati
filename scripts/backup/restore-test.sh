@@ -53,6 +53,6 @@ while read -r t _; do
   [ "$n" -gt 0 ] || EMPTY=$((EMPTY + 1))
 done <"$HERE/tables.txt"
 [ "$EMPTY" = 0 ] || die "$(num "$EMPTY") of these tables came back empty."
-for t in store_orders customers order_lines; do [ "$(q "select to_regclass('public.$t') is not null")" = t ] || die "an order table is missing."; done
+for t in store_orders customer_records order_lines; do [ "$(q "select to_regclass('public.$t') is not null")" = t ] || die "an order table is missing."; done
 say "Order and customer tables: present (their row counts are not printed, this log is public)."
 say "RESTORE TEST PASSED."

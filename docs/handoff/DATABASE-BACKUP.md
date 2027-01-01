@@ -69,6 +69,8 @@ If a run is red, its last line says what to correct in plain words. GitHub also 
 
 A Claude session does this with the owner; it is not a button. Make a new Supabase project of the same database version, restore the newest backup into it with the passphrase, type the order-site keys and the functions' secrets in again, publish the functions, then point the website to the new project. This whole path has **not been rehearsed**: the restore test proves that the data comes back, not the move to a new project. Allow half a day. What was written after the last backup is lost: up to 17 days on the Free plan (from the 15th to the 1st), up to four days on a paid plan, less when a backup was made by hand in between.
 
+**Straight after the restore, before anything else**: run `scripts/backup/after-restore.sql` in the new database. A backup brings the stores back as they were at that minute: open, with the scheduled jobs running and with old messages waiting. The launch gate does not stop this. The file closes the stores, stops the jobs and keeps old messages from going out again. Then the customer orders on their way at that time are looked up by hand at the order sites: their sealed copies are not in a backup, on purpose, so they cannot be sent by themselves.
+
 ## Why nothing private can reach the public log
 
 - All output of every tool goes to a private file that is deleted at the end. One function writes to the log, and only fixed sentences and whole numbers. It withholds any line that holds a secret.

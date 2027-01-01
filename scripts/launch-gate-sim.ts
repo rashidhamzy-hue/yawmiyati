@@ -2,7 +2,7 @@
 //   bun scripts/launch-gate-sim.ts           all parts, at the same time
 //   bun scripts/launch-gate-sim.ts gate      each of the 16 lines turned red alone: the database refuses, whoever asks
 //   bun scripts/launch-gate-sim.ts window    the test window: opens, takes an order, ends by itself even when the clock's job is late
-//   bun scripts/launch-gate-sim.ts cap       80% is one message, above the cap orders wait, a rush of 40 at once does not pass it
+//   bun scripts/launch-gate-sim.ts cap       80% is one message, the limit itself a second one, above the cap orders wait, a rush of 40 at once does not pass it
 //   bun scripts/launch-gate-sim.ts stop      the big stop in the middle of a rush: not one order after it, the ones before it stay
 //   bun scripts/launch-gate-sim.ts open      lines that turn red while a store is open: what closes, what pauses ads, what only tells
 import { SQL } from "bun";
@@ -78,7 +78,7 @@ if (PART === "cap") {
   const rush = await Promise.all(Array.from({ length: 40 }, order)), let_ = rush.filter((r) => r["action"] === "allow").length, held = rush.filter((r) => r["action"] === "hold");
   ok(let_ === 2 && held.length === 38, "40 at the same moment: exactly the last 2 go on, 38 wait for the owner, none is refused", { let_, held: held.length });
   ok((await one("select count(*)::integer as v from public.order_quality_queue where 'day_cap' = any(reasons)")) === 38, "the held ones say why");
-  await sql("select public.launch_tick()"); ok((await outbox("day_cap")) === 1, "still one message that day");
+  await sql("select public.launch_tick()"); await sql("select public.launch_tick()"); ok((await outbox("day_cap")) === 2, "a second message when the limit is reached, and never a third that day");
   const dry = (await one(`select public.order_dry('v1.00000000.' || repeat('A', 16) || '.' || repeat('A', 60), '${S}', gen_random_uuid(), '${HASH(77)}', '${HASH(78)}', '${HASH(79)}', null, '${Q}'::jsonb) as v`)) as Row; ok(dry["action"] !== "hold", "a dry order is neither counted nor stopped", dry);
   await sim.call("owner_day_cap_set", { p_store: S, p_per_day: 200 }, owner); ok((await order())["action"] === "allow", "the owner raises the cap: the next order goes on");
   ok((await one(`select public.store_day_orders('${S}', now() + interval '1 day') as v`)) === 0, "the next day begins at nought");

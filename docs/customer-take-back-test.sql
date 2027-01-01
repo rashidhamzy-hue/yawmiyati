@@ -75,8 +75,8 @@ begin
   -- The log names nobody.
   if (select count(*) from public.customer_request_log l where l.store_code = 'sa') < 8 or exists (select 1 from information_schema.columns where table_name = 'customer_request_log' and column_name in ('phone_hash', 'order_number')) then raise exception 'the request log'; end if;
 
-  -- Guessing is counted with the order look-up: after five wrong phones on one order number the answer is "limited", also for the right one.
-  for i in 1..5 loop perform public.customer_take_back('sa', 'SA-9300003', md5(i::text) || md5(i::text), md5('caller' || i) || md5('caller' || i), 'what'); end loop;
+  -- Guessing is counted with the order look-up: after forty wrong phones on one order number, from many callers, the answer is "limited", also for the right one.
+  for i in 1..40 loop perform public.customer_take_back('sa', 'SA-9300003', md5(i::text) || md5(i::text), md5('caller' || i) || md5('caller' || i), 'what'); end loop;
   if public.customer_take_back('sa', 'SA-9300003', c, other, 'delete')->>'result' <> 'limited' then raise exception 'no limit on guessing'; end if;
   if (select count(*) from public.customer_consents k where k.phone_hash = c and k.ended_at is null) <> 2 then raise exception 'a limited try changed something'; end if;
 

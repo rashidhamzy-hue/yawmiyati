@@ -55,42 +55,43 @@ begin
  -- Malformed tries are not written down; the others are, with no phone number and no address.
  if (select count(*) from public.order_lookup_attempts)<>7 or (select count(*) from public.order_lookup_attempts where matched)<>2 then raise exception 'tries written: %', (select count(*) from public.order_lookup_attempts); end if;
 
- -- 3. The limit per order number: 5 failed tries in an hour, from five different callers with five different phones.
+ -- 3. The limit per order number for everybody together: 40 failed tries in an hour, from different callers with different phones
+ --    (one caller alone: 5, docs/strangers-close-nothing-test.sql).
  delete from public.order_lookup_attempts where true;
- for g in 1..5 loop
+ for g in 1..40 loop
    if public.order_status_by_phone('sa','SA-8100001',lpad(g::text,64,'a'),lpad(g::text,64,'b')) is distinct from miss then raise exception 'try % on the order', g; end if;
  end loop;
- -- The sixth is refused, with a wrong phone AND with the right one: the limit must not tell them apart.
- if public.order_status_by_phone('sa','SA-8100001',lpad('6',64,'a'),lpad('6',64,'b')) is distinct from lim
-    or public.order_status_by_phone('sa','SA-8100001',h,lpad('7',64,'b')) is distinct from lim then raise exception 'the order number is not limited'; end if;
+ -- The next is refused, with a wrong phone AND with the right one: the limit must not tell them apart.
+ if public.order_status_by_phone('sa','SA-8100001',lpad('46',64,'a'),lpad('46',64,'b')) is distinct from lim
+    or public.order_status_by_phone('sa','SA-8100001',h,lpad('47',64,'b')) is distinct from lim then raise exception 'the order number is not limited'; end if;
  -- An order number that does not exist is limited the same way (the limit says nothing about existence).
- for g in 1..5 loop perform public.order_status_by_phone('sa','SA-8199998',lpad(g::text,64,'c'),lpad(g::text,64,'d')); end loop;
- if public.order_status_by_phone('sa','SA-8199998',lpad('6',64,'c'),lpad('6',64,'d')) is distinct from lim then raise exception 'an unknown number is not limited'; end if;
+ for g in 1..40 loop perform public.order_status_by_phone('sa','SA-8199998',lpad(g::text,64,'c'),lpad(g::text,64,'d')); end loop;
+ if public.order_status_by_phone('sa','SA-8199998',lpad('46',64,'c'),lpad('46',64,'d')) is distinct from lim then raise exception 'an unknown number is not limited'; end if;
  -- Limited tries are not counted again; other orders of the same store still open.
- if (select count(*) from public.order_lookup_attempts)<>10 then raise exception 'limited tries were counted: %', (select count(*) from public.order_lookup_attempts); end if;
- if public.order_status_by_phone('sa','SA-8100002',h,lpad('8',64,'b'))->>'result'<>'found' then raise exception 'another order was locked too'; end if;
+ if (select count(*) from public.order_lookup_attempts)<>80 then raise exception 'limited tries were counted: %', (select count(*) from public.order_lookup_attempts); end if;
+ if public.order_status_by_phone('sa','SA-8100002',h,lpad('48',64,'b'))->>'result'<>'found' then raise exception 'another order was locked too'; end if;
  -- The hour passes: the order opens again.
  update public.order_lookup_attempts set created_at = now() - interval '61 minutes' where order_number='SA-8100001';
- if public.order_status_by_phone('sa','SA-8100001',h,lpad('9',64,'b'))->>'result'<>'found' then raise exception 'the limit did not end with the hour'; end if;
+ if public.order_status_by_phone('sa','SA-8100001',h,lpad('49',64,'b'))->>'result'<>'found' then raise exception 'the limit did not end with the hour'; end if;
 
  -- 4. The limit per phone: one phone tried against many order numbers (someone who knows a phone and guesses numbers).
  delete from public.order_lookup_attempts where true;
- for g in 1..10 loop
+ for g in 1..60 loop
    if public.order_status_by_phone('sa','SA-82'||lpad(g::text,5,'0'),h,lpad(g::text,64,'e')) is distinct from miss then raise exception 'phone try %', g; end if;
  end loop;
- if public.order_status_by_phone('sa','SA-8200011',h,lpad('11',64,'e')) is distinct from lim
-    or public.order_status_by_phone('sa','SA-8100001',h,lpad('12',64,'e')) is distinct from lim then raise exception 'the phone is not limited'; end if;
+ if public.order_status_by_phone('sa','SA-8200061',h,lpad('71',64,'e')) is distinct from lim
+    or public.order_status_by_phone('sa','SA-8100001',h,lpad('72',64,'e')) is distinct from lim then raise exception 'the phone is not limited'; end if;
  -- Successful looks do not use up the phone's or the order's failed tries.
  delete from public.order_lookup_attempts where true;
  for g in 1..12 loop
    if public.order_status_by_phone('sa','SA-8100001',h,lpad(g::text,64,'f'))->>'result'<>'found' then raise exception 'look %', g; end if;
  end loop;
 
- -- 5. The limit per caller: 20 tries of any kind in an hour, then nothing, right or wrong.
+ -- 5. The limit per caller: 30 wrong tries in an hour, then nothing, right or wrong. Right ones are not counted: a whole mobile network can be behind one address.
  delete from public.order_lookup_attempts where true;
- for g in 1..20 loop
+ for g in 1..59 loop
    res := public.order_status_by_phone('sa', case when g % 2 = 0 then 'SA-8100001' else 'SA-83'||lpad(g::text,5,'0') end, case when g % 2 = 0 then h else lpad(g::text,64,'9') end, c);
-   if res->>'result' not in ('found','not_found') then raise exception 'caller try %: %', g, res; end if;
+   if res->>'result' <> (case when g % 2 = 0 then 'found' else 'not_found' end) then raise exception 'caller try %: %', g, res; end if;
  end loop;
  if public.order_status_by_phone('sa','SA-8100001',h,c) is distinct from lim or public.order_status_by_phone('sa','SA-8399999',h2,c) is distinct from lim then raise exception 'the caller is not limited'; end if;
  if public.order_status_by_phone('sa','SA-8100001',h,repeat('03',32))->>'result'<>'found' then raise exception 'another caller was locked too'; end if;

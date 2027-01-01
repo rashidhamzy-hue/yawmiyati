@@ -1,3 +1,4 @@
+do $$ begin if to_regprocedure('public.order_send_tick(timestamptz)') is not null then raise exception 'undo order-send-again first'; end if; end $$;
 -- UNDO of supabase/migrations/20270111090000_order_safe_copy.sql (docs/handoff/ORDER-NEVER-LOST.md). Not a migration: to use it, copy it to
 -- supabase/migrations/ under a new time and apply it with Staging SQL, AFTER the order code before the change is deployed again (the new code asks
 -- order_begin_safe). It deletes the encrypted boxes that are still there; the orders themselves stay. To stop it without an undo, use the switch.

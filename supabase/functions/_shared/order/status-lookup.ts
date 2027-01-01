@@ -10,6 +10,7 @@
 import type { Market } from "../brain/markets.ts";
 import { marketMobile } from "../learn/order-quality.ts";
 import { phoneHash } from "../learn/woo-orders.ts";
+import { connectionOf } from "./caller.ts";
 
 const MARKET_CODES = ["sa", "ae", "om", "eg", "iq"] as const;
 const STATUSES = ["placed", "confirmed", "shipped", "delivered", "cancelled", "refused", "returned", "unreachable", "lost"];
@@ -64,7 +65,7 @@ export async function lookupOrderStatus(input: unknown, d: LookupDeps): Promise<
   try {
     answer = await d.rpc("order_status_by_phone", {
       p_store: market, p_order_number: orderNumber, p_phone_hash: await phoneHash(phone, d.hashKey),
-      p_caller_hash: await sha256(d.hashKey + "|lookup|" + (d.address || "unknown")),
+      p_caller_hash: await sha256(d.hashKey + "|lookup|" + (connectionOf(d.address) || "unknown")),
     });
   } catch { return out(503, { status: "try_again", reason: "unavailable" }); }
   if (!rec(answer)) return out(503, { status: "try_again", reason: "unavailable" });

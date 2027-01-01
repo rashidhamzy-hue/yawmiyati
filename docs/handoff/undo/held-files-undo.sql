@@ -1,3 +1,12 @@
+-- Refuses while a newer migration has changed one of these functions: this file writes them back whole and would take that change away too.
+do $$ declare r record; begin for r in select * from (values
+  ('public.brain_listing_state_base(text)', '5218ef6c31a5c9d71653737ae59a4139'),
+  ('public.owner_channel_checks(timestamp with time zone)', '0b9a36a5f3fe9ca3d0fd3cca854d7dd1'),
+  ('public.taager_after_sync_take(timestamp with time zone)', 'a6517c99dfdcda655e689e3a6a1aa0fa'),
+  ('public.taager_after_sync_tick(timestamp with time zone)', 'cc38033ee929ba159542a7188429e716'),
+  ('public.taager_import_end(text,uuid)', '1485854855f2adba18ac0e84487d16a9'),
+  ('public.woo_site_apply(text,text[],jsonb)', '0b70bc217fbefd96d5c74dc48c68ddd4')) v(fn, was) loop
+  if to_regprocedure(r.fn) is null or (select md5(p.prosrc) from pg_proc p where p.oid = to_regprocedure(r.fn)) <> r.was then raise exception 'undo the newer migrations first: % was changed after this one', r.fn; end if; end loop; end $$;
 -- Undo of 20270112090000_held_files.sql: a Taager file goes straight into the catalogue again. The new function texts are the ones from before.
 -- Files that wait for a yes or no are forgotten (nothing of them was ever used); a product whose price jumped keeps its last good price until the next sync.
 update public.taager_sync_batches set handled_at = coalesce(handled_at, now()), reported_at = coalesce(reported_at, now()) where completed_at is null;

@@ -22,6 +22,7 @@ q "insert into public.store_orders(store_code, order_number, event_id, status, g
   select 'sa', 'SA-OB-' || i, gen_random_uuid(), 'sent', 'allow', 100, 10, 110, '[{\"sku\":\"X\",\"slug\":\"x\",\"quantity\":2,\"total_minor\":100}]', md5(i::text) || md5(i::text), repeat('b', 64), 7000 + i, now() - interval '2 days' from generate_series(1, 3) i;
  insert into public.order_tracking(store_code, woo_order_id, order_number, status, placed_at, modified_at) select 'sa', 7000 + i, (7000 + i)::text, 'shipped', now(), now() from generate_series(1, 3) i;
  insert into public.stock_holds(store_code, order_number, sku, pieces) select 'sa', 'SA-OB-' || i, 'X', 2 from generate_series(1, 3) i on conflict do nothing;
+ insert into public.order_quality_queue(store_code, order_ref, phone_hash, reasons, summary) values ('sa', 'SA-OB-2', repeat('c', 64), array['odd_name'], '{}');
  insert into public.order_copies(store_code, order_number, box, delete_after) values ('sa', 'SA-OB-1', 'v1.00000000.' || repeat('a', 16) || '.' || repeat('b', 40), now() + interval '7 days') on conflict do nothing" >/dev/null
 [ "$(q "select public.orders_copy_watch(now()); select count(*) from public.owner_channel_problems where kind = 'orders_copy' and closed_at is null and opened_at is not null")" = 1 ] || [ "$(q "select count(*) from public.owner_channel_problems where kind = 'orders_copy' and closed_at is null and opened_at is not null")" = 1 ] || bad "no alarm for an order two days old in no copy"
 ok "an order two days old that is in no copy is an alarm"
@@ -33,12 +34,13 @@ gpg --batch --quiet --pinentry-mode loopback --passphrase "$BACKUP_PASSPHRASE" -
 run "Missing in the database: 0." "$HERE/order-back.sh" look
 WAS="$(q "select md5(string_agg(o::text, '|' order by o.order_number)) from public.store_orders o")"; HOLD="$(q "select count(*) from public.stock_holds where order_number like 'SA-OB-%'")"; SENT="$(q 'select count(*) from public.owner_order_alerts')"
 # One order is lost with everything that belongs to it, a second one goes on in the meantime.
-q "delete from public.stock_holds where order_number = 'SA-OB-2'; delete from public.order_tracking where woo_order_id = 7002; delete from public.store_orders where order_number = 'SA-OB-2'" >/dev/null
+q "delete from public.stock_holds where order_number = 'SA-OB-2'; delete from public.order_tracking where woo_order_id = 7002; delete from public.order_quality_queue where order_ref = 'SA-OB-2'; delete from public.store_orders where order_number = 'SA-OB-2'" >/dev/null
 run "Orders in the copy: 3. Missing in the database: 1." "$HERE/order-back.sh" look; [ "$(q "select count(*) from public.store_orders where order_number = 'SA-OB-2'")" = 0 ] || bad "looking changed something"
 run "Missing in the database: 0." "$HERE/order-back.sh" put-back SA-OB-1
 run "Put back: 1 orders" "$HERE/order-back.sh" put-back SA-OB-2; sed 's/^/    | /' "$T/out"
 [ "$(q "select md5(string_agg(o::text, '|' order by o.order_number)) from public.store_orders o")" = "$WAS" ] || bad "the order is not the same as before"
 [ "$(q "select count(*) from public.stock_holds where order_number like 'SA-OB-%'")" = "$HOLD" ] && [ "$(q "select status from public.order_tracking where woo_order_id = 7002")" = shipped ] || bad "its stock or its state is missing"
+[ "$(q "select count(*) from public.order_quality_queue where order_ref = 'SA-OB-2' and status = 'waiting'")" = 1 ] || bad "a held order came back without its line in the list of held orders"
 [ "$(q 'select count(*) from public.owner_order_alerts')" = "$SENT" ] || bad "a message went out for an old order"
 [ "$(q "select count(*) from pg_trigger where not tgisinternal and tgenabled = 'D' and tgrelid = 'public.store_orders'::regclass")" = 0 ] || bad "the table's own steps stayed off"
 ok "the lost order is back, letter for letter, with its stock and its state; no message went out"

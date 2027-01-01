@@ -41,6 +41,7 @@ STEP="comparing with the database"; db_connect
       # An order belongs together by its number, at the order site by the site's own number, and a step of a case by its case.
       case "$t" in order_tracking | order_status_events | order_outcome_events) W="exists (select 1 from lost l where (l.store_code, l.connector_order_id) = (b.store_code, b.woo_order_id))" ;;
         support_case_events) W="exists (select 1 from b_support_cases c join lost l on (l.store_code, l.order_number) = (c.store_code, c.order_number) where c.id = b.case_id)" ;;
+        order_quality_queue) W="exists (select 1 from lost l where (l.store_code, l.order_number) = (b.store_code, b.order_ref))" ;;
         *) W="exists (select 1 from lost l where (l.store_code, l.order_number) = (b.store_code, b.order_number))" ;; esac
       echo "alter table public.$t disable trigger user;"
       echo "with w as (insert into public.$t ($C) overriding system value select $S from b_$t b where $W on conflict do nothing returning 1) select '$([ "$t" = store_orders ] && echo back || echo more)=' || count(*) from w;"

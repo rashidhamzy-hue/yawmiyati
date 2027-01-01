@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Every undo of the "no order is ever lost" migrations (docs/handoff/undo/), tried for real on throw-away databases:
 #   1. the newest database, with all undos applied newest first, is the same as a database built only up to before the first of these migrations;
+#   0. an undo that would take a newer repair away, or break what was built on it, refuses when it is used alone (session K: recalled products came back on sale);
 #   2. after that, the migrations go in again without an error, and the database is the same as the newest one.
 # "The same": every function's text and rights, every table, column, constraint, index, trigger, table right and scheduled job.
 #   scripts/local-db/run.sh up && scripts/local-db/undo-test.sh
@@ -8,7 +9,7 @@ set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"; ROOT="$HERE/../.."; PORT="${YAW_PGPORT:-54329}"; OLD_PORT=54339; T="$(mktemp -d)"
 export PGOPTIONS="-c client_min_messages=warning"
 # migration time : undo file. Oldest first.
-PAIRS=(20270111090000:order-safe-copy-undo 20270111100000:order-send-again-undo 20270111110000:orders-not-sent-undo 20270111120000:shared-connection-undo 20270111130000:held-no-stock-undo 20270111140000:copy-stays-gone-undo 20270112090000:held-files-undo 20270112100000:one-rate-undo 20270112110000:calendar-undo 20270112120000:quantity-and-lists-undo 20270112130000:page-figures-undo 20270112140000:state-report-undo 20270113090000:whole-sets-undo 20270113100000:watch-undo 20270113101000:watch-on-undo 20270113110000:gone-and-slow-undo 20270114090000:launch-gate-undo 20270115090000:big-stop-undo 20270116090000:recall-undo 20270117090000:order-copy-daily-undo 20270118090000:message-limits-undo 20270119090000:customer-record-undo 20270119100000:customer-consent-undo 20270119110000:customer-take-back-undo 20270120090000:customer-emptying-undo 20270120100000:customer-page-undo 20270120110000:refused-patterns-undo 20270120120000:ad-lists-undo 20270121090000:customer-reminders-undo 20270123120000:second-try-undo 20270123130000:call-done-later-undo 20270123150000:next-try-answers-undo 20270124090000:catalogue-pause-undo 20270124092000:pause-stock-undo 20270125090000:helper-one-dollar-undo 20270125100000:helper-learns-undo 20270125110000:held-second-yes-undo 20270127090000:case-mails-undo 20270128090000:offers-read-once-undo 20270128100000:night-time-warning-undo 20270128110000:tent-17607-undo)
+PAIRS=(20270111090000:order-safe-copy-undo 20270111100000:order-send-again-undo 20270111110000:orders-not-sent-undo 20270111120000:shared-connection-undo 20270111130000:held-no-stock-undo 20270111140000:copy-stays-gone-undo 20270112090000:held-files-undo 20270112100000:one-rate-undo 20270112110000:calendar-undo 20270112120000:quantity-and-lists-undo 20270112130000:page-figures-undo 20270112140000:state-report-undo 20270113090000:whole-sets-undo 20270113100000:watch-undo 20270113101000:watch-on-undo 20270113110000:gone-and-slow-undo 20270114090000:launch-gate-undo 20270115090000:big-stop-undo 20270116090000:recall-undo 20270117090000:order-copy-daily-undo 20270118090000:message-limits-undo 20270119090000:customer-record-undo 20270119100000:customer-consent-undo 20270119110000:customer-take-back-undo 20270120090000:customer-emptying-undo 20270120100000:customer-page-undo 20270120110000:refused-patterns-undo 20270120120000:ad-lists-undo 20270121090000:customer-reminders-undo 20270123120000:second-try-undo 20270123130000:call-done-later-undo 20270123150000:next-try-answers-undo 20270124090000:catalogue-pause-undo 20270124092000:pause-stock-undo 20270125090000:helper-one-dollar-undo 20270125100000:helper-learns-undo 20270125110000:held-second-yes-undo 20270127090000:case-mails-undo 20270128090000:offers-read-once-undo 20270128100000:night-time-warning-undo 20270128110000:tent-17607-undo 20270129090000:file-after-a-pause-undo 20270129100000:strangers-close-nothing-undo 20270129110000:day-cap-told-once-undo 20270129120000:waiting-order-known-undo 20270129130000:texts-of-session-j-undo 20270129140000:held-orders-in-copy-undo)
 p() { psql -h 127.0.0.1 -p "$PORT" -U postgres -v ON_ERROR_STOP=1 -q "$@"; }
 cat >"$T/shape.sql" <<'S'
 select 'function ' || p.oid::regprocedure || ' ' || md5(pg_get_functiondef(p.oid)) || ' ' || coalesce((select string_agg(x::text, ',' order by x::text) from unnest(p.proacl) x), '') from pg_proc p where p.pronamespace = 'public'::regnamespace and p.prokind = 'f' and not exists (select 1 from pg_depend d where d.objid = p.oid and d.deptype = 'e') order by 1;
@@ -26,6 +27,12 @@ p -d postgres -c "drop database if exists undo_test"; p -d postgres -c "create d
 YAW_BEFORE="${PAIRS[0]%%:*}" YAW_PGDATA=/tmp/yawmiyati-pg-before YAW_PGPORT=$OLD_PORT "$HERE/run.sh" up >/dev/null
 shape "$PORT" undo_test >"$T/new"; shape "$OLD_PORT" yawmiyati >"$T/old"
 cmp -s "$T/new" "$T/old" && { echo "FAILED: the migrations change nothing?"; exit 1; }
+# Alone, on the newest database: each of these must stop, and a file runs in one step, so nothing of it stays.
+ALONE=(undo/held-files undo/catalogue-pause undo/shared-connection undo/quantity-and-lists undo/order-safe-copy undo/order-send-again undo/customer-consent undo/customer-take-back stock-control)
+for x in "${ALONE[@]}"; do
+  if p -d undo_test -1 -f "$ROOT/docs/handoff/$x-undo.sql" >/dev/null 2>"$T/e"; then echo "FAILED: $x-undo.sql runs alone and takes newer repairs away"; exit 1; fi
+  grep -q "undo " "$T/e" || { echo "FAILED: $x-undo.sql stops without saying what to undo first"; cat "$T/e"; exit 1; }
+done
 for ((i = ${#PAIRS[@]} - 1; i >= 0; i--)); do p -d undo_test -1 -f "$ROOT/docs/handoff/undo/${PAIRS[i]##*:}.sql" >/dev/null; done
 shape "$PORT" undo_test >"$T/undone"
 diff "$T/old" "$T/undone" >"$T/d" || { echo "FAILED: after the undo these differ (< before, > after the undo)"; cut -c1-220 "$T/d" | head -20; exit 1; }

@@ -7,6 +7,7 @@ import { taagerOrder } from "../pricing/taager-order.ts";
 import { TAAGER_DELIVERY } from "../pricing/switch.ts";
 
 import { WOO_COUNTRY } from "./regions.ts";
+import { whole } from "../whole.ts";
 export type OrderCustomer = { name: string; phone: string; city: string; address: string; notes: string; destination: string | null };
 export type OrderSource = { source: string | null; medium: string | null; campaign: string | null; paid_click: string | null; first_source: string | null;
   /** The ad inside the campaign (utm_content), for the refused-orders view. Kept with the order in our database only. */
@@ -67,7 +68,8 @@ export function wooConnector(creds: (m: Market) => WooCreds | null | Promise<Woo
       const base = new URL(c.url);
       if (base.protocol !== "https:") throw new NotMade("connector_insecure");
       const r = await f(new URL("/wp-json/wc/v3/orders", base), { method: "POST", redirect: "error", signal: AbortSignal.timeout(15000),
-        headers: { "content-type": "application/json", authorization: "Basic " + btoa(c.key + ":" + c.secret) }, body: JSON.stringify(order) });
+        headers: { "content-type": "application/json", authorization: "Basic " + btoa(c.key + ":" + c.secret) }, // An order kept before 1 Jan 2027 can still hold half a character.
+        body: JSON.stringify(order, (_k, v: unknown) => (typeof v === "string" ? whole(v) : v)) });
       if (r.status === 409) {
         const b = await r.json().catch(() => null) as { code?: unknown; data?: { id?: unknown; event?: unknown } } | null, id = idOf(b?.data?.id);
         // It is there already, from a try whose answer got lost: that order is this order.

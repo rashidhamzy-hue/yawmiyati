@@ -6,6 +6,7 @@
 import type { Market } from "../brain/markets.ts";
 import { marketMobile } from "../learn/order-quality.ts";
 import { phoneHash } from "../learn/woo-orders.ts";
+import { connectionOf } from "../order/caller.ts";
 import { orderNumberTyped, type LookupDeps, type LookupResult } from "../order/status-lookup.ts";
 import { CONSENT_KINDS, type ConsentKind } from "./consent-words.ts";
 
@@ -51,7 +52,7 @@ export async function takeBack(input: unknown, d: LookupDeps): Promise<LookupRes
   try {
     answer = await d.rpc("customer_take_back", {
       p_store: market, p_order_number: orderNumber, p_phone_hash: await phoneHash(phone, d.hashKey),
-      p_caller_hash: await sha256(d.hashKey + "|lookup|" + (d.address || "unknown")), p_what: what,
+      p_caller_hash: await sha256(d.hashKey + "|lookup|" + (connectionOf(d.address) || "unknown")), p_what: what,
     });
   } catch { return out(503, { status: "try_again", reason: "unavailable" }); }
   if (!rec(answer)) return out(503, { status: "try_again", reason: "unavailable" });
