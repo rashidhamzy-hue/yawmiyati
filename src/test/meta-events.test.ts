@@ -179,7 +179,7 @@ describe("Meta events: browser Pixel and server Conversions API share one event 
    expect(a.analyticsConfigured()).toBe(true);
    a.track("product_viewed",{market:"sa",slug:"milk-frother",value_minor:"8900"});await settle();expect(sent).toEqual([]);expect(W.fbq).toBeUndefined();
    a.setConsent("denied");await settle();a.setConsent("granted");await settle();expect(sent).toEqual([]);
-   window.localStorage.clear();
+   window.localStorage.clear();window.history.replaceState({},"","/sa/p/milk-frother-2");
    a.track("product_viewed",{market:"sa",slug:"milk-frother",value_minor:"8900"});a.setConsent("granted");await settle();
    expect(sent.map(b=>JSON.parse(b).name)).toEqual(["ViewContent"]);
    a.track("add_to_cart",{market:"sa",slug:"milk-frother",value_minor:"8900"});await settle();expect(sent.map(b=>JSON.parse(b).name)).toEqual(["ViewContent","AddToCart"]);

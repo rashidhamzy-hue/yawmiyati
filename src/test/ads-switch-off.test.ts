@@ -67,7 +67,7 @@ describe("the ads switch is off",()=>{
   }finally{delete (navigator as unknown as {sendBeacon?:unknown}).sendBeacon;}
  });
  it("TikTok, both halves: nothing, with a Pixel ID, consent, and the owner's own switch on",async()=>{
-  window.sessionStorage.setItem("yawmiyati.switches.v1",JSON.stringify({at:Date.now(),s:{tiktok:true,ga4:true}}));const send=vi.fn(),api=vi.fn(async()=>new Response("{}")),asked=vi.fn(async()=>true);
+  window.sessionStorage.setItem("yawmiyati.switches.v1",JSON.stringify({at:Date.now(),s:{tiktok:true}}));const send=vi.fn(),api=vi.fn(async()=>new Response("{}")),asked=vi.fn(async()=>true);
   expect(forwardToTiktok("product_viewed",{market:"sa",slug:"milk-frother",value_minor:"8900"},"granted",{pixelIds:{default:TIKTOK_PIXEL},send})).toBeNull();expect(tiktokConfigured({default:TIKTOK_PIXEL})).toBe(false);
   const r=await handleTiktokEvents(new Request("https://yawmiyati.shop/api/tiktok-events",{method:"POST",body:"{}"}),{pixelIds:{default:TIKTOK_PIXEL},token:"fake-tiktok-token"},asked,api as unknown as typeof fetch);
   expect(r!.status).toBe(204);expect(r!.headers.get("x-tiktok-capi")).toBe("off");for(const f of [send,api,asked])expect(f).not.toHaveBeenCalled();
@@ -145,7 +145,7 @@ describe("the ads switch is off",()=>{
   const importers=walk(path.join(root,"src")).filter(f=>/\.tsx?$/.test(f)&&!serverOnly(f)).filter(f=>/(?:from|import)\s*\(?\s*["'][^"']*(?:meta-capi|snap-capi|tiktok-capi|tracking-settings|ads-route)\.server/.test(readFileSync(f,"utf8")));
   expect(importers.map(f=>path.relative(root,f))).toEqual([]);
   // The token is not a build setting: nothing reads it from the build's variables, and no settings file carries it.
-  for(const f of ["meta-capi.server.ts","snap-capi.server.ts","tiktok-capi.server.ts","snap-settings.ts","meta-settings.ts","tiktok-settings.ts","ga4-settings.ts"])expect(readFileSync(path.join(root,"src/lib/analytics",f),"utf8"),f).not.toMatch(/import\.meta\.env[^\n]*TOKEN|VITE_[A-Z_]*TOKEN/);
+  for(const f of ["meta-capi.server.ts","snap-capi.server.ts","tiktok-capi.server.ts","snap-settings.ts","meta-settings.ts","tiktok-settings.ts"])expect(readFileSync(path.join(root,"src/lib/analytics",f),"utf8"),f).not.toMatch(/import\.meta\.env[^\n]*TOKEN|VITE_[A-Z_]*TOKEN/);
   for(const f of ["wrangler.jsonc",".env",".env.example",".env.production",".dev.vars"])if(existsSync(path.join(root,f)))expect(readFileSync(path.join(root,f),"utf8")).not.toMatch(/(?:META_CAPI|SNAP_CAPI|TIKTOK_EVENTS)_TOKEN\s*[=:]\s*["']?\w/);
   // Built output, when there is one (`bun run build` runs before the tests): the browser's files never name it.
   const client=[".output/public","dist/client"].map(d=>path.join(root,d)).filter(existsSync);

@@ -38,7 +38,7 @@ describe("the first visitor leaves in the middle of a read",()=>{
   vi.stubEnv("VITE_YAWMIYATI_SUPABASE_URL","https://x.supabase.co");vi.stubEnv("VITE_YAWMIYATI_SUPABASE_PUBLISHABLE_KEY","sb_publishable_test");
   const never=gone as unknown as typeof fetch,req=()=>new Request("https://yawmiyati.shop/api/health/orders");
   void handleHealth(req(),()=>never,{live:never});void serverSwitches(never);
-  const s={tiktok:false,ga4:false,feed_snapchat:false,feed_tiktok:false,feed_google:false};
+  const s={tiktok:false,feed_snapchat:false,feed_tiktok:false,feed_google:false};
   const [h,t]=await Promise.all([handleHealth(req(),()=>never,{live:(async()=>new Response(null,{status:204})) as unknown as typeof fetch}),serverSwitches((async()=>new Response(JSON.stringify(s),{status:200})) as unknown as typeof fetch)]);
   expect(h!.status).toBe(200);expect(t).toEqual(s);
  },15_000);

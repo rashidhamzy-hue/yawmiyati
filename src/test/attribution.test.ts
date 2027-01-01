@@ -1,4 +1,4 @@
-import {beforeEach,describe,expect,it} from "vitest";
+import {beforeEach,describe,expect,it,vi} from "vitest";
 import {attributionProps,captureAttribution,clickId,consentAnswer,fbcFrom,getAttribution,keptClickIds,parseTouch,persistAttributionAfterConsent} from "@/lib/analytics/attribution";
 
 beforeEach(()=>{localStorage.clear();sessionStorage.clear();});
@@ -37,5 +37,29 @@ describe("ad attribution",()=>{
  });
  it("strips unsafe characters from tags",()=>{
   expect(parseTouch("https://yawmiyati.shop/sa?utm_source=%3Cscript%3Ex","")!.source).toBe("scriptx");
+ });
+ it("a reload at the order form does not put the app's referrer in the place of the ad",()=>{
+  const ad="https://souqhana.com/sa/p/x?utm_source=tiktok&utm_medium=paid&utm_campaign=mops&utm_content=v2&ttclid=fake-click-0001";
+  captureAttribution(ad,"https://www.tiktok.com/",false);const at=getAttribution().last!.at;
+  captureAttribution("https://souqhana.com/sa/checkout","https://www.tiktok.com/",true);expect(getAttribution().last).toMatchObject({source:"tiktok",medium:"paid",campaign:"mops",content:"v2"});
+  captureAttribution(ad,"https://www.tiktok.com/",true);expect(getAttribution().last!.at).toBe(at);
+  // A real new arrival still counts.
+  captureAttribution("https://souqhana.com/sa","https://www.google.com/",false);expect(getAttribution().last).toMatchObject({source:"google.com",medium:"organic"});
+ });
+ it("where storage is refused the ad's name and campaign go with the tab, the click id never",async()=>{
+  const refuse=[vi.spyOn(Storage.prototype,"getItem"),vi.spyOn(Storage.prototype,"setItem")].map(s=>s.mockImplementation(()=>{throw new DOMException("blocked");}));
+  try{
+   captureAttribution("https://souqhana.com/sa/p/x?utm_source=snapchat&utm_medium=paid&utm_campaign=lamps&ScCid=fake-snap-0001","",false);
+   expect(keptClickIds()).toEqual({sccid:"fake-snap-0001"});expect(window.name).not.toContain("fake-snap");
+   vi.resetModules();const fresh=await import("@/lib/analytics/attribution"); // the next loaded page
+   expect(fresh.getAttribution().last).toMatchObject({source:"snapchat",campaign:"lamps",click_ids:{sccid:"-"}});expect(fresh.keptClickIds()).toEqual({});
+  }finally{refuse.forEach(s=>s.mockRestore());window.name="";}
+ });
+ it("a visit inside an app that says nothing else is named by the app, and never replaces an ad",()=>{
+  const ua=vi.spyOn(window.navigator,"userAgent","get").mockReturnValue("Mozilla/5.0 (iPhone) Mobile/15E148 Instagram 340.0.0.18.111");
+  try{
+   captureAttribution("https://souqhana.com/sa","",false);expect(getAttribution().last).toMatchObject({source:"instagram",medium:"referral",click_ids:{}});
+   captureAttribution("https://souqhana.com/sa?utm_source=instagram&utm_medium=paid&utm_campaign=a","",false);captureAttribution("https://souqhana.com/sa","",false);expect(getAttribution().last).toMatchObject({campaign:"a"});
+  }finally{ua.mockRestore();}
  });
 });

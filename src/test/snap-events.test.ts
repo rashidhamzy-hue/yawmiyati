@@ -227,7 +227,7 @@ describe("Snap events: browser Pixel and server Conversions API share one event 
    expect(a.analyticsConfigured()).toBe(true);
    a.track("product_viewed",{market:"sa",slug:"milk-frother",value_minor:"8900"});await settle();expect(sent).toEqual([]);expect(w.snaptr).toBeUndefined();
    a.setConsent("denied");await settle();a.setConsent("granted");await settle();expect(sent).toEqual([]);
-   window.localStorage.clear();
+   window.localStorage.clear();window.history.replaceState({},"","/sa/p/milk-frother-2");
    a.track("product_viewed",{market:"sa",slug:"milk-frother",value_minor:"8900"});a.setConsent("granted");await settle();
    expect(names()).toEqual(["VIEW_CONTENT"]);
    a.trackPageview();a.track("add_to_cart",{market:"sa",slug:"milk-frother",value_minor:"8900"});await settle();expect(names()).toEqual(["VIEW_CONTENT","PAGE_VIEW","ADD_CART"]);

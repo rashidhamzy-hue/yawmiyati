@@ -1,7 +1,7 @@
 import {useEffect,useState} from "react";
 import {useRouterState} from "@tanstack/react-router";
 import {startErrorMonitoring} from "@/lib/monitoring/sentry-client";
-import {captureAttribution} from "@/lib/analytics/attribution";
+import {captureOnce} from "@/lib/analytics/attribution";
 import {chromeCopy,marketFromPath} from "@/lib/store/chrome-copy";
 import {analyticsConfigured,analyticsEnabled,initAnalytics,readConsent,setConsent,trackPageview} from "@/lib/analytics/analytics";
 
@@ -12,7 +12,7 @@ export function AnalyticsRoot(){
  // the inline head precheck hides it instantly for visitors who already answered.
  const [askConsent,setAskConsent]=useState(analyticsConfigured);
  const [details,setDetails]=useState(false);
- useEffect(()=>{startErrorMonitoring();try{captureAttribution();}catch{/* never block the page */}},[]);
+ useEffect(()=>{startErrorMonitoring();captureOnce();},[]);
  useEffect(()=>{
   if(!analyticsEnabled())return;
   // Start on her first interaction, or six seconds after the page has fully loaded, whichever comes first:

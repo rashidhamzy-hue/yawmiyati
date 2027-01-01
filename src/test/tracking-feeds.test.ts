@@ -5,7 +5,7 @@ import {handleSeoRequest} from "@/lib/seo/endpoints";
 import {snapEventFor} from "@/lib/analytics/snap-events";
 import {metaEventFor} from "@/lib/analytics/meta-events";
 import {tiktokEventFor,tiktokProperties} from "@/lib/analytics/tiktok-events";
-import {ga4EventFor} from "@/lib/analytics/ga4-events";
+import {adsEventFor} from "@/lib/analytics/ads-event";
 import {markets,type MarketCode} from "@/lib/store/markets";
 import type {PublicListing} from "@/lib/store/public-catalog";
 import type {StoreBundle} from "@/lib/store/store-offers";
@@ -18,9 +18,9 @@ const ON={feed_google:true,feed_snapchat:true,feed_tiktok:true},OFF={feed_google
 const get=(path:string,on:typeof ON|null|(()=>never)=ON,sets:(m:MarketCode)=>StoreBundle[]=m=>[set(m)])=>handleSeoRequest(new Request("https://souqhana.com"+path),async m=>rowsOf(m),async()=>[],async()=>null,typeof on==="function"?async()=>on():async()=>on,async m=>sets(m)) as Promise<Response>;
 const items=(xml:string)=>[...xml.matchAll(/<item>(.*?)<\/item>/gs)].map(m=>{const g=(t:string)=>new RegExp(`<${t}>(.*?)</${t}>`).exec(m[1]!)?.[1];return {id:g("g:id")!,price:g("g:price")!,sale:g("g:sale_price"),link:g("link")!,stock:g("g:availability")!};});
 const PLATFORMS=["google","snapchat","tiktok","meta"] as const;
-/** The product ids each platform is sent for one shop event. */
+/** The product ids each platform is sent for one shop event. Google gets no event; its feed must still speak of the same ids. */
 const eventIds=(event:string,props:Record<string,unknown>)=>({snapchat:snapEventFor(event,props,ID)!.params.content_ids,meta:metaEventFor(event,props,ID)!.params.content_ids,
- tiktok:tiktokProperties(tiktokEventFor(event,props,ID)!.params).contents!.map(c=>c.content_id),google:ga4EventFor(event,props,ID,"https://souqhana.com/"+String(props["market"]))!.params.items!.map(i=>i.item_id)});
+ tiktok:tiktokProperties(tiktokEventFor(event,props,ID)!.params).contents!.map(c=>c.content_id),google:adsEventFor(event,props,ID)!.params.content_ids});
 
 describe("the product feeds and the events speak of the same products",()=>{
  it.each(STORES)("%s: every feed's ids are exactly the ids the four events send, sets included",async m=>{

@@ -1,6 +1,6 @@
 /**
  * Measuring waits for the page: first paint and interactivity come first. What waits here leaves in order once the page has
- * loaded and the browser is idle, or at once when the page is being left. Used by the ad channels and Google Analytics.
+ * loaded and the browser is idle, or at once when the page is being left. Used by the ad channels.
  */
 const waiting:(()=>void)[]=[];
 let ready=false,armed=false;

@@ -13,7 +13,7 @@ const PIXEL="C0FAKEPIXEL0FAKEPIXE",TOKEN="fake-tiktok-token-for-tests",ID="3f2b8
 const W=window as unknown as {ttq?:unknown[]&{_i?:Record<string,unknown>};TiktokAnalyticsObject?:string};
 const clean=()=>{delete W.ttq;delete W.TiktokAnalyticsObject;resetTiktokPixel();resetSwitches();resetTiktokLimits();localStorage.clear();sessionStorage.clear();document.head.querySelectorAll("script[src*='tiktok']").forEach(s=>s.remove());window.history.replaceState({},"","/sa/p/milk-frother");};
 beforeEach(clean);afterEach(()=>{clean();vi.unstubAllGlobals();vi.useRealTimers();});
-const on=(tiktok:boolean)=>sessionStorage.setItem("yawmiyati.switches.v1",JSON.stringify({at:Date.now(),s:{tiktok,ga4:false}}));
+const on=(tiktok:boolean)=>sessionStorage.setItem("yawmiyati.switches.v1",JSON.stringify({at:Date.now(),s:{tiktok}}));
 const run=(event:string,props:Record<string,unknown>,x:Record<string,unknown>={})=>{const out:string[]=[];const e=forwardToTiktok(event,props,"granted",{pixelIds:{default:PIXEL},send:b=>{out.push(b);},newId:()=>ID,...x});return {e,out};};
 const tracked=()=>(W.ttq as unknown as unknown[][]|undefined)?.filter(q=>q[0]==="track").map(q=>q.slice(1))??[];
 const EVENTS:[string,Record<string,unknown>,string][]=[["$pageview",{market:"sa"},"Pageview"],["product_viewed",{market:"sa",slug:"milk-frother",value_minor:"8900"},"ViewContent"],["add_to_cart",{market:"sa",slug:"milk-frother",value_minor:"17800",quantity:2},"AddToCart"],
@@ -39,7 +39,7 @@ describe("TikTok in the browser",()=>{
   clean();let answer!:(r:Response)=>void;vi.stubGlobal("fetch",vi.fn(()=>new Promise<Response>(r=>{answer=r;})));
   const {out}=run("product_viewed",EVENTS[1]![1]);
   expect(out).toHaveLength(1);expect(W.ttq).toBeUndefined();expect(document.querySelector("script[src*='tiktok']")).toBeNull();
-  answer(Response.json({tiktok:true,ga4:false}));await vi.waitFor(()=>expect(tracked()).toHaveLength(1));
+  answer(Response.json({tiktok:true}));await vi.waitFor(()=>expect(tracked()).toHaveLength(1));
  });
  it("a switch that cannot be read never counts as on",async()=>{
   vi.stubGlobal("fetch",vi.fn(async()=>new Response("{}",{status:503})));const ran=vi.fn();whenKnown(ran);

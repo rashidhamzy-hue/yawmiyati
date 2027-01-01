@@ -2,7 +2,7 @@ import {whole} from "@/lib/store/whole-numbers";
 import {pageCopy} from "@/lib/store/page-copy";
 import {trapTab} from "@/lib/store/a11y";
 import {useEffect,useMemo,useRef,useState,type FormEvent} from "react";
-import {track} from "@/lib/analytics/analytics";
+import {SEARCH_SETTLED_MS,searchSeen} from "@/lib/analytics/search-seen";
 import {ArrowLeft,Search,Sparkles,X,Package,LoaderCircle} from "lucide-react";
 import type {MarketCode} from "@/lib/store/markets";
 import {marketIdentity} from "@/lib/store/market-identity";
@@ -63,13 +63,16 @@ export function StoreSearchOverlay({market,open,onClose}:{market:MarketCode;open
   const timer=setTimeout(()=>{void readCatalogView(market,"search",{q,quick:true,size:10}).then(view=>{if(alive)setFound({market,query:q,rows:view.products});}).catch(()=>{if(alive)setError(true);}).finally(()=>{if(alive)setBusy(false);});},SHEET_TYPING_MS);
   return()=>{alive=false;clearTimeout(timer);};
  },[open,market,q,isolated]);
- useEffect(()=>{const term=q.trim();if(!open||term.length<2)return;const t=setTimeout(()=>track("search_typed",{query:term.slice(0,80)}),1500);return()=>clearTimeout(t);},[q,open]);
  // The sample catalogue is searched here, once per word.
  const sampleResults=useMemo(()=>sample?smartCatalogSearch(q,sample,10):null,[sample,q]);
  const answered=found?.market===market&&found.query===q;
  // A search that finds no product at all: what she wanted and we do not sell (the brain reads these for new products).
  const nothing=isolated?!!sampleResults&&sampleResults.length===0:answered&&found.rows.length===0;
- useEffect(()=>{const term=q.trim();if(!open||term.length<2||!nothing)return;const t=setTimeout(()=>track("search_no_results",{market,query:term.slice(0,80)}),1800);return()=>clearTimeout(t);},[q,open,nothing,market]);
+ // One search = its words stayed 1.5 seconds with an answer on screen, she pressed enter, or she opened a result. The same words count once (events.ts).
+ const resultCount=isolated?sampleResults?.length??null:answered?found.rows.length:null;
+ const [entered,setEntered]=useState("");
+ const report=()=>{if(resultCount!==null)searchSeen(market,q,resultCount);};
+ useEffect(()=>{if(!open)return;const t=setTimeout(report,entered===q?0:SEARCH_SETTLED_MS);return()=>clearTimeout(t);},[q,open,market,resultCount,entered]); // eslint-disable-line react-hooks/exhaustive-deps
  if(!open)return null;
  // While the next answer is on its way the last one stays on screen (never a blank sheet between two letters).
  const results=isolated?(sampleResults??[]).slice(0,12):found?.market===market?found.rows.slice(0,12):[];
@@ -78,9 +81,9 @@ export function StoreSearchOverlay({market,open,onClose}:{market:MarketCode;open
  const sampleCounts=sample?sectionCounts(sample):null,samplePictures=sample?sectionPictures(sample):null;
  const ordered=listedSections(market,isolated?sampleCounts:seed?.sectionCounts??(counted?.market===market?counted.view.counts:null),undefined,isolated?samplePictures:seed?.sectionCounts?seed.sectionPictures:counted?.market===market?counted.view.pictures:null);
  const shown=q.trim()?ordered.filter(x=>recommended.some(s=>s.slug===x.slug)):ordered;
- function submit(event:FormEvent){event.preventDefault();input.current?.blur();if(q.trim())track("search_submitted",{query:q.trim().slice(0,80),category_matches:shown.length});}
+ function submit(event:FormEvent){event.preventDefault();input.current?.blur();setEntered(q);}
  return <div className="fixed inset-0 z-[90] flex justify-center bg-foreground/70 p-0 backdrop-blur-sm sm:items-start sm:px-4 sm:pt-[7vh]" dir="rtl" role="presentation" onMouseDown={e=>{if(e.target===e.currentTarget)onClose();}}>
-  <section ref={dialog} onKeyDown={e=>trapTab(e,dialog.current)} role="dialog" aria-modal="true" aria-label={pc.searchDialog} className="flex h-[100dvh] w-full max-w-3xl flex-col overflow-hidden bg-background text-foreground shadow-lift sm:h-auto sm:max-h-[87vh] sm:rounded-media">
+  <section ref={dialog} onClickCapture={e=>{if((e.target as Element).closest("a"))report();}} onKeyDown={e=>trapTab(e,dialog.current)} role="dialog" aria-modal="true" aria-label={pc.searchDialog} className="flex h-[100dvh] w-full max-w-3xl flex-col overflow-hidden bg-background text-foreground shadow-lift sm:h-auto sm:max-h-[87vh] sm:rounded-media">
    <header className="flex items-center justify-between gap-3 border-b px-5 py-4 sm:px-8">
     <div><span className="ym-eyebrow">{pc.storeOf(marketIdentity[market].name)}</span><h2 className="ym-h2 mt-1">{experience.searchCta}</h2></div>
     <button type="button" onClick={onClose} className="btn-icon border bg-card" aria-label={pc.searchClose}><X className="h-5 w-5" aria-hidden="true"/></button>
