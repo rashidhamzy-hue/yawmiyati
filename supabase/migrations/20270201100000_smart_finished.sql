@@ -119,7 +119,8 @@ create function public.public_cart_closer(p_store text, p_cart uuid[], p_choices
           join public.taager_catalog t on (t.market, t.sku) = (p_store, b.sku))
   select c.listing_id from p c cross join f cross join lateral (select sum(x.profit) as profit, sum(x.price_minor) as price from p x where x.listing_id = any (p_cart)) o
    where f.free_from is not null and c.listing_id = any (p_choices) and c.listing_id <> all (p_cart) and o.profit + c.profit - f.delivery_fee_minor - f.undelivered_cost_minor >= 0
-   order by c.profit desc, c.price_minor, c.listing_id limit 1 $$;
+   order by c.profit desc, c.price_minor, c.listing_id limit 1
+$$;
 revoke all on function public.public_cart_closer(text, uuid[], uuid[]) from public;
 grant execute on function public.public_cart_closer(text, uuid[], uuid[]) to anon, authenticated, service_role;
 
