@@ -21,7 +21,7 @@ RULES = [(r"home-hero(-ramadan|-eid)?", BIG, 1600), (r"offers-top", [480, 768, 1
          (r"promise-(prices|offers|door|ask)", ICON, 128), (r"step-[1-4]", TILE, 240),
          (r"guide-(standing|waving|showing|thinking|phone|delivery|sorry|ramadan)", FIGURE, 360), (r"guide-face-(happy|laughing|sorry|surprised|thinking|wink)", FACE, 160),
          (r"empty-cart|order-received|no-result", FIGURE, 360), (r"not-found", [480, 768, 1080, 1440], 720), (r"help-button", FACE, 128),
-         (r"page-(about|help|delivery-returns|choose-country)", [480, 768, 1080, 1440], 960),
+         (r"page-(about|about-opening|help|delivery-returns|choose-country)", [480, 768, 1080, 1440], 960),
          (r"info-(payment|delivery|returns|privacy|terms|contact)", ICON, 128), (r"status-(received|confirmed|preparing|on-the-way|delivered|cancelled)", TILE, 240)]
 
 

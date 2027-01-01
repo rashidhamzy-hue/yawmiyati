@@ -5,6 +5,7 @@ import {formatPrice} from "@/lib/store/public-catalog";
 import type {FreeDeliveryState} from "@/lib/store/free-delivery";
 import {deliveredOn} from "@/lib/store/delivered-prices";
 import {deliveryCharge} from "@/lib/store/delivery-fees";
+import {customerServiceCopy,freeSentence} from "@/lib/store/customer-service-copy";
 import {shopCopy} from "@/lib/store/shop-copy";
 import {track} from "@/lib/analytics/analytics";
 import {useStoreOffers} from "@/lib/store/store-offers";
@@ -42,8 +43,11 @@ export function PriceDelivery({market,minor,cartFree=false}:{market:MarketCode;m
  return <p className="text-sm text-muted-foreground" data-price-delivery={charge.fee_minor}>{copy.deliveryLine(formatPrice(charge.fee_minor,market),threshold===null?null:formatPrice(threshold,market))}</p>;
 }
 
-/** The store's free-delivery amount, said once under the service facts. The line's height is kept so nothing moves when it arrives. */
-export function HomeFreeDelivery({market,align="center"}:{market:MarketCode;align?:"center"|"start"}){
- const copy=shopCopy(market),offers=useStoreOffers(market);
- return <p className={"min-h-6 text-xs font-semibold leading-6 "+(align==="start"?"text-start":"text-center")} data-home-free-delivery="">{offers.free_delivery&&<a href={"/"+market+"/offers"} className="tap-area inline-flex items-center gap-1.5 text-primary underline-offset-4 hover:underline"><Truck className="h-3.5 w-3.5" aria-hidden="true"/>{copy.freeDeliveryFrom(formatPrice(offers.free_delivery.threshold_minor,market))}</a>}</p>;
+/**
+ * An answer as the page shows it: where it holds the store's fee sentence, the live free-delivery amount and what counts follow it. Any other text, a store
+ * without an amount and a store whose prices include delivery: unchanged.
+ */
+export function useFeeAnswer(market:MarketCode):(text:string)=>string{
+ const from=useStoreOffers(market).free_delivery?.threshold_minor??null,fee=customerServiceCopy[market].shipping;
+ return text=>from===null||deliveredOn(market)||!text.includes(fee)?text:text.replace(fee,fee+" "+freeSentence(formatPrice(from,market)));
 }

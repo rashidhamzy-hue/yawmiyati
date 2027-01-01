@@ -7,6 +7,7 @@
  * A file that needs the catalogue and could not read it answers 503 (never cached), not a file without products:
  * a search engine or Merchant Center that reads "this store has no products" drops them.
  */
+import {storyCopy} from "@/lib/store/story-copy";
 import {deliveredOn,listingShown,shownMinor} from "@/lib/store/delivered-prices";
 import {deliveryCharge} from "@/lib/store/delivery-fees";
 import {MARKETS as BRAIN_MARKETS} from "../../../supabase/functions/_shared/brain/markets";
@@ -163,6 +164,7 @@ export async function llmsTxt(read:CatalogReader=defaultCatalog):Promise<string>
  const lines:string[]=[
   "# "+BRAND_BOTH,"",
   "> "+BRAND.descriptionEn(BRAND.nameLatin),"",
+  "The store in its own words (Arabic): "+storyCopy().paragraph,"",
   "- Language: Arabic. Every store is written in the same clear standard Arabic; only local facts differ (currency, delivery fee and time, country).",
   "- Payment: cash on delivery only. No card is needed to order.",
   "- Every order is confirmed with the customer by phone before it ships.",
@@ -172,7 +174,7 @@ export async function llmsTxt(read:CatalogReader=defaultCatalog):Promise<string>
   const id=marketIdentity[market],copy=customerServiceCopy[market],facts=commerceFacts[market];
   lines.push(`## ${id.name} store (${markets[market].locale}, ${markets[market].currency})`,"",
    `- [Store home](${marketUrl(market)}): ${brandStore(id.name)}`,
-   `- [About the store](${marketUrl(market,"/info/about")}): what it sells, how an order works and how product pages are written`,
+   `- [About the store](${marketUrl(market,"/info/about")}): the story of the store, who its AI helper is, how we work and what we never do`,
    `- [Payment, delivery and returns](${marketUrl(market,"/info/shipping-returns")}): ${copy.shippingIntro}`,
    `- Delivery fee: ${copy.shipping}`,
    `- Delivery time: ${copy.delivery}`,

@@ -16,7 +16,7 @@ describe("M10C mobile storefront details",()=>{
   const {container}=render(<MarketPreview market="sa"/>);
   const summaries=Array.from(container.querySelectorAll("#questions summary"));
   expect(summaries).toHaveLength(3);
-  expect(summaries.map(x=>x.textContent)).toEqual(["كيف أدفع؟","كم رسوم التوصيل ومتى يصل؟","هل يمكنني استرجاع المنتج؟"]);
+  expect(summaries.map(x=>x.textContent)).toEqual(["كيف أدفع؟","متى يصل طلبي، وكم رسوم التوصيل؟","هل يمكنني استرجاع المنتج؟"]);
  });
  it("country selector closes on outside pointer and Escape",()=>{
   const {container}=render(<StoreHeader market="ae"/>);

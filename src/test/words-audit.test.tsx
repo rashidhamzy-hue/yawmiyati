@@ -1,6 +1,7 @@
 import {describe,expect,it} from "vitest";
 import {readFileSync,readdirSync} from "node:fs";
 import {marketDictionary} from "../lib/store/dictionary";
+import {freeSentence} from "../lib/store/customer-service-copy";
 import {HOUSE_ADDRESS,HOUSE_SPELLING,feminineAddress} from "../../supabase/functions/_shared/brain/language-rules";
 
 /** Words audit, 25 Dec 2026 (docs/handoff/WORDS-AUDIT-2026-12-25.md): the decisions that must not come back. */
@@ -15,7 +16,7 @@ describe("signals rest on our own prices and offers, or are not said",()=>{
    expect((shop["labelQuantity"] as (n:number)=>string)(2)).toBe("×2");expect(shop["bestValue"]).toBe("أقل سعر للقطعة");
    expect(String(shop["dailyIntro"])).not.toContain("فقط");expect(marketDictionary(m).meta.todayOffersDescription).not.toMatch(/فقط|أسعار خاصة/);
    // Free delivery is never said as if every order had it, and the progress bar is not labelled "reached".
-   expect(marketDictionary(m).shop.freeDeliveryFrom("200")).toBe("التوصيل مجاني للطلبات من 200");
+   expect(freeSentence("200")).toBe("وإذا بلغ مجموع منتجاتك 200 أو أكثر، فالتوصيل مجاني. كل المنتجات تدخل في الحساب.");
    expect(marketDictionary(m).shop.freeDeliveryProgress).not.toBe(marketDictionary(m).shop.freeDeliveryReached);
   }
  });

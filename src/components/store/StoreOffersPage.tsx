@@ -26,7 +26,8 @@ import {formatSaving} from "@/lib/store/piece-price";
 import {track} from "@/lib/analytics/analytics";
 import {StoreFrame} from "./StoreChrome";
 import {GridSkeleton,ProductTile,gridClass,productHref} from "./ProductTile";
-import {PriceDelivery} from "./FreeDeliveryBar";
+import {customerServiceCopy} from "@/lib/store/customer-service-copy";
+import {PriceDelivery,useFeeAnswer} from "./FreeDeliveryBar";
 import {OfferLabel,offerLine,type OfferKind} from "./OfferLabel";
 import {shortName} from "@/lib/store/short-name";
 import {DAILY_HOME_MIN,DailyOffersSection} from "./DailyOffers";
@@ -65,8 +66,8 @@ function SetCard({market,set,first=false}:{market:MarketCode;set:Resolved;first?
   <a href={href} className="relative block" tabIndex={-1} aria-hidden="true"><Pieces set={set} size="card" first={first}/></a>
   <OfferLabel market={market} kind="pair" className="absolute start-3 top-3 sm:start-4 sm:top-4"/>
   <div className="flex flex-1 flex-col gap-1.5 px-1 pb-1">
-   <h3 className="font-sans text-sm font-semibold leading-6"><a href={href} aria-label={set.bundle.title} className="flex min-h-11 flex-col justify-center hover:underline">
-    {two?set.parts.map(p=><span key={p.row.listing_id} className="block truncate" data-pair-name="">{wholeNumbers(shortName(p.row.title))}</span>):<span className="line-clamp-2">{wholeNumbers(set.bundle.title)}</span>}</a></h3>
+   <h3 className="font-sans text-sm font-semibold leading-6"><a href={href} aria-label={set.bundle.title} className="flex min-h-11 flex-col justify-center gap-1 hover:underline">
+    {two?set.parts.map(p=><span key={p.row.listing_id} className="line-clamp-2 leading-5" data-pair-name="">{wholeNumbers(shortName(p.row.title))}</span>):<span className="line-clamp-2">{wholeNumbers(set.bundle.title)}</span>}</a></h3>
    {reason&&<p className="text-xs leading-5 text-muted-foreground" data-pair-reason={reason}>{pageCopy(market).pairReasons[reason]}</p>}
    <p className="flex flex-wrap items-baseline gap-x-2"><span className="text-2xs font-medium text-muted-foreground">{copy.priceTogether}</span><span className="ym-price text-base sm:text-lg">{formatShown(set.bundle.price_minor,market)}</span>{saysSaving(market)&&<span className="text-xs text-muted-foreground">{copy.insteadOf(formatShown(set.separate,market))}</span>}</p>
    {saysSaving(market)&&<p className="text-xs font-semibold text-sale" data-set-saving="">{copy.save(formatSaving(set.saving,market))}</p>}
@@ -133,12 +134,13 @@ export function StoreOffersPage({market}:{market:MarketCode}){
  // Every panel stays in the page (the closed ones hidden), so each offer's link is there for a reader without JavaScript.
  const kinds:OfferKind[]=[...(daily?["today" as const]:[]),...(deals.length?["quantity" as const]:[]),...(sets.length?["pair" as const]:[]),...(ready.length?["set" as const]:[])];
  const open=tab&&kinds.includes(tab)?tab:kinds[0]??null;
+ const fee=useFeeAnswer(market);
  const tabName=(k:OfferKind)=>k==="today"?copy.tabToday:k==="quantity"?copy.tabQuantity:k==="pair"?copy.tabPair:copy.tabSet;
  const panel=(k:OfferKind)=>({role:"tabpanel" as const,id:"offers-"+k,"aria-labelledby":"offers-tab-"+k,hidden:open!==k,"data-offer-panel":k});
  return <StoreFrame market={market} here="offers">
   <div className="mx-auto max-w-7xl px-4 pb-16 pt-3 sm:px-6 lg:px-8" data-offers-page="">
-   <PageHeader market={market} crumbs={[{label:copy.offersNav}]} title={copy.offersTitle}/>
-   {/* The free-delivery amount is in the strip right above: not said again here. */}
+   <PageHeader market={market} crumbs={[{label:copy.offersNav}]} title={copy.offersTitle} {...(kinds.length?{lead:copy.offersLead}:{})}/>
+   {/* The free-delivery amount is in the strip right above; what delivery costs is said in full at the end of the page. */}
    {kinds.length>0&&<div className="mt-4" data-offer-tabs="">
     <div role="tablist" aria-label={copy.offerTabs} className="ym-scroller ym-chip-row -mx-4 px-4 sm:mx-0 sm:flex-wrap sm:px-0">{kinds.map(k=><button key={k} type="button" role="tab" id={"offers-tab-"+k} aria-selected={open===k} aria-controls={"offers-"+k} onClick={()=>setTab(k)} className={"ym-option shrink-0 gap-2 ps-1.5 "+(open===k?"ym-option-on":"")} data-offer-tab={k}><OfferLabel market={market} kind={k} className="shadow-none"/>{tabName(k)}</button>)}</div>
     {open&&<p className="mt-3 text-sm leading-6 text-muted-foreground" data-offer-line={open}>{offerLine(market,open)}</p>}
@@ -152,6 +154,7 @@ export function StoreOffersPage({market}:{market:MarketCode}){
     <SetNames market={market} sets={[...sets.slice(shownSets),...rest]} {...(sets.length>shownSets?{onMore:()=>setShownSets(n=>n+SETS_PAGE)}:{})}/></section>}
    {ready.length>0&&<section {...panel("set")} className="mt-6"><h2 className="sr-only">{copy.tabSet}</h2><div className={gridClass}>{ready.slice(0,24).map((item,i)=><ProductTile key={item.listing_id} item={item} market={market} lead={kinds[0]==="set"&&i<2}/>)}</div></section>}
    {sets.length===0&&rest.length>0&&<nav aria-label={offerHeads(market).ourSetsTitle} className="mt-12 border-t pt-4" data-set-names=""><h2 className="text-sm font-bold text-muted-foreground">{offerHeads(market).ourSetsTitle}</h2><ul className={namesClass}>{rest.slice(0,SETS_PAGE).map(s=><SetName key={s.bundle.id} market={market} set={s}/>)}</ul><SetNames market={market} sets={rest.slice(SETS_PAGE)}/></nav>}
+   <p className="mt-10 flex max-w-2xl items-start gap-3 rounded-card bg-emerald-soft p-4 text-sm leading-7" data-offers-delivery=""><Truck className="mt-1 h-5 w-5 shrink-0 text-success" aria-hidden="true"/><span>{fee(customerServiceCopy[market].shipping)}</span></p>
   </div>
  </StoreFrame>;
 }

@@ -20,7 +20,7 @@ const build=(market:MarketCode)=>{
  tabHome:"الرئيسية",tabSections:"الأقسام",tabAsk:`اسأل «${BRAND_ASSISTANT}»`,
  homeOf:(name:string)=>brandStore(name)+"، الصفحة الرئيسية",countryCurrency:(country:string,currency:string)=>"البلد والعملة: "+country+"، "+currency,
  brand:B,chooserTitle:"اختر بلد التوصيل",chooserHeadline:BRAND.slogan,
- chooserLead:"متجر للبيت والمطبخ والعناية وكل ما تحتاج إليه العائلة. لكل بلد متجره وعملته، والدفع نقدًا عند الاستلام.",
+ chooserLead:"متجر إلكتروني عربي لمستلزمات البيت والعائلة. لكل بلد متجره وعملته، وتدفع نقدًا حين يصلك طلبك.",
  chooserHint:"هل تقيم خارج هذه البلدان؟ يمكنك التصفّح والطلب لأهلك داخل أي بلد منها.",
  chooserLast:"آخر زيارة",chooserStoresLabel:`متاجر ${B}`,
  placeOtherStore:(here:string,there:string)=>"أنت في "+there+"، وهذا المتجر يوصّل داخل "+here+" فقط.",placeGoToStore:(there:string)=>"انتقل إلى متجر "+there,
