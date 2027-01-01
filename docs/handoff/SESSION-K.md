@@ -28,9 +28,9 @@ Also the owner's: a read-only key as `CLOUDFLARE_FIGURES_KEY`, or the warning at
 
 ## 3. Open, by weight
 
-1. **Session L**: the Worker's bucket and background work reach only the public answers and the error count (`workerParts` in `src/server.ts`). Pictures are still not kept in the bucket, and the first HTML does not use its copy. Use `own.env` and `own.ctx` there too, after measuring.
+1. **Session L**: the Worker's bucket now keeps the public answers (seen live: `public-copy/` fills) and the light pictures (`/media/w/`). Taager's own pictures and videos are still not kept, and the first HTML does not use the bucket's copy (`workerParts`, `src/server.ts`): measure before changing it. The same helper was written by sessions K and L within the hour; after both merges it stood twice in `src/server.ts` and `main` did not build; repaired in the second pull request.
 2. **Session L**: a set's page adds Taager's piece pictures, some with sales text, to the gallery, and shows its contents twice.
-3. Supabase traffic on a launch day was not measured; the daily reading works again and will show it.
+3. **Supabase traffic**: the repaired reading says about 2.4 GB in the last 24 hours, of 5 GB a month. About two thirds were our own backups: seven in one day, 230 MB each. Until the plan is a paid one: one backup by hand a day at most, shared by the sessions. The exact figure is on Supabase's usage page. Traffic of a launch day was not measured.
 4. The daily total of the message form can be used up by one stranger; the same holds for the helper's weekly lists.
 5. A test window row deleted by hand with full database rights leaves the store open. Only the owner has those rights.
 6. Nine nightly steps stay green when they alone fail: `reporting_rates`, `brain_ai_paused`, `store_read_once`, `store_daily_offers`, `brain_daily_offer_inputs_day`, `brain_daily_offers_topup`, `calendar_dates`, `store_page_integrity_rows`, `public_snapshot_changes`. Nothing wrong is sold; the day has fewer offers or a check less.

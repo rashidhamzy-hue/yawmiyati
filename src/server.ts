@@ -137,17 +137,9 @@ async function goneForGood(request: Request, response: Response): Promise<Respon
   const status = await missingProduct(product[1] as "sa", product[2]!).catch(() => null);
   return status?.state === "gone" ? new Response(response.body, { status: 410, statusText: "Gone", headers: response.headers }) : response;
 }
-/**
- * The build's own entry calls this handler with the request only, and hands Cloudflare's two other arguments over on `request.runtime`. Until 1 Jan 2027
- * nobody read them there: the bucket with the last good copies never got a file, so a database that stopped left the offers and the product lists empty.
- */
-export function workerParts(request: Request, env?: unknown, ctx?: unknown): { env: unknown; ctx: unknown } {
-  const cf = (request as { runtime?: { cloudflare?: { env?: unknown; context?: unknown } } }).runtime?.cloudflare;
-  return { env: env ?? cf?.env, ctx: ctx ?? cf?.context };
-}
 const handler = {
   async fetch(request: Request, env: unknown, ctx: unknown) {
-    // For the public answers, the health address and the error count. Pictures and the first HTML still run without them (docs/handoff/SESSION-K.md, for session L).
+    // For the public answers, the health address and the error count. Supplier pictures and the first HTML still run without them (docs/handoff/SESSION-K.md).
     const own = workerParts(request, env, ctx);
     // One address: the www host sends visitors (and their path) to the bare domain.
     const www = wwwRedirect(request.url);

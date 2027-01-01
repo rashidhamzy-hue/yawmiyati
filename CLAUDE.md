@@ -240,7 +240,7 @@ store; `brain_budget.monthly_limit_microusd` to $60.
   personal details are kept encrypted for 7 days at most, only to send it again, never in a log, an error report or Telegram. The form refuses only one phone shape, one repeated digit; any other doubtful number is taken and held. The page and the server judge every
   phone alike (`order-phone.test.tsx`).
 - Server code never keeps a promise where another request can reach it: on Cloudflare it dies with the request that made it (empty 503s, 29-30 Dec 2026). Share finished values with `sharedRead` (`src/lib/shared-read.ts`); `shared-read.test.ts` and `scripts/edge-leave-test.mjs` check it.
-- Cloudflare's `env` and `ctx` reach the built Worker only on the request: take them from `workerParts` (`src/server.ts`), never from the handler's own arguments; `scripts/outage-proof.mjs` checks it on the built store.
+- Cloudflare's `env` and `ctx` reach the built Worker only on the request: take them from `workerParts` (`src/lib/store/media-store.ts`), never from the handler's own arguments; `scripts/outage-proof.mjs` checks it on the built store.
 - Code that runs in the Workers runtime never passes `redirect` or `cache` to `fetch` (use `workerSafeFetch`).
 - `bun run build` before `bun run test` (the route tree is generated). Do not edit `src/routeTree.gen.ts`.
 - Search and "similar products" are measured: `src/test/search-relevance.test.ts` (132 queries on real Saudi titles,
