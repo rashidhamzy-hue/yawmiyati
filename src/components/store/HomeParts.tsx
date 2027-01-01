@@ -1,3 +1,4 @@
+import {useFeeAnswer} from "./FreeDeliveryBar";
 import {homeQuestions} from "@/lib/store/editorial-schema";
 import {planStyle,tilePlan} from "@/lib/store/tile-columns";
 import type {ReactNode} from "react";
@@ -81,12 +82,12 @@ export function SectionTiles({market,sections}:{market:MarketCode;sections:reado
  </section>;
 }
 /** The four promises, each one a drawing, a title and one true line. Paying leads to the policy, the last one opens the helper. */
-export function HomePromises({market}:{market:MarketCode}){
+export function HomePromises({market,title}:{market:MarketCode;/** Another heading, and no page margins of its own (the About page). */title?:string}){
  const story=storyCopy();
  const to=["/"+market+"/info/shipping-returns",null,null,null] as const;
  const card="flex h-full w-full flex-col items-center gap-1.5 rounded-card bg-card p-3 text-center ring-1 ring-border sm:flex-row sm:gap-3 sm:p-4 sm:text-start";
- return <section aria-labelledby="promises-title" data-home-promise="" data-home-part="" className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
-  <h2 id="promises-title" className="ym-h2">{story.promisesTitle}</h2>
+ return <section aria-labelledby="promises-title" data-home-promise="" data-home-part="" className={title?"w-full":"mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8"}>
+  <h2 id="promises-title" className="ym-h2">{title??story.promisesTitle}</h2>
   <ul className="mt-4 grid grid-cols-2 gap-2.5 lg:grid-cols-4">{story.promises.map(([title,line],i)=>{
    const inside=<><PlacePicture id={PROMISE_PLACES[i]!} sizes="56px" className="h-12 w-12 shrink-0 object-contain sm:h-14 sm:w-14"/><span className="min-w-0"><span className="block font-display text-sm font-bold leading-5 text-heading sm:text-base sm:leading-6">{title}</span><span className="mt-0.5 block text-xs leading-5 text-muted-foreground">{line}</span></span></>;
    return <li key={title} className="min-w-0" data-promise={PROMISE_PLACES[i]}>{to[i]?<a href={to[i]!} className={card+" transition-shadow hover:shadow-soft"}>{inside}</a>:i===3?<button type="button" onClick={()=>openAssistant()} className={card+" transition-shadow hover:shadow-soft"}>{inside}</button>:<div className={card}>{inside}</div>}</li>;})}</ul>
@@ -128,10 +129,10 @@ export function HomePairs({market}:{market:MarketCode}){
 }
 /** Three questions a first-time shopper asks (how to pay, what delivery costs and when, returning), closed rows, and the way to all the others. */
 export function HomeQuestions({market}:{market:MarketCode}){
- const x=marketExperience[market],pc=pageCopy(market),three=homeQuestions(market);
+ const x=marketExperience[market],pc=pageCopy(market),three=homeQuestions(market),fee=useFeeAnswer(market);
  return <section id="questions" aria-labelledby="questions-title" data-home-part="" className="mx-auto w-full max-w-3xl scroll-mt-4 px-4 sm:px-6 lg:px-8">
   <h2 id="questions-title" className="ym-h2">{x.faqTitle}</h2>
-  <div data-questions-list="" className="mt-3 divide-y divide-border overflow-hidden rounded-card border bg-card">{three.map(q=><details key={q.question} className="group px-4"><summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 py-1 font-bold leading-6 marker:hidden [&::-webkit-details-marker]:hidden">{q.question}<ChevronDown className="h-5 w-5 shrink-0 text-muted-foreground transition-transform group-open:rotate-180" aria-hidden="true"/></summary><p className="pb-3 pt-1 text-sm leading-7 text-muted-foreground">{q.answer}</p></details>)}</div>
+  <div data-questions-list="" className="mt-3 divide-y divide-border overflow-hidden rounded-card border bg-card">{three.map(q=><details key={q.question} className="group px-4"><summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 py-1 font-bold leading-6 marker:hidden [&::-webkit-details-marker]:hidden">{q.question}<ChevronDown className="h-5 w-5 shrink-0 text-muted-foreground transition-transform group-open:rotate-180" aria-hidden="true"/></summary><p className="pb-3 pt-1 text-sm leading-7 text-muted-foreground">{fee(q.answer)}</p></details>)}</div>
   <a href={"/"+market+"/info/help"} className="ym-link mt-1">{pc.homeQuestionsMore}</a>
  </section>;
 }

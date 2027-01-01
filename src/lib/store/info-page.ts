@@ -1,3 +1,4 @@
+import {storyCopy} from "./story-copy";
 import {pageCopy} from "./page-copy";
 import type {MarketCode} from "./markets";
 import {saudiShippingPage} from "./saudi-commerce-content";
@@ -8,7 +9,7 @@ export type InfoTopic=typeof SHARED_INFO_TOPICS[number];
 export function infoPage(market:MarketCode,topic:InfoTopic){
  const pc=pageCopy(market);
  if(topic==="shipping-returns")return market==="sa"?saudiShippingPage:marketPolicyPages[market];
- if(topic==="about")return {title:pc.aboutTitle,intro:pc.aboutIntro,groups:pc.aboutGroups(market)};
+ if(topic==="about")return {title:storyCopy().about.title,intro:storyCopy().about.what,groups:[]};
  if(topic==="help")return {title:pc.helpTitle,intro:pc.helpIntro,groups:pc.helpGroups};
  if(topic==="privacy")return {title:pc.privacyTitle,intro:pc.privacyIntro,groups:pc.privacyGroups};
  return {title:pc.termsTitle,intro:pc.termsIntro,groups:pc.terms};

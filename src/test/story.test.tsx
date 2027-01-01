@@ -8,6 +8,11 @@ import {StoreFooter} from "../components/store/StoreChrome";
 import {dailyLine,storyCopy} from "../lib/store/story-copy";
 import {marketDictionary} from "../lib/store/dictionary";
 import {BRAND} from "../lib/brand";
+import {pageCopy} from "../lib/store/page-copy";
+import {infoPage} from "../lib/store/info-page";
+import {customerServiceCopy} from "../lib/store/customer-service-copy";
+import {homeQuestions} from "../lib/store/editorial-schema";
+import {StoreInfoPage} from "../components/store/StoreInfoPage";
 import {whole} from "../lib/store/whole-numbers";
 
 /** One story in one voice (owner, 1 Jan 2027), and nothing in it that the store does not do today. */
@@ -50,5 +55,30 @@ describe("the story",()=>{
  it("a measure never breaks in the middle",()=>{
   const {container}=render(<p>{whole("خيمة رحلات 210 × 210 × 140 سم، بقدرة 1200 واط")}</p>);
   expect([...container.querySelectorAll("[data-whole-number]")].map(e=>e.textContent)).toEqual(["210 × 210 × 140","1200"]);
+ });
+ it("the About page: the opening, seven short blocks, one strong button, all five countries; following an order is not said while none can be placed",()=>{
+  for(const m of MARKETS){
+   const a=storyCopy().about,{container,unmount}=render(<StoreInfoPage market={m} topic="about"/>),main=container.querySelector("main")!;
+   expect([...main.querySelectorAll("h1")].map(h=>h.textContent)).toEqual([a.title]);
+   expect([...main.querySelectorAll("h2")].map(h=>h.textContent)).toEqual([a.whatTitle,a.guideTitle,a.workTitle,a.promisesTitle,a.neverTitle,a.countriesTitle,a.contactTitle]);
+   for(const t of [a.opening,a.turn,a.arrival,a.what,...a.guide,...a.never])expect(main.textContent!.split(t).length-1,t).toBe(1);
+   expect(main.querySelectorAll(".btn-primary")).toHaveLength(1);
+   expect(main.querySelectorAll("[data-about-work]")).toHaveLength(3);expect(main.textContent).not.toContain(a.followed[0]);expect(main.textContent).toContain(a.unsaid[0]);
+   expect([...main.querySelectorAll("[data-about-countries] a")].map(x=>x.getAttribute("href"))).toEqual(MARKETS.map(x=>"/"+x));
+   for(const p of main.querySelectorAll("p"))expect(p.textContent!.length,"no wall of text").toBeLessThan(190);
+   expect(main.textContent).not.toMatch(/المورّد|كل يوم|تأسّس|منذ عام/);
+   unmount();
+  }
+ });
+ it("what delivery costs is said in the same words in the home questions, a section, the help centre, the delivery page and the offers",()=>{
+  const pages=["HomeParts","StoreCategoryPage","StoreInfoPage","StoreOffersPage"].map(f=>readFileSync(`src/components/store/${f}.tsx`,"utf8"));
+  for(const p of pages)expect(p).toContain("useFeeAnswer(market)");
+  for(const m of MARKETS){
+   const pc=pageCopy(m),fee=customerServiceCopy[m].shipping;
+   expect(pc.helpSections.flatMap(s=>s.items).filter(([,a])=>a===fee)).toHaveLength(1);
+   expect(pc.buyerQuestions.filter(([,a])=>a===fee)).toHaveLength(1);
+   expect(infoPage(m,"shipping-returns").groups.filter(([,a])=>a===fee)).toHaveLength(1);
+   expect(homeQuestions(m).filter(q=>q.answer.includes(fee))).toHaveLength(1);
+  }
  });
 });

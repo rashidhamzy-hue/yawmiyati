@@ -113,6 +113,8 @@ for (const m of MARKETS) for (const e of dict[m]) {
   for (const d of [...SPELLING, ...HOUSE_SPELLING]) {
     // The owner's own words for a product that cannot be bought now (27 Dec 2026): this one sentence, in this one place.
     if (e.key === "shop.notAvailableNow" && e.text === "غير متوفر حاليًا" && d.name === "one word for 'available'") continue;
+    // The owner's title for the About page (1 Jan 2027): «حكاية» with the store's name, in these two places only. Everywhere else the word stays «قصة».
+    if ((e.key === "story.about.title" || e.key === "meta.aboutDescription") && d.name === "one word for the story" && !/حكايتنا/.test(e.text)) continue;
     // Egyptian «دول» is "these", not "countries".
     if (m === "eg" && inDialect(e.key) && d.name === "one word for 'country'") continue;
     const hit = e.text.match(d.re);

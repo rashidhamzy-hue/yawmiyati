@@ -1,3 +1,4 @@
+import {useFeeAnswer} from "./FreeDeliveryBar";
 import {pageCopy} from "@/lib/store/page-copy";
 import {tileStyle} from "@/lib/store/tile-columns";
 import {useState} from "react";
@@ -25,6 +26,7 @@ export function StoreCategoryPage({market,slug,page=1}:{market:MarketCode;slug:s
  if(!category)return <StoreFrame market={market}><section className="ym-section py-10 sm:py-16" data-section-not-found=""><EmptyState level="h1" title={pc.sectionNotFound}><a className="btn-outline" href={"/"+market}>{pc.backToStore}</a></EmptyState></section></StoreFrame>;
  // The route announces this photo in <head> (sectionHeroPreload), so it starts downloading with the page.
  // A placed drawing stands beside the title as a tile; the photograph banner is what a section without one falls back to.
+ const fee=useFeeAnswer(market);
  const drawn=!!placedPicture(`section-${category.slug}`);
  return <StoreFrame market={market} here="sections">
   <div className="mx-auto max-w-7xl px-4 pb-16 pt-3 sm:px-6 lg:px-8">
@@ -40,7 +42,7 @@ export function StoreCategoryPage({market,slug,page=1}:{market:MarketCode;slug:s
    {/* What shoppers ask before ordering, answered from the store's published facts, with links onward. */}
    <section aria-label={pc.questionsTitle} className="mt-12 max-w-3xl" data-section-questions="">
     <h2 className="ym-h3 mb-3">{pc.questionsTitle}</h2>
-    <QuestionList items={pc.buyerQuestions}/>
+    <QuestionList items={pc.buyerQuestions.map(([q,a])=>[q,fee(a)] as const)}/>
     <p className="mt-2 flex flex-wrap gap-x-5 gap-y-1"><a href={"/"+market+"/offers"} className="ym-link">{pc.seeOffers}</a><a href={"/"+market+"/info/shipping-returns"} className="ym-link">{pc.seePolicies}</a></p>
    </section>
    {/* The other sections, each with its drawing: one way to move on, at the end of the page. */}

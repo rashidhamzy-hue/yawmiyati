@@ -42,7 +42,7 @@ const build=(market:MarketCode)=>{
   privacyTitle:page("سياسة الخصوصية"),privacyDescription:"ما البيانات التي نحتاج إليها لتوصيل طلبك، وما الذي لا نجمعه أبدًا.",
   termsTitle:page("شروط الاستخدام"),termsDescription:"ما تحتاج إلى معرفته عن المنتجات والأسعار والطلبات في "+store+".",
   shippingTitle:page("الدفع والتوصيل والاسترجاع"),
-  aboutTitle:page("عن المتجر"),aboutDescription:"ما الذي يبيعه "+store+"، وكيف تطلب وتدفع، وكيف نكتب معلومات المنتجات، وأين تجد الإجابة عن سؤالك.",
+  aboutTitle:page("عن المتجر"),aboutDescription:"حكاية "+store+": تسوّق كما في السوق، اسأل واختر وادفع حين يصلك طلبك. مَن نحن، وكيف نعمل، وما لا نفعله.",
   infoFallbackTitle:page("معلومات المتجر"),infoFallbackDescription:"معلومات عن "+store+".",
   sectionTitle:(section:string)=>page(section),
   /** A section in a search result, in the words people search with (docs/handoff/SEARCH-KEYWORDS.md). The section's own name stays on its page. */
