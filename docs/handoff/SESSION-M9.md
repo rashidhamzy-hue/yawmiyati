@@ -6,7 +6,7 @@ Three parts, each its own pull request. If a session stops, read this file and `
 |---|---|
 | A. Five pictures in their places | merged 1 Jan 2027, [pull request 1009](https://github.com/rashidhamzy-hue/yawmiyati/pull/1009) |
 | B. Search engines and AI assistants | merged 1 Jan 2027, [pull request 1010](https://github.com/rashidhamzy-hue/yawmiyati/pull/1010) |
-| C. Analytics | built and tested; its pull request follows [1010](https://github.com/rashidhamzy-hue/yawmiyati/pull/1010) |
+| C. Analytics | merged 1 Jan 2027, [pull request 1012](https://github.com/rashidhamzy-hue/yawmiyati/pull/1012) |
 
 Nothing here touches the database, `supabase/functions`, prices, offers, the cart, the order forms or `/admin` (session M2 owns them). Indexing, ordering, ads, pixels, feeds and the paid helper stay off.
 
@@ -54,6 +54,11 @@ Lighthouse, section page, phone: 99 before and after, main picture 1.90 s before
 
 Tested: unit tests (new: `events-once.test.ts`, three in `attribution.test.ts`); `scripts/visit-source-walk.cjs`, a made-up visit from TikTok, Snapchat, Instagram, Facebook and Google ads, Google search, ChatGPT, a bare TikTok link and a
 direct visit, each with yes, no, no answer and storage refused, each with the order form loaded again: 36 visits, about 640 checks, 0 problems, three runs in a row. In-app walk 1,478 checks, 0 problems.
+With session M2's work taken in: 2,970 of 2,970 unit tests (M2 removed some), the 36 visits and the in-app walk (1,474 checks) again without a problem, 24 checks green; Lighthouse, phone, five stores: 99 in each, main picture
+1.83 to 2.05 s, as on `main`.
+
+**Live check, 1 January 2027, after the last deployment**: 91 of 91 pages in the five stores open at 390 px, 29 files read, 0 problems; country versions on every page looked at; still closed to search engines (`noindex` and robots.txt);
+the new event list is in the live code, Google Analytics is not; the helper's picture shows at 390 and 360 px. Not proven live: an order with its source, because ordering is off.
 
 **A mistake of this session, to know when reading the figures of 1 January 2027**: early runs of that walk used a build with the real PostHog key, and 328 made-up events (37 of them `order_submitted`; 170 in the Saudi store, 158 in Oman) reached our own PostHog
 project between 17:14 and 17:17 Beirut time. No real order, no customer data, nothing to any ad platform. They are recognisable by `$host` = `127.0.0.1:8700` and carry `staging = false`, so the owner's reports for Saudi Arabia
