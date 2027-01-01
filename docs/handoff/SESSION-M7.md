@@ -4,13 +4,13 @@ The owner's order: one Master Agent with skills, built on what exists. Parts A t
 
 | Part | What | State |
 |---|---|---|
-| A, B | State of the business, one task list, one decision log, 18 skills, customers and risk | migrations `20270203090000_customer_standing`, `20270203100000_master_core`: in the first pull request; applied: see the last line of this table |
-| C | Knowledge, learning at night, research | open |
+| A, B | State of the business, one task list, one decision log, 18 skills, customers and risk | migrations `20270203090000_customer_standing`, `20270203100000_master_core`: merged (pull request 1024) and applied |
+| C | Knowledge, learning at night, research | migration `20270203110000_master_learns`, second pull request |
 | D | "Today" at 06:30, questions in Telegram and `/admin` | open |
 | E | The model behind a switch, off; exam | open |
 | F | Practice day, in CI | open |
 | Small things | First 48 places, Iraq's set, Google Analytics out of `/admin` | open |
-| Applied to the real database | | nothing yet |
+| Applied to the real database | | `20270203090000`, `20270203100000` on 1 Jan 2027, 22:31 Beirut. The edge functions of parts A to D go out together after part D |
 
 Stays off: ordering, the catalogue pause, Taager sync, nightly work, ads, the paid helper, indexing, every paid call.
 
