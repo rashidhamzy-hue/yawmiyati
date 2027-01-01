@@ -6,10 +6,11 @@ const ago=(h:number)=>new Date(NOW-h*3_600_000).toISOString();
 const rows=(hoursAgo:number)=>["sa","ae","om","eg","iq"].map((market)=>({market,last_sync:ago(hoursAgo),max_age_hours:72}));
 
 describe("Taager sync reminder",()=>{
- it("stays quiet with more than 24 hours left",()=>{
+ it("stays quiet with more than 16 hours left: Telegram asks first",()=>{
+  expect(plan(rows(50),null,NOW).kind).toBe("none");
   expect(plan(rows(10),null,NOW).kind).toBe("none");
  });
- it("opens one issue at 24 hours or less, mentioning the owner, with the Beirut deadline",()=>{
+ it("opens one issue at 16 hours or less, mentioning the owner, with the Beirut deadline",()=>{
   const p=plan(rows(58),null,NOW);
   expect(p.kind).toBe("open");
   expect(p.title).toMatch(/Run the Taager sync before .* \(Beirut\)/);
@@ -29,6 +30,9 @@ describe("Taager sync reminder",()=>{
  it("asks nothing while the owner paused the catalogue work, and closes an open issue",()=>{
   const paused=rows(200).map((r)=>({...r,paused:true}));
   expect(plan(paused,null,NOW).kind).toBe("none");expect(plan(paused,{body:MARK.open,comments:[]},NOW)).toEqual({kind:"close",body:"Catalogue work is paused. Closing."});
+ });
+ it("asks nothing while no store takes orders, and closes an open issue",()=>{
+  expect(plan([],null,NOW).kind).toBe("none");expect(plan([],{body:MARK.open,comments:[]},NOW).kind).toBe("close");
  });
  it("closes the issue after a fresh sync",()=>{
   expect(plan(rows(1),{body:MARK.open,comments:[]},NOW).kind).toBe("close");

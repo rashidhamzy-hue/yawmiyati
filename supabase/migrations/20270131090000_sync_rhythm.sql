@@ -159,7 +159,7 @@ begin
   end if;
   if v_what in ('hot', 'stock') then select count(*) into v_hot from public.sync_hot_list(p_store, p_now); end if;
   return jsonb_build_object('store', p_store, 'name', public.sync_store_name(p_store), 'rhythm', r.rhythm, 'now', v_eff, 'auto_why', r.auto_why, 'open', v_open, 'what', v_what, 'code', v_code, 'why', v_why, 'key', v_key, 'last_at', v_last, 'whole_at', v_quick, 'next_at', v_next,
-    'opening_at', r.opening_at, 'hot', v_hot, 'minutes', public.sync_minutes(p_store, v_what, v_hot), 'repeat_minutes', v_every * 60);
+    'opening_at', r.opening_at, 'hot', v_hot, 'minutes', public.sync_minutes(p_store, v_what, v_hot), 'full_minutes', public.sync_minutes(p_store, 'full'), 'repeat_minutes', v_every * 60);
 end $$;
 
 -- ---- 5. the owner's side

@@ -4,7 +4,7 @@ import {
   chunkRows,
   importTaagerSync,
   parseTaagerFile,
-  parseTaagerSync,
+  parseTaagerStock, parseTaagerSync,
   taagerImportClient,
 } from "@/lib/store/taager-import";
 import { TaagerImport } from "@/components/owner/TaagerImport";
@@ -293,6 +293,22 @@ describe("Sync v4 (several countries, live link)", () => {
     expect(begins.map((b) => [b.body.p_store, b.body.p_meta.is_full])).toEqual([["iq", true], ["sa", false]]);
     expect(await screen.findByText(/Iraq: 2 products/)).toBeInTheDocument();
     window.location.hash = "";
+  });
+  it("tells the bookmark what is due, and only Taager's own pages", async () => {
+    const plan = { at: "", paused: false, stores: [{ store: "sa", what: "hot", list: [{ sku: "SAP1", product_id: 7 }] }] }, asked: unknown[] = [];
+    vi.stubGlobal("fetch", vi.fn(async (url: URL | string, init?: RequestInit) => { const fn = new URL(String(url)).pathname.split("/").pop(); if (fn === "owner_sync_plan") { asked.push(JSON.parse(String(init?.body))); return Response.json(plan); } return Response.json({ skus: 0, with_detail: 0, bundles: 0, price_changed_7d: 0, missing_from_last_full_sync: null, last_sync: null }); }));
+    window.location.hash = "#taager-link";
+    render(<TaagerImport market="sa" origin="https://x.supabase.co" publicKey="pk" token="tok" />);
+    await waitFor(() => expect(fetch).toHaveBeenCalled());
+    const source = { postMessage: vi.fn() }, send = (origin: string) => window.dispatchEvent(new MessageEvent("message", { origin, data: { type: "ym-taager-plan" }, source: source as unknown as Window }));
+    send("https://evil.example"); send("https://taager.com");
+    await waitFor(() => expect(source.postMessage).toHaveBeenCalledTimes(1));
+    expect(source.postMessage.mock.calls[0]).toEqual([{ type: "ym-taager-plan-ack", ok: true, plan }, "https://taager.com"]); expect(asked).toEqual([{ p_lists: true }]);
+    window.location.hash = "";
+  });
+  it("keeps a hot product's own page in a stock run, without its sisters", () => {
+    const [p] = parseTaagerStock({ source: "taager-stock", version: 15, countries: [{ country: "SAU", errors: [], stock: [{ sku: "SAP100", financials: { price: 1 }, stock: null, detail: { country: "SAU", active: true, variants: [{ sku: "SAP200", n: 2 }, { sku: "SAP100", n: 1 }] } }, { sku: "SAP300", financials: { price: 1 }, stock: null }] }] })!;
+    expect(p!.rows).toEqual([{ sku: "SAP100", stock: null, financials: { price: 1 }, detail: { country: "SAU", active: true, variant: { sku: "SAP100", n: 1 }, variant_count: 2 } }, { sku: "SAP300", stock: null, financials: { price: 1 } }]);
   });
   it("answers Taager add all: what of its list is on the order site, and nothing about other products", async () => {
     vi.stubGlobal("fetch", vi.fn(async (url: URL | string) => new URL(String(url)).pathname.endsWith("yawmiyati-brain")

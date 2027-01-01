@@ -109,8 +109,13 @@ export function parseTaagerFile(input: string | unknown): ParsedTaagerSync[] {
   return out;
 }
 
+/** A product page as we keep it: the one variant of this SKU, not its sisters. */
+function ownPage(d: Record<string, unknown>, sku: string): Record<string, unknown> {
+  const { variants, ...product } = d;
+  return { ...product, variant: Array.isArray(variants) ? (variants.find((v) => isObj(v) && v.sku === sku) ?? null) : null, variant_count: Array.isArray(variants) ? variants.length : 0 };
+}
 /** One country of a stock run (bookmark v14, mode "stock"): prices and stock from the main list, never a sync. */
-export type ParsedTaagerStock = { market: MarketCode; country: string; version: number | null; started_at: string | null; finished_at: string | null; errors: unknown[]; rows: { sku: string; stock: Record<string, unknown> | null; financials: Record<string, unknown> }[] };
+export type ParsedTaagerStock = { market: MarketCode; country: string; version: number | null; started_at: string | null; finished_at: string | null; errors: unknown[]; rows: { sku: string; stock: Record<string, unknown> | null; financials: Record<string, unknown>; /** v15, the hot list: the product's own page. */ detail?: Record<string, unknown> }[] };
 /** The stock run's countries, or null when the file is an ordinary sync (or anything else). */
 export function parseTaagerStock(input: string | unknown): ParsedTaagerStock[] | null {
   let data: unknown = input;
@@ -120,7 +125,7 @@ export function parseTaagerStock(input: string | unknown): ParsedTaagerStock[] |
   const out = (Array.isArray(data.countries) ? data.countries : []).flatMap((b): ParsedTaagerStock[] => {
     const market = isObj(b) ? marketOf(b.country) : undefined;
     if (!isObj(b) || !market || !Array.isArray(b.stock)) return [];
-    const rows = new Map(b.stock.flatMap((r) => (isObj(r) && typeof r.sku === "string" && SKU.test(r.sku) && isObj(r.financials) ? [[r.sku, { sku: r.sku, stock: isObj(r.stock) ? r.stock : null, financials: r.financials }] as const] : [])));
+    const rows = new Map(b.stock.flatMap((r) => (isObj(r) && typeof r.sku === "string" && SKU.test(r.sku) && isObj(r.financials) ? [[r.sku, { sku: r.sku, stock: isObj(r.stock) ? r.stock : null, financials: r.financials, ...(isObj(r.detail) ? { detail: ownPage(r.detail, r.sku) } : {}) }] as const] : [])));
     return rows.size ? [{ market, country: TAAGER_COUNTRY[market], version, started_at: time(b.started_at), finished_at: time(b.finished_at), errors: Array.isArray(b.errors) ? b.errors.slice(0, 50) : [], rows: [...rows.values()] }] : [];
   });
   if (!out.length) throw Error("The stock file has no products in it.");
@@ -165,17 +170,7 @@ function parseCountry(
     }
     const d = details[String(pid)];
     let detail: Record<string, unknown> | null = null;
-    if (isObj(d)) {
-      const { variants, ...product } = d;
-      const variant = Array.isArray(variants)
-        ? (variants.find((v) => isObj(v) && v.sku === sku) ?? null)
-        : null;
-      detail = {
-        ...product,
-        variant,
-        variant_count: Array.isArray(variants) ? variants.length : 0,
-      };
-    }
+    if (isObj(d)) detail = ownPage(d, sku);
     const at = detailAt[String(pid)];
     const a = alternatives[String(pid)];
     let alts: unknown[] | null = null;
@@ -248,6 +243,10 @@ export function chunkRows(
   return out;
 }
 
+/** One store in the answer of `owner_sync_plan` (docs/handoff/SYNC-RHYTHM.md). */
+export type SyncDue = { store: MarketCode; name: string; rhythm: SyncRhythm; now: SyncRhythm; auto_why: string | null; open: boolean; what: "none" | "hot" | "stock" | "quick" | "full"; why: string; last_at: string | null; next_at: string | null; opening_at: string | null; minutes: number; repeat_minutes: number | null };
+export type SyncRhythm = "off" | "needed" | "daily" | "four_hours" | "hourly" | "auto";
+export type SyncPlan = { at: string; paused: boolean; stores: SyncDue[] };
 export type StockRunResult = { rows: number; prices: number; closed: number; low: number };
 export function taagerImportClient(
   origin: string,
@@ -292,6 +291,8 @@ export function taagerImportClient(
     rows: (m: MarketCode, batch: string, rows: TaagerImportRow[]) =>
       rpc<number>("taager_import_rows", { p_store: m, p_batch: batch, p_rows: rows }),
     stockRows: (m: MarketCode, batch: string, rows: ParsedTaagerStock["rows"]) => rpc<number>("taager_stock_rows", { p_store: m, p_batch: batch, p_rows: rows }),
+    /** What is due in every store; with `lists` also the hot list of each. */
+    syncPlan: (lists: boolean) => rpc<SyncPlan>("owner_sync_plan", { p_lists: lists }),
     stockFinish: (m: MarketCode, batch: string) => rpc<StockRunResult>("taager_stock_finish", { p_store: m, p_batch: batch }),
     finish: (m: MarketCode, batch: string) =>
       rpc<TaagerCatalogSummary>("taager_import_finish", { p_store: m, p_batch: batch }),

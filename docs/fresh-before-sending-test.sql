@@ -62,6 +62,7 @@ begin
  if public.order_price_worse('sa', o) is not null then raise exception 'a small rise: %', public.order_price_worse('sa', o); end if;
  update public.taager_catalog set financials = '{"price":330,"originalPrice":300,"profit":30}' where market = 'sa' and sku = 'STK1';
  j := public.brain_order_queue_decide('sa', q, 'released'); if j->>'status' <> 'waiting' or not (j->'price'->>'loses')::boolean or (j->'price'->>'usd')::numeric <= 0 then raise exception 'price: %', j; end if;
+ perform pg_temp.count_is(1); j := public.brain_order_queue_decide('sa', q, 'released'); if j->'price' is null or (j->'short'->>'can')::integer <> 1 or pg_temp.kept(o) <> 0 then raise exception 'price and pieces: %', j; end if; perform pg_temp.count_is(50);
  j := public.owner_channel_press(7, tok, 'released', true, now() + interval '1 minute'); if j->>'choice' <> 'released_anyway' or j->>'ask' not like '%loses about $%' then raise exception 'price in telegram: %', j; end if;
  -- 5. Old again, and too few pieces: "with the old figures" still looks at the pieces.
  update public.taager_catalog set financials = fin, synced_at = now() - interval '9 hours' where market = 'sa' and sku = 'STK1'; perform pg_temp.count_is(1);

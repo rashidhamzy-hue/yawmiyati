@@ -56,7 +56,11 @@ select pg_temp.swap('public.brain_order_queue_decide(text,uuid,text,boolean)', $
     end if;
     if not coalesce(p_anyway, false) then
       v_old := public.order_price_worse(p_store, v_ref);
-      if v_old is not null then return jsonb_build_object('order_ref', v_ref, 'status', 'waiting', 'price', v_old); end if;
+      if v_old is not null then
+        -- His one yes answers both, so he is told both: the pieces are looked at, and nothing is kept.
+        begin v_short := public.order_stock_take(p_store, v_ref, false); raise exception 'only looked' using errcode = 'YM001'; exception when sqlstate 'YM001' then null; end;
+        return jsonb_build_object('order_ref', v_ref, 'status', 'waiting', 'price', v_old) || case when v_short is null then '{}' else jsonb_build_object('short', v_short) end;
+      end if;
     end if;
     v_short := public.order_stock_take(p_store, v_ref, coalesce(p_anyway, false));$n$);
 
@@ -76,7 +80,7 @@ select pg_temp.swap('public.owner_channel_press(bigint,text,text,boolean,timesta
     end if;
     if v_res ? 'price' then
       update public.owner_actions x set payload = x.payload || jsonb_build_object('short', v_res->'price', 'short_at', p_now) where x.id = a.id; perform set_config('request.jwt.claim.sub', coalesce(v_was, ''), true);
-      return v_info || jsonb_build_object('state', 'ask', 'choice', 'released_anyway', 'label', 'Send it anyway', 'ask', format('Taager''s price rose since this order was placed: %s. The order now %s about $%s. Send it anyway?', v_res->'price'->>'title', case when (v_res->'price'->>'loses')::boolean then 'loses' else 'earns only' end, v_res->'price'->>'usd'));
+      return v_info || jsonb_build_object('state', 'ask', 'choice', 'released_anyway', 'label', 'Send it anyway', 'ask', format('Taager''s price rose since this order was placed: %s. The order now %s about $%s.', v_res->'price'->>'title', case when (v_res->'price'->>'loses')::boolean then 'loses' else 'earns only' end, v_res->'price'->>'usd') || case when v_res ? 'short' then format(' Only %s of %s pieces are left: %s.', v_res->'short'->>'can', v_res->'short'->>'asked', v_res->'short'->>'title') else '' end);
     end if;
     if v_res ? 'short' then$n$);
 revoke all on function public.order_reading_old(text, text, timestamptz), public.order_price_worse(text, text) from public, anon, authenticated;

@@ -70,7 +70,7 @@ export function OwnerSettings(signIn: OwnerPageProps) {
       <Part><OwnerTracking pages={pages} /></Part>
       <Part><OwnerRates pages={pages} /></Part>
       <Part><OwnerCalendar pages={pages} /></Part>
-      <Part><SyncCard reads={reads} checks={checks} loading={loading} now={now} {...signIn} /></Part>
+      <Part><SyncCard pages={pages} reads={reads} checks={checks} loading={loading} now={now} {...signIn} /></Part>
     </div>
   </div>;
 }

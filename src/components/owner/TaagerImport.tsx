@@ -271,7 +271,7 @@ export function TaagerImport({ market, origin, publicKey, token, simple = false,
       for (const p of list) {
         try {
           const s = await importTaagerStock(client, p, (d, t) => { if (alive.current) setProgress({ label: NAMES[p.market] + " (prices and stock)", done: d, total: t }); });
-          lines.push(`${NAMES[p.market]}: prices and stock of ${p.rows.length} products${s.closed || s.low ? ` (${s.closed} closed for now, ${s.low} running low)` : ""}`);
+          lines.push(`${NAMES[p.market]}: prices and stock of ${p.rows.length} products${s.closed || s.low ? ` (${s.closed} closed for now, ${s.low} running low)` : ""}${p.rows.some((r) => r.detail) ? `, ${p.rows.filter((r) => r.detail).length} with the exact number of pieces` : ""}`);
         } catch (e) { if (fileHeld(e)) lines.push(heldLine(p.market, fileHeld(e)!.words)); else if (syncNotNeeded(e)) lines.push(`${NAMES[p.market]}: nothing changed (newer figures are already in)`); else failed = e as Error; }
       }
     } finally { busyRef.current = false; if (alive.current) setProgress(null); }
@@ -305,6 +305,13 @@ export function TaagerImport({ market, origin, publicKey, token, simple = false,
       if (!TAAGER_ORIGINS.has(e.origin)) return;
       const data = e.data as { type?: string; file?: { created_at?: string }; market?: string; ids?: unknown } | null;
       if (data?.type === "ym-taager-check") return void answerCheck(e, data);
+      // The bookmark asks what is due (v15). The answer holds codes, times and products of our own stores, no price.
+      if (data?.type === "ym-taager-plan") {
+        let answer: Record<string, unknown>;
+        try { answer = { ok: true, plan: await client.syncPlan(true) }; } catch (err) { answer = { ok: false, error: (err as Error).message.slice(0, 120) }; }
+        try { (e.source as Window | null)?.postMessage({ type: "ym-taager-plan-ack", ...answer }, e.origin); } catch { /* tab closed */ }
+        return;
+      }
       if (!data || data.type !== "ym-taager-sync" || !data.file) return;
       const reply = (msg: Record<string, unknown>) => {
         try {
