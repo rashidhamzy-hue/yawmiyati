@@ -74,7 +74,7 @@ describe("an unexpected error in a public read",()=>{
   const w=world(works);for(let i=0;i<10;i++)await readPublic(offers,breaks(w.deps()));
   expect(sentry).toHaveBeenCalledTimes(1);w.tick(30_001);await readPublic(offers,breaks(w.deps()));expect(sentry).toHaveBeenCalledTimes(2);
   const r=publicReadBroke(Error("x"));expect([r.status,await r.text()]).toEqual([503,"{\"error\":\"unavailable\"}"]);expect(sentry).toHaveBeenCalledTimes(3);
-  expect(readFileSync("src/server.ts","utf8")).toContain("handlePublicRead(request, env, ctx).catch(publicReadBroke)");
+  expect(readFileSync("src/server.ts","utf8")).toContain("handlePublicRead(request, own.env, own.ctx).catch(publicReadBroke)");
   expect(await handlePublicRead(new Request("https://yawmiyati.shop/sa"),{},null)).toBeNull();
  });
 });
