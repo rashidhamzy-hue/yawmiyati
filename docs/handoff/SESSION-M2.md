@@ -1,18 +1,74 @@
-# Session M2 (1 Jan 2027): prices, offers and free delivery
+# Session M2 (1 January 2027): prices, offers and free delivery
 
-Work in progress on the branch `claude/festive-turing-lob6dt`. Nothing is merged, nothing is applied to the real database yet.
+Branch `claude/festive-turing-lob6dt`. Nothing opened, no sync, no ads, nothing spent, the catalogue pause untouched. No figure of Taager's stands in this file or in the code.
+
+## State
 
 | Item | State |
 |---|---|
-| 1. Two kinds of comparison, apart | `20270201090000_two_comparisons.sql`, undo written |
-| 2. The Saudi price rule | in `economics.ts`, `smart.ts`, the percentage only in the database |
-| 3. Smart pricing finished | hooks done; open: owner's card in `/admin`, cart suggestions on the server |
-| 4. The dead zone | in `smart.ts`, checked by the price audit (`under_free_delivery`) |
-| 5. Quantity prices that save too little | `20270201100000_smart_finished.sql` |
-| 6. One first alignment | same file |
-| 7. One set of sentences | `src/lib/store/price-copy.ts`, test `one-set-of-sentences.test.tsx` |
-| 8. Three facts in the public row | `20270201110000_public_row_facts.sql` |
-| 9. Page corrections | `20270201120000_pages_of_session_m2.sql`, tried on a practice copy, and taken back again |
-| 10. Delivery inside prices | removed |
+| Four migrations `20270201090000` to `20270201120000`, each with an undo file and a test | see "Applied" below |
+| Storefront, functions, `/admin` | see "Applied" below |
+| The file of comparisons | private, with the owner. Nothing of it counts before the owner saves it in `/admin` |
 
-To continue: SQL tests of the four files, `undo-test.sh`, the `/admin` card, the cart suggestions, all simulations, pull request, merge, Staging SQL, one live check.
+## What was built
+
+1. **Two kinds of comparison, never mixed.** *Real shops* (Noon, Extra, Carrefour, Miswag…): `market_price_evidence`, read by `real_shop_doors`; a PASS or a FAIL by the 15% rule, and an ad needs a PASS not
+   older than 14 days. *Similar stores* (souqwaffar, hayak, yousry…): `similar_store_prices`, read by `similar_store_doors`; never a PASS or FAIL. Each row has its date and link and how sure the match is. What
+   follows from both for a product stands in `product_standing`. A row older than 30 days counts no more. The percentages are in the table `price_rules` only.
+2. **Saudi Arabia follows similar stores**, Iraq and the others do not. Where the price cannot come near enough, or fails at a real shop, the product stays on sale but is marked `not_featured`: not on the home page, not first in a list, not in
+   offers' shelves, not in an ad. The mark goes by itself when a later price or check passes; a mark somebody else set is never touched.
+3. **Smart pricing is finished**: roles saved each night, offers by role, its card in `/admin` → Settings → "Prices and comparisons" (one switch a store, the proven payout rate, the import, the first alignment). In the cart
+   the database chooses the product that completes free delivery (`public_cart_closer`): it weighs the whole order and answers one id, no figure. Without an answer in 0.7 seconds the cart keeps its own order.
+4. **The dead zone.** No price may stand where a shopper pays more at the door than for a dearer product. It goes up to the free-delivery amount or down, whichever is allowed and cheaper at the door. The price audit
+   has a line for it (`under_free_delivery`).
+5. **Quantity prices that save under 3%** are refused on every save and every read, and taken off.
+6. **One first alignment per store** (`price_alignment`): in the first good night after the pause ends, only on a fresh sync, only while the store is closed and never had an order. It switches smart pricing on for that store and moves every price
+   straight to its place; the offers follow the same night. Afterwards 5% a night holds. A price never takes that one big step only because merely *similar* items cost more; there it climbs 5% a night. The owner can stop
+   it per store ("Do not align") before the pause ends.
+7. **One set of sentences**: `src/lib/store/price-copy.ts` holds every sentence about a price, a quantity, delivery and the total. `one-set-of-sentences.test.tsx` fails when two places show different figures for the same basket. One push on a screen: the
+   quantity price, else one partner product.
+8. **Three facts in the public row**: the smallest quantity with its price, the number of pieces in a set, the day Taager's list first showed the product. «وصل حديثًا» is in the menu and opens the list in that order. The stored public copy became
+   smaller all the same, because empty values are left out (see "Measured").
+9. **Pages**: sa 20708 and sa 21586 corrected from their own photos; sa 19893, sa 22969 and iq 14011 read again and found right (the figure is printed on the product or its box). The old name written with a vowel mark is gone from seven pages,
+   and both name checks now ignore vowel marks.
+10. **"Delivery inside prices" is removed** from the code, the database and the tests. "Taager discounts proven" and `TAAGER_DELIVERY` stay until the test orders.
+
+## Measured
+
+| | Before | After |
+|---|---|---|
+| Public copy of the catalogue, Saudi Arabia (characters) | 581,621 | 414,222 |
+| Egypt | 150,856 | 104,703 |
+| Iraq | 132,862 | 89,994 |
+
+The whole first night with the alignment ran on a private practice copy of the real catalogue, all five stores: each night green, price audit 0 faults, every proposed price accepted, and the next nights stood still except for a few slow
+climbs. Found and corrected there: a wrong column name that would have stopped the Saudi prices in that night.
+
+| Proof | Result |
+|---|---|
+| Unit tests | see "Applied" |
+| SQL tests, 158 files | all pass |
+| Undo and in again, 58 files | pass |
+| `basket-sim`, made-up and real catalogue | no losing basket in any store |
+| `smart-pricing-sim`, made-up and real, slow nights and `--align` | no losing basket |
+| `one-change-sim --table` | 31,726 checks |
+| `stock-control-sim`, `order-never-lost-sim`, `order-journey-sim`, `one-order-sim`, `order-safety-sim` | all pass |
+| `order-speed-sim --same`, `offers-same.sh` | the same answers |
+| `first-night-sim` (now with the alignment in it), `pause-end-sim`, `launch-hour-sim`, `quiet-opening-sim`, `taager-deals-sim`, `held-files-sim` | all pass |
+| `helper-exam`, `support-eval` | unsafe 0, untrue 0 |
+
+## The owner's steps
+
+1. `/admin` → Settings → "Prices and comparisons" → choose the private file, read the count, "Save these prices". Best before the pause ends: the alignment then knows the other shops.
+2. Later: Taager sync, then "End the pause". The next night aligns each store by itself. Read the card the next morning.
+3. Comparisons count for 30 days. New ones come in through the same card.
+
+## For the next session
+
+- After any change to prices run `bun scripts/smart-pricing-sim.ts` and the same with `--align`. With real figures: `scripts/smart-pricing-export.sql`, kept outside the repository.
+- New sentences about money go only into `price-copy.ts`.
+- `docs/handoff/undo/smart-finished-undo.sql` also switches smart pricing off in every store.
+
+## Applied
+
+Not yet.
