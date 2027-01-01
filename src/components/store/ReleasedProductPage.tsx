@@ -11,6 +11,8 @@ import {isProductMediaId,productMediaPath} from "@/lib/store/product-media";
 import {shopCopy} from "@/lib/store/shop-copy";
 import {formatSaving} from "@/lib/store/piece-price";
 import {ProductGallery} from "./ProductGallery";
+import {ProductVideos} from "./ProductVideos";
+import {scrollBehavior} from "@/lib/store/a11y";
 import {BuyBox} from "./BuyBox";
 import {track} from "@/lib/analytics/analytics";
 import {PriceDelivery} from "./FreeDeliveryBar";
@@ -23,8 +25,6 @@ import {sayOnce} from "@/lib/store/say-once";
 import {useShopCart,priceForQuantity} from "@/lib/store/shop-cart";
 import {guideTip} from "@/lib/store/guide-tip";
 import {saysSaving} from "@/lib/store/pair-reason";
-import {pageCopy} from "@/lib/store/page-copy";
-import {PlacePicture} from "./PlacePicture";
 // The cart-progress bar reads the cart and its offers: loaded after the page.
 const ProductFreeDelivery=lazy(()=>import("./FreeDelivery"));
 const MatchingProducts=lazy(()=>import("./MatchingProducts"));
@@ -63,7 +63,7 @@ export function ProductPageView({page:approved,detail,market,takesOrders=false}:
  const copy=shopCopy(market),[takes,setTakes]=useState(takesOrders),oneStep=oneStepOn(market)&&takes;
  // What the page draws: every fact once (say-once.ts). The assistant below still knows the whole approved page.
  const said=useMemo(()=>sayOnce(approved),[approved]);
- // The guide's tip is one of the page's own steps (guide-tip.ts): said as her tip, and not again among the steps.
+ // The guide's tip is one of the page's own steps (guide-tip.ts): said as her tip under the steps, and not again among them.
  const {tip,steps}=useMemo(()=>guideTip(said.how_to_use),[said]),page=useMemo(()=>tip?{...said,how_to_use:steps}:said,[said,tip,steps]);
  const [quantity,setQuantity]=useState(1),[cartFree,setCartFree]=useState(false);
  // The cart already holds another product: what is missing to free delivery is then said once, by the bar that counts the cart.
@@ -78,13 +78,17 @@ export function ProductPageView({page:approved,detail,market,takesOrders=false}:
  useEffect(()=>{const {title,benefit_line,bullets,in_box,how_to_use,specs,faq}=approved;setAssistantPage({slug:detail.slug,title,benefit_line,bullets,in_box,how_to_use,specs,faq});return()=>setAssistantPage(null);},[detail.slug,approved]);
  const lead=page.benefit_line||page.subtitle;
  const idle=useIdle();
+ // The video stands in its own place under the benefits; the button on the first picture takes her there and starts it.
+ const [watch,setWatch]=useState(0),beside=page.bullets.length>0||page.videos.length>0;
+ const toVideo=()=>{setWatch(n=>n+1);document.querySelector("[data-page-part=video]")?.scrollIntoView?.({behavior:scrollBehavior(),block:"start"});};
+ const shots=galleryImages(page,detail.title),poster=(shots[1]??shots[0])?productMediaPath((shots[1]??shots[0])!.id,360):undefined;
  const choice={listing_id:detail.listing_id,slug:detail.slug,title:page.title,image:page.images[0]?.id??null};
  return <article dir="rtl" aria-label={copy.productDetails} className="space-y-8 md:space-y-10" data-product-page="">
   {/* Phones read one column in the shopper's order: picture, name and price, the order, why she would want it, the guide's tip, what goes with it, what happens at the door. */}
   {/* Wide screens: the benefits stand under the pictures, beside the buy box, so neither column ends in an empty space. */}
   <div className="ym-product-grid grid gap-5 lg:grid-cols-2 lg:gap-x-12 lg:gap-y-8">
-   <div className={"min-w-0 max-lg:order-1 lg:self-start "+(page.bullets.length||tip?"":"lg:sticky lg:top-28")}><SafePart name="gallery"><ProductGallery market={market} images={galleryImages(page,detail.title)} videos={page.videos} count={quantity*perUnit} compact nearVideo={oneStep}/></SafePart></div>
-   <div className={"min-w-0 max-lg:contents lg:space-y-5 "+(page.bullets.length||tip?"lg:row-span-2":"")}>
+   <div className={"min-w-0 max-lg:order-1 lg:self-start "+(beside?"":"lg:sticky lg:top-28")}><SafePart name="gallery"><ProductGallery market={market} images={shots} videos={[]} onWatch={page.videos.length?toVideo:undefined} count={quantity*perUnit} compact/></SafePart></div>
+   <div className={"min-w-0 max-lg:contents lg:space-y-5 "+(beside?"lg:row-span-2":"")}>
     {/* Phones read title, price, then the one-line benefit (the price stays on the first screen); wider screens keep the benefit under the title. */}
     <div className="flex min-w-0 flex-col gap-2 max-lg:order-2">
      {isSet&&<p className="flex flex-wrap items-center gap-2" data-set-count={pieces}><OfferLabel market={market} kind="set" className="shadow-none"/><span className="text-xs font-medium text-muted-foreground">{copy.inThisSet(pieces)}</span></p>}
@@ -118,13 +122,10 @@ export function ProductPageView({page:approved,detail,market,takesOrders=false}:
         delivery costs and how long it takes where a time is confirmed, and the returns window. The full sentences are one tap away. */}
     <div className="min-w-0 max-lg:order-9"><DoorFacts market={market} oneStep={oneStep}/></div>
    </div>
-   {(page.bullets.length>0||tip)&&<div className="min-w-0 space-y-5 max-lg:order-5">
-    <ProductBenefits page={page} market={market}/>
-    {tip&&<aside aria-label={pageCopy(market).guideTip} className="relative min-h-[7.25rem] overflow-hidden rounded-card bg-emerald-soft py-3 pe-[6.75rem] ps-4" data-guide-tip="">
-     <p className="font-display text-sm font-bold text-success">{pageCopy(market).guideTip}</p>
-     <p className="mt-1 text-sm leading-7 text-foreground">{tip}</p>
-     <PlacePicture id="guide-showing" sizes="120px" className="pointer-events-none absolute end-0 top-2 h-60 w-auto max-w-none"/>
-    </aside>}
+   {/* On a wide screen the upright video stands beside the benefits; on a phone it comes after what happens at the door. */}
+   {beside&&<div className={"min-w-0 max-lg:contents "+(page.bullets.length&&page.videos.length?"lg:grid lg:grid-cols-[minmax(0,1fr)_14rem] lg:items-start lg:gap-8":"")}>
+    <ProductBenefits page={page} market={market} className="max-lg:order-5"/>
+    <ProductVideos market={market} videos={page.videos} poster={poster} near={oneStep} start={watch} className="max-lg:order-10 max-lg:mt-3"/>
    </div>}
   </div>
   {isSet&&<section aria-labelledby="pp-set" className="max-w-3xl" data-page-part="set">
@@ -136,11 +137,11 @@ export function ProductPageView({page:approved,detail,market,takesOrders=false}:
     <span className="shrink-0 font-bold tabular-nums">× {b.quantity}</span>
    </li>)}</ul>
   </section>}
-  <ProductParts page={page} market={market}/>
+  <ProductParts page={page} market={market} tip={tip}/>
   {/* After the page's own answers: the assistant (it answers from the same facts). The way on to the section is the path
       at the end of the page on a phone and above it on a wide screen: one link, once. */}
-  <div className="max-w-3xl">
-   <button type="button" className="btn-quiet w-full justify-center text-sm" onClick={()=>openAssistant(assistantCopy(market).productQuestion(page.title))} data-ask-assistant=""><MessageCircle className="h-4 w-4" aria-hidden="true"/>{assistantCopy(market).askAboutProduct}</button>
+  <div className="md:text-center">
+   <button type="button" className="btn-quiet w-full justify-center text-sm md:w-auto md:px-8" onClick={()=>openAssistant(assistantCopy(market).productQuestion(page.title))} data-ask-assistant=""><MessageCircle className="h-4 w-4" aria-hidden="true"/>{assistantCopy(market).askAboutProduct}</button>
   </div>
  </article>;
 }

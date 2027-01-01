@@ -99,6 +99,13 @@ export function forgetPicks(market:MarketCode):void{
  forgetViewed(market);
  window.dispatchEvent(new Event(CHANGED));
 }
+/** «مسح» beside «تابع من حيث توقفت»: the products she looked at, here and in the picks' own list. What she ordered stays, only to be left out of the picks. */
+export function forgetLooked(market:MarketCode):void{
+ if(typeof window==="undefined")return;
+ try{const now=stored(market);if(now.ordered.length)keep(market,{...now,seen:[]});else window.localStorage.removeItem(KEY(market));}catch{/* nothing was kept */}
+ forgetViewed(market);
+ window.dispatchEvent(new Event(CHANGED));
+}
 /** Her "no" to the measuring question: every store's lists go at once (AnalyticsRoot). */
 export function forgetAllPicks():void{for(const m of Object.keys(markets) as MarketCode[])forgetPicks(m);}
 
@@ -127,7 +134,7 @@ export function picksFor({rows,viewed,memory,skip,limit=PICKS_LIMIT}:PicksInput)
  const reasons=[...new Set([...viewed,...memory.ordered])].map(known).filter((r):r is PublicListing=>!!r&&!privateProduct(r));
  if(!reasons.length)return [];
  const pool=rows.filter(r=>isFeatured(r)&&!privateProduct(r)&&!ordered.has(r.slug)&&!skip?.has(r.listing_id));
- // What she looked at is not repeated: the home page already has «شاهدتها مؤخّرًا» for it.
+ // What she looked at is not repeated: the home page already has «تابع من حيث توقفت» for it.
  const looked=new Set(viewed),fresh=pool.filter(r=>!looked.has(r.slug));
  // A routine needs the product's own price (never a dearer piece), so only a product the page holds has one.
  const lists=reasons.map(r=>[...(bySlug.has(r.slug)?completeTheSet(r,fresh,limit):[]),...relatedProducts(r,fresh,limit,1)]);

@@ -14,7 +14,7 @@ const status:Readonly<Record<PublicStatus,(order:string,day:string)=>string>>={
  unreachable:(n,d)=>`اتصل بك شريك التوصيل${on(d)} لتأكيد طلبك ${n} ولم يتلقَّ ردًا. لا يُشحن قبل التأكيد.`,lost:(n,d)=>`مسجّل أن طرد طلبك ${n} ضاع في الطريق${on(d)}. لا تدفع عنه شيئًا.`,
 };
 export const standard:{talk:TalkCopy;support:SupportCopy}={talk:{
- backAgain:"في زيارتك السابقة عرضت عليك هذه. الأسعار والتوفر من المتجر الآن.",
+ backAgain:section=>`أهلًا بعودتك! آخر مرة سألت عن منتجات «${section}». هل نكمل من هناك؟`,backYes:"نعم، نكمل",
  greeting:()=>`أهلًا بك! أنا «${HANA}»، مساعدتك الذكية 👋`+" اسألني عن منتج أو هدية أو التوصيل، أو عن طلبك.",
  giftWho:"لمن الهدية؟",giftAge:"كم عمر الطفل؟",giftLead:"هذه هدايا مناسبة:",giftNothing:"لم أجد لدينا هدية تناسب هذا الطلب، ولا أريد أن أعرض عليك ما لا يناسب. جرّب ميزانية أخرى.",
  pickedLead:"هذا هو المنتج. تجد وصفه ومواصفاته في صفحته.",addLead:"يمكنك إضافته إلى السلة من هنا:",cheapestLead:"من الأقل سعرًا:",cheaperLead:"هذه أقل سعرًا:",

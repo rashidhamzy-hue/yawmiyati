@@ -3,11 +3,10 @@ import type {PublicListing} from "@/lib/store/public-catalog";
 import {shopCopy} from "@/lib/store/shop-copy";
 import {pageCopy} from "@/lib/store/page-copy";
 import {ProductRail,ProductTile,RowTile,gridClass} from "./ProductTile";
-import {lazy,Suspense,useMemo} from "react";
+import {useMemo} from "react";
 import {homeShelfPlan,HOME_FIRST_SHELF,HOME_FIRST_SHELF_MIN,HOME_SHELF_ITEMS,HOME_SHELVES,HOME_MORE} from "@/lib/store/home-shelves";
 /** The shelves themselves are worked out in home-shelves.ts (shared with the server, which sends only their products). */
 export {HOME_FIRST_SHELF,HOME_FIRST_SHELF_MIN,HOME_SHELF_ITEMS,HOME_SHELVES,HOME_MORE};
-const ViewedRail=lazy(()=>import("./ProductRecommendations").then(m=>({default:m.ViewedRail})));
 
 /**
  * Home merchandising from the released catalogue only: the first picks as a grid, then one rail per
@@ -29,7 +28,6 @@ export function HomeShelves({market,rows:all,categories,shownAbove=0}:{market:Ma
     <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">{fresh.slice(0,6).map((item,i)=><RowTile key={item.listing_id} item={item} market={market} className={i>=4?"max-sm:hidden":""}/>)}</div>
    </section>}
   </div>}
-  <Suspense fallback={null}><ViewedRail market={market} rows={rows}/></Suspense>
   <div className="-mx-4 mt-4 sm:-mx-6 lg:-mx-8">{sectionShelves.map(({c,items})=><ProductRail key={c.slug} title={c.name} href={path+"/c/"+c.slug} linkLabel={copy.seeAll}>{items.map(item=><ProductTile key={item.listing_id} item={item} market={market}/>)}</ProductRail>)}</div>
   {/* What no shelf above has shown (a small store's last few products, or eight more picks of a large one) closes the page as a grid. */}
   {!!shownAbove&&more.length>=2&&<section aria-label={moreTitle} data-home-more="" data-placement="home_more" className="mt-6"><h2 className="ym-h2 mb-4">{moreTitle}</h2><div className={gridClass}>{more.map(item=><ProductTile key={item.listing_id} item={item} market={market}/>)}</div></section>}

@@ -52,7 +52,7 @@ export const englishCopy={
 };
 const on=(day:string)=>day?" on "+day:"";
 export const english:{talk:TalkCopy;support:SupportCopy}={talk:{
- backAgain:"On your last visit I showed you these. Prices and stock are from the store right now.",
+ backAgain:section=>`Welcome back! Last time you asked about products in «${section}». Shall we go on from there?`,backYes:"Yes, go on",
  greeting:country=>`Welcome to ${BRAND.nameLatin}, ${country}. I am ${BRAND.assistantLatin}, your AI helper. Ask me about a product, a gift or delivery, or about your order.`,
  giftWho:"Who is the gift for?",giftAge:"How old is the child?",giftLead:"These would make a good gift:",giftNothing:"I found no gift here that suits this, and I don't want to show you one that doesn't. Try another budget.",
  pickedLead:"This is the product. Its description and details are on its page.",addLead:"You can add it to the basket here:",cheapestLead:"Among the lowest prices:",cheaperLead:"These cost less:",

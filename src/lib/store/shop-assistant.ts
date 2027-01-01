@@ -74,7 +74,7 @@ export type AssistantAnswer={text:string;products:PublicListing[];links:Assistan
  person?:MessageTopic;
  /** The answer looked for products (the caller reads them from the store when it holds none). */
  searched?:boolean};
-export type AssistantMessage={role:"visitor"|"assistant";text:string;products?:PublicListing[];links?:AssistantLink[];addSlug?:string|null;options?:AssistantOption[];compare?:PublicListing[];person?:MessageTopic;
+export type AssistantMessage={role:"visitor"|"assistant";text:string;/** "Welcome back": the section she can go on with (assistant-memory.ts). */resume?:string;products?:PublicListing[];links?:AssistantLink[];addSlug?:string|null;options?:AssistantOption[];compare?:PublicListing[];person?:MessageTopic;
  /** The message form is open at once (asked for a person, or something arrived broken), not behind a button. */
  formOpen?:boolean;
  /** About an order or a person: may hold an order number or a phone, so it is never sent to the paid model. */
