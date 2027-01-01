@@ -148,3 +148,28 @@ describe("order outcomes for the ad platforms (not wired)",()=>{
   for(const bad of [null,{...row,status:"shipped"},{...row,order_number:"AE-7000001"},{...row,total_minor:-1},{...row,at:"x"}])expect(parseOrderOutcome(bad)).toBeNull();
  });
 });
+
+describe("the thank-you page (1 Jan 2027)",()=>{
+ const open=async()=>{
+  window.sessionStorage.clear();window.localStorage.clear();window.history.replaceState(null,"","/sa/order/"+NUMBER);vi.stubGlobal("fetch",vi.fn(async()=>new Response("{}",{status:404})));
+  window.sessionStorage.setItem("yawmiyati.order.placed",JSON.stringify({market:"sa",order_number:NUMBER,total_minor:17600,delivery_minor:0,next:"call"}));
+  const {container}=render(<StoreCommerceGuard market="sa" type="order"/>);await waitFor(()=>expect(container.querySelector("[data-order-placed]")).toBeTruthy());return container;
+ };
+ it("the five pictures of the road are asked for with the page and keep their place",async()=>{
+  const pictures=[...(await open()).querySelectorAll<HTMLImageElement>("[data-order-road] img")];
+  expect(pictures).toHaveLength(5);
+  for(const i of pictures){expect(i.getAttribute("loading")).not.toBe("lazy");expect(i.getAttribute("fetchpriority")).not.toBe("low");expect(i.getAttribute("width")).toBeTruthy();expect(i.getAttribute("height")).toBeTruthy();}
+ });
+ it("three steps, and one tap copies the number",async()=>{
+  const write=vi.fn(async()=>undefined);Object.defineProperty(navigator,"clipboard",{configurable:true,value:{writeText:write}});
+  const c=await open();expect(c.querySelectorAll("[data-order-next-steps]>li")).toHaveLength(3);
+  c.querySelector<HTMLButtonElement>("[data-copy-order]")!.click();
+  await waitFor(()=>expect(c.querySelector("[data-copy-order]")!.textContent).toBe(shopCopy("sa").orderCopied));expect(write).toHaveBeenCalledWith(NUMBER);
+ });
+ it("the head script marks the page only for the order this tab placed",async()=>{
+  const {ORDER_PLACED_PRECHECK}=await import("@/lib/store/order-precheck"),run=()=>{document.documentElement.removeAttribute("data-order-placed");new Function(ORDER_PLACED_PRECHECK)();return document.documentElement.hasAttribute("data-order-placed");};
+  await open();expect(run()).toBe(true);
+  window.history.replaceState(null,"","/sa/order/SA-9999999");expect(run()).toBe(false);
+  window.sessionStorage.clear();window.history.replaceState(null,"","/sa/order/"+NUMBER);expect(run()).toBe(false);
+ });
+});

@@ -485,6 +485,11 @@ button[data-early-tap] { opacity: .65; }
 [data-cart-ssr-empty] { display: none; }
 html[data-cart-empty] [data-cart-ssr-empty] { display: block; }
 html[data-cart-empty] [data-cart-pending] { display: none; }
+/* The order page: the server draws the thank-you (without its number) and the look-up; order-precheck.ts says which one this tab needs. */
+[data-order-wait] { display: none; }
+html[data-order-placed] [data-order-wait] { display: block; }
+html[data-order-placed] [data-order-look] { display: none; }
+html[data-order-placed="review"] [data-order-wait] [data-order-road] { display: none; }
 
 /* The search box has its own «مسح» button: the browser's second clear cross is not drawn beside it. */
 .ym-search-input::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; display: none; }
