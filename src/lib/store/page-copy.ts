@@ -44,12 +44,11 @@ const shared={
  /** Under the first page of a section (30 Dec 2026): what it holds and what to look at before choosing. Facts any product page can be checked against; no promise, no price. */
  orderStepsTitle:"كيف تطلب؟",orderHowTo:[["اختر منتجك","واكتب اسمك ورقمك وعنوانك."],["اتصال لتأكيد طلبك","قبل الشحن، على الرقم الذي كتبته."],["التوصيل إلى عنوانك","يصلك الطلب حيث أنت."],["ادفع عند الاستلام","نقدًا، حين يصلك الطلب."]] as const,
  // The guide: the woman in the store's pictures. She speaks in the first person, is an automatic helper and says so; `guideName` (brand.ts) is her name, the same as the helper's.
- guideHello:(name:string)=>"أهلًا بك! أنا "+(name?"«"+name+"»، ":"")+"مساعدتك الذكية",guideLine:"أدلّك على ما تحتاج إليه، وأجيب عن أسئلتك",guideTip:"نصيحة من «"+ASSISTANT+"»",
+ guideHello:(name:string)=>"أهلًا بك! أنا "+(name?"«"+name+"»، ":"")+"مساعدتك الذكية.",guideLine:"قل لي ما تبحث عنه.",guideTip:"نصيحة من «"+ASSISTANT+"»",
  // What she says beside her picture (GuideMoment): in the first person, only what is true at that moment.
  guideMoments:{cart:"سلتك تنتظر أول اختيار. أساعدك في العثور عليه.",placed:"شكرًا لك! إن احتجت إلى شيء فاسألني.",order:"اكتب رقم طلبك والرقم الذي طلبت به، وأخبرك بآخر حالة سُجّلت له.",onWay:"هذه آخر حالة سُجّلت لطلبك.",none:"لم أجد ما كتبته. جرّب كلمة أقصر، أو اسألني.",lost:"ضاعت هذه الصفحة. أدلّك على الطريق.",sorry:"أعتذر منك. حاول مرة أخرى بعد قليل."},
  // Her greeting in Ramadan and on Eid al-Fitr (ramadan-look.ts, off). No price and no offer is promised in it.
- guideSeason:{ramadan:(name:string)=>"رمضان كريم! أنا "+(name?name+"، ":"")+"مساعدتك الذكية",eid:(name:string)=>"عيد مبارك! أنا "+(name?name+"، ":"")+"مساعدتك الذكية"}, // The four promises of the home page, in the owner's order (30 Dec 2026). Each line says only what the store does today.
- promisesTitle:"ما نعدك به",promises:[["أسعار نراجعها كل يوم","ونعدّلها عند الحاجة."],[BRAND.offersSlogan,"تجده في صفحة العروض."],["ادفع عند الاستلام","نقدًا، بعد اتصال لتأكيد طلبك قبل الشحن."],["اسأل "+ASSISTANT,"مساعدتك الذكية تجيب عن أسئلتك."]] as const,
+ guideSeason:{ramadan:(name:string)=>"رمضان كريم! أنا "+(name?name+"، ":"")+"مساعدتك الذكية",eid:(name:string)=>"عيد مبارك! أنا "+(name?name+"، ":"")+"مساعدتك الذكية"}, // The four promises live with the story (story-copy.ts).
  // Two products that belong together: why (pair-reason.ts), and what both cost.
  pairsTitle:"منتجان يكمّل أحدهما الآخر",pairBoth:"المنتجان معًا",pairWith:"يكمّل هذا المنتج",
  pairReasons:{hair:"تصفيف، ثم عناية بالشعر",frying:"يحدّ من تطاير الزيت عند القلي",tent:"إضاءة لخيمتك في الرحلات",outdoor:"لجلسات الشواء والرحلات",floors:"كنس، ثم مسح للأرضيات",

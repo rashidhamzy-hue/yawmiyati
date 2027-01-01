@@ -1,6 +1,7 @@
 import type {MarketCode} from "./markets";
 import type {ImgKey} from "./images";
 import {customerServiceCopy} from "./customer-service-copy";
+import {storyCopy} from "./story-copy";
 import {marketLocal} from "./market-local";
 import {BRAND_ASSISTANT as ASSISTANT,brandStore} from "../brand";
 /** `${ASSISTANT}` is the assistant's name and brandStore(country) the store's (src/lib/brand.ts). */
@@ -43,21 +44,21 @@ const build=(market:MarketCode):MarketExperience=>{
  return {
   regionName:local.name,
   eyebrow:brandStore(local.name),
-  heroStart:"كل ما يحتاج إليه بيتك",heroAccent:"والدفع عند الاستلام",
-  heroDescription:"للمطبخ والبيت والتنظيف والعناية ومستلزمات الأطفال، في متجر واحد.",
+  heroStart:"كل ما يحتاج إليه بيتك",heroAccent:"هنا",
+  heroDescription:"اختر ما يعجبك، يصلك إلى بابك، وتدفع عند الاستلام.",
   heroCountry:service.deliveryShort||"الأسعار ب"+local.currencyDefinite+"، والتوصيل داخل "+local.name,
   ...visual[market],
     searchCta:"ابحث عمّا تريد",
-  discoverTitle:"تسوّق بسهولة وعلى ذوقك",
-  collectionTitle:"اختيارات لبيتك وعائلتك",
+  discoverTitle:"تسوّق حسب القسم",
+  collectionTitle:`اختيارات «${ASSISTANT}»`,
   faqTitle:"أسئلة شائعة",  homeTitle:"تفاصيل تمنح البيت دفئًا",
-  footerDescription:"للبيت والمطبخ والعناية والعائلة… كل ما تحتاج إليه في مكان واحد، والدفع نقدًا عند الاستلام.",
+  footerDescription:storyCopy().short,
   categoryCaptions:{home:"لمسات تمنح البيت دفئًا",kitchen:"للقهوة والتحضير والتقديم",beauty:"عناية يومية للجميع",wellness:"راحة ولياقة في البيت",organize:"فوضى أقل وراحة أكثر",kids:"لراحة الصغار ولعبهم",cleaning:"بيت نظيف بجهد أقل",appliances:"أجهزة تسهّل أعمال البيت",grooming:"حلاقة وعناية للرجل",tools:"لإصلاحات البيت الصغيرة",car:"إضافات صغيرة لسيارتك"},
   questions:[
    {question:"كيف أجد ما يناسبني؟",answer:`استخدم البحث، أو تصفّح الأقسام، أو اضغط زر «اسأل ${ASSISTANT}» أسفل الشاشة، فتقترح عليك مساعدتنا الذكية «${ASSISTANT}» ما يناسبك من المنتجات المتاحة.`},
    {question:"كيف أدفع؟",answer:service.payment},
    {question:"هل الأسعار ب"+local.currencyDefinite+"؟",answer:"نعم، جميع الأسعار في متجر "+local.name+" ب"+local.currencyDefinite+"."},
-   {question:"كم رسوم التوصيل ومتى يصل الطلب؟",answer:service.shipping+" "+service.delivery},
+   {question:"كم رسوم التوصيل ومتى يصل؟",answer:service.shipping+" "+service.delivery},
    {question:"هل يمكنني استرجاع المنتج؟",answer:service.returns},
   ],
  };

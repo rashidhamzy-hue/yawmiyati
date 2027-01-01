@@ -6,7 +6,7 @@ import {ArrowLeft} from "lucide-react";
 import {StoreHeader,StoreFooter,TopStrip} from "@/components/store/StoreChrome";
 import {Crumbs,EmptyState} from "./PageParts";
 import {OrderSteps} from "./OrderSteps";
-import {HomeHero,HomePairs,HomePromises,HomeQuestions,SectionTiles} from "./HomeParts";
+import {HomeHero,HomePairs,HomePromises,HomeQuestions,SectionTiles,StoryLine} from "./HomeParts";
 import {marketIdentity} from "@/lib/store/market-identity";
 import {marketExperience} from "@/lib/store/market-experience";
 import {recommendOffers} from "@/lib/store/offer-recommendations";
@@ -155,7 +155,7 @@ export function MarketPreview({market,slug,searchOnly=false,initialSearch="",ini
     <div className="mb-4 flex items-end justify-between gap-3"><h2 className="ym-h2">{experience.collectionTitle}</h2><a href={path+"/search"} className="ym-link shrink-0">{sc.allProducts}</a></div>
     {/* One idea for this shelf (1 Jan 2027): the first pick as a wide card, the others as tiles to swipe beside or under it. */}
     <div className="lg:grid lg:grid-cols-[minmax(0,2fr)_minmax(0,4fr)] lg:items-stretch lg:gap-5">
-     <WideTile item={firstShelf[0]!} market={market} eyebrow={sc.pickOfDay}/>
+     <WideTile item={firstShelf[0]!} market={market} eyebrow={sc.firstPick}/>
      <div className="ym-scroller -mx-4 mt-4 px-4 sm:mx-0 sm:px-0 lg:mt-0 [&>*]:w-[42%] sm:[&>*]:w-[30%] md:[&>*]:w-[23%] lg:[&>*]:w-[calc((100%-3.75rem)/4)]">{firstShelf.slice(1).map(item=><ProductTile key={item.listing_id} item={item} market={market}/>)}</div>
     </div>
    </section>}
@@ -184,7 +184,7 @@ export function MarketPreview({market,slug,searchOnly=false,initialSearch="",ini
     :matching.length?<>{offerVersions&&<div className="mt-5"><FixtureNotice/></div>}{homePage&&!term.trim()&&!offerVersions?<HomeShelves market={market} rows={matching} categories={shelfSections} shownAbove={firstShelf?firstShelf.length:0}/>:<><div className={"mt-6 "+gridClass}>{matching.slice(0,visibleCount).map((item,i)=><ProductTile key={item.listing_id} item={item} market={market} image={imageFor(item)}/>)}</div>{matching.length>visibleCount&&<div className="mt-8 text-center"><p className="mb-3 text-xs text-muted-foreground">{sc.shownOf(Math.min(visibleCount,matching.length),matching.length)}</p><button type="button" data-load-more="" className="btn-outline" onClick={()=>setVisibleCount(n=>n+16)}>{pc.loadMore}</button></div>}</>}</>
     :<EmptyState className="mt-6" title={rows?.length?pc.noMatchTitle:pc.startTitle} body={rows?.length?pc.tryOtherWord:pc.browseIdea}/>}
    </section>
-   {homePage&&<><OrderSteps market={market}/><HomeQuestions market={market}/></>}
+   {homePage&&<><OrderSteps market={market}/><HomeQuestions market={market}/><StoryLine/></>}
   </main>
   <StoreFooter market={market} here={homePage?"home":null}/>
  </div>;

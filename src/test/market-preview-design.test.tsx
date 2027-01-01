@@ -11,7 +11,7 @@ describe("SouqHana premium storefront",()=>{
   expect(screen.getByRole("navigation",{name:"التنقل الرئيسي"})).toBeTruthy();
   expect(screen.getByText("البلد والعملة: المملكة العربية السعودية، ريال سعودي").closest("summary")!).toBeTruthy();
   expect(screen.getByRole("link",{name:/الانتقال إلى المحتوى/})).toBeTruthy();
-  expect(screen.getByRole("heading",{name:"اختيارات لبيتك وعائلتك"})).toBeTruthy();
+  expect(screen.getByRole("heading",{name:"اختيارات «هنا»"})).toBeTruthy();
   // The guide greets in the first person and says what she is (30 Dec 2026).
   expect(document.querySelector("[data-guide-says]")!.textContent).toContain("مساعدتك الذكية");
   // Her name stands in her speech bubble, not on a tag over the scene (1 Jan 2027); the search names what to look for and gives examples.

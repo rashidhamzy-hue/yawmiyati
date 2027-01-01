@@ -51,10 +51,10 @@ describe("places for pictures (owner, 30 Dec 2026)",()=>{
   expect(html(<OrderSteps market="sa"/>).match(/data-picture-place="step-/g)).toHaveLength(4);
  });
  it("the four promises of the home page each show their picture, in the owner's order",()=>{
-  for(const id of ["prices","offers","door","ask"])set["promise-"+id]=file("promise-"+id);
+  for(const id of ["promise-door","promise-prices","status-preparing","promise-ask"])set[id]=file(id);
   const out=html(<HomePromises market="sa"/>);
-  expect(out.match(/data-picture-place="promise-/g)).toHaveLength(4);
-  expect([...out.matchAll(/data-promise="([^"]+)"/g)].map(m=>m[1])).toEqual(["promise-prices","promise-offers","promise-door","promise-ask"]);
+  expect(out.match(/data-picture-place="/g)).toHaveLength(4);
+  expect([...out.matchAll(/data-promise="([^"]+)"/g)].map(m=>m[1])).toEqual(["promise-door","promise-prices","status-preparing","promise-ask"]);
  });
  it("every file the setting names is in the repository",()=>{
   const real=JSON.parse(readFileSync("src/lib/store/picture-places.json","utf8")) as Record<string,{name:string;widths:number[];phone?:{name:string;widths:number[]}}>;

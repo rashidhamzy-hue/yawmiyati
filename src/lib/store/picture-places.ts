@@ -6,8 +6,8 @@
 import filled from "./picture-places.json";
 import type {PublicCategorySlug} from "./public-catalog";
 
-/** The four promises of the home page, in the owner's order: prices looked at every day, new offers every day, cash at the door, the helper. */
-export const PROMISE_PLACES=["promise-prices","promise-offers","promise-door","promise-ask"] as const;
+/** The four promises of the home page, in the order of story-copy.ts: cash at the door, a clear price, the goods themselves (the open box of an order being prepared), the helper. */
+export const PROMISE_PLACES=["promise-door","promise-prices","status-preparing","promise-ask"] as const;
 export const STEP_PLACES=["step-1","step-2","step-3","step-4"] as const;
 /** The guide: the woman in the store's pictures (an AI helper; she never pretends to be a person). One file per pose; "ramadan" only in Ramadan and Eid. */
 export const GUIDE_POSES=["standing","waving","showing","thinking","phone","delivery","sorry","ramadan"] as const;

@@ -61,7 +61,7 @@ const build=(market:MarketCode)=>{
  addToCartNamed:(title:string)=>"أضف "+title+" إلى سلتك",reachesFreeDelivery:"يكمل التوصيل المجاني",
  // Stores whose prices include delivery (pricing/switch.ts; owner, 26 Dec 2026). «مرة واحدة»: the fee of every product after the first comes off.
  withDelivery:"شامل التوصيل",deliveryInPrice:"ضمن السعر",deliveryOnce:"التوصيل مرة واحدة",
- newChip:"جديد",pickOfDay:"اختيار اليوم",searchExamples:"مثل: قلاية، مكنسة",newShelfTitle:"أُضيف حديثًا",trendingShelfTitle:`اختيارات «${BRAND_ASSISTANT}»`,setPieces:(n:number)=>counted(n,NOUNS.piece)+" معًا",
+ newChip:"جديد",firstPick:"نقترحه عليك",searchExamples:"مثل: قلاية، مكنسة",newShelfTitle:"أُضيف حديثًا",trendingShelfTitle:"جولة في السوق",setPieces:(n:number)=>counted(n,NOUNS.piece)+" معًا",
  // While the owner has not opened ordering in this store: one calm line at the top of the cart, and no order button.
  // Ordering stopped because the last sync of the stock is too old (docs/handoff/SAFETY-NET.md).
  orderingPaused:"توقّف استقبال الطلبات مؤقتًا إلى أن نحدّث توفّر المنتجات. اختياراتك تبقى في سلتك، ويمكنك تصفّح المتجر والعودة إلى الطلب لاحقًا.",
@@ -86,7 +86,7 @@ const build=(market:MarketCode)=>{
  dailySeeAll:"كل عروض اليوم",priceToday:"سعر اليوم",
  colourLabel:"اللون",
  colourNames:{black:"أسود",white:"أبيض",red:"أحمر",blue:"أزرق",pink:"زهري",grey:"رمادي",beige:"بيج",brown:"بني",green:"أخضر",gold:"ذهبي",silver:"فضي",purple:"بنفسجي",navy:"كحلي"} as Record<ColourKey,string>,
- offersNav:"العروض",offersTitle:"العروض",offersSlogan:BRAND.offersSlogan,offersIntro:"أسعار أقل على منتجات مختارة.",
+ offersNav:"العروض",offersTitle:"العروض",offersIntro:"أسعار أقل على منتجات مختارة.",
  ourSetsTitle:"منتجان معًا بسعر أقل",quantityDealsTitle:"وفّر عند شراء أكثر من قطعة",
  offersEmptyTitle:"لا توجد عروض الآن",offersEmptyBody:"تصفّح كل المنتجات، وستظهر العروض في هذه الصفحة عند إضافتها.",
  freeDeliveryFrom:(amount:string)=>"التوصيل مجاني للطلبات من "+amount,setNotFoundTitle:"هذا العرض غير متاح الآن",insteadOf:(amount:string)=>"بدل "+amount,
