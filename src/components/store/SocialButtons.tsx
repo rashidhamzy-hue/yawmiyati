@@ -15,11 +15,11 @@ const SIGN:Partial<Record<string,string>>={
  * About page and the country page. Never in the header, on a product page above the order button, in the cart or in the
  * order form. An empty list draws nothing.
  */
-export function SocialButtons({market,title,className="",...rest}:{market:MarketCode;title?:string;className?:string}&Record<`data-${string}`,string>){
+export function SocialButtons({market,title,plain=false,className="",...rest}:{market:MarketCode;title?:string;/** In a column that has its own heading: no title, and the buttons start where the column starts. */plain?:boolean;className?:string}&Record<`data-${string}`,string>){
  if(!BRAND.social.length)return null;
  const copy=chromeCopy(market),said=title??copy.footerSocial;
- return <nav aria-label={said} className={"flex flex-col items-center gap-2.5 "+className} {...rest}>
-  <p className="font-display text-base font-bold text-heading" aria-hidden="true">{said}</p>
+ return <nav aria-label={said} className={"flex flex-col gap-2.5 "+(plain?"items-start ":"items-center ")+className} {...rest}>
+  {!plain&&<p className="font-display text-base font-bold text-heading" aria-hidden="true">{said}</p>}
   <ul className="flex items-center gap-3">{BRAND.social.map(s=><li key={s.url}><a href={s.url} target="_blank" rel="me noopener noreferrer" aria-label={copy.socialOn(s.label)} data-social={s.network} className="ym-social"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">{SIGN[s.network]&&<path d={SIGN[s.network]}/>}</svg></a></li>)}</ul>
  </nav>;
 }

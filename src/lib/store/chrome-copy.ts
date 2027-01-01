@@ -16,8 +16,8 @@ const build=(market:MarketCode)=>{
  return {
  skip:"الانتقال إلى المحتوى",mainNav:"التنقل الرئيسي",mobileMenu:"القائمة",openMenu:"فتح القائمة",closeMenu:"إغلاق القائمة",
  openSearch:`فتح البحث في ${B}`,quickNav:"التنقل السريع",
- navSections:"الأقسام",navAll:"كل المنتجات",navOffers:"العروض",navFaq:"الأسئلة الشائعة",
- tabHome:"الرئيسية",tabSections:"الأقسام",tabSearch:"البحث",tabAsk:`اسأل ${BRAND_ASSISTANT}`,
+ navSections:"الأقسام",navAll:"كل المنتجات",navOffers:"العروض",
+ tabHome:"الرئيسية",tabSections:"الأقسام",tabAsk:`اسأل «${BRAND_ASSISTANT}»`,
  homeOf:(name:string)=>brandStore(name)+"، الصفحة الرئيسية",countryCurrency:(country:string,currency:string)=>"البلد والعملة: "+country+"، "+currency,
  brand:B,chooserTitle:"اختر بلد التوصيل",chooserHeadline:BRAND.slogan,
  chooserLead:"متجر للبيت والمطبخ والعناية وكل ما تحتاج إليه العائلة. لكل بلد متجره وعملته، والدفع نقدًا عند الاستلام.",
@@ -30,8 +30,8 @@ const build=(market:MarketCode)=>{
  formGiftNote:"مَن يستلم الطلب هو مَن يدفع عند الاستلام، فتأكّد من أنه يعلم بالطلب، واكتب رقم "+bare+"ه.",
  errPhoneOtherCountry:(here:string,there:string)=>"هذا الرقم من "+there+"، وهذا المتجر يوصّل داخل "+here+" فقط. اكتب رقم مَن سيستلم الطلب داخل "+here+"، أو انتقل إلى متجر "+there+".",
  chooseCountry:"اختر بلد التوصيل",countryNote:"يعرض كل متجر منتجات بلده وأسعاره.",storeOf:(name:string)=>"متجر "+name,
- footerLinks:"روابط المتجر",footerSocial:`تابع ${B}`,footerSocialDaily:`${BRAND.offersSlogan}، تابع ${B}`,emailLabel:"راسلنا بالبريد",socialOn:(name:string)=>`${B} على ${name}`,footerDiscover:`اكتشف ${B}`,footerBySection:"تسوّق حسب القسم",footerOffers:"العروض",footerHelp:"مركز المساعدة",
- footerPolicies:"السياسات والبلدان",footerInfo:"معلومات تهمّك",footerAbout:"عن المتجر",footerShipping:"الدفع والتوصيل والاسترجاع",footerPrivacy:"سياسة الخصوصية",footerTerms:"شروط الاستخدام",
+ footerSocial:`تابع ${B}`,footerSocialDaily:`${BRAND.offersSlogan}، تابع ${B}`,emailLabel:"راسلنا بالبريد",socialOn:(name:string)=>`${B} على ${name}`,footerBySection:"تسوّق حسب القسم",footerOffers:"العروض",footerHelp:"مركز المساعدة",
+ footShop:"تسوّق",footHelp:"المساعدة",footAbout:"المتجر",footFollow:"تابعنا",navHelp:"المساعدة",footerAbout:"عن المتجر",footerShipping:"الدفع والتوصيل والاسترجاع",footerPrivacy:"سياسة الخصوصية",footerTerms:"شروط الاستخدام",
  // The year is never typed in (words audit, 25 Dec 2026): it is the year of the moment the page is made.
  rights:rightsLine(new Date().getUTCFullYear()),
  consentLabel:"خصوصية التصفّح",

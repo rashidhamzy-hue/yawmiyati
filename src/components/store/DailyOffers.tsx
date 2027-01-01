@@ -63,7 +63,7 @@ const titleOf=(market:MarketCode,data:DailyOffers)=>shopCopy(market).dailyTitle(
 
 /** Home page (and offers page) section. Renders nothing on a day without a real offer. */
 /** lead: the section opens the page (the offers page), so its first pictures are the page's largest and come first. */
-export function DailyOffersSection({market,lead=false,standIn=true}:{market:MarketCode;lead?:boolean;/** The home page shows its pairs in a part of their own: nothing stands in here on a day without an offer. */standIn?:boolean}){
+export function DailyOffersSection({market,lead=false,standIn=true,plain=false}:{market:MarketCode;lead?:boolean;/** Inside the offers page's tab: no awning of its own, the page's frame already has one. */plain?:boolean;/** The home page shows its pairs in a part of their own: nothing stands in here on a day without an offer. */standIn?:boolean}){
  const copy=shopCopy(market),{state,data}=useDailyOffers(market);
  // The server's read of the day's offers can miss (a cold copy, a slow answer); the browser then reads them itself.
  // Where the section opens the page, its room is kept meanwhile, so the page below does not jump when the offers
@@ -84,7 +84,7 @@ export function DailyOffersSection({market,lead=false,standIn=true}:{market:Mark
  const thin=shown.length<DAILY_ROW_MIN,roomy=shown.length<=5;
  const title=titleOf(market,data);
  // The day's offers sit on a soft gold band: gold is the colour of offers, and of nothing else on the page.
- return <section aria-label={title} className="ym-offers-stall relative isolate mt-5 overflow-hidden" data-daily-offers={data.day} data-placement="daily_offers"><PlacePicture id="offers-top" sizes="100vw" soon className="ym-offers-top pointer-events-none absolute inset-x-0 top-0 -z-10 h-auto w-full"/><div className="ym-section">
+ return <section aria-label={title} className={plain?"relative":"ym-offers-stall relative isolate mt-5 overflow-hidden"} data-daily-offers={data.day} data-placement="daily_offers">{!plain&&<PlacePicture id="offers-top" sizes="100vw" soon className="ym-offers-top pointer-events-none absolute inset-x-0 top-0 -z-10 h-auto w-full"/>}<div className="ym-section">
   {/* A thin day on a wide screen: the heading stands beside the cards, so one card does not sit alone in an empty band. */}
   <div className={thin?"lg:flex lg:items-center lg:gap-10":undefined}>
   <div className={"mb-4 flex flex-wrap items-end justify-between gap-x-4 gap-y-1.5 "+(thin?"lg:mb-0 lg:w-72 lg:shrink-0 lg:flex-col lg:items-start lg:gap-y-3":"lg:flex-col lg:items-center lg:gap-y-0")}>

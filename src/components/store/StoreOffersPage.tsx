@@ -51,6 +51,8 @@ function AddSet({market,set,wide=false,compact=false,quiet=false}:{market:Market
  */
 function Pieces({set,size,first=false}:{set:Resolved;size:"card"|"page";first?:boolean}){
  const n=set.parts.length;
+ // The page of two products together: the two squares step down the frame, so the square gallery is filled (it used to show two small photos in a band with empty room above and below).
+ if(size==="page"&&n===2)return <div className="relative aspect-square" data-set-cover={n}>{set.parts.map((p,i)=><div key={p.row.listing_id} className={"absolute h-[60%] w-[60%] overflow-hidden rounded-card border-4 border-surface bg-card p-2 shadow-soft sm:p-3 "+(i===0?"start-0 top-0":"bottom-0 end-0")}>{p.row.image&&<img src={productMediaPath(p.row.image,360)} srcSet={productMediaSrcSet(p.row.image)} sizes={SET_COVER_SIZES.half} alt={p.row.title} width={360} height={360} loading={first?"eager":"lazy"} {...(first&&i===0?{fetchPriority:"high" as const}:{decoding:"async" as const})} className="h-full w-full object-contain"/>}</div>)}</div>;
  return <div className={"grid gap-1.5 overflow-hidden rounded-card bg-surface "+(n===3?"grid-cols-[2fr_1fr] grid-rows-2 aspect-[3/2]":n>=4?"grid-cols-2 grid-rows-2 aspect-square":"grid-cols-2 aspect-[2/1]")} data-set-cover={n}>
   {set.parts.slice(0,4).map((p,i)=><div key={p.row.listing_id} className={"min-h-0 overflow-hidden bg-card p-2 sm:p-3 "+(n===3&&i===0?"row-span-2":"")}>{p.row.image&&<img src={productMediaPath(p.row.image,360)} srcSet={productMediaSrcSet(p.row.image)} sizes={size==="page"?(n===3&&i===0?SET_COVER_SIZES.wide:SET_COVER_SIZES.half):"(min-width: 1024px) 200px, 25vw"} alt={p.row.title} width={360} height={360} loading={first?"eager":"lazy"} {...(first&&i===0?{fetchPriority:"high" as const}:{decoding:"async" as const})} className="h-full w-full object-contain"/>}</div>)}
  </div>;
@@ -133,7 +135,7 @@ export function StoreOffersPage({market}:{market:MarketCode}){
  const open=tab&&kinds.includes(tab)?tab:kinds[0]??null;
  const tabName=(k:OfferKind)=>k==="today"?copy.tabToday:k==="quantity"?copy.tabQuantity:k==="pair"?copy.tabPair:copy.tabSet;
  const panel=(k:OfferKind)=>({role:"tabpanel" as const,id:"offers-"+k,"aria-labelledby":"offers-tab-"+k,hidden:open!==k,"data-offer-panel":k});
- return <StoreFrame market={market}>
+ return <StoreFrame market={market} here="offers">
   <div className="mx-auto max-w-7xl px-4 pb-16 pt-3 sm:px-6 lg:px-8" data-offers-page="">
    <PageHeader market={market} crumbs={[{label:copy.offersNav}]} title={copy.offersTitle}/>
    {/* The free-delivery amount is in the strip right above: not said again here. */}
@@ -144,7 +146,7 @@ export function StoreOffersPage({market}:{market:MarketCode}){
    {catalog.state==="loading"&&<div className="mt-8"><GridSkeleton count={8}/></div>}
    {catalog.state==="error"&&<CatalogUnavailable market={market} onRetry={catalog.retry}/>}
    {nothing&&<EmptyState className="mt-8" title={copy.offersEmptyTitle} body={copy.offersEmptyBody} data-offers-empty=""><a href={"/"+market+"/search"} className="btn-primary">{copy.allProducts}</a><a href={"/"+market+"#discover"} className="btn-outline">{pageCopy(market).browseSections}</a></EmptyState>}
-   {daily&&<div {...panel("today")} className="-mx-4 sm:-mx-6 lg:-mx-8"><DailyOffersSection market={market} lead/></div>}
+   {daily&&<div {...panel("today")} className="-mx-4 sm:-mx-6 lg:-mx-8"><DailyOffersSection market={market} lead plain/></div>}
    {deals.length>0&&<section {...panel("quantity")} className="mt-6"><h2 className="sr-only">{copy.tabQuantity}</h2><div className={gridClass}>{deals.slice(0,24).map((item,i)=><ProductTile key={item.listing_id} item={item} market={market} lead={open==="quantity"&&kinds[0]==="quantity"&&i<2}/>)}</div></section>}
    {sets.length>0&&<section {...panel("pair")} className="mt-6"><h2 className="sr-only">{copy.tabPair}</h2><div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">{sets.slice(0,shownSets).map((s,i)=><SetCard key={s.bundle.id} market={market} set={s} first={kinds[0]==="pair"&&i<2}/>)}</div>
     <SetNames market={market} sets={[...sets.slice(shownSets),...rest]} {...(sets.length>shownSets?{onMore:()=>setShownSets(n=>n+SETS_PAGE)}:{})}/></section>}

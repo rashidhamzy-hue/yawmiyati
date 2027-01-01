@@ -95,3 +95,19 @@ Nothing where neither is true, and nothing under a card that already says «سع
 ## Honest score per page type
 
 (filled at the end)
+
+## Parts C and D (points 6 to 10): home page, header, menu, footer, helper window, small things
+
+Part A is merged (pull request 997), part B is merged (pull request 998). This part is one pull request because the header, the tab bar and the footer are on every page and their tests overlap.
+
+**Point 6, home page.** Three card sizes, one idea a shelf: the first shelf opens with one wide card («اختيار اليوم», `WideTile`) beside a scroller of normal tiles; the "new" shelf is small row cards (`RowTile`); the other shelves keep normal tiles. The row of sections always ends full: after the sections comes «العروض» in gold, and «كل المنتجات» joins it where a phone row would still be short (`tilePlan` in `tile-columns.ts`, proven for 1 to 14 sections in `final-look.test.tsx`). Known and left: a store with one or two sections on a tablet, or four or fewer on a computer, shows one short row (no store is that small). The word «هنا» no longer hangs at the guide's leg: her speech bubble already says her name. The search bar is taller and shows example words (`searchExamples`), with the store's first three sections as chips under it. The hero places are unchanged (`home-hero` wide and phone files in `picture-places.json`): the phone scene is now drawn 4:3, so a new 4:3 file needs only `scripts/place-picture.py`. A new very wide desktop file goes in the same way.
+
+**Point 7, header, menu, top strip.** The strip was already two facts on one line. The country button is a flag and the short name; its list marks the current store. Desktop menu: «الأقسام» opens a panel of section pictures (Escape, click outside and Tab close it), then «العروض», «كل المنتجات», «المساعدة». «وصل حديثًا» is left out: the public data has only a yes or no for "new", no date (for M5). Phone bar: الرئيسية، الأقسام، اسأل «هنا»، العروض، السلة; search is a button in the header at every width. The phone menu shows the sections as the same picture grid.
+
+**Point 8, footer.** The country and currency line is gone. Four short columns (shop, help, the store, follow) on a computer; an open list, two beside two, on a phone (no accordions); five chips with a flag and the short name; the e-mail and the accounts under "follow".
+
+**Point 9, helper window on a phone.** A sheet from the bottom with a handle and a bordered close button: as tall as what it holds, at most 85% of the visible screen, the whole visible height while the keyboard is open (the field stays above the keys). Her small face, her name and what she is are one row. Greeting, then four suggestions. On the page of a section whose question is one of the store's, that question leads; other pages keep the store's four (a section's question is not promoted when nothing proves the store can answer it: the first try failed the helper's own test in three stores). Her answers and rules are untouched.
+
+**Point 10, small things.** Consent: the same words, both buttons, "options" now a small link at the end of the sentence; one line on a computer, and on a phone the sentence still wraps (it cannot fit one line with the same words). Other-country notice: one line with a close button; a phone reads the short fact («التوصيل داخل … فقط») and the one link, the full sentence shows from 640 px; the space kept for it on a phone went from 120 to 52 px. The line under a card's price came with part A.
+
+Checked locally before the pull request: build, 3,027 tests, dictionaries, style census, right-to-left, contrast, brand, old phones: all pass.

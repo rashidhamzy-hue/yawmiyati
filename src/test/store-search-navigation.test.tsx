@@ -5,10 +5,18 @@ import {StoreFrame} from "../components/store/StoreChrome";
 import {MarketPreview} from "../components/store/MarketPreview";
 import {ApprovedCatalogBrowser} from "../lib/store/ApprovedProductExperience";
 afterEach(()=>{document.body.innerHTML="";});
-it("opens the same in-page search from mobile navigation, never changes routes",()=>{
+it("opens the same in-page search on a phone from the header, never changes routes",()=>{
  render(<StoreFrame market="sa"><h1>المتجر</h1></StoreFrame>);
+ const currentPath=window.location.pathname;
+ // Since 1 Jan 2027 the tab bar is home, sections, the helper, the offers and the cart; search opens from the header's button, shown at every width.
  const nav=screen.getByRole("navigation",{name:"التنقل السريع"});
- fireEvent.click(within(nav).getByRole("button",{name:"البحث"}));
+ expect(Array.from(nav.children).slice(0,4).map(e=>[e.tagName,e.textContent,e.getAttribute("href")])).toEqual([["A","الرئيسية","/sa"],["A","الأقسام","/sa#discover"],["BUTTON","اسأل «هنا»",null],["A","العروض","/sa/offers"]]);
+ expect(nav.children).toHaveLength(5);expect(nav.querySelector("[data-tab-offers]")).toBe(nav.children[3]);
+ expect(within(nav).queryByRole("button",{name:/بحث/})).toBeNull();
+ const open=screen.getByRole("button",{name:"فتح البحث في سوق هنا"});
+ expect(open.matches("header [data-header-search]")).toBe(true);expect(open.className).not.toMatch(/\bhidden\b/);
+ fireEvent.click(open);
+ expect(window.location.pathname).toBe(currentPath);
  expect(screen.getByRole("dialog",{name:"البحث في سوق هنا"})).toBeTruthy();
  expect(screen.getByRole("searchbox",{name:"ابحث في منتجات سوق هنا"})).toBeTruthy();
  fireEvent.change(screen.getByRole("searchbox",{name:"ابحث في منتجات سوق هنا"}),{target:{value:"دله"}});

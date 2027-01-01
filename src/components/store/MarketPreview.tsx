@@ -25,7 +25,7 @@ const withoutPage=(x:ProductSeo):PublicDetail=>{const {page:_page,...rest}=x;ret
 import {previewCatalogActive,useOfferVersions} from "@/lib/store/offer-source";
 import {offerListing} from "@/lib/store/offer-version";
 import {OfferProductPanel,FixtureNotice} from "@/components/preview/OfferProductPanel";
-import {ProductRail,ProductTile,GridSkeleton,gridClass,productTileImage} from "./ProductTile";
+import {ProductRail,ProductTile,WideTile,GridSkeleton,gridClass,productTileImage} from "./ProductTile";
 import {HomeShelves,HOME_FIRST_SHELF,HOME_FIRST_SHELF_MIN} from "./HomeShelves";
 import {usePageSeed} from "@/lib/store/page-seed";
 import {DailyOffersSection} from "./DailyOffers";
@@ -143,7 +143,7 @@ export function MarketPreview({market,slug,searchOnly=false,initialSearch="",ini
   <StoreHeader market={market}/>
 
   <main id="main-content" className={homePage?"ym-home":undefined}>
-   {homePage&&<HomeHero market={market}/>}
+   {homePage&&<HomeHero market={market} sections={orderedCategories}/>}
    {/* The home page in the owner's order (30 Dec 2026): today's offers, the sections, a few strong products, two pairs; each part has its own shape. */}
    <div className="flex flex-col">
    {homePage&&offers.state==="off"&&!previewMode&&<SafePart name="daily_offers"><DailyOffersSection market={market} standIn={false}/></SafePart>}
@@ -151,7 +151,14 @@ export function MarketPreview({market,slug,searchOnly=false,initialSearch="",ini
    {homePage&&<HomePromises market={market}/>}
    
    {/* The first shelf is in the first HTML (the server read these picks), one row to swipe on a phone. */}
-   {firstShelf&&<div data-home-first-shelf="" data-placement="home_first_shelf"><ProductRail title={experience.collectionTitle} href={path+"/search"} linkLabel={sc.allProducts}>{firstShelf.map(item=><ProductTile key={item.listing_id} item={item} market={market}/>)}</ProductRail></div>}
+   {firstShelf&&<section aria-label={experience.collectionTitle} data-home-first-shelf="" data-placement="home_first_shelf" className="ym-section w-full min-w-0">
+    <div className="mb-4 flex items-end justify-between gap-3"><h2 className="ym-h2">{experience.collectionTitle}</h2><a href={path+"/search"} className="ym-link shrink-0">{sc.allProducts}</a></div>
+    {/* One idea for this shelf (1 Jan 2027): the first pick as a wide card, the others as tiles to swipe beside or under it. */}
+    <div className="lg:grid lg:grid-cols-[minmax(0,2fr)_minmax(0,4fr)] lg:items-stretch lg:gap-5">
+     <WideTile item={firstShelf[0]!} market={market} eyebrow={sc.pickOfDay}/>
+     <div className="ym-scroller -mx-4 mt-4 px-4 sm:mx-0 sm:px-0 lg:mt-0 [&>*]:w-[42%] sm:[&>*]:w-[30%] md:[&>*]:w-[23%] lg:[&>*]:w-[calc((100%-3.75rem)/4)]">{firstShelf.slice(1).map(item=><ProductTile key={item.listing_id} item={item} market={market}/>)}</div>
+    </div>
+   </section>}
    {/* "Picked for you": under the first shelf, so nothing on the first phone screen moves; nothing at all on the server and without her yes (picks.ts). */}
    {homePage&&offers.state==="off"&&!previewMode&&homeRows&&rows&&<SafePart name="home_picks"><PicksForYou market={market} rows={homeRows} skip={firstShelf?.map(r=>r.listing_id)} where="home"/></SafePart>}
    {homePage&&offers.state==="off"&&!previewMode&&<SafePart name="home_pairs"><HomePairs market={market}/></SafePart>}

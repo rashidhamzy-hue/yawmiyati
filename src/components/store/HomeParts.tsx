@@ -1,8 +1,9 @@
 import {homeQuestions} from "@/lib/store/editorial-schema";
-import {tileColumns,tileStyle} from "@/lib/store/tile-columns";
+import {planStyle,tilePlan} from "@/lib/store/tile-columns";
+import type {ReactNode} from "react";
 import {whole} from "@/lib/store/whole-numbers";
 import {ramadanLook,ramadanWords} from "@/lib/store/ramadan-look";
-import {ChevronDown,Plus,Search} from "lucide-react";
+import {ChevronDown,LayoutGrid,Plus,Search,Tag} from "lucide-react";
 import type {MarketCode} from "@/lib/store/markets";
 import {BRAND} from "../../../supabase/functions/_shared/brand";
 import {marketExperience} from "@/lib/store/market-experience";
@@ -19,7 +20,7 @@ import {deliveredOn,shownMinor} from "@/lib/store/delivered-prices";
 import {deliveryCharge} from "@/lib/store/delivery-fees";
 import {nearlyOut,pairReason,type PairReason} from "@/lib/store/pair-reason";
 import {openAssistant} from "@/lib/store/assistant-open";
-import {GuideSays,GuideTag} from "./GuideMoment";
+import {GuideSays} from "./GuideMoment";
 import {PlacePicture} from "./PlacePicture";
 import {listingImage} from "./ProductTile";
 
@@ -28,22 +29,22 @@ import {listingImage} from "./ProductTile";
  * one thing to press. Phones: the scene is a band and the words stand under it on the page's own background; from 640 px the
  * words stand on the scene's plain wall. No strong button here: raspberry is kept for ordering.
  */
-export function HomeHero({market}:{market:MarketCode}){
+export function HomeHero({market,sections=[]}:{market:MarketCode;/** The store's listed sections: the first three stand as quick chips under the search. */sections?:readonly StoreSection[]}){
  const x=marketExperience[market],pc=pageCopy(market);
  // Ramadan and the two Eids (ramadan-look.ts, off): the season's picture, her Ramadan pose and greeting. Everything else is as on any day.
  const season=ramadanLook(market)?ramadanWords(market):null;
- return <section id="store-hero" aria-label={pc.homeIntro} data-home-hero={season??""} className="ym-hero relative isolate mx-3 mt-2.5 grid sm:mx-6 sm:mt-4 sm:min-h-[340px] sm:content-center sm:overflow-hidden sm:rounded-media sm:px-8 sm:py-8 sm:ring-1 sm:ring-border lg:mx-auto lg:min-h-[420px] lg:w-[calc(100%-4rem)] lg:max-w-7xl lg:px-12">
-  <div className="relative col-start-1 row-start-1 h-44 overflow-hidden rounded-media bg-surface sm:absolute sm:inset-0 sm:-z-10 sm:col-start-auto sm:row-start-auto sm:h-auto sm:rounded-none" data-hero-scene="">
+ return <section id="store-hero" aria-label={pc.homeIntro} data-home-hero={season??""} className="ym-hero relative isolate mx-3 mt-2.5 grid sm:mx-6 sm:mt-4 sm:min-h-[340px] sm:content-center sm:overflow-hidden sm:rounded-media sm:px-8 sm:py-6 lg:py-5 sm:ring-1 sm:ring-border lg:mx-auto lg:min-h-[380px] lg:w-[calc(100%-4rem)] lg:max-w-7xl lg:px-12">
+  <div className="relative col-start-1 row-start-1 aspect-[4/3] max-h-64 w-full overflow-hidden sm:aspect-auto sm:max-h-none rounded-media bg-surface sm:absolute sm:inset-0 sm:-z-10 sm:col-start-auto sm:row-start-auto sm:h-auto sm:rounded-none" data-hero-scene="">
    <PlacePicture id={season==="eid"&&placedPicture("home-hero-eid")?"home-hero-eid":season?"home-hero-ramadan":"home-hero"} sizes={HOME_HERO_SIZES} first className="ym-hero-picture absolute inset-0 h-full w-full object-cover"/>
    <PlacePicture id={season?"guide-ramadan":"guide-waving"} sizes="(max-width: 639px) 137px, 240px" soon className="ym-hero-guide absolute max-w-none"/>
-   <GuideTag className="ym-hero-tag"/>
   </div>
-  <GuideSays className="z-10 col-start-1 row-start-1 m-3 max-w-[56%] self-start justify-self-start sm:m-0 sm:mb-4 sm:max-w-[19rem] lg:max-w-[30rem]"><span className="block">{season?pc.guideSeason[season](BRAND.guideName):pc.guideHello(BRAND.guideName)}</span><span className="mt-0.5 block text-xs font-medium leading-5 text-muted-foreground sm:text-sm">{pc.guideLine}</span></GuideSays>
-  <div className="col-start-1 row-start-2 pt-3 sm:max-w-[19rem] sm:pt-0 lg:max-w-[30rem]">
+  <GuideSays className="z-10 col-start-1 row-start-1 m-3 max-w-[56%] self-start justify-self-start sm:m-0 sm:mb-3 sm:max-w-[19rem] lg:max-w-[30rem]"><span className="block">{season?pc.guideSeason[season](BRAND.guideName):pc.guideHello(BRAND.guideName)}</span><span className="mt-0.5 block text-xs font-medium leading-5 text-muted-foreground sm:text-sm">{pc.guideLine}</span></GuideSays>
+  <div className="col-start-1 row-start-2 min-w-0 pt-3 sm:max-w-[19rem] sm:pt-0 lg:max-w-[30rem]">
    <h1 className="ym-display text-heading lg:text-5xl lg:leading-tight">{x.heroStart}<br/><span className="text-success">{x.heroAccent}</span></h1>
-   <p className="mt-2 hidden max-w-md text-base leading-7 text-foreground lg:block">{x.heroDescription}</p>
+   <p className="mt-2 hidden max-w-md text-base leading-7 text-foreground min-[1700px]:block">{x.heroDescription}</p>
    <p className="mt-1 text-xs font-medium leading-5 text-muted-foreground sm:mt-2 sm:text-sm sm:text-foreground" data-hero-country="">{x.heroCountry}</p>
-   <button type="button" onClick={()=>document.dispatchEvent(new CustomEvent("yawmiyati:open-search"))} className="ym-search-field mt-3 w-full sm:mt-5 sm:max-w-sm" data-hero-search=""><Search className="h-5 w-5 shrink-0 text-primary" aria-hidden="true"/>{x.searchCta}</button>
+   <button type="button" onClick={()=>document.dispatchEvent(new CustomEvent("yawmiyati:open-search"))} className="ym-search-field ym-search-field-tall mt-3 w-full sm:mt-4 sm:max-w-md" data-hero-search=""><Search className="h-5 w-5 shrink-0 text-primary" aria-hidden="true"/><span className="min-w-0 truncate"><span className="font-semibold text-foreground">{x.searchCta}</span>{" "}<span className="ms-1" data-search-examples="">{shopCopy(market).searchExamples}</span></span></button>
+   {sections.length>=3&&<nav aria-label={pc.shopBySection} className="ym-scroller ym-chip-row -mx-3 mt-2.5 px-3 sm:mx-0 sm:px-0" data-hero-chips="">{sections.slice(0,3).map(c=><a key={c.slug} href={"/"+market+"/c/"+c.slug} className="ym-option bg-card">{c.name}</a>)}</nav>}
   </div>
  </section>;
 }
@@ -58,14 +59,23 @@ export function SectionTile({market,section:c,tint,sizes=TILE_SIZES}:{market:Mar
   <span className="text-xs font-bold leading-4 text-foreground group-hover:underline sm:text-sm">{c.name}</span>
  </a>;
 }
-/** Every section as an equal tile: its drawing on a soft tint, its name under it. All of them are on screen, none hidden to the side. */
+/** A closing tile of the row of sections: «العروض» in gold, «كل المنتجات» in blush. Its box is as tall as a section's square and as wide as the row needs. */
+function ClosingTile({href,name,gold,phone,tablet,wide,children}:{href:string;name:string;gold?:boolean;phone:number;tablet:number;/** Two rows on a computer with an odd number: the last tile ends the row. */wide:number;children:ReactNode}){
+ return <a href={href} data-closing-tile={gold?"offers":"all"} className={"group flex min-w-0 flex-col items-center gap-1.5 rounded-card text-center "+(phone===2?"col-span-2 ":"")+(tablet===2?"sm:col-span-2 ":"sm:col-span-1 ")+(wide===2?"lg:col-span-2":"lg:col-span-1")}>
+  <span className={"grid min-h-[4.5rem] w-full flex-1 place-items-center rounded-card transition-transform duration-200 group-hover:-translate-y-0.5 "+(gold?"bg-gold text-gold-foreground":"bg-primary-soft text-primary")}>{children}</span>
+  <span className="text-xs font-bold leading-4 text-foreground group-hover:underline sm:text-sm">{name}</span>
+ </a>;
+}
+/** Every section as an equal tile: its drawing on a soft tint, its name under it. All of them are on screen, none hidden to the side; the row always ends full (tilePlan). */
 export function SectionTiles({market,sections}:{market:MarketCode;sections:readonly StoreSection[]}){
- const pc=pageCopy(market),x=marketExperience[market];
- // The picture is asked for in the size its column really has: four columns on a phone need no more than before, three need a little more.
- const tileSizes=tileColumns(sections.length).phone===3?"(max-width: 639px) 30vw, 110px":TILE_SIZES;
+ const pc=pageCopy(market),x=marketExperience[market],sc=shopCopy(market),plan=tilePlan(sections.length);
+ const total=sections.length+1+(plan.all?1:0),wideOdd=total>12&&total%2===1;
  return <section id="discover" aria-labelledby="discover-title" data-home-part="" className="mx-auto w-full max-w-7xl scroll-mt-24 px-4 sm:px-6 lg:px-8">
   <h2 id="discover-title" className="ym-h2">{x.discoverTitle}</h2>
-  <nav aria-label={pc.shopBySection} style={tileStyle(sections.length)} className="ym-section-tiles mt-4">{sections.map((c,i)=><SectionTile key={c.slug} market={market} section={c} tint={i} sizes={tileSizes}/>)}</nav>
+  <nav aria-label={pc.shopBySection} style={planStyle(sections.length)} className="ym-section-tiles mt-4" data-tiles={total}>{sections.map((c,i)=><SectionTile key={c.slug} market={market} section={c} tint={i}/>)}
+   <ClosingTile href={"/"+market+"/offers"} name={sc.offersNav} gold phone={plan.phoneSpan[0]} tablet={plan.tabletSpan[0]} wide={wideOdd&&!plan.all?2:1}><Tag className="h-7 w-7" strokeWidth={1.8} aria-hidden="true"/></ClosingTile>
+   {plan.all&&<ClosingTile href={"/"+market+"/search"} name={sc.allProducts} phone={plan.phoneSpan[1]} tablet={plan.tabletSpan[1]} wide={wideOdd?2:1}><LayoutGrid className="h-7 w-7" strokeWidth={1.8} aria-hidden="true"/></ClosingTile>}
+  </nav>
  </section>;
 }
 /** The four promises, each one a drawing, a title and one true line. Two lead somewhere (the offers, the policy), one opens the helper. */

@@ -120,7 +120,10 @@ describe("sheets and menus keep the keyboard",()=>{
  });
  it("search: focus goes into the dialog, Tab stays in it, Escape closes it and the focus returns to what opened it",()=>{
   render(<StoreFrame market="sa"><h1>المتجر</h1></StoreFrame>);
-  const opener=within(screen.getByRole("navigation",{name:chromeCopy("sa").quickNav})).getByRole("button",{name:chromeCopy("sa").tabSearch});
+  // Since 1 Jan 2027 search opens from the header's button at every width (the tab bar's fourth tab is the offers, a link).
+  const opener=screen.getByRole("button",{name:chromeCopy("sa").openSearch});
+  expect(opener.matches("header [data-header-search]")).toBe(true);expect(opener.className).not.toMatch(/\bhidden\b/);expect(opener.getAttribute("aria-haspopup")).toBe("dialog");
+  expect(within(screen.getByRole("navigation",{name:chromeCopy("sa").quickNav})).queryByRole("button",{name:/بحث/})).toBeNull();
   opener.focus();fireEvent.click(opener);
   const dialog=screen.getByRole("dialog",{name:pageCopy("sa").searchDialog});
   expect(dialog.getAttribute("aria-modal")).toBe("true");

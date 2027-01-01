@@ -35,7 +35,10 @@ describe("the free helper answers real questions in all five stores",()=>{
  it.each(HELPER_MARKETS)("%s: every starting question gets an answer with a product, a fact or a tap question",m=>{
   const rows=helperCatalogue(m),sections=[...new Set(rows.map(r=>r.approved_category_slugs?.[0]).filter((s):s is string=>!!s))];
   const copy=assistantCopy(m),starts=startingQuestions(m,sections);
-  expect(starts.length).toBeGreaterThanOrEqual(4);expect(starts.length).toBeLessThanOrEqual(5);
+  expect(starts.length).toBe(4);
+  // On the page of a section whose question is one of the store's, that question leads; any other page keeps the store's four.
+  for(const sec of sections){const here=startingQuestions(m,sections,sec),own=(copy.sectionSuggestions as Readonly<Record<string,string>>)[sec];expect(here.length).toBe(4);if(own&&starts.includes(own))expect(here[0],sec).toBe(own);else expect(here,sec).toEqual(starts);
+   for(const q of here){const a=assistantAnswer(q,m,rows);expect(a.text,q).not.toBe(copy.dontKnow);expect(a.text,q).not.toContain(copy.nothingFits);}}
   for(const q of starts){const a=assistantAnswer(q,m,rows);
    expect(a.text,q).not.toBe(copy.dontKnow);expect(a.text,q).not.toContain(copy.nothingFits);}
  });

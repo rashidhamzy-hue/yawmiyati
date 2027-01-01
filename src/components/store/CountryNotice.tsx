@@ -39,15 +39,15 @@ export default function CountryNotice({market}:{market:MarketCode}){
  // In the page's flow, under the header: it used to be laid over the top of the page, where on a phone it covered the
  // page title and the first lines (owner's phone test, 30 Nov 2026). Only a visitor outside the store's country sees it.
  return <div className="relative z-40"><aside role="region" aria-label={copy.placeLabel} lang={markets[market].locale} className="ym-fade-in border-b border-border bg-blush" data-country-notice={place.kind}>
-  <div className="mx-auto flex max-w-7xl items-start gap-3 px-4 py-2.5 text-sm sm:items-center sm:px-6 lg:px-8">
-   <p className="min-w-0 flex-1 leading-6">{place.kind==="other_store"?copy.placeOtherStore(here,there):copy.placeElsewhere(here)}
-    <span className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1 sm:ms-3 sm:mt-0 sm:inline-flex">
+  {/* One line and a close button (1 Jan 2027). A phone reads the short fact and the one link; from 640 px the whole sentence fits the line. */}
+  <div className="mx-auto flex max-w-7xl items-center gap-2 px-4 py-1 text-xs sm:gap-3 sm:px-6 sm:py-2.5 sm:text-sm lg:px-8">
+   <p className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2 leading-5 sm:gap-x-4 sm:leading-6"><span className="sm:hidden" data-notice-short="">{copy.formCountryFixed(here)}</span><span className="hidden sm:inline">{place.kind==="other_store"?copy.placeOtherStore(here,there):copy.placeElsewhere(here)}</span>
      {place.kind==="other_store"
       ?<><a href={href} className="tap-area font-bold underline underline-offset-4" onClick={()=>track("country_notice_click",{market,to:place.market})}>{copy.placeGoToStore(there)}</a>
-        <button type="button" className="tap-area text-muted-foreground underline underline-offset-4" onClick={()=>close("stay")}>{copy.placeStay}</button></>
+        <button type="button" className="tap-area hidden text-muted-foreground underline underline-offset-4 sm:inline" onClick={()=>close("stay")}>{copy.placeStay}</button></>
       :<a href="/?choose=1" className="tap-area font-bold underline underline-offset-4">{copy.placeAllStores}</a>}
-    </span></p>
-   <button type="button" onClick={()=>close("dismiss")} aria-label={copy.placeClose} className="btn-icon -me-2 hover:bg-background/60"><X className="h-4 w-4" aria-hidden="true"/></button>
+   </p>
+   <button type="button" onClick={()=>close("dismiss")} aria-label={copy.placeClose} className="btn-icon -me-2 shrink-0 hover:bg-background/60"><X className="h-4 w-4" aria-hidden="true"/></button>
   </div>
  </aside></div>;
 }

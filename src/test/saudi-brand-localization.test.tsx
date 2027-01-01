@@ -7,7 +7,13 @@ it("names the country and the local riyal in the header, with no emoji flag and 
  const chooser=screen.getByText("البلد والعملة: المملكة العربية السعودية، ريال سعودي").closest("summary")!;
  expect(chooser).toBeTruthy();
  expect(chooser.textContent).toContain("السعودية");expect(chooser.textContent).not.toMatch(/[\u{1F1E6}-\u{1F1FF}]/u);
- expect(chooser.textContent).toContain("ر.س");
+ // Since 1 Jan 2027 the chip shows the flag and the short name only. The riyal is still said: to a screen reader in the chip's own
+ // sentence (above), and to the eye in the list of countries, in words, beside the store she is in. No loose "SAR" anywhere in the header.
+ const shown=Array.from(chooser.children).filter(e=>!e.classList.contains("sr-only"));
+ expect(shown.map(e=>e.textContent).join("")).toBe("السعودية");expect(chooser.querySelector("img,svg")).not.toBeNull();
+ const here=within(chooser.closest("details")!).getByRole("link",{current:"page"});
+ expect(here.getAttribute("href")).toBe("/sa");expect(here.textContent).toContain("السعودية");expect(here.textContent).toContain("ريال سعودي");
+ expect(document.querySelector("header")!.textContent).not.toMatch(/SAR|[\u{1F1E6}-\u{1F1FF}]/u);
  expect(screen.getByRole("button",{name:"فتح البحث في سوق هنا"})).toBeTruthy();
  fireEvent.click(screen.getByRole("button",{name:"فتح البحث في سوق هنا"}));
  expect(screen.getByRole("dialog",{name:"البحث في سوق هنا"})).toBeTruthy();
