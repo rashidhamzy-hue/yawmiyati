@@ -45,7 +45,7 @@ const PAIRS=[
  ["primary-foreground","success",4.5,"the added-to-cart mark, a status that is on (owner pages)"],["foreground","photo-foreground",4.5,"a button over a photograph (btn-photo)"],
  ["success","success@10/card",4.5,"a confirmation on its own soft box (owner pages)"],["destructive","destructive@10/card",4.5,"an error on its own soft box (owner pages)"],
  ["foreground","success@10/card",4.5,"text on a soft confirmation box"],["foreground","destructive@10/card",4.5,"text on a soft error box"],
- ["foreground","emerald-soft",4.5,"text on a soft emerald box"],["success","emerald-soft",4.5,"free delivery and confirmations on a soft emerald box"],["foreground","rose",4.5,"text on a rose fill"],["emerald","background",3,"an emerald mark on the page"],["emerald","card",3,"an emerald mark on a card"],
+ ["foreground","emerald-soft",4.5,"text on a soft emerald box"],["primary-foreground","success",4.5,"the sign of a pair on its emerald label"],["success","emerald-soft",4.5,"free delivery and confirmations on a soft emerald box"],["foreground","rose",4.5,"text on a rose fill"],["emerald","background",3,"an emerald mark on the page"],["emerald","card",3,"an emerald mark on a card"],
  ["ring","background",3,"the focus ring on the page"],["ring","card",3,"the focus ring on a card"],["ring","blush",3,"the focus ring on blush"],
 ];
 function check(file=path.join(__dirname,"..","src","styles.css")){

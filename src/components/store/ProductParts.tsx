@@ -1,3 +1,4 @@
+import {bundleKinds} from "@/lib/store/bundle-pieces";
 import {useEffect,useState,type ReactNode} from "react";
 import {Check,ChevronDown,Package} from "lucide-react";
 import type {MarketCode} from "@/lib/store/markets";
@@ -42,7 +43,8 @@ export function ProductParts({page,market}:{page:PublicProductPage;market:Market
    <div id="product-description" className={"break-words text-body leading-8 text-muted-foreground "+(long&&!more?"line-clamp-6":"space-y-3")}>{about.split(/\n+/).map((p,i)=><p key={i}>{p}</p>)}</div>
    {long&&<button type="button" aria-expanded={more} aria-controls="product-description" onClick={()=>setMore(v=>!v)} className="btn-link mt-1 px-0">{more?copy.readLess:copy.readMore}</button>}
   </Fold>}
-  {page.in_box.length>0&&<Fold {...fold("box")} title={copy.inBox}>
+  {/* A set lists its pieces once, in its own part above: the box is not opened a second time. */}
+  {page.in_box.length>0&&bundleKinds(page.bundle)<2&&<Fold {...fold("box")} title={copy.inBox}>
    <ul className="ym-card divide-y divide-border px-4 text-sm">{page.in_box.map((b,i)=><li key={i} className="flex items-start gap-3 py-3"><Package className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true"/><span className="min-w-0 break-words">{b}</span></li>)}</ul>
   </Fold>}
   {page.how_to_use.length>0&&<Fold {...fold("use")} title={copy.howToUse}>

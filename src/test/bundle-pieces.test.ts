@@ -11,10 +11,11 @@ describe("a set counts real pieces, never its packaging",()=>{
   expect(bundlePieces([{name:"حقيبة سفر",quantity:1},{name:"مشط",quantity:1}])).toBe(2); // a travel bag is a piece
   expect(bundlePieces([])).toBe(0);
  });
- it("the gift box's picture does not join the gallery a second time",()=>{
+ it("a set's gallery is its own pictures; without one, its pieces' and never the gift box's",()=>{
   const a="11111111-2222-3333-4444-555555555555.jpg",b="22222222-2222-3333-4444-555555555555.jpg",c="33333333-2222-3333-4444-555555555555.png";
   const g=galleryImages({images:[{id:a,alt:"x"}],bundle:[{name:"فرشاة",quantity:1,image:b,what:null},{name:"صندوق هدية",quantity:1,image:c,what:null}]} as never,"t");
-  expect(g.map(i=>i.id)).toEqual([a,b]);
+  expect(g.map(i=>i.id)).toEqual([a]);
+  expect(galleryImages({images:[],bundle:[{name:"فرشاة",quantity:1,image:b,what:null},{name:"صندوق هدية",quantity:1,image:c,what:null}]} as never,"t").map(i=>i.id)).toEqual([b]);
  });
  it("a set is two or more different pieces; a pack of one product is not a set",()=>{
   expect(bundleKinds([{name:"شامبو صبغة",quantity:3}])).toBe(1);

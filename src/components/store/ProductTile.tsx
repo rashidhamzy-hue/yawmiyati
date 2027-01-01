@@ -1,7 +1,8 @@
 import {formatSaving} from "@/lib/store/piece-price";
 import {whole} from "@/lib/store/whole-numbers";
 import {deliveredOn,formatShown,listingShown} from "@/lib/store/delivered-prices";
-import {Check,Layers,Plus,Tag} from "lucide-react";
+import {Check,Plus} from "lucide-react";
+import {OfferLabel,offerKindOf} from "./OfferLabel";
 import {createContext,useContext,useState,type ReactNode} from "react";
 import type {MarketCode} from "@/lib/store/markets";
 import {formatPrice,type PublicListing} from "@/lib/store/public-catalog";
@@ -26,11 +27,11 @@ const TilePlace=createContext<"grid"|"rail">("grid");
  * of those, fetched ahead of everything else (the page's largest picture). Every other tile loads as she reaches it.
  * The frame is square whatever the file, so no picture moves the page when it arrives.
  */
-export function ProductTile({item,market,image,eager=false,lead=false,showOffer=false,className=""}:{item:PublicListing;market:MarketCode;image?:TileImage;eager?:boolean;lead?:boolean;showOffer?:boolean;className?:string}){
+export function ProductTile({item,market,image,eager=false,lead=false,className=""}:{item:PublicListing;market:MarketCode;image?:TileImage;eager?:boolean;lead?:boolean;className?:string}){
  const copy=shopCopy(market),picture=image===undefined?listingImage(item):image,href=productHref(market,item.slug);
  const sizes=useContext(TilePlace)==="rail"?PRODUCT_RAIL_SIZES:PRODUCT_TILE_SIZES;
  const [added,setAdded]=useState(false);
- const badge=item.kind==="bundle"?"bundle":showOffer&&item.offer?"offer":item.is_new?"new":null;
+ const kind=offerKindOf(item);
  const was=saysSaving(market)?item.sale?.was_price_minor:undefined;
  const from=useFreeFrom(market);
  const quiet=item.kind!=="bundle"&&item.offer?"quantity":from!==null&&hasFreeDelivery(market)&&!deliveredOn(market)&&BigInt(item.price_minor)>=BigInt(from)?"free":null;
@@ -42,13 +43,9 @@ export function ProductTile({item,market,image,eager=false,lead=false,showOffer=
    <div className="ym-photo relative" data-tile-frame="">
     {picture?<img src={picture.url} {...(picture.srcSet?{srcSet:picture.srcSet,sizes}:{})} alt={picture.alt||item.title} width={360} height={360} loading={eager||lead?"eager":"lazy"} {...(lead?{fetchPriority:"high" as const}:{decoding:"async" as const})} data-tile-picture={lead?"lead":eager?"eager":"lazy"} className="transition-transform duration-500 group-hover:scale-[1.03]"/>
      :<span className="grid h-full w-full place-items-center font-display text-2xl text-muted-foreground/50" aria-hidden="true">{copy.brand}</span>}
-    {/* One badge at most (10 Dec 2026: up to three were stacked on the picture). What the product IS comes first
-        (a set), then an offer, then "new". */}
-    {badge&&<span className="pointer-events-none absolute start-2 top-2" data-tile-badge={badge}>
-     {badge==="bundle"?<span className="ym-chip ym-chip-ink"><Layers className="h-3 w-3" aria-hidden="true"/>{copy.bundleChip}</span>
-     :badge==="offer"?<span className="ym-chip ym-chip-gold shadow-soft"><Tag className="h-3 w-3" aria-hidden="true"/>{copy.offerChip}</span>
-     :<span className="ym-chip bg-card text-primary shadow-soft">{copy.newChip}</span>}
-    </span>}
+    {/* One label at most (OfferLabel.tsx): what the product IS (a set), then today's price, then a price for two; else "new". */}
+    {kind?<OfferLabel market={market} kind={kind} className="pointer-events-none absolute start-2 top-2"/>
+     :item.is_new&&<span className="pointer-events-none absolute start-2 top-2" data-tile-badge="new"><span className="ym-chip bg-card text-primary shadow-soft">{copy.newChip}</span></span>}
    </div>
    <div className="flex flex-1 flex-col px-0.5 pt-2.5">
     {/* Up to three lines: every title in the five stores (35 to 66 letters, 13 Dec 2026) is read whole on a 360 px phone; two lines cut 10 of the first 12 Saudi cards. The height is kept, so prices in a row line up. */}

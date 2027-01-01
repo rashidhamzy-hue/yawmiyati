@@ -1,3 +1,4 @@
+import {OfferLabel} from "./OfferLabel";
 import {deliveredOn,formatShown,shownMinor} from "@/lib/store/delivered-prices";
 import {setAssistantPage} from "@/lib/store/assistant-page";
 import {lazy,Suspense,useEffect,useMemo,useState,type ReactNode} from "react";
@@ -35,11 +36,11 @@ const FewLeft=lazy(()=>import("./MatchingProducts").then(m=>({default:m.FewLeft}
  * Renders only what that release-gated RPC returns; while it loads or when there is no such page,
  * the fallback (plain approved detail) is shown. No order is created from this page.
  */
-/** A set shows every piece it contains: each piece's picture joins the gallery after the set's own pictures. Packaging does not (a second photo of the gift box, 5 Dec 2026). */
+/** A set's gallery is the set's own approved pictures (owner, 1 Jan 2027: the supplier's pictures of single pieces carry sales text, and the pieces are already listed once, under «محتويات الطقم»). Only a set without a picture of its own falls back to its pieces', never the packaging's. */
 export function galleryImages(page:Pick<PublicProductPage,"images"|"bundle">,title:string){
  const seen=new Set(page.images.map(i=>i.id));
  const pieces=page.bundle.flatMap(b=>!isPackaging(b.name)&&b.image&&isProductMediaId(b.image)&&!seen.has(b.image)&&seen.add(b.image)?[{id:b.image,alt:title}]:[]);
- return [...page.images,...pieces];
+ return page.images.length?page.images:pieces;
 }
 /** Loads a part of the page once the browser is idle (or after a short wait where it cannot say): never before the first paint. */
 function useIdle(wait=1200){
@@ -85,7 +86,7 @@ export function ProductPageView({page:approved,detail,market,takesOrders=false}:
    <div className={"min-w-0 max-lg:contents lg:space-y-5 "+(page.bullets.length||tip?"lg:row-span-2":"")}>
     {/* Phones read title, price, then the one-line benefit (the price stays on the first screen); wider screens keep the benefit under the title. */}
     <div className="flex min-w-0 flex-col gap-2 max-lg:order-2">
-     {isSet&&<p className="flex flex-wrap gap-2"><span className="ym-chip ym-chip-ink"><Package className="h-3 w-3" aria-hidden="true"/>{copy.inThisSet(pieces)}</span></p>}
+     {isSet&&<p className="flex flex-wrap items-center gap-2" data-set-count={pieces}><OfferLabel market={market} kind="set" className="shadow-none"/><span className="text-xs font-medium text-muted-foreground">{copy.inThisSet(pieces)}</span></p>}
      <h1 className="ym-h2 break-words">{page.title}</h1>
      {lead&&<p className="ym-body order-last md:order-none" data-benefit-line="">{lead}</p>}
      <div className="space-y-1.5">
