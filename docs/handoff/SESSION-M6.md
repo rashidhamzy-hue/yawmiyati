@@ -5,7 +5,7 @@ The idea: **the souq you know, online**: you see the goods, ask, and pay when yo
 | Part | State |
 |---|---|
 | A. Home, footer, promises, small repairs | merged, https://github.com/rashidhamzy-hue/yawmiyati/pull/1004 |
-| B, C and D. About, every other page, second reading, this handoff | https://github.com/rashidhamzy-hue/yawmiyati/pull/1005 |
+| B, C and D. About, every other page, second reading, this handoff | merged, https://github.com/rashidhamzy-hue/yawmiyati/pull/1005 |
 
 No migration, no database write, no change to ordering, the pause, ads, indexing, the paid helper, the order forms or the cart's logic.
 
@@ -83,3 +83,12 @@ Put the country's name in place of {البلد}: «السعودية», or «ال
 | Link line | تجوّل في السوق قبل الافتتاح: souqhana.com | تسوّق الآن: souqhana.com |
 
 Use the "open" version only on the day ordering is on in that country.
+
+## 5. Tested (1 Jan 2027)
+
+- VERIFIED LIVE: new texts and the store's own free-delivery amount read on the home, section, help, delivery, terms and offers pages of all five stores. Live page check of Saudi Arabia and Oman: 70 checks, 0 problems (the other three stores were not opened by that check, to spare the shared daily requests).
+- Main picture, live, middle of five runs: Saudi home 2.08 s, About 2.10 s, help 2.07 s; Egypt About 2.13 s; UAE offers 2.09 s (limit 2.5 s). Lighthouse on home and section pages: 99 before and after.
+- Local shop, 12 page types in five stores at 360, 390 and 1280 px: 180 pictures, no sideways scroll. Home: at most 5.95 phone screens (Egypt), measured at 390 px after the last change to its layout.
+- CI-PASSED: 23 of 23. Helper's exam 328 of 330, unsafe 0; 315 support conversations, untrue 0, unsafe 0.
+
+For later sessions: a text that search engines also read as structured data must stand on the page in one piece. The free-delivery sentence may only follow such an answer (`story.test.tsx` checks it).
