@@ -18,11 +18,11 @@ describe("distinct five-market storefronts",()=>{
   expect(heroSearch.matches("#store-hero [data-hero-search]")).toBe(true);
   expect(heroSearch.querySelector("span > span")!.textContent).toBe(search);
   expect(heroSearch.querySelector("[data-search-examples]")!.textContent).toBe(shopCopy(market).searchExamples);
-  // The four promises (30 Dec 2026): the offers and the policy are links, the helper is a button.
-  const promises=screen.getByRole("region",{name:"ما نعدك به"});
+  // The four promises (1 Jan 2027): paying leads to the policy, the helper is a button.
+  const promises=screen.getByRole("region",{name:"لماذا سوق هنا؟"});
   expect(promises.querySelectorAll("li")).toHaveLength(4);
-  expect(Array.from(promises.querySelectorAll("a")).map(a=>a.getAttribute("href"))).toEqual(["/"+market+"/offers","/"+market+"/info/shipping-returns"]);
-  expect(promises.textContent).toContain("اتصال لتأكيد طلبك قبل الشحن");
+  expect(Array.from(promises.querySelectorAll("a")).map(a=>a.getAttribute("href"))).toEqual(["/"+market+"/info/shipping-returns"]);
+  expect(promises.textContent).toContain("قبل الشحن يصلك اتصال لتأكيده");
   const faq=container.querySelector("#questions");
   expect(faq).toBeTruthy();
   const faqs=Array.from(faq!.querySelectorAll("summary")).map(e=>e.textContent?.trim());
