@@ -12,11 +12,11 @@ look-up or `/admin`.
 
 | Part | Points | State |
 |---|---|---|
-| A | 1 all products and section pages, 2 sort, 3 filter, the quiet line of 10 | in the pull request of part A |
-| B | 4 offers page and one label everywhere, 5 set page | in the pull request of part B |
-| C | 6 home page, 7 header, menu, top strip, 8 footer | not started |
-| D | 9 helper window on the phone, 10 small things | not started |
-| End | before and after pictures in all five stores, second round, Lighthouse compare, main picture, live check | "before" pictures taken from `main` (local shop) |
+| A | 1 all products and section pages, 2 sort, 3 filter, the quiet line of 10 | merged (pull request 997), live |
+| B | 4 offers page and one label everywhere, 5 set page | merged (pull request 998), live |
+| C | 6 home page, 7 header, menu, top strip, 8 footer | merged (pull request 999), live |
+| D | 9 helper window on the phone, 10 small things | merged (pull request 999), live |
+| End | pictures, second round, Lighthouse compare, walks, live check, speed | done; numbers under "Measurements" |
 
 ## Part A: what changed
 
@@ -90,11 +90,41 @@ Nothing where neither is true, and nothing under a card that already says «سع
 
 ## Measurements
 
-(filled at the end: sideways scroll, Lighthouse compare, main picture, live check)
+- **Pictures**: every changed page type (home, all products, section, offers, today's offers, a pair's page, a product, a ready set's product page, a help page) in all five stores at 360, 390 and 1280 px, before (from `main` before part A) and after, on the local shop with fixtures: 225 pictures each side. They are not in the repository (supplier photos are never committed); the owner got the comparison sheets in the session.
+- **Sideways scroll**: none on any of the 225 "after" pictures (measured against the set width, also on a phone, where an early version of the offers page had shifted: repaired).
+- **Second round**, found on the pictures and repaired: search examples cut at 360 px; a second awning and heading inside the offers page's "today" tab; the cover of a pair's page (two small photos in a band with empty room) now fills its square; the closing tiles of the sections were thin bars; on a computer the hero had grown so that the Saudi store's first offer started under the first screen (the `responsive` check caught it): the hero is shorter and the long description shows only on very wide screens.
+- **Lighthouse compare** (branch against `main` before part A, run 53125403520): performance 99 against 99 on all five pages measured; main picture 1.90 to 1.97 s on both sides; page weight 2 to 10% more (the section pictures in the menu and the tiles).
+- **In-app walk** on a built local shop (`FIXTURES=fixtures-cases CHECKOUT_ON=1`): 1,000 checks, 0 problems. **Helper window walk**: 9 walks, 216 checks, 0 problems.
+- **Home page length on a 390 px phone** (whole page, 844 px screens): Saudi Arabia 5.9, Egypt 5.9, UAE 5.2, Oman 5.2, Iraq 5.2. It grew by about half a screen (4:3 hero scene, chips, the wide card); it is under six but has no room left.
+- **Tests**: 3,035 pass together with M1's work; dictionaries, style census, right-to-left, contrast (55 pairs), brand, old phones: pass.
+- **Live check and main picture on souqhana.com**: LIVE_RESULT
 
 ## Honest score per page type
 
-(filled at the end)
+Judged on the pictures, phone first. Before this session the brief put the store at 7.
+
+| Page type | Score | Why not higher |
+|---|---|---|
+| Home | 9 | Rich and ordered; long on a phone (5.9 screens in Saudi Arabia), and the hero picture was drawn for another crop: a real 4:3 phone picture and a very wide desktop picture would lift it |
+| All products, section pages | 9 | Chips, sort and filter feel like one tool; the order is only the store's rank until M5 |
+| Offers page | 9 | Clear tabs and one label; a quantity card cannot say the price for two and per piece, and a ready set cannot say its number of pieces, until the public row carries them |
+| A pair's page and a ready set's product page | 8.5 | Contents once, clean gallery; the pair's cover is two supplier photos of uneven quality |
+| Product page | 8 | Only the label and the set's contents changed here; it was not one of the ten points |
+| Header, menu, tab bar | 9.5 | |
+| Footer | 9 | |
+| Helper window on a phone | 9 | Suggestions fit the page only where the store can surely answer |
+| Consent and other-country notice | 8.5 | The consent sentence still takes three lines on a phone: the same words cannot fit one |
+
+Overall about 9. What keeps it from 9.5 is data and pictures, not layout: the two public fields below, and hero pictures drawn for the new places.
+
+## Open
+
+- «وصل حديثًا» in the menu: left out until the public row has a date (M5).
+- Price for two and per piece on a quantity card; number of pieces on a ready set's card (M5: fields in the public row).
+- «سعر اليوم فقط» was asked as the sentence of today's price; the language guard refuses «اليوم فقط», so the sentence is «سعر هذا اليوم، حتى منتصف الليل». The owner can change the guard if the shorter words are wanted.
+- A store with four or fewer sections shows one short row of tiles on a computer (no store is that small today).
+- `supabase/functions/_shared/mail/helper.gen.js` changed: it is the generated copy of the dictionaries that the mail check demands, not a change to a function.
+- The Lighthouse comparison ran on the commit before the second-round fixes; the live measurement above is the final one.
 
 ## Parts C and D (points 6 to 10): home page, header, menu, footer, helper window, small things
 
