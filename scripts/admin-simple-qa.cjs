@@ -203,7 +203,7 @@ document.getElementById('go').onclick=async()=>{admin=window.open(${JSON.stringi
    const height=await page.evaluate(()=>document.documentElement.scrollHeight);
    facts.push(`${name} @${w}: ${tasks} task(s), page height ${height}px`);
    if(name==="nothing-to-do"){
-    await page.locator("[data-master-today] summary").click();await page.getByLabel("Ask the Master").fill("what should I do now?");await page.getByRole("button",{name:"Ask",exact:true}).click();await page.locator("[data-master-said]").waitFor({timeout:8000}).catch(()=>bad(w,name,"the Master did not answer"));await picture("master-today");
+    await page.locator("[data-master-today] summary").click();await page.getByLabel("Ask the Master").fill("what should I do now?");await page.getByRole("button",{name:"Ask",exact:true}).click();await page.locator("[data-master-said]").waitFor({timeout:8000}).catch(()=>bad(w,name,"the Master did not answer"));await picture("master-today");await page.locator("[data-master-today] summary").click();
     if(!(await page.locator("[data-nothing-to-do]").count()))bad(w,name,'no friendly line that nothing needs the owner');
     if(await page.locator("[data-for-claude]").count())bad(w,name,"a line for Claude although nothing is wrong");
     const end=await page.locator("#your-stores").evaluate(e=>Math.round(e.closest("section").getBoundingClientRect().bottom+scrollY));
