@@ -2,6 +2,7 @@
 // JWT verification is off (Telegram and the scheduler have no user):
 //   Telegram       the secret in X-Telegram-Bot-Api-Secret-Token, on every call
 //   the scheduler  CRON_SECRET, {"action":"tick"}: send what is waiting, carry out order decisions, look whether the site is up
+//                  {"action":"master_exam","part":0-6}: one part of the real exam of the Master's model, only in the two hours a migration allowed (model_exam_start)
 //   the owner      the signed-in owner's own token, {"action":"connect"|"ready"}: the database decides who is an owner
 // Secrets (Supabase Edge Function secrets, never in the browser or the repository):
 //   TELEGRAM_BOT_TOKEN                                      from BotFather; absent = the bot does nothing
@@ -14,7 +15,7 @@ import { createDb } from "../_shared/brain/db.ts";
 import type { Market } from "../_shared/brain/markets.ts";
 import { same, tokenAlive } from "../_shared/owner/auth.ts";
 import { vaultWoo } from "../_shared/woo-credentials.ts";
-import { connect, ConnectError, onTick, onUpdate, type ChannelDeps, type Rpc, type Update } from "../_shared/channel/bot.ts";
+import { connect, ConnectError, onTick, onUpdate, realExam, type ChannelDeps, type Rpc, type Update } from "../_shared/channel/bot.ts";
 import { sealingKey } from "../_shared/crypto/sealed.ts";
 import { telegram, webhookSecret } from "../_shared/channel/telegram.ts";
 
@@ -42,6 +43,7 @@ Deno.serve(async (req) => {
     let body: Record<string, unknown>;
     try { const raw = await req.text(); if (raw.length > 200_000) return json({ error: "too_large" }, 413); const b = JSON.parse(raw); if (!b || typeof b !== "object" || Array.isArray(b)) throw Error(); body = b; } catch { return json({ error: "invalid_json" }, 400); }
     if (hook !== null) { await onUpdate(deps, body as unknown as Update); return json({ ok: true }); }
+    if (cron !== null && body["action"] === "master_exam") return json(await realExam(deps, Number(body["part"])));
     if (cron !== null) return body["action"] === "tick" ? json(await onTick(deps, body["check"] === true)) : json({ error: "unknown_action" }, 400);
 
     const jwt = req.headers.get("authorization") ?? ""; if (!tokenAlive(jwt, Date.now())) return json({ error: "unauthorized" }, 401);

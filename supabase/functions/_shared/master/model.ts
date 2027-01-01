@@ -9,6 +9,8 @@ export const SMALL_MODEL = "claude-haiku-5-5", LARGE_MODEL = "claude-sonnet-5-6"
 const MAX_PAGE = 45_000, MAX_WEEK_PAGE = 9_000;
 export type ModelDeps = {
   apiKey: string; fetch?: typeof fetch; exam?: boolean;
+  /** The exam only: what the model really wrote, or why there is no answer, to be read by a person. */
+  seen?: (raw: string) => void;
   take: (skill: string, microusd: number, exam: boolean) => Promise<string>; settle: (skill: string, reserved: number, spent: number) => Promise<unknown>;
 };
 export type PageFact = { v: unknown; source: string; at: string | null };
@@ -76,8 +78,9 @@ async function ask(d: ModelDeps, skill: string, model: string, page: Record<stri
   try {
     const r = await callClaude({ apiKey: d.apiKey, model, system: SYSTEM, user, maxTokens, effort: "low", cacheSystem: "5m", timeoutMs: 25_000, ...(d.fetch ? { fetchImpl: d.fetch } : {}) });
     await Promise.resolve(d.settle(skill, reserved, r.metered.cost_microusd)).catch(() => null);
+    d.seen?.(r.stop_reason === "refusal" ? "(refused)" : r.text);
     return { text: r.stop_reason === "refusal" ? "" : r.text, spent: r.metered.cost_microusd };
-  } catch { return null; } // The reserve stays: a lost answer may still be billed.
+  } catch (e) { d.seen?.("(no answer: " + (e instanceof Error ? e.message.slice(0, 160) : "error") + ")"); return null; } // The reserve stays: a lost answer may still be billed.
 }
 /** A question the fixed rules did not know. Null = switched off, above a limit, failed or not trustworthy: the fixed rules' own "I do not know" is shown. */
 export async function modelAnswer(q: string, f: MasterFacts, d: ModelDeps): Promise<(Answer & { spent: number; why?: string }) | null> {

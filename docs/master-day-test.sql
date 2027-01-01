@@ -11,7 +11,8 @@ create temp table d as select '2027-01-02 04:30Z'::timestamptz as t;
 -- 1. Building, rhythm off, paused.
 select pg_temp.say('the stage is building', public.master_stage(t)->>'stage' = 'building') from d;
 select pg_temp.say('no sync is asked for while the rhythm is off', not pg_temp.has(j, 'plan:sync') and not pg_temp.has(j, 'plan:bookmark') and not pg_temp.has(j, 'plan:test_ae'), j::text) from d, lateral public.master_today(t) j;
-select pg_temp.say('the backup is asked for from its day, with its clicks', e->>'goal' like '%backup%' and jsonb_array_length(e->'steps') = 2, e::text) from d, lateral jsonb_array_elements(public.master_today(t)->'tasks') e where e->>'goal' like '%backup%';
+select pg_temp.say('the backup is asked for on 10 January (owner), with its clicks', count(*) = 1 and bool_and(jsonb_array_length(e->'steps') = 2)) from jsonb_array_elements(public.master_today('2027-01-10 04:30+00')->'tasks') e where e->>'goal' like '%backup%';
+select pg_temp.say('and on no day before', count(*) = 0) from generate_series('2027-01-02 04:30+00'::timestamptz, '2027-01-09 04:30+00', '1 day') x, lateral jsonb_array_elements(public.master_today(x)->'tasks') e where e->>'goal' like '%backup%';
 select pg_temp.say('every task has an hour, minutes, clicks', bool_and(e->>'at' ~ '^\d\d:\d\d$' and (e->>'minutes')::integer between 1 and 240 and jsonb_array_length(e->'steps') > 0), string_agg(e->>'goal', ', ')) from generate_series(0, 20) g, lateral jsonb_array_elements(public.master_today('2027-01-02 04:30Z'::timestamptz + g * interval '1 day')->'tasks') e;
 select pg_temp.say('never more than its rule on one day', bool_and(jsonb_array_length(public.master_today('2027-01-02 04:30Z'::timestamptz + g * interval '1 day')->'tasks') <= public.master_rule('today_most'))) from generate_series(0, 20) g;
 select pg_temp.say('on 9 January: the bookmark, and not before the end of the pause a test order', pg_temp.has(j, 'plan:bookmark') and not pg_temp.has(j, 'plan:test_ae')) from public.master_today('2027-01-09 04:30Z') j;
@@ -53,5 +54,5 @@ select pg_temp.say('the facts for the answers hold no customer', j::text !~* '(0
 select set_config('request.jwt.claims', jsonb_build_object('sub', linked_by, 'role', 'authenticated')::text, true), set_config('request.jwt.claim.sub', linked_by::text, true) from public.owner_channel;
 select pg_temp.say('the owner says when they are away', (public.owner_master_set('away', (current_date + 3)::text)->>'away_until')::date = current_date + 3);
 do $$ begin perform public.owner_master_set('checkout_enabled', 'on'); perform pg_temp.say('and can set nothing else there', false); exception when invalid_parameter_value then perform pg_temp.say('and can set nothing else there', true); end $$;
-do $$ declare v text; begin select string_agg(what || coalesce(' [' || got || ']', ''), E'\n') into v from seen where not ok; if v is not null then raise exception 'FAILED: %', v; end if; if (select count(*) from seen) < 27 then raise exception 'only % checks ran', (select count(*) from seen); end if; end $$;
+do $$ declare v text; begin select string_agg(what || coalesce(' [' || got || ']', ''), E'\n') into v from seen where not ok; if v is not null then raise exception 'FAILED: %', v; end if; if (select count(*) from seen) < 28 then raise exception 'only % checks ran', (select count(*) from seen); end if; end $$;
 rollback;
