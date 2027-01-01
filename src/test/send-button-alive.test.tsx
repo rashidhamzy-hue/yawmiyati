@@ -51,8 +51,10 @@ describe("the send button",()=>{
  it("a robot check that never finishes and a server that never answers: the button comes back by itself",async()=>{
   robot={key:"0x4AAA",orders:true,messages:true};hang=true;cart(item(all[0]!)); // the check's own program is never loaded here (jsdom), so it never answers
   const {container}=await checkout();// The attempt's fingerprint is worked out on a real thread, here slowed down: the test's own clock does not wait for that, so it is awaited first.
-  const real=crypto.subtle.digest.bind(crypto.subtle),later=globalThis.setTimeout;vi.spyOn(crypto.subtle,"digest").mockImplementation(async(...x:Parameters<typeof real>)=>{await new Promise(r=>later(r,250));return real(...x);});vi.useFakeTimers({shouldAdvanceTime:true});
-  fireEvent.click(button(container)[0]!);await vi.waitFor(()=>expect(window.sessionStorage.getItem("yawmiyati.order.attempt.sa")).not.toBeNull(),{timeout:5000});await vi.advanceTimersByTimeAsync(5000);expect(sent).toHaveLength(1);expect(sent[0]!.robot??null).toBeNull();
+  const real=crypto.subtle.digest.bind(crypto.subtle),later=globalThis.setTimeout;let going=0,done=0;
+  vi.spyOn(crypto.subtle,"digest").mockImplementation(async(...x:Parameters<typeof real>)=>{going++;try{await new Promise(r=>later(r,250));return await real(...x);}finally{going--;done++;}});
+  vi.useFakeTimers({shouldAdvanceTime:true});
+  fireEvent.click(button(container)[0]!);await vi.waitFor(()=>expect(done>0&&!going).toBe(true),{timeout:4000});await vi.advanceTimersByTimeAsync(5000);expect(sent).toHaveLength(1);expect(sent[0]!.robot??null).toBeNull();
   expect(button(container)[0]!.disabled).toBe(true);await vi.advanceTimersByTimeAsync(SEND_CEILING_MS);vi.useRealTimers();
   await waitFor(()=>{for(const b of button(container))expect(b.disabled).toBe(false);});expect(container.querySelector("[data-order-notice]")).not.toBeNull();
  });
