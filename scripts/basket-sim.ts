@@ -14,7 +14,7 @@ import { MARKETS, minorToUsd, type Market } from "../supabase/functions/_shared/
 import { floorMinor, undeliveredCostPerDelivered } from "../supabase/functions/_shared/brain/economics.ts";
 import { dailyProfit, proposeDailyOffers, type DailyFacts } from "../supabase/functions/_shared/brain/daily-offers.ts";
 import { proposeOffers } from "../supabase/functions/_shared/brain/offers.ts";
-import { styleFrom } from "../supabase/functions/_shared/pricing/delivered.ts";
+import { styleFrom } from "../supabase/functions/_shared/pricing/price-style.ts";
 import { DELIVERY_FEE, FREE_DELIVERY_FROM, ORDER_MIN_MARGIN_BPS } from "../supabase/functions/_shared/pricing/offer-rules.ts";
 import { MAX_LINE_QUANTITY, quoteOrder, requiredRegions, type OrderLineIn } from "../supabase/functions/_shared/order/price-order.ts";
 

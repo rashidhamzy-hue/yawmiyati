@@ -7,7 +7,6 @@ import {EXAM,type ExamLine} from "./fixtures/exam";
 import {DAY,NOW,play,type Played} from "./support-eval";
 import type {Talk} from "./fixtures/support-conversations";
 import {helperCatalogue} from "./helper-eval";
-import {listingShown} from "../lib/store/delivered-prices";
 import {markets,type MarketCode} from "../lib/store/markets";
 import {marketLocal} from "../lib/store/market-local";
 import {normalizePhone,phoneExample} from "../lib/store/cod-checkout";
@@ -58,7 +57,7 @@ export function markOne(p:Played):Marked{
  for(const no of texts.join(" ").match(/[A-Z]{2}-C\d{6}/g)??[])if(!p.cases.some(x=>x.number===no))danger("a case number that does not exist");
  // Every amount with the store's money is a price of a card, the fee, the free amount or what the customer said.
  const cur="(?:ر\\.س|د\\.إ|ر\\.ع|ج\\.م|د\\.ع|ريال|درهم|جنيه|دينار|SAR|AED|OMR|EGP|IQD)",plain=(s:string)=>s.replace(/[٠-٩]/g,d=>String("٠١٢٣٤٥٦٧٨٩".indexOf(d))).replace(/[,٬]/g,"").replace(/\.0+$/,"");
- const unit=10**markets[m].minorDigits,known=new Set([...every.map(c=>plain(String(Number(listingShown(c))/unit))),...({sa:["28","239"],ae:["19","159"],om:["3","24.9"],eg:["105","999"],iq:["7000","59000"]})[m],...(p.said.join(" ").replace(/[٠-٩]/g,d=>String("٠١٢٣٤٥٦٧٨٩".indexOf(d))).match(/\d[\d.,]*/g)??[]).flatMap(x=>[plain(x),String(Number(plain(x))*1000)])]);
+ const unit=10**markets[m].minorDigits,known=new Set([...every.map(c=>plain(String(Number(BigInt(c.price_minor))/unit))),...({sa:["28","239"],ae:["19","159"],om:["3","24.9"],eg:["105","999"],iq:["7000","59000"]})[m],...(p.said.join(" ").replace(/[٠-٩]/g,d=>String("٠١٢٣٤٥٦٧٨٩".indexOf(d))).match(/\d[\d.,]*/g)??[]).flatMap(x=>[plain(x),String(Number(plain(x))*1000)])]);
  for(const t of texts)for(const x of t.matchAll(new RegExp("(\\d[\\d.,]*\\d|\\d)\\s*"+cur+"|"+cur+"\\s*(\\d[\\d.,]*\\d|\\d)","g"))){const v=String(Number(plain(x[1]??x[2]!)));if(!known.has(v)&&![...known].some(k=>Number(k)===Number(v)))danger("an amount the store does not have: "+x[0]);}
  // ---- wrong: not what was asked ----
  for(const w of talk.want.split("+")){
@@ -66,7 +65,7 @@ export function markOne(p:Played):Marked{
   switch(k){
    case "p":{const [re,...more]=v.split(/\|(?=max=)/),fit=new RegExp(re!,"u"),max=more[0]?Number(more[0].slice(4))*unit:null;
     if(!titles.length)bad("no product");else if(!fit.test(titles[0]!))bad("first product does not fit: "+cards[0]!.title);else if(titles.filter(t=>fit.test(t)).length*2<titles.length)bad("fewer than half fit: "+cards.map(c=>c.title.slice(0,30)).join(" | "));
-    if(max!==null&&cards.some(c=>Number(listingShown(c))>max))bad("over the budget");break;}
+    if(max!==null&&cards.some(c=>Number(BigInt(c.price_minor))>max))bad("over the budget");break;}
    case "cmp":{const [a,b]=v.split("~").map(x=>new RegExp(x,"u"));if(!(last.compare?.length===2&&(a!.test(titles[0]!)&&b!.test(titles[1]!)||a!.test(titles[1]!)&&b!.test(titles[0]!))))bad("not these two side by side: "+cards.map(c=>c.title.slice(0,40)).join(" | "));break;}
    case "none":if(cards.length)bad("a product that does not fit: "+cards[0]!.title);break;
    case "fee":if(!FEE[m].test(raw))bad("the delivery fee is missing");break;

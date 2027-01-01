@@ -35,7 +35,7 @@ describe("Products: one row", () => {
   it("a shop price older than 14 days no longer passes, and look-alikes are never the cheapest shop", () => {
     const f = fact("sa", 1, { price: 60, cost: 12, min: 20, shop: 70 }), old = { ...f, shops: f.shops!.map((x) => ({ ...x, seen_at: new Date(NOW - 15 * 86_400_000).toISOString() })) };
     expect(productRow("sa", f, null, { now: NOW }).ad_ok).toBe(true); expect(productRow("sa", old, null, { now: NOW }).ad_reasons).toEqual(["check_too_old"]);
-    const alike = { ...f, shops: [1, 2].map((i) => ({ ...f.shops![0]!, url: "https://shop.example/" + i, match: "similar" as const })) }, r = productRow("sa", alike, null, { now: NOW }); expect(r.shop).toBeNull(); expect(r.ad_ok).toBe(true);
+    const alike = { ...f, shops: [1, 2].map((i) => ({ ...f.shops![0]!, url: "https://shop.example/" + i, match: "similar" as const })) }, r = productRow("sa", alike, null, { now: NOW }); expect(r.shop).toBeNull(); expect(r.ad_reasons).toEqual(["market_not_checked"]);
   });
   it("never calls Souq Waffar the cheapest shop: it is shown apart", () => {
     const only = productRow("sa", fact("sa", 1, { seller: 20 }), null), both = productRow("sa", fact("sa", 2, { shop: 50, seller: 20 }), null);

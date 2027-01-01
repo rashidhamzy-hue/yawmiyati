@@ -13,7 +13,7 @@ import { MARKETS, orderRate, type Market, type MarketFacts } from "../supabase/f
 import { floorMinor, netPerDelivered, reprice, smartInput, undeliveredCostPerDelivered, usableEvidence, type DatedEvidence } from "../supabase/functions/_shared/brain/economics.ts";
 import { proposeDailyOffers, type DailyFacts } from "../supabase/functions/_shared/brain/daily-offers.ts";
 import { proposeOffers } from "../supabase/functions/_shared/brain/offers.ts";
-import { styleFrom } from "../supabase/functions/_shared/pricing/delivered.ts";
+import { styleFrom } from "../supabase/functions/_shared/pricing/price-style.ts";
 import { DELIVERY_FEE, FREE_DELIVERY_FROM, ORDER_MIN_MARGIN_BPS } from "../supabase/functions/_shared/pricing/offer-rules.ts";
 import { SMART_OUT, SMART_ROLES, allowed, safeNow, savedRole, type SmartOut, type SmartRole } from "../supabase/functions/_shared/pricing/smart.ts";
 import { MAX_LINE_QUANTITY, quoteOrder, requiredRegions, type OrderLineIn } from "../supabase/functions/_shared/order/price-order.ts";

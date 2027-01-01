@@ -36,7 +36,7 @@ describe("a pair on the main product's page",()=>{
   sa.unmount();
   addToCart("ae",{kind:"item",listing_id:blender.listing_id,slug:blender.slug,title:blender.title,image:null,quantity:1});
   render(<ul><PairRow market="ae" pair={pairsOf(blender.listing_id,bundles,rows)[0]!} source="product_pair"/></ul>);
-  expect(screen.getByText(/أضفه مقابل/).textContent).toContain("60");expect(document.querySelector("[data-pair-saving]")!.textContent).toContain("19");
+  expect(screen.getByText(/^أضف معه /).textContent).toContain("60");expect(document.querySelector("[data-pair-saving]")!.textContent).toContain("19");
   fireEvent.click(screen.getByRole("button"));
   expect(readCart("ae").lines).toMatchObject([{kind:"bundle",bundle_id:"a",quantity:1}]);
   expect((screen.getByRole("button") as HTMLButtonElement).disabled).toBe(true);

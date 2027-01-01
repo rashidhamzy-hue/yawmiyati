@@ -2,9 +2,9 @@ import {paymentAnswer, paymentLabel, paymentStrip} from "../../../supabase/funct
 import type {MarketCode} from "./markets";
 import {marketLocal} from "./market-local";
 import {formatMoney} from "./money";
-import {DELIVERY_FEE,hasFreeDelivery} from "../../../supabase/functions/_shared/pricing/offer-rules";
+import {DELIVERY_FEE} from "../../../supabase/functions/_shared/pricing/offer-rules";
 import {brandStore} from "../brand";
-import {deliveredOn} from "../../../supabase/functions/_shared/pricing/switch";
+import {priceWords} from "./price-copy";
 
 /**
  * Customer-facing service facts for the five storefronts (M9): payment, delivery fee, delivery time, returns.
@@ -67,60 +67,42 @@ export type CustomerServiceCopy={
  * a usual time, never a promise and never "guaranteed". Oman and Iraq: the record gives no time, so none is shown.
  */
 /** Local facts only: what delivery costs, how long it takes, and how returns work in each country. */
-const facts:Record<MarketCode,{shipping:string;delivery:string;deliveryShort:string;returns:string;returnsShort:string;orderNote:string}>={
+const facts:Record<MarketCode,{delivery:string;deliveryShort:string;returns:string;returnsShort:string;orderNote:string}>={
  sa:{
-  shipping:"رسوم التوصيل داخل السعودية 28 ريالًا للطلب كله.",
   delivery:"بعد تأكيد الطلب، يصل عادةً خلال يومين إلى 3 أيام في الرياض وجدة والدمام، وخلال 4 إلى 5 أيام في بقية المناطق.",
   deliveryShort:"يصل الطلب عادةً خلال يومين إلى 5 أيام",
   returns:"يمكنك طلب الاسترجاع خلال 7 أيام من استلام الطلب. احتفظ برقم الطلب، وحقوقك النظامية محفوظة.",
   returnsShort:"خلال 7 أيام",orderNote:"",
  },
  ae:{
-  shipping:"رسوم التوصيل داخل الإمارات 19 درهمًا للطلب كله.",
   delivery:"بعد تأكيد الطلب، يصل عادةً خلال 24 إلى 48 ساعة.",
   deliveryShort:"يصل الطلب عادةً خلال 24 إلى 48 ساعة",
   returns:"يمكنك طلب الاسترجاع خلال 7 أيام من استلام الطلب. احتفظ برقم الطلب.",
   returnsShort:"خلال 7 أيام",orderNote:"",
  },
  om:{
-  shipping:"رسوم التوصيل داخل عُمان 3 ريالات عُمانية للطلب كله.",
   delivery:"تختلف مدة التوصيل من ولاية إلى أخرى.",
   deliveryShort:"",
   returns:"إذا وصلك منتج معيب أو مختلف عن الوصف، يمكنك طلب استرجاعه خلال 15 يومًا من استلام الطلب. احتفظ برقم الطلب.",
   returnsShort:"للمعيب أو المختلف خلال 15 يومًا",orderNote:"",
  },
  eg:{
-  shipping:"رسوم التوصيل إلى جميع محافظات مصر 105 جنيهات للطلب كله.",
   delivery:"بعد تأكيد الطلب، يصل عادةً خلال يومَي عمل في القاهرة والجيزة والإسكندرية، وخلال 3 أيام عمل في الوجه البحري والقليوبية، وخلال يومين إلى 5 أيام عمل في بقية الوجهات.",
   deliveryShort:"يصل الطلب عادةً خلال يومين إلى 5 أيام عمل",
   returns:"إذا وصلك منتج معيب أو مختلف عن الوصف، يمكنك طلب استرجاعه خلال 14 يومًا من استلام الطلب. احتفظ برقم الطلب. لا يمكن فتح الطرد قبل الدفع.",
   returnsShort:"للمعيب أو المختلف خلال 14 يومًا",orderNote:"لا يمكن فتح الطرد قبل الدفع.",
  },
  iq:{
-  shipping:"رسوم التوصيل داخل العراق 7,000 دينار عراقي للطلب كله.",
   delivery:"تختلف مدة التوصيل من محافظة إلى أخرى.",
   deliveryShort:"",
   returns:"إذا وصلك منتج معيب أو مختلف عن الوصف، يمكنك طلب استرجاعه خلال 14 يومًا من استلام الطلب. احتفظ برقم الطلب.",
   returnsShort:"للمعيب أو المختلف خلال 14 يومًا",orderNote:"",
  },
 };
-/**
- * A store whose prices include delivery (pricing/switch.ts, off; owner, 26 Dec 2026): the same fee, said the way it is
- * charged there. The amounts are the ones the cart takes off (offer-rules.ts DELIVERY_FEE), as in the fee sentences above.
- */
-const once=(each:string)=>" وإذا طلبت أكثر من منتج نحسب التوصيل مرة واحدة: نخصم "+each+" عن كل منتج بعد الأول.";
-const deliveredFacts:Record<MarketCode,{shipping:string}>={
- sa:{shipping:"أسعارنا شاملة التوصيل داخل السعودية."+once("28 ريالًا")},
- ae:{shipping:"أسعارنا شاملة التوصيل داخل الإمارات."+once("19 درهمًا")},
- om:{shipping:"أسعارنا شاملة التوصيل داخل عُمان."+once("3 ريالات عُمانية")},
- eg:{shipping:"أسعارنا شاملة التوصيل إلى جميع المحافظات."+once("105 جنيهات")},
- iq:{shipping:"أسعارنا شاملة التوصيل داخل العراق."+once("7,000 دينار عراقي")},
-};
-const deliveredWords=(market:MarketCode)=>deliveredOn(market)?{...deliveredFacts[market],topStripShort:"الأسعار شاملة التوصيل · "+paymentStrip}:{};
 /** The figure is the fee the cart and the order charge (pricing/offer-rules.ts), written like every price. */
 const perOrder=(market:MarketCode)=>"التوصيل "+formatMoney(BigInt(DELIVERY_FEE[market]),market)+" لكل طلب";
 const build=(market:MarketCode):CustomerServiceCopy=>({
- payment:paymentAnswer,...facts[market],callHours:"",
+ shipping:priceWords.fee(formatMoney(BigInt(DELIVERY_FEE[market]),market)),payment:paymentAnswer,...facts[market],callHours:"",
  topStripShort:perOrder(market)+" · "+paymentStrip,
  // No order-tracking page exists yet (8 Dec 2026): never promise one. What is true: the confirmation call, and the order number she sees.
  tracking:"بعد إرسال الطلب تتلقّى اتصالًا لتأكيده قبل الشحن. احتفظ برقم الطلب الذي يظهر لك بعد إرساله لأي سؤال عنه.",
@@ -128,7 +110,6 @@ const build=(market:MarketCode):CustomerServiceCopy=>({
  paymentHeading:paymentLabel,paymentHeadingCash:paymentStrip,returnsHeading:"الاسترجاع",
  shippingIntro:"كم تدفع، وكيف يصلك طلبك، وكيف تسترجع منتجًا: كل ذلك واضح قبل أن تطلب.",
  preCheckoutNotice:"الطلب غير متاح الآن، ونفتحه قريبًا. تجوّل على مهلك، واختياراتك تبقى في سلتك.",
- ...deliveredWords(market),
 });
 export const customerServiceCopy:Readonly<Record<MarketCode,CustomerServiceCopy>>={sa:build("sa"),ae:build("ae"),om:build("om"),eg:build("eg"),iq:build("iq")};
 /**
@@ -137,7 +118,7 @@ export const customerServiceCopy:Readonly<Record<MarketCode,CustomerServiceCopy>
  */
 export const freeSentence=(amount:string):string=>`وإذا بلغ مجموع منتجاتك ${amount} أو أكثر، فالتوصيل مجاني. كل المنتجات تدخل في الحساب.`;
 /** «مجاني للطلبات من 319 ر.س»: the store's live amount (minor units), or "" while the store has none. */
-export const freeFromWords=(market:MarketCode,threshold:number|null):string=>threshold!==null&&hasFreeDelivery(market)?"مجاني للطلبات من "+formatMoney(BigInt(threshold),market):"";
+export const freeFromWords=(market:MarketCode,threshold:number|null):string=>threshold!==null?"مجاني للطلبات من "+formatMoney(BigInt(threshold),market):"";
 /** The strip's second fact, short enough for one line at 360 px in every store: «توصيل مجاني من 239 ر.س». */
 export const stripFree=(amount:string):string=>"توصيل مجاني من "+amount;
 /**
@@ -146,6 +127,6 @@ export const stripFree=(amount:string):string=>"توصيل مجاني من "+amo
  * include delivery, «الأسعار شاملة التوصيل · الدفع نقدًا عند الاستلام». `threshold`: the live amount.
  */
 export function topStrip(market:MarketCode,threshold:number|null):string{
- if(threshold===null||!hasFreeDelivery(market))return customerServiceCopy[market].topStripShort;
+ if(threshold===null)return customerServiceCopy[market].topStripShort;
  return paymentStrip+" · "+stripFree(formatMoney(BigInt(threshold),market));
 }

@@ -11,7 +11,6 @@
  * Pure: no network, no state. The same input gives the same shelves, the same order and the same ranking as the page
  * computed before (src/test/catalog-views.test.ts compares them on a 3,200-product catalogue).
  */
-import {listingShown} from "./delivered-prices";
 import {PUBLIC_CATEGORY_SLUGS,type PublicCategorySlug,type PublicListing} from "./public-catalog";
 import type {MarketCode} from "./markets";
 import {marketExperience} from "./market-experience";
@@ -92,7 +91,7 @@ export function sectionView(rows:readonly PublicListing[],query:SectionQuery):Se
  const {slug,page=1,sort="featured"}=query,sec=sectionOf(rows,slug);
  const q=query.q?normalizeSearch(query.q):"",onlyOffers=!!query.offers&&sec.offerCount>0;
  const plain=!query.sub&&!onlyOffers&&!q&&query.min===undefined&&query.max===undefined;
- const list=plain?sec.all:sec.all.filter(x=>{const price=Number(listingShown(x));
+ const list=plain?sec.all:sec.all.filter(x=>{const price=Number(x.price_minor);
   return (!query.sub||sec.subOf.get(x.listing_id)===query.sub)&&(!onlyOffers||onOffer(x))&&(!q||normalizeSearch(x.title).includes(q))&&(query.min===undefined||price>=query.min)&&(query.max===undefined||price<=query.max);});
  const sorted=sort==="featured"?list:sortSection(list,sort),from=(page-1)*SECTION_PAGE;
  return {slug,page,total:sec.all.length,offerCount:sec.offerCount,subs:sec.subs,listed:sorted.length,rows:sorted.slice(from,from+SECTION_PAGE)};
@@ -277,7 +276,8 @@ export function rawListing(row:PublicListing):Record<string,unknown>{
   ...(row.not_featured?{not_featured:true}:{}),...(row.updated_at?{updated_at:row.updated_at}:{}),
   ...(row.approved_category_slugs?{approved_category_slugs:[...row.approved_category_slugs],category_release:"owner_approved"}:{}),
   ...(row.popularity_rank!==undefined?{popularity_rank:row.popularity_rank}:{}),...(row.image?{image:row.image}:{}),...(row.rank!==undefined?{rank:row.rank}:{}),
-  ...(row.kind?{kind:row.kind}:{}),...(row.offer?{offer:true}:{})};
+  ...(row.kind?{kind:row.kind}:{}),...(row.offer?{offer:true}:{}),
+  ...(row.from?{from_quantity:row.from.quantity,from_price_minor:Number(row.from.price_minor)}:{}),...(row.pieces?{pieces:row.pieces}:{}),...(row.first_seen?{first_seen:row.first_seen}:{})};
 }
 /** A view as it travels: the same answer with each product as the database's own row. */
 export function rawView<K extends ViewKind>(kind:K,view:ViewAnswer[K]):Record<string,unknown>{

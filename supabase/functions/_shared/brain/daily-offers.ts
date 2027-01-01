@@ -12,7 +12,7 @@
 // The database re-checks every offer on every read with the supplier's current cost (store_daily_offer_state), with the
 // same arithmetic. Pure functions, integer minor units, no I/O.
 import { pricePoints, undeliveredCostPerDelivered } from "./economics.ts";
-import { DAILY_SAVING, ORDER_MIN_MARGIN_BPS, WAS_PRICE_DAYS, hasFreeDelivery } from "../pricing/offer-rules.ts";
+import { DAILY_SAVING, ORDER_MIN_MARGIN_BPS, WAS_PRICE_DAYS } from "../pricing/offer-rules.ts";
 import { deliveryPart } from "./pairs.ts";
 import type { MarketFacts } from "./markets.ts";
 
@@ -46,7 +46,7 @@ export function dailyProfit(price: number, cost: number, floor: number | null, f
   return price - cost - Math.ceil((Math.max(0, price - (floor ?? cost)) * f.vat_added_profit_bps) / 10000) - f.undelivered_cost_minor;
 }
 /** What an offer at this price must earn: the store's floor per delivered order, and the share that pays for free delivery. */
-export const dailyRequired = (price: number, f: DailyFacts, m: MarketFacts) => Math.max(f.margin_floor_minor, hasFreeDelivery(m.code) ? Math.ceil((price * ORDER_MIN_MARGIN_BPS) / 10000) : 0);
+export const dailyRequired = (price: number, f: DailyFacts, m: MarketFacts) => Math.max(f.margin_floor_minor, Math.ceil((price * ORDER_MIN_MARGIN_BPS) / 10000));
 
 /** What the product costs for one day's offer, and the lowest price Taager accepts (the same sum as store_daily_offer_state). */
 export function dayCost(l: Pick<DailyListing, "cost_minor" | "floor_minor" | "sale">, f: DailyFacts): { cost: number; floor: number | null } {

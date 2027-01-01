@@ -60,13 +60,13 @@ describe("M4A five-country source-only SEO",()=>{
 describe("M4A country policy truth",()=>{
  it("never markets unverified supplier quotations or coming-soon promises as shopper terms",()=>{
   const copied=JSON.stringify([saudiDelivery,saudiShippingPage,marketPolicyPages]);
-  expect(copied).toContain("7,000 دينار عراقي");
+  expect(copied).toContain("7,000 د.ع");
   expect(copied).not.toMatch(/المتوقعة|المتوقع|سيكون متاحاً|سيتم نشر|عند بدء استقبال الطلبات|Taager/);
   for(const market of ["ae","om","eg","iq"] as const){
    const page=marketPolicyPages[market];
    expect(page.groups).toHaveLength(6);
    expect(page.groups[1][1]).toMatch(/\d/);
   }
-  expect(saudiDelivery.shipping).toContain("28 ريالًا");
+  expect(saudiDelivery.shipping).toContain("28 ر.س");
  });
 });

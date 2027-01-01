@@ -74,7 +74,7 @@ describe("cart and order page while ordering is off",()=>{
   expect(container.querySelector("[data-submit-order]")?.getAttribute("data-checkout")).toBe("owner-test");
   // On the order page the cash-on-delivery line is in the form only (it used to be on the page three times).
   expect(container.querySelectorAll("[data-cod-line]")).toHaveLength(0);
-  expect((container.textContent??"").split("الدفع نقدًا عند الاستلام").length-1).toBe(1);
+  expect((container.textContent??"").split("تدفع نقدًا عند الاستلام").length-1).toBe(1);
  });
 });
 

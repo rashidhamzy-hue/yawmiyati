@@ -5,8 +5,6 @@ import {useFreeFrom,usePageSeed} from "./page-seed";
 import {useEffect,useState} from "react";
 import type {MarketCode} from "./markets";
 import {catalogConfig} from "./store-catalog";
-import {basePrice} from "../../../supabase/functions/_shared/pricing/delivered";
-import {hasFreeDelivery} from "../../../supabase/functions/_shared/pricing/offer-rules";
 
 /**
  * The store's offers from the release-gated `public_store_offers` RPC: the one free-delivery amount (every product
@@ -29,14 +27,14 @@ export function parseStoreOffers(data:unknown,market:MarketCode):StoreOffers{
  if(!rec(data)||data["release"]!=="owner_approved"||data["market"]!==market)return NO_OFFERS;
  const fd=data["free_delivery"];
  // Prices that include delivery: one fee per order, always, so there is no free delivery (pricing/offer-rules.ts).
- const free=hasFreeDelivery(market)&&rec(fd)&&money(fd["threshold_minor"])?{threshold_minor:fd["threshold_minor"] as number}:null;
+ const free=rec(fd)&&money(fd["threshold_minor"])?{threshold_minor:fd["threshold_minor"] as number}:null;
  const seen=new Set<string>(),bundles:StoreBundle[]=[];
  for(const b of Array.isArray(data["bundles"])?data["bundles"].slice(0,80):[]){
   if(!rec(b)||typeof b["id"]!=="string"||!b["id"]||b["id"].length>80||!slugOk(b["slug"])||typeof b["title"]!=="string"||!b["title"].trim()||b["title"].length>300||!money(b["price_minor"])||!Array.isArray(b["items"])||seen.has(b["slug"]))continue;
   const items=b["items"].filter(rec).filter(i=>typeof i["listing_id"]==="string"&&Number.isInteger(i["quantity"])&&(i["quantity"] as number)>=1&&(i["quantity"] as number)<=5)
    .map(i=>({listing_id:i["listing_id"] as string,quantity:i["quantity"] as number}));
   if(items.length<2||items.length!==b["items"].length||items.length>5)continue;
-  seen.add(b["slug"]);bundles.push({id:b["id"],slug:b["slug"],title:b["title"].trim(),price_minor:basePrice(market,b["price_minor"] as number),items,
+  seen.add(b["slug"]);bundles.push({id:b["id"],slug:b["slug"],title:b["title"].trim(),price_minor:b["price_minor"] as number,items,
    ...(typeof b["tagline"]==="string"&&b["tagline"].trim()&&b["tagline"].length<=200?{tagline:b["tagline"].trim()}:{}),
    ...(typeof b["theme"]==="string"&&/^[a-z][a-z-]{1,39}$/.test(b["theme"])?{theme:b["theme"]}:{})});
  }
@@ -75,7 +73,7 @@ export function useStoreOffersRead(market:MarketCode,enabled=true):{offers:Store
  const seed=usePageSeed(market)?.offers??null,from=useFreeFrom(market);
  // The store's free-delivery amount is in every page's first HTML (__root.tsx), so the strip, the price's delivery line
  // and the cart say the same from the first paint. A read that fails later keeps it.
- const [offers,setOffers]=useState<StoreOffers>(()=>seed??(from!==null&&hasFreeDelivery(market)?{...NO_OFFERS,free_delivery:{threshold_minor:from}}:NO_OFFERS));
+ const [offers,setOffers]=useState<StoreOffers>(()=>seed??(from!==null?{...NO_OFFERS,free_delivery:{threshold_minor:from}}:NO_OFFERS));
  const [read,setRead]=useState(seed!==null);
  // A seeded page still asks once, quietly: the seed may be a stored copy (readPublicQuick).
  useEffect(()=>{if(!enabled)return;let live=true;void fetchStoreOffers(market).then(o=>{if(live)setRead(true);if(live&&!((seed||from!==null)&&o===NO_OFFERS))setOffers(now=>JSON.stringify(now)===JSON.stringify(o)?now:o);});return()=>{live=false;};},[market,enabled,seed,from]);

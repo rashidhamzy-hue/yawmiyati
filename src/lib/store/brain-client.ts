@@ -124,7 +124,7 @@ export const STORE_CHECK_RULES: Record<string, string> = {
   price_deal_earns_less_than_single: "price audit: a multi-piece deal that earns less than one single sale",
   price_offer_problem: "price audit: a live offer the database itself now refuses",
   price_was_price_not_real: "price audit: a crossed-out price the product was not really sold at",
-  price_stale_evidence: "price audit: the cheapest seller's price is too old to trust", price_no_supplier_cost: "price audit: Taager states no cost",
+  price_under_free_delivery: "price audit: just under the free-delivery amount, although another price is allowed", price_no_supplier_cost: "price audit: Taager states no cost",
   // Supplier data that cannot be right (supplier_data_issues).
   supplier_minimum_under_cost: "Taager's minimum price is under its own cost", 
   supplier_tier_dearer_than_singles: "Taager's price for several pieces costs more per piece than singles (deals count the dearer figure)",

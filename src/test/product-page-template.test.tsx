@@ -172,7 +172,7 @@ describe("product page template",()=>{
   expect(c.querySelector("[data-door-fee]")!.getAttribute("data-door-fee")).toBe("10500");
   expect(c.querySelector("[data-door-sum]")!.textContent).toContain("654");
   expect(c.querySelector("[data-buy-bar]")!.textContent).toContain("مع التوصيل 105 ج.م");expect(c.querySelector("[data-buy-bar]")!.textContent).toContain("654");
-  expect(c.querySelector("[data-price-delivery]")!.textContent).toBe("التوصيل 105 ج.م");
+  expect(c.querySelector("[data-price-delivery]")!.textContent).toContain("التوصيل 105 ج.م للطلب كله");
   expect(c.querySelector("[data-order-note]")!.textContent).toBe(customerServiceCopy.eg.orderNote);
   cleanup();
   expect(show(full,"sa").querySelector("[data-order-note]")).toBeNull();

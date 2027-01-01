@@ -13,7 +13,7 @@ if (shots) mkdirSync(shots, { recursive: true });
 // Names no customer reads: browser keys, events, body classes, the fallback font, the functions' own addresses, the order sites and the staging host.
 const TECHNICAL = [/yawmiyati-market-options|mobile-yawmiyati-menu|data-yawmiyati-market/g, /yawmiyati-(?:product-page|order-bar|assistant-open)/g, /yawmiyati:[a-z-]+/g,
   /yawmiyati[.-][a-z_-]+(?:[.:]v\d+)?(?:\.[a-z]{2})?\.?(?=["'`\\,)&])/g, /(?:&quot;|\\?")Yawmiyati Fallback(?:&quot;|\\?")/g, /\/functions\/v1\/yawmiyati-[a-z-]+/g];
-const old = /يومياتي|yawmiyati/gi, clean = (t) => TECHNICAL.reduce((s, re) => s.replace(re, ""), t);
+const old = /يومياتي|yawmiyati/gi, clean = (t) => TECHNICAL.reduce((s, re) => s.replace(re, ""), t).replace(/[\u064b-\u0652\u0670\u0640]/g, ""); // vowel marks are no letters: «يوميّاتي» is the old name too
 const left = (t) => { const c = clean(t); return [...c.matchAll(old)].map((m) => c.slice(Math.max(0, m.index - 45), m.index + 45).replace(/\s+/g, " ")); };
 const problems = [], bad = (where, what) => problems.push(`${where}: ${what}`);
 let count = 0; const note = (where, text) => { const l = left(text); count += l.length; for (const x of [...new Set(l)].slice(0, 3)) bad(where, "old name: " + x); };

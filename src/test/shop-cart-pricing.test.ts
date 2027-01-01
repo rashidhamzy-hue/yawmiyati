@@ -12,7 +12,7 @@ describe("cart totals come from the released catalogue and approved offers only"
  it("applies quantity offers, reports the saving and the next-piece nudge",()=>{
   const offers=new Map([["a",[{quantity:2,price_minor:39900}]]]);
   const one=priceCart([item("a",1),item("b",1)],rows,[],offers);
-  expect(one.subtotal).toBe(38500n);expect(one.saving).toBe(0n);expect(one.lines[0]!.nextSaving).toBe(5100n);expect(one.lines[1]!.nextSaving).toBe(0n);
+  expect(one.subtotal).toBe(38500n);expect(one.saving).toBe(0n);expect(one.lines[0]!.nextTotal).toBe(39900n);expect(one.lines[1]!.nextTotal).toBe(0n);
   const two=priceCart([item("a",2),item("b",1)],rows,[],offers);
   expect(two.subtotal).toBe(55900n);expect(two.saving).toBe(5100n);expect(two.blocked).toBe(false);
  });

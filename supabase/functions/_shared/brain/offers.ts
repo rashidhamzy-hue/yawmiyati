@@ -10,7 +10,7 @@ import { floorMinor, netPerDelivered, profitDelivered, undeliveredCostPerDeliver
 import { quantityLadder } from "../pricing/ladder.ts";
 import type { SmartRole } from "../pricing/smart.ts";
 import { boughtInSeveral } from "../pricing/quantity-type.ts";
-import { FREE_DELIVERY_FROM, ORDER_MIN_MARGIN_BPS, hasFreeDelivery } from "../pricing/offer-rules.ts";
+import { FREE_DELIVERY_FROM, ORDER_MIN_MARGIN_BPS } from "../pricing/offer-rules.ts";
 import { minorToReportUsd, worstDeliveryFee, type MarketFacts } from "./markets.ts";
 import { deliveryPart, pairProposals } from "./pairs.ts";
 import { dearerTier, worstQuantityCost } from "./supplier-sanity.ts";
@@ -100,14 +100,14 @@ export const taagerTier = (l: Pick<OfferListing, "tiers" | "cost_minor">, quanti
  * The quantity ladder (pricing/ladder.ts): 2 and 3 pieces, only where Taager has a price for that many and people buy
  * several of the product (pricing/quantity-type.ts). An owner-approved price keeps its live pair (`keep`).
  */
-export function ladderProposals(listings: OfferListing[], m: MarketFacts, keep: ReadonlySet<string> = new Set(), delivered?: boolean): QuantityProposal[] {
+export function ladderProposals(listings: OfferListing[], m: MarketFacts, keep: ReadonlySet<string> = new Set()): QuantityProposal[] {
   return listings.flatMap((l): QuantityProposal[] => {
     if (keep.has(l.listing_id) || l.is_bundle || (l.thin && !(m.smart && l.role === "add_on")) || !boughtInSeveral(m.code, l.title, l.price_minor)) return [];
     const tiers = l.tiers ?? [];
     const net = (price: number, cost: number, floor: number | null) => netPerDelivered(price, { cost_minor: cost, floor_minor: floor }, m, m.defaultDeliveryRateBps);
     const full = (quantity: number, price: number) => net(price, worstQuantityCost(l.cost_minor, quantity, tiers), null);
     const profit = (quantity: number, price: number) => { const t = taagerTier(l, quantity); return quantity === 1 || !t ? net(price, l.cost_minor * quantity, quantity === 1 ? l.floor_minor : null) : net(price, t.cost_minor, t.price_minor); };
-    const { steps } = quantityLadder({ market: m.code, price_minor: l.price_minor, delivered, featured: true, singles_only: dearerTier(l.cost_minor, tiers), packs: l.packs,
+    const { steps } = quantityLadder({ market: m.code, price_minor: l.price_minor, featured: true, singles_only: dearerTier(l.cost_minor, tiers), packs: l.packs,
       minimum: (quantity) => taagerTier(l, quantity)?.price_minor ?? null, profit, safe: (quantity, price) => full(quantity, price) >= deliveryPart(price, m), floor_minor: floorMinor(m), order_only: m.smart === true });
     const single = profit(1, l.price_minor);
     return steps.map((s) => {
@@ -127,7 +127,6 @@ export const freeDeliveryNeed = (m: MarketFacts): number => worstDeliveryFee(m) 
  * price step re-prices or hides it. The amount itself answers null only where the share could not pay the delivery.
  */
 export function freeDeliveryPlan(m: MarketFacts, thinnest: { margin_bps: number; title?: string | null } | null): FreeDeliveryProposal | null {
-  if (!hasFreeDelivery(m.code)) return null;
   const planned = FREE_DELIVERY_FROM[m.code];
   if (Math.floor((planned * ORDER_MIN_MARGIN_BPS) / 10000) < freeDeliveryNeed(m)) return null;
   const bps = thinnest ? Math.floor(thinnest.margin_bps) : null, under = bps !== null && bps < ORDER_MIN_MARGIN_BPS;

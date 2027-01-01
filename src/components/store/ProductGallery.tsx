@@ -2,6 +2,7 @@ import {useEffect,useRef,useState,type KeyboardEvent,type ReactNode} from "react
 import {Play,Layers,X,ZoomIn} from "lucide-react";
 import type {MarketCode} from "@/lib/store/markets";
 import {PRODUCT_GALLERY_SIZES,productMediaPath,productMediaSrcSet,productVideoPath} from "@/lib/store/product-media";
+import {priceWords} from "@/lib/store/price-copy";
 import {shopCopy} from "@/lib/store/shop-copy";
 import {scrollBehavior} from "@/lib/store/a11y";
 
@@ -59,7 +60,7 @@ export function ProductGallery({market,images,videos,count=1,lead,compact=false,
         </button>}
     </div>)}
    </div>
-   {count>1&&<span className="pointer-events-none absolute start-3 top-3 z-10" data-gallery-count={count} aria-live="polite"><span className="ym-chip ym-chip-gold min-h-8 px-3 text-xs sm:text-note"><Layers className="h-4 w-4" aria-hidden="true"/>{copy.pieces(count)}</span></span>}
+   {count>1&&<span className="pointer-events-none absolute start-3 top-3 z-10" data-gallery-count={count} aria-live="polite"><span className="ym-chip ym-chip-gold min-h-8 px-3 text-xs sm:text-note"><Layers className="h-4 w-4" aria-hidden="true"/>{priceWords.pieces(count)}</span></span>}
    {slides.length>1&&<span className="pointer-events-none absolute bottom-3 start-3 rounded-full bg-foreground/75 px-2.5 py-1 text-2xs font-semibold tabular-nums text-background" dir="ltr" aria-hidden="true">{index+1} / {slides.length}</span>}
    {/* Phones: dots on the picture say there is more to swipe (the row of small pictures starts at 768 px). */}
    {slides.length>1&&<span className="pointer-events-none absolute inset-x-0 bottom-3 flex justify-center gap-1.5 md:hidden" aria-hidden="true" data-gallery-dots="">{slides.map((s,i)=><span key={s.type+s.id} className={"h-1.5 rounded-full transition-all "+(i===index?"w-4 bg-foreground":"w-1.5 bg-foreground/35")}/>)}</span>}

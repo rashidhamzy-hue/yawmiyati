@@ -18,10 +18,10 @@ describe("5 Dec walk-through fixes",()=>{
   expect(t("القرآن الكريم")).toEqual(["b"]);
   expect(t("آيس كريم")).toEqual(["c"]);
  });
- it("the price per piece of a deal is rounded up to whole riyals, never down",()=>{
+ it("the price per piece of a deal is rounded up to half a riyal, never down",()=>{
   expect(unitEach(17900n,3)).toBe(6000n);
   expect(unitEach(30000n,3)).toBe(10000n);
-  expect(unitEach(10100n,2)).toBe(5100n);
+  expect(unitEach(10100n,2)).toBe(5050n);
  });
  it("a set page is titled by the set's own name",()=>{
   expect(setTitleFor("sa","relax",{offers:{bundles:[{slug:"relax",title:"وقت الاسترخاء"}]}})).toBe("وقت الاسترخاء | سوق هنا السعودية");

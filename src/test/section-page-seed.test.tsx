@@ -23,7 +23,7 @@ import {shareMeta} from "../lib/seo/share-meta";
 
 /** A store of `n` products: every third one is in the home section; of those, half are lamps (decor), half pillows (comfort), some at a lower price today, some with a quantity price, a few with both. */
 const store=(n:number):PublicListing[]=>Array.from({length:n},(_,i)=>({listing_id:"id-"+i,slug:"item-"+i,title:(i%6===0?"مصباح مكتب ":i%6===3?"وسادة نوم ":"منتج ")+i,price_minor:String(1000+((i*37)%900)),currency:"SAR",
- approved_category_slugs:[i%3===0?"home":"kitchen"],category_release:"owner_approved",...(i%9===0?{sale:{ends_at:"2099-01-01T00:00:00Z",list_price_minor:"9999900"}}:{}),...(i%12===6?{offer:true}:{})} as PublicListing));
+ approved_category_slugs:[i%3===0?"home":"kitchen"],category_release:"owner_approved",...(i%9===0?{sale:{ends_at:"2099-01-01T00:00:00Z",list_price_minor:"9999900"}}:{}),...(i%12===6?{offer:true,from:{quantity:2,price_minor:"1900"}}:{})} as PublicListing));
 const seedOf=(rows:PublicListing[],page=1):PageSeed=>({market:"sa",sectionPage:sectionPageSeed(rows,"home",page)});
 const grid=(seed:PageSeed|null,page=1)=><PageSeedProvider seed={seed}><ApprovedCategoryProductGrid market="sa" slug="home" categoryTitle="المنزل والديكور" page={page}/></PageSeedProvider>;
 const tiles=(html:string)=>[...html.matchAll(/href="\/sa\/p\/(item-\d+)"/g)].map(m=>m[1]).filter((s,i,a)=>a.indexOf(s)===i);

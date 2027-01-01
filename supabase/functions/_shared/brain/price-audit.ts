@@ -5,9 +5,10 @@
 // It uses the pricing rules themselves (reprice, marketReference, comboProfit, dealCeiling): a flag means "the rule
 // says something else than what is live", never a second opinion with different arithmetic.
 // Pure: integer minor units, no I/O.
-import { marginBps, MARGIN_BAND, MARGIN_LIMITS, floorMinor, netPerDelivered, profitDelivered, reprice, undeliveredCostPerDelivered, usableEvidence, RESEARCH_STALE_DAYS,
+import { marginBps, MARGIN_BAND, MARGIN_LIMITS, floorMinor, netPerDelivered, profitDelivered, reprice, undeliveredCostPerDelivered, usableEvidence,
   type CompetitorEvidence, type DatedEvidence } from "./economics.ts";
-import { DELIVERY_FEE, FREE_DELIVERY_FROM, WAS_PRICE_DAYS, hasFreeDelivery, type ProfitLevel } from "../pricing/offer-rules.ts";
+import { DELIVERY_FEE, FREE_DELIVERY_FROM, WAS_PRICE_DAYS, type ProfitLevel } from "../pricing/offer-rules.ts";
+import { deadZone } from "../pricing/smart.ts";
 import { dealCeiling, taagerTier } from "./offers.ts";
 import { worstQuantityCost } from "./supplier-sanity.ts";
 import { deliveryPart, pairFits, pairSums } from "./pairs.ts";
@@ -43,13 +44,15 @@ export type AuditInput = {
   listings: AuditListing[]; offers: AuditOffer[]; daily_offers: AuditDailyOffer[];
   evidence: (DatedEvidence & { sku: string })[];
   delivery_rate_bps: number | null;
+  /** The cheapest similar store with its delivery, by SKU, where the store follows them (Saudi Arabia). */
+  similar?: ReadonlyMap<string, number>;
 };
 
 export type AuditFlag =
   | "margin_below_band" | "margin_above_band" | "profit_under_floor" | "dearer_than_cheapest" | "rule_wants_another_price"
   | "under_taager_minimum" | "above_taager_maximum" | "free_delivery_loses"
   | "deal_not_cheaper" | "deal_under_taager_price" | "deal_earns_less_than_single" | "offer_problem"
-  | "was_price_not_real" | "stale_evidence" | "no_supplier_cost" | "set_piece_off_theme" | "not_a_taager_offer" | "could_lose_at_single_cost";
+  | "was_price_not_real" | "under_free_delivery" | "no_supplier_cost" | "set_piece_off_theme" | "not_a_taager_offer" | "could_lose_at_single_cost";
 export const AUDIT_FLAGS: Record<AuditFlag, string> = {
   margin_below_band: "margin under 15%",
   margin_above_band: "margin above 50% with no approved reason",
@@ -67,7 +70,7 @@ export const AUDIT_FLAGS: Record<AuditFlag, string> = {
   offer_problem: "a live offer the database itself now refuses",
   was_price_not_real: "a crossed-out price the product was not really sold at",
   set_piece_off_theme: "a pair whose two products do not belong together",
-  stale_evidence: "the cheapest seller's price is too old to trust",
+  under_free_delivery: "priced just under the free-delivery amount, where a dearer product costs the shopper less, although another price is allowed",
   no_supplier_cost: "Taager states no cost",
 };
 
@@ -108,7 +111,7 @@ export function auditPrices(input: AuditInput, m: MarketFacts, now: number): Aud
   const rate = input.delivery_rate_bps ?? m.defaultDeliveryRateBps;
   const fee = DELIVERY_FEE[m.code], floor = floorMinor(m);
   // The amount orders ship free from today: the live offer, or the planned one while none is live.
-  const freeFrom = hasFreeDelivery(m.code) ? input.offers.find((o) => o.kind === "free_delivery")?.price_minor ?? FREE_DELIVERY_FROM[m.code] : null;
+  const freeFrom = input.offers.find((o) => o.kind === "free_delivery")?.price_minor ?? FREE_DELIVERY_FROM[m.code];
   // An order at that amount made only of things sold at this margin: what is left after we pay the delivery. It may earn
   // less than the product's profit level, but never lose (owner, 26 Dec 2026).
   const freeLoses = (net: number, price: number) => freeFrom !== null && Math.floor((Math.max(price, freeFrom) * net) / price) - fee < 0;
@@ -124,13 +127,12 @@ export function auditPrices(input: AuditInput, m: MarketFacts, now: number): Aud
     const profit = l.cost_minor === null || l.cost_minor <= 0 ? null : netPerDelivered(l.price_minor, inputs, m, rate);
     const bps = profit === null ? null : marginBps(profit, l.price_minor);
     if (profit === null) flags.add("no_supplier_cost");
-    // Smart pricing (pricing/smart.ts): profit is judged per order, so a product alone only has to keep 12.5% and never lose.
+    // Smart pricing (pricing/smart.ts): the margin limits are the outer ones; an order of this product alone still earns the order's floor.
     const band = l.not_featured || m.smart ? MARGIN_LIMITS : MARGIN_BAND;
     if (bps !== null && bps < band.minBps) flags.add("margin_below_band");
     if (bps !== null && bps > band.maxBps) { if (l.band_exception) notes.push("margin above 50% with an approved reason (low-cost item)"); else flags.add("margin_above_band"); }
     const level: ProfitLevel = l.profit_level === "flexible" ? "flexible" : "normal";
-    // Smart pricing asks the floor of the order, never of one product (SMART-PRICING.md); with its switch off the product keeps its own level's floor.
-    if (profit !== null && profit < (m.smart ? 0 : floorMinor(m, level))) flags.add("profit_under_floor");
+    if (profit !== null && profit < floorMinor(m, level)) flags.add("profit_under_floor");
     if (l.floor_minor !== null && l.price_minor < l.floor_minor) flags.add("under_taager_minimum");
     if (l.max_minor !== null && l.max_minor > 0 && l.price_minor > l.max_minor) flags.add("above_taager_maximum");
     if (profit !== null && freeLoses(profit, l.price_minor)) flags.add("free_delivery_loses");
@@ -140,10 +142,12 @@ export function auditPrices(input: AuditInput, m: MarketFacts, now: number): Aud
     let dearerBecause: string | null = null;
     if (profit !== null) {
       const r = reprice({ inputs: { cost_minor: l.cost_minor, floor_minor: l.floor_minor, suggested_minor: null, max_minor: l.max_minor }, competitors: evidence as CompetitorEvidence[], m, deliveryRateBps: rate,
-        current_price_minor: l.price_minor, exception_approved: l.band_exception, not_featured: l.not_featured === true, owner_price: l.owner_price === true, level });
+        current_price_minor: l.price_minor, exception_approved: l.band_exception, not_featured: l.not_featured === true, owner_price: l.owner_price === true, level, ...(m.smart ? { similar_door_minor: input.similar?.get(l.sku) ?? null } : {}) });
       const dearer = cheapest !== null && door > cheapest.door_minor;
       // No shop evidence: the daily loop keeps a price that still earns the floor (it never drifts to Taager's default).
       const acts = r.action !== "keep" && (evidence.length > 0 || r.action === "pause" || r.forced === true);
+      // The dead zone: the rule answers "keep" only where no other price is allowed, and says so.
+      if (m.smart && r.action === "keep" && deadZone(l.price_minor, fee, freeFrom) && r.decision.smart?.weak == null) flags.add("under_free_delivery");
       // One night moves a price by at most 5%: a price on its way is right, not due for a change.
       if (m.smart && r.action === "change") notes.push("on its way, at most 5% a night: " + r.reason);
       else if (acts && dearer && r.decision.state === "priced" && (r.decision.customer_total_minor ?? door) < door) flags.add("dearer_than_cheapest");
@@ -161,7 +165,6 @@ export function auditPrices(input: AuditInput, m: MarketFacts, now: number): Aud
           : "within 4% of the rule's price (prices are not moved for less)";
       }
     }
-    if (cheapest && cheapest.age_days !== null && cheapest.age_days > RESEARCH_STALE_DAYS) flags.add("stale_evidence");
     if (!cheapest) notes.push("no exact seller on file: priced from Taager's default inside the band");
     else if (cheapest.delivery_minor === null) notes.push("the cheapest seller's delivery fee is not known (counted as 0)");
 

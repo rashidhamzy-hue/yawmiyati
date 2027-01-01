@@ -4,8 +4,6 @@ import {useEffect,useState} from "react";
 import type {MarketCode} from "./markets";
 import {catalogConfig} from "./store-catalog";
 import {previewCatalogActive} from "./offer-source";
-import {basePrice} from "../../../supabase/functions/_shared/pricing/delivered";
-import {deliveredOn} from "../../../supabase/functions/_shared/pricing/switch";
 
 /**
  * Today's offers of one store from the release-gated `public_daily_offers` RPC. The database returns only offers the
@@ -39,9 +37,9 @@ export function parseDailyOffers(data:unknown,market:MarketCode,now=Date.now()):
   if(o["not_featured"]===true)continue;
   seen.add(o["listing_id"]);
   offers.push({id:o["id"],listing_id:o["listing_id"],slug:o["slug"],title:o["title"].trim(),image:typeof o["image"]==="string"&&o["image"]?o["image"]:null,
-   category:typeof o["category"]==="string"&&o["category"]?o["category"]:null,price_minor:basePrice(market,price),
+   category:typeof o["category"]==="string"&&o["category"]?o["category"]:null,price_minor:price,
    // No crossed-out price in a store whose prices include delivery (owner, 26 Dec 2026).
-   was_price_minor:!deliveredOn(market)&&money(was)&&was>price?was:null});
+   was_price_minor:money(was)&&was>price?was:null});
  }
  return offers.length?{day,weekday:weekday as number,ends_at:ends,offers}:null;
 }

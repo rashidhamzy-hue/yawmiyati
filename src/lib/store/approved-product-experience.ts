@@ -8,7 +8,7 @@
 import { markets, type MarketCode } from "./markets";
 import { formatListingPrice, type PublicDetail, type PublicListing } from "./public-catalog";
 import { smartCatalogSearch } from "./smart-search";
-import { listingShown } from "./delivered-prices";
+import { newestFirst } from "./section-browse";
 
 export type ApprovedSort = "popular" | "default" | "newest" | "price_asc" | "price_desc" | "title";
 export type ApprovedFilter = {
@@ -48,15 +48,14 @@ export function filterApprovedListings(rows: readonly PublicListing[], market: M
   // A query is matched like the search box (smart-search.ts: spelling, synonyms, English words, one typo), best first.
   const ranked = normalized ? smartCatalogSearch(query, valid, 100) : valid;
   const products = ranked.filter(row => {
-    const price = Number(listingShown(row));
+    const price = Number(row.price_minor);
     return (minPriceMinor === undefined || price >= minPriceMinor) &&
       (maxPriceMinor === undefined || price <= maxPriceMinor);
   });
   if (sort === "popular") products.sort((a,b) => (a.popularity_rank??Number.MAX_SAFE_INTEGER)-(b.popularity_rank??Number.MAX_SAFE_INTEGER));
-  // «الأحدث»: what the supplier introduced within 30 days first, then the later product numbers (the same rule as a section's page).
-  if (sort === "newest") { const n=(slug:string)=>{const m=/-(\d{1,9})$/.exec(slug);return m?Number(m[1]):0;}; products.sort((a,b) => (b.is_new?1:0)-(a.is_new?1:0) || n(b.slug)-n(a.slug) || a.slug.localeCompare(b.slug)); }
-  if (sort === "price_asc") products.sort((a,b) => Number(listingShown(a)-listingShown(b)) || a.slug.localeCompare(b.slug));
-  if (sort === "price_desc") products.sort((a,b) => Number(listingShown(b)-listingShown(a)) || a.slug.localeCompare(b.slug));
+  if (sort === "newest") products.sort((a,b) => newestFirst(a,b) || a.slug.localeCompare(b.slug));
+  if (sort === "price_asc") products.sort((a,b) => Number(BigInt(a.price_minor)-BigInt(b.price_minor)) || a.slug.localeCompare(b.slug));
+  if (sort === "price_desc") products.sort((a,b) => Number(BigInt(b.price_minor)-BigInt(a.price_minor)) || a.slug.localeCompare(b.slug));
   if (sort === "title") products.sort((a,b) => a.title.localeCompare(b.title, "ar") || a.slug.localeCompare(b.slug));
   return { total: products.length, pages: Math.ceil(products.length / pageSize), page, products: products.slice((page-1)*pageSize,page*pageSize) };
 }

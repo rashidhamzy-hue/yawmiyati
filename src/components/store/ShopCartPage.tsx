@@ -1,7 +1,6 @@
+import {priceWords,severalPieces} from "@/lib/store/price-copy";
 import {saysSaving} from "@/lib/store/pair-reason";
 import {whole} from "@/lib/store/whole-numbers";
-import {AmountOff} from "./AmountOff";
-import {deliveredOn,deliveredTotals,formatShown} from "@/lib/store/delivered-prices";
 import {CatalogUnavailable} from "./CatalogUnavailable";
 import {useEffect,useMemo,useRef,useState} from "react";
 import {ArrowLeft,ChevronDown,Minus,Plus,RotateCcw,ShieldCheck,Tag,Trash2} from "lucide-react";
@@ -39,25 +38,25 @@ import {pageCopy} from "@/lib/store/page-copy";
 function ClosedProducts({text,count,label,onRemove,className=""}:{text:string;count:number;label:(n:number)=>string;onRemove:()=>void;className?:string}){
  return <div role="alert" className={"rounded-card bg-blush px-4 py-3 text-sm font-medium leading-7 text-foreground "+className} data-closed-products=""><p>{text}</p><button type="button" className="btn-outline btn-compact mt-2 bg-card" onClick={onRemove} data-remove-closed="">{label(count)}</button></div>;
 }
-export type PricedLine={line:CartLine;available:boolean;total:bigint;saving:bigint;unit:bigint;row:PublicListing|null;bundle:StoreBundle|null;nextSaving:bigint};
+export type PricedLine={line:CartLine;available:boolean;total:bigint;saving:bigint;unit:bigint;row:PublicListing|null;bundle:StoreBundle|null;/** What one piece more would make of this line, when that is a quantity price of its own (else 0). */nextTotal:bigint};
 /** Prices every cart line from the released catalogue and the approved offers. Pure, so it is unit-tested. */
 export function priceCart(lines:readonly CartLine[],rows:readonly PublicListing[],bundles:readonly StoreBundle[],lineOffers:ReadonlyMap<string,readonly QuantityOffer[]>):{lines:PricedLine[];subtotal:bigint;saving:bigint;blocked:boolean}{
  const priced=lines.map((line):PricedLine=>{
   if(line.kind==="item"){
    const row=rows.find(r=>r.listing_id===line.listing_id)??null;
-   if(!row)return {line,available:false,total:0n,saving:0n,unit:0n,row:null,bundle:null,nextSaving:0n};
+   if(!row)return {line,available:false,total:0n,saving:0n,unit:0n,row:null,bundle:null,nextTotal:0n};
    const unit=BigInt(row.price_minor),offers=lineOffers.get(line.listing_id)??[];
    const now=priceForQuantity(unit,offers,line.quantity);
    const next=line.quantity<MAX_LINE_QUANTITY?priceForQuantity(unit,offers,line.quantity+1):now;
-   return {line,available:true,...now,unit,row,bundle:null,nextSaving:next.saving-now.saving};
+   return {line,available:true,...now,unit,row,bundle:null,nextTotal:next.saving>now.saving?next.total:0n};
   }
   const bundle=bundles.find(b=>b.id===line.bundle_id)??null;
   const parts=bundle?.items.map(i=>({i,row:rows.find(r=>r.listing_id===i.listing_id)}))??[];
-  if(!bundle||parts.some(p=>!p.row))return {line,available:false,total:0n,saving:0n,unit:0n,row:null,bundle:null,nextSaving:0n};
+  if(!bundle||parts.some(p=>!p.row))return {line,available:false,total:0n,saving:0n,unit:0n,row:null,bundle:null,nextTotal:0n};
   const separate=parts.reduce((s,p)=>s+BigInt(p.row!.price_minor)*BigInt(p.i.quantity),0n),unit=BigInt(bundle.price_minor);
   // A set is only a set while it is cheaper than its pieces; otherwise it is not offered.
-  if(unit>=separate)return {line,available:false,total:0n,saving:0n,unit:0n,row:null,bundle:null,nextSaving:0n};
-  return {line,available:true,total:unit*BigInt(line.quantity),saving:(separate-unit)*BigInt(line.quantity),unit,row:null,bundle,nextSaving:0n};
+  if(unit>=separate)return {line,available:false,total:0n,saving:0n,unit:0n,row:null,bundle:null,nextTotal:0n};
+  return {line,available:true,total:unit*BigInt(line.quantity),saving:(separate-unit)*BigInt(line.quantity),unit,row:null,bundle,nextTotal:0n};
  });
  const ok=priced.filter(p=>p.available);
  return {lines:priced,subtotal:ok.reduce((s,p)=>s+p.total,0n),saving:ok.reduce((s,p)=>s+p.saving,0n),blocked:priced.some(p=>!p.available)};
@@ -174,7 +173,7 @@ export function ShopCartPage({market,type}:{market:MarketCode;type:"cart"|"check
  const suggested=useRef(false);
  if(catalog.state==="ready"&&gap===left&&catalog.gap===query.gap)suggested.current=true;
  // Funnel + order value with and without free delivery (the brain uses it to tune the threshold later). No personal data.
- const ready=catalog.state==="ready",subtotalText=String(deliveredOn(market)?deliveredTotals(market,priced.lines.filter(p=>p.available).map(p=>Number(p.total))).total_minor:priced.subtotal),usesOffer=priced.saving>0n,hasSet=cart.lines.some(l=>l.kind==="bundle");
+ const ready=catalog.state==="ready",subtotalText=String(priced.subtotal),usesOffer=priced.saving>0n,hasSet=cart.lines.some(l=>l.kind==="bundle");
  useEffect(()=>{if(ready&&cart.lines.length)track(type==="checkout"?"checkout_viewed":"cart_viewed",{market,lines:cart.lines.length,value_minor:subtotalText,slugs:cart.lines.map(l=>l.slug),quantity:cartCount(cart),
   free_delivery:fd.free,free_delivery_offered:fd.offered,quantity_offer:usesOffer,set:hasSet});},[type,market,cart.lines.length,ready,subtotalText,fd.free,fd.offered,usesOffer,hasSet]);
  // Once the cart has been drawn it stays drawn: a product added from the suggestions is priced in place.
@@ -183,10 +182,7 @@ export function ShopCartPage({market,type}:{market:MarketCode;type:"cart"|"check
  drawn.current=true;
  // One fee per order, nothing from the store's free-delivery amount up (every product counts): the order server's own rule.
  const free=fd.free,fee=free?0:deliveryFee(market);
- // Prices with delivery inside (pricing/switch.ts, off): every line shows its own price; the fee of each product after the
- // first comes off in one line, so the total is the products' base prices plus ONE delivery fee, as the server works it out.
- const sums=deliveredOn(market)?deliveredTotals(market,priced.lines.filter(p=>p.available).map(p=>Number(p.total))):null;
- const total=sums?BigInt(sums.total_minor):priced.subtotal+BigInt(fee);
+ const total=priced.subtotal+BigInt(fee);
  const server=order.quoteFor(cart.lines,total),shownTotal=server?BigInt(server.total_minor):total;
  // What the deals saved, already inside the line prices: under the total when the rows above are a sum to follow.
  const saved=priced.saving>0n&&saysSaving(market)&&<div className="flex justify-between gap-3 text-sale"><dt className="flex items-center gap-1.5"><Tag className="h-3.5 w-3.5" aria-hidden="true"/>{copy.youSave}</dt><dd className="font-semibold tabular-nums">{formatSaving(priced.saving,market)}</dd></div>;
@@ -195,7 +191,9 @@ export function ShopCartPage({market,type}:{market:MarketCode;type:"cart"|"check
  // chose from the whole catalogue); a new distance asks again, and these stay until that answer is in.
  const addOns=type==="cart"&&suggested.current?cartAddOns(inCartRows,rows,CART_ADD_ONS,BigInt(catalog.gap)):[];
  // A second product for less with something already in the cart: before the plain suggestions, and never the same product twice.
- const pairs=type==="cart"&&suggested.current?cartPairs(priced.lines.flatMap(p=>p.available&&p.line.kind==="item"?[p.line.listing_id]:[]),cart.lines.flatMap(l=>l.kind==="bundle"?[l.bundle_id]:[]),offers.bundles,rows):[];
+ // One push on a screen (owner, 1 Jan 2027): the quantity price of the first line that has one, or one partner product, never both.
+ const pushed=type==="cart"?priced.lines.find(p=>p.available&&p.nextTotal>0n&&p.line.kind==="item"&&p.line.quantity<lineLimit(offers,p.line.listing_id,MAX_LINE_QUANTITY)):undefined,nudged=pushed?lineId(pushed.line):null;
+ const pairs=type==="cart"&&!nudged&&suggested.current?cartPairs(priced.lines.flatMap(p=>p.available&&p.line.kind==="item"?[p.line.listing_id]:[]),cart.lines.flatMap(l=>l.kind==="bundle"?[l.bundle_id]:[]),offers.bundles,rows,1):[];
  const plainAdds=addOns.filter(a=>!pairs.some(p=>p.second.listing_id===a.listing_id));
  // What the cart page already shows is no pick: her lines, the second products and the suggestions.
  const shownIds=[...priced.lines.flatMap(p=>p.row?[p.row.listing_id]:[]),...pairs.map(p=>p.second.listing_id),...plainAdds.map(a=>a.listing_id)];
@@ -209,12 +207,10 @@ export function ShopCartPage({market,type}:{market:MarketCode;type:"cart"|"check
  const summary=<div className="ym-card space-y-3 p-4 sm:p-5" data-cart-summary="">
   <SafePart name="free_delivery"><FreeDeliveryBar market={market} state={fd} where="cart"/></SafePart>
   <dl className="space-y-2 text-sm">
-   <div className="flex justify-between gap-3"><dt className="text-muted-foreground">{copy.subtotal} · {copy.itemsCount(cartCount(cart))}</dt><dd className="ym-price" data-cart-products="">{formatPrice(server&&!sums?BigInt(server.subtotal_minor):sums?BigInt(sums.shown_minor):priced.subtotal,market)}</dd></div>
-   {!sums&&saved}
-   {!!sums&&sums.once_minor>0&&<div className="flex justify-between gap-3 text-success" data-delivery-once=""><dt>{copy.deliveryOnce}</dt><dd className="font-semibold tabular-nums"><AmountOff minor={BigInt(sums.once_minor)} market={market}/></dd></div>}
-   <div className="flex justify-between gap-3"><dt className="text-muted-foreground">{copy.delivery}</dt><dd data-cart-delivery="" className={"font-semibold tabular-nums "+((server?server.delivery_minor===0:free)?"text-success":"")}>{sums?copy.deliveryInPrice:(server?server.delivery_minor===0:free)?copy.deliveryFree:formatPrice(server?server.delivery_minor:fee,market)}</dd></div>
+   <div className="flex justify-between gap-3"><dt className="text-muted-foreground">{copy.subtotal} · {copy.itemsCount(cartCount(cart))}</dt><dd className="ym-price" data-cart-products="">{formatPrice(server?BigInt(server.subtotal_minor):priced.subtotal,market)}</dd></div>
+   {saved}
+   <div className="flex justify-between gap-3"><dt className="text-muted-foreground">{copy.delivery}</dt><dd data-cart-delivery="" className={"font-semibold tabular-nums "+((server?server.delivery_minor===0:free)?"text-success":"")}>{(server?server.delivery_minor===0:free)?copy.deliveryFree:formatPrice(server?server.delivery_minor:fee,market)}</dd></div>
    <div className="flex items-baseline justify-between gap-3 border-t border-border pt-3"><dt className="font-semibold">{copy.totalAtDoor}</dt><dd className="ym-price text-xl" data-cart-total="">{formatPrice(shownTotal,market)}</dd></div>
-   {!!sums&&saved}
   </dl>
   {/* Said once per page: here on the cart; on the order page the form's own first line says it. */}
   {type==="cart"&&<ul className="space-y-1 border-t border-border pt-3 text-xs leading-6 text-muted-foreground" data-cart-facts="">
@@ -233,7 +229,7 @@ export function ShopCartPage({market,type}:{market:MarketCode;type:"cart"|"check
    <div className="min-w-0 flex-1">
     {p.line.kind==="bundle"&&<span className="ym-chip ym-chip-ink mb-1">{copy.setChip}</span>}
     <p className={(p.bundle?"line-clamp-4":"line-clamp-2")+" text-sm font-medium leading-6"}>{whole(title(p))}</p>
-    {!p.available?<p className="mt-1 text-xs font-semibold text-destructive">{copy.unavailable}</p>:<p className="mt-0.5 flex flex-wrap items-baseline gap-x-2"><span className="ym-price text-body" data-line-price="">{formatShown(p.total,market)}</span>{p.saving>0n&&saysSaving(market)&&<span className="text-xs font-medium text-sale">{copy.save(formatSaving(p.saving,market))}</span>}</p>}
+    {!p.available?<p className="mt-1 text-xs font-semibold text-destructive">{copy.unavailable}</p>:<p className="mt-0.5 flex flex-wrap items-baseline gap-x-2"><span className="ym-price text-body" data-line-price="">{formatPrice(p.total,market)}</span>{p.saving>0n&&saysSaving(market)&&<span className="text-xs font-medium text-sale">{copy.save(formatSaving(p.saving,market))}</span>}</p>}
     <div className="mt-2 flex items-center justify-between gap-2">
      {type==="cart"&&p.available?<div className="inline-flex items-center rounded-full border border-border" role="group" aria-label={copy.chooseQuantity}>
       <button type="button" className="btn-icon" aria-label={p.line.quantity===1?copy.remove:copy.decrease} onClick={()=>setLineQuantity(market,id,p.line.quantity-1)}>{p.line.quantity===1?<Trash2 className="h-4 w-4" aria-hidden="true"/>:<Minus className="h-4 w-4" aria-hidden="true"/>}</button>
@@ -243,7 +239,7 @@ export function ShopCartPage({market,type}:{market:MarketCode;type:"cart"|"check
      {(type==="cart"&&!p.available)&&<button type="button" className="btn-quiet" onClick={()=>setLineQuantity(market,id,0)}>{copy.remove}</button>}
     </div>
     {p.available&&p.line.quantity>most&&<p className="mt-2 text-xs font-semibold leading-6 text-destructive" data-line-limit="">{copy.lineLimit(most)}</p>}
-    {type==="cart"&&p.available&&p.nextSaving>0n&&p.line.quantity<most&&saysSaving(market)&&<button type="button" onClick={()=>setLineQuantity(market,id,p.line.quantity+1)} className="btn-quiet mt-2 gap-1.5 bg-gold-soft px-3 text-xs text-gold-foreground hover:bg-gold/40" data-quantity-nudge=""><Tag className="h-3.5 w-3.5" aria-hidden="true"/>{copy.addSecond(formatSaving(p.nextSaving,market))}</button>}
+    {id===nudged&&<button type="button" onClick={()=>setLineQuantity(market,id,p.line.quantity+1)} className="btn-quiet mt-2 gap-1.5 bg-gold-soft px-3 text-start text-xs text-gold-foreground hover:bg-gold/40" data-quantity-nudge=""><Tag className="h-3.5 w-3.5 shrink-0" aria-hidden="true"/>{severalPieces(p.nextTotal,p.line.quantity+1,market)}</button>}
    </div>
   </li>;})}</ul>;
 
@@ -291,7 +287,7 @@ export function ShopCartPage({market,type}:{market:MarketCode;type:"cart"|"check
   <div className="grid gap-6 lg:grid-cols-[1fr_22rem] lg:items-start">
    <div className="ym-card p-4 sm:p-6"><CodCheckoutForm keep market={market} onValidityChange={order.setFormValid} onChange={order.setForm} onConsent={order.setConsent} serverErrors={serverErrors} reveal={reveal} region={order.regions.length>0?<OrderRegionField market={market} order={order}/>:undefined}
      basket={{market,slugs:cart.lines.map(l=>l.slug),value_minor:String(total),quantity:cartCount(cart)}}/>
-    <button type="button" disabled={!canSend} aria-disabled={!canSend} aria-busy={sending} onClick={()=>void confirmOrder()} data-submit-order="" data-checkout={checkoutOn?"on":ownerTest?"owner-test":"off"} data-form-valid={formValid} className="btn-primary mt-5 hidden w-full disabled:opacity-60 md:flex">{sending?copy.orderSending:copy.sendOrder}</button>
+    <button type="button" disabled={!canSend} aria-disabled={!canSend} aria-busy={sending} onClick={()=>void confirmOrder()} data-submit-order="" data-checkout={checkoutOn?"on":ownerTest?"owner-test":"off"} data-form-valid={formValid} className="btn-primary mt-5 hidden w-full disabled:opacity-60 md:flex">{sending?copy.orderSending:server?priceWords.goOn:copy.sendOrder}</button>
     {notice&&(order.closed.length>0?<div ref={closedBox}><ClosedProducts className="mt-3" text={notice} count={closedNames(order.closed).length} label={copy.removeAndGoOn} onRemove={()=>goOnWithout(order.closed)}/></div>
      :<Notice alert className="mt-3 font-medium" data-order-notice="">{notice}</Notice>)}
    </div>
@@ -300,7 +296,7 @@ export function ShopCartPage({market,type}:{market:MarketCode;type:"cart"|"check
   {/* Phones: the one floating thing on this page is the send bar (total + the button). */}
   <div className="ym-order-bar md:hidden" data-order-bar="checkout">
    <div className="mx-auto flex max-w-xl items-center gap-3"><div className="min-w-0 flex-1"><p className="text-2xs text-muted-foreground">{copy.totalAtDoor}</p><p className="ym-price text-lg leading-6">{formatPrice(shownTotal,market)}</p></div>
-    <button type="button" disabled={!canSend} aria-disabled={!canSend} aria-busy={sending} onClick={()=>void confirmOrder()} data-submit-order="mobile" className="btn-primary min-w-[9.5rem] flex-none disabled:opacity-60">{sending?copy.orderSending:copy.sendOrder}</button></div>
+    <button type="button" disabled={!canSend} aria-disabled={!canSend} aria-busy={sending} onClick={()=>void confirmOrder()} data-submit-order="mobile" className="btn-primary min-w-[9.5rem] flex-none disabled:opacity-60">{sending?copy.orderSending:server?priceWords.goOn:copy.sendOrder}</button></div>
   </div>
  </section>;
 }

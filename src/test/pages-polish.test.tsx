@@ -1,3 +1,4 @@
+import {priceWords} from "@/lib/store/price-copy";
 import {cleanup,fireEvent,render,screen,within} from "@testing-library/react";
 import {afterEach,describe,expect,it,vi} from "vitest";
 vi.mock("../lib/store/staging-public-config",()=>({publicBrowserConfig:()=>({origin:"",key:""})}));
@@ -138,8 +139,8 @@ describe("order form",()=>{
   expect(field("cod-address").getAttribute("autocomplete")).toBe("street-address");
   for(const id of ["cod-name","cod-phone","cod-city","cod-address"])expect(field(id).getAttribute("aria-required")).toBe("true");
   const facts=container.querySelector("[data-form-facts]")!,c=chromeCopy(market);
-  expect([...facts.querySelectorAll("li")].map(li=>li.textContent)).toEqual([c.formCod,c.formCall,c.formNoCard]);
-  expect((container.textContent??"").split(c.formCod).length-1).toBe(1);
+  expect([...facts.querySelectorAll("li")].map(li=>li.textContent)).toEqual([priceWords.payLater,c.formCall,c.formNoCard]);
+  expect((container.textContent??"").split(priceWords.payLater).length-1).toBe(1);
  });
 });
 
