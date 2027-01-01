@@ -10,7 +10,7 @@ const muted = "text-muted-foreground", field = "h-11 w-full min-w-0 rounded-cont
 const num = (n: number) => n.toLocaleString("en-US"), usd = (n: number) => (n < 0 ? "-$" : "$") + (Math.abs(n) >= 1000 ? num(Math.round(Math.abs(n))) : Math.abs(n).toFixed(2));
 const COLUMNS: [SourceCell, string, boolean?][] = [["visitors", "Visitors"], ["product_views", "Product views"], ["forms", "Order forms started"], ["placed", "Orders placed"], ["confirmed", "Orders confirmed"], ["delivered", "Orders delivered"],
   ["ad_cost", "Ad cost", true], ["cost_visitor", "Cost per visitor", true], ["cost_placed", "Cost per placed order", true], ["cost_delivered", "Cost per delivered order", true], ["sales", "Sales", true], ["profit", "Profit after ads", true]];
-const PLATFORM: Record<ReconcilePlatform, string> = { snapchat: "Snapchat", meta: "Meta", tiktok: "TikTok", ga4: "Google Analytics" };
+const PLATFORM: Record<ReconcilePlatform, string> = { snapchat: "Snapchat", meta: "Meta", tiktok: "TikTok" };
 const nameOf = (r: SourceRow) => CHANNEL_NAME[r.channel] + (r.channel === "direct" ? "" : r.ad ? " ads" : ", free");
 const shown = (r: SourceRow, c: SourceCell, money?: boolean) => { const v = r[c]; return v === null ? "–" : money ? usd(v) : num(v); };
 /** The reasons of a row, each once, with the figures it explains. */
@@ -56,7 +56,7 @@ function Platforms({ pages, days }: { pages: OwnerPages; days: 1 | 7 | 30 }) {
       <p className={"mt-1 text-xs " + muted}>Purchases received, against our orders whose customer agreed to measuring. Orders without that yes are never sent, so they are not missing.</p>
       {!x.sources_on && <p role="alert" className="mt-1 text-sm text-destructive">Switch on "Where each order came from" too: without it no order says whether its customer agreed.</p>}
       {x.rows.length === 0 ? <p className={"mt-1 text-sm " + muted}>Nothing compared yet: the first full day after the switch is checked the next morning.</p> : <ul className="mt-1 divide-y text-sm">{x.rows.map((r) => <li key={r.platform + r.day} data-reconcile={r.platform} className="py-1"><b>{PLATFORM[r.platform]}</b> · {r.day} · <span className={r.gap ? "text-destructive" : undefined}>{said(r)}</span> <span className={muted}>({num(r.orders)} orders in all)</span></li>)}</ul>}
-      <form onSubmit={(e) => void type(e)} className="mt-2 grid grid-cols-2 items-end gap-2 text-xs font-semibold sm:grid-cols-4"><label>Platform<select name="platform" className={field}>{(["snapchat", "tiktok", "meta", "ga4"] as const).map((p) => <option key={p} value={p}>{PLATFORM[p]}</option>)}</select></label>
+      <form onSubmit={(e) => void type(e)} className="mt-2 grid grid-cols-2 items-end gap-2 text-xs font-semibold sm:grid-cols-4"><label>Platform<select name="platform" className={field}>{(["snapchat", "tiktok", "meta"] as const).map((p) => <option key={p} value={p}>{PLATFORM[p]}</option>)}</select></label>
         <label>Day<input name="day" type="date" required className={field} /></label><label>Purchases its page shows<input name="received" type="number" inputMode="numeric" min="0" max="100000" step="1" required className={field} /></label><button disabled={busy} className="btn-outline btn-compact">Save count</button></form>
       {note && <p role="status" className="mt-1 text-sm font-semibold">{note}</p>}</>}
   </details>;

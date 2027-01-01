@@ -66,10 +66,10 @@ and Oman count them for that day. Nothing was deleted. The walk now refuses any 
 
 ## For the database sessions (M7, M11)
 
-1. Google Analytics: remove its switch and texts in `/admin` (`OwnerTracking.tsx`, `OwnerSources.tsx`, `owner-pages-client.ts`, `scripts/owner-settings-mock.cjs`), `tracking_switches.ga4`, `public_tracking_settings()` (the keys `ga4` and
+1. (Done in session M7.) Google Analytics: remove its switch and texts in `/admin` (`OwnerTracking.tsx`, `OwnerSources.tsx`, `owner-pages-client.ts`, `scripts/owner-settings-mock.cjs`), `tracking_switches.ga4`, `public_tracking_settings()` (the keys `ga4` and
    `iqd_per_usd` are no longer read), and its part of `_shared/ads/reconcile.ts` and `yawmiyati-ads`.
-2. `_shared/owner/traffic.ts` and `_shared/learn/posthog.ts`: leave out `properties.$host like '127.%'` (the made-up events above). `search_submitted` may leave the query; `search_typed` now carries `results`.
-3. `descriptionEn` in `_shared/brand.ts` (shown in llms.txt) says the store sells no fashion; fashion is open since 25 Dec 2026.
+2. (Done in sessions M10 and M7.) `_shared/owner/traffic.ts` and `_shared/learn/posthog.ts`: leave out `properties.$host like '127.%'` (the made-up events above). `search_submitted` may leave the query; `search_typed` now carries `results`.
+3. (Done in session M7.) `descriptionEn` in `_shared/brand.ts` (shown in llms.txt) says the store sells no fashion; fashion is open since 25 Dec 2026.
 4. Feeds: the catalogue answer has no page text and only one picture per product; a true description and more pictures need both in the public answer. Pictures under 500 px are refused by Google from 31 January 2027: count them.
 5. The order record keeps first and last source; the browser may now send `medium = "referral"` with an app's name.
 

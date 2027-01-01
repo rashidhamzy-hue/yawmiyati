@@ -15,8 +15,8 @@ begin
   if has_function_privilege('anon', l.fn, 'execute') <> (l.proname = 'public_tracking_settings') then raise exception 'anon and %', l.fn; end if;
   if has_function_privilege('authenticated', l.fn, 'execute') <> (l.proname in ('public_tracking_settings', 'owner_tracking_settings', 'owner_tracking_set', 'owner_reconcile', 'owner_reconcile_type', 'owner_source_facts')) then raise exception 'signed-in and %', l.fn; end if;
  end loop;
- if exists (select 1 from public.tracking_switches where on_now) or (select count(*) from public.tracking_switches) <> 8 then raise exception 'not all off'; end if;
- if public.public_tracking_settings() - 'iqd_per_usd' <> '{"tiktok":false,"ga4":false,"feed_snapchat":false,"feed_tiktok":false,"feed_google":false}' then raise exception 'public answer %', public.public_tracking_settings(); end if;
+ if exists (select 1 from public.tracking_switches where on_now) or (select count(*) from public.tracking_switches) <> 7 then raise exception 'not all off'; end if;
+ if public.public_tracking_settings() <> '{"tiktok":false,"feed_snapchat":false,"feed_tiktok":false,"feed_google":false}' then raise exception 'public answer %', public.public_tracking_settings(); end if;
  if public.tracking_tick() <> 0 or public.tracking_reconcile_days(t) <> '[]' or public.tracking_reconcile_save('[{"platform":"meta","day":"2027-01-01","received":1}]', t) <> 0 or exists (select 1 from public.tracking_reconcile) then raise exception 'worked while off'; end if;
  -- 2. A stranger may not; the owner may; an unknown name is refused.
  select user_id into u from public.dashboard_members where store_code = 'sa' limit 1; insert into public.dashboard_members(user_id, store_code) select u, s.code from public.stores s on conflict do nothing;
@@ -55,7 +55,7 @@ begin
   insert into public.store_orders(store_code, order_number, event_id, status, gate_action, subtotal_minor, delivery_minor, total_minor, items, phone_hash, basket_hash, source, created_at)
    values ('sa', 'SA-80000' || lpad(n::text, 2, '0'), gen_random_uuid(), 'sent', 'allow', 1, 0, 1, '[]', h, h, jsonb_build_object('consent', case when n <= 10 then 'granted' else 'unknown' end), d::timestamp at time zone 'Asia/Riyadh' + interval '5 hours');
  end loop;
- r := public.tracking_reconcile_days(t); if jsonb_array_length(r) <> 6 or jsonb_path_exists(r, '$[*].platform ? (@ == "tiktok" || @ == "ga4")') then raise exception 'days %', r; end if;
+ r := public.tracking_reconcile_days(t); if jsonb_array_length(r) <> 6 or jsonb_path_exists(r, '$[*].platform ? (@ == "tiktok")') then raise exception 'days %', r; end if;
  if (select (x->>'expected')::int from jsonb_array_elements(r) x where x->>'platform' = 'meta' and x->>'day' = d::text) <> 10 then raise exception 'expected %', r; end if;
  perform public.tracking_reconcile_save(jsonb_build_array(jsonb_build_object('platform', 'meta', 'day', d, 'received', 9), jsonb_build_object('platform', 'snapchat', 'day', d, 'received', null, 'why', 'No count.')), t);
  if exists (select 1 from public.owner_channel_outbox where dedupe like '%reconcile%') then raise exception 'told at 10%%'; end if;

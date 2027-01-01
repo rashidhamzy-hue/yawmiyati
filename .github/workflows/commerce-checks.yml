@@ -154,6 +154,19 @@ jobs:
         run: bun scripts/one-change-sim.ts --table
       - name: A wrong Taager file never moves a price
         run: bun scripts/held-files-sim.ts
+  # The Master Agent's practice day: 2,000 visits and 60 orders in five stores, a product that sells out, a price change, a refused parcel, an angry message
+  # and an order site that is down. 44 statements must hold (docs/handoff/MASTER-AGENT.md).
+  master-day:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: "1.3.14"
+      - run: scripts/local-db/run.sh up
+      - run: bun install --frozen-lockfile
+      - run: bun scripts/master-day-sim.ts --words
   # 100 pretend orders in the five stores, from the first question to the end: the real helper, order code, message form and
   # Telegram bot against the real database functions. Every order must end in a known state with the right words and money.
   order-journeys:

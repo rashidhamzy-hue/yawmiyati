@@ -1,7 +1,7 @@
 import {describe,expect,it} from "vitest";
 import {readFileSync} from "node:fs";
 import {parsePublicListings,PUBLIC_CATEGORY_SLUGS,type PublicListing} from "@/lib/store/public-catalog";
-import {FIRST_SCREEN,MAX_SAME_SECTION,MAX_SAME_USE,MIN_OFFERS,sectionOrder,storeOrder} from "@/lib/store/store-order";
+import {FIRST_SCREEN,MAX_SAME_SECTION,MAX_SAME_USE,MIN_OFFERS,MAX_SPREAD_USE,SPREAD,sectionOrder,storeOrder} from "@/lib/store/store-order";
 import {computeView,curatedOf,homeView,offersView,searchView,sectionView} from "@/lib/store/catalog-views";
 import {homeShelfPlan} from "@/lib/store/home-shelves";
 import {isOpenedCategory,isPlainThing} from "@/lib/store/opened-categories";
@@ -50,6 +50,16 @@ describe.each(STORES)("the first screen of every list in %s",m=>{
   check(storeOrder(rows,{now:NOW}),rows);
   const offers=rows.filter(label);check(storeOrder(offers,{now:NOW}),offers);
   for(const s of PUBLIC_CATEGORY_SLUGS){const mine=rows.filter(r=>r.approved_category_slugs?.includes(s));if(mine.length)check(sectionOrder(rows,s,NOW),mine,s);}
+ });
+ it("places 13 to 48: no screen of twelve is full of one kind of thing, in all products and in every section",()=>{
+  const screens=(list:readonly PublicListing[],section?:string)=>{
+   const free=list.filter(r=>!r.not_featured),kinds=new Set(free.map(r=>use(r,section))).size;
+   for(const at of [12,24,36]){const part=free.slice(at,at+12);if(part.length<12||kinds<40)continue;
+    expect([section??"all",at,most(part.map(r=>use(r,section)))<=MAX_SAME_USE,alike(part)]).toEqual([section??"all",at,true,false]);}
+   if(kinds>=60)expect(most(free.slice(0,SPREAD).map(r=>use(r,section)))).toBeLessThanOrEqual(MAX_SPREAD_USE);
+   expect(new Set(list.map(r=>r.listing_id)).size).toBe(list.length);
+  };
+  screens(storeOrder(rows,{now:NOW}));expect(storeOrder(rows,{now:NOW})).toHaveLength(rows.length);for(const s of PUBLIC_CATEGORY_SLUGS)screens(sectionOrder(rows,s,NOW),s);
  });
  it("the shelves of the home page hold no two look-alikes, and the browser works out the same ones from what it was sent",()=>{
   const sections=listedSections(m,sectionCounts(rows)).map(c=>({slug:c.slug,name:c.name}));

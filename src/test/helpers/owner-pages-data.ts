@@ -47,10 +47,10 @@ export const costsFor = (store: Market, launched: boolean): AdCosts => (!launche
 export const sourcesFor = (store: Market, launched: boolean): SourceFacts => ({ store, on: true, ordering: launched && ["sa", "iq"].includes(store), rows: !launched || !["sa", "iq"].includes(store) ? [] : store === "sa"
   ? [{ source: "snapchat", medium: "paid", paid_click: "sccid", placed: 30, confirmed: 20, delivered: 15, no_cost: 1, sales_usd: 611.4, profit_usd: 203 }, { source: "instagram", medium: "referral", paid_click: "", placed: 4, confirmed: 3, delivered: 3, no_cost: 0, sales_usd: 118, profit_usd: 36 }, { source: "direct", medium: "", paid_click: "", placed: 9, confirmed: 7, delivered: 6, no_cost: 0, sales_usd: 231.5, profit_usd: 71 }]
   : [{ source: "google", medium: "organic", paid_click: "", placed: 5, confirmed: 4, delivered: 4, no_cost: 0, sales_usd: 122, profit_usd: 31 }] });
-const measuring = ["order_source", "source_report", "ga4", "tiktok", "feed_google", "feed_snapchat", "feed_tiktok", "reconcile"];
+const measuring = ["order_source", "source_report", "tiktok", "feed_google", "feed_snapchat", "feed_tiktok", "reconcile"];
 export const trackingSettings = (on: boolean) => Object.fromEntries(measuring.map((k, i) => [k, on && i < 3]));
 export const reconcileRows = (on: boolean) => ({ on, sources_on: on, rows: on ? [
-  { platform: "ga4", day: "2027-02-08", orders: 9, expected: 8, received: 8, via: "read", why_empty: null, gap: false }, { platform: "meta", day: "2027-02-09", orders: 11, expected: 10, received: 8, via: "read", why_empty: null, gap: true },
+  { platform: "meta", day: "2027-02-09", orders: 11, expected: 10, received: 8, via: "read", why_empty: null, gap: true },
   { platform: "snapchat", day: "2027-02-09", orders: 11, expected: 10, received: null, via: "read", why_empty: "Snapchat does not tell a program how many purchases it received. Type the figure from Events Manager.", gap: false }, { platform: "tiktok", day: "2027-02-09", orders: 11, expected: 10, received: 10, via: "typed", why_empty: null, gap: false }] : [] });
 
 /** The database, answered from memory. `count` products in all; `launched` = 30 days of made-up orders. */

@@ -56,10 +56,10 @@ describe("the table by country and source", () => {
   it("switched off it says where to switch it on", async () => { render(<OwnerSources store="sa" days={1} pages={pages({ sources: async () => ({ on: false, days: 1, from: "", to: "", ordering: [], rows: [], quiet: [] }) })} />); await screen.findByText(/Turn it on under Settings, Tracking/); });
 });
 describe("Tracking in Settings", () => {
-  const all = (on: boolean) => Object.fromEntries(["tiktok", "ga4", "feed_snapchat", "feed_tiktok", "feed_google", "order_source", "reconcile", "source_report"].map((k) => [k, on])) as TrackingSettings;
+  const all = (on: boolean) => Object.fromEntries(["tiktok", "feed_snapchat", "feed_tiktok", "feed_google", "order_source", "reconcile", "source_report"].map((k) => [k, on])) as TrackingSettings;
   it("eight switches, all off; one tap turns one on and says so", async () => {
     let now = all(false); const setTracking = vi.fn(async (k: string, on: boolean) => { now = { ...now, [k]: on }; return on; }); render(<OwnerTracking pages={pages({ trackingSettings: async () => now, setTracking })} />);
-    await openCard("tracking"); await screen.findByText("Google Analytics"); expect(document.querySelectorAll("[data-tracking]")).toHaveLength(8); expect(screen.getAllByRole("button", { name: /switch on/ })).toHaveLength(8);
+    await openCard("tracking"); await screen.findByText("TikTok"); expect(screen.queryByText(/Google Analytics/)).toBeNull(); expect(document.querySelectorAll("[data-tracking]")).toHaveLength(7); expect(screen.getAllByRole("button", { name: /switch on/ })).toHaveLength(7);
     fireEvent.click(screen.getByRole("button", { name: "TikTok: switch on" })); await screen.findByText("TikTok: on."); expect(setTracking).toHaveBeenCalledWith("tiktok", true); expect(screen.getByRole("button", { name: "TikTok: switch off" })).toBeInTheDocument();
   });
   it("waits for the update, and says when something was not saved", async () => {

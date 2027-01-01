@@ -11,7 +11,9 @@ import {sameness} from "./recommendations";
  *   1. The database works out one rank per store every night (`rank`, 1 = first) and marks the products good enough to greet a visitor (`lead`: a good
  *      picture, enough stock, a price inside its limits). Why, and every figure behind it, stays there. Never a sales claim: nothing here says "most ordered".
  *   2. The first twelve places are arranged from the marked products, not only sorted: `arrange` below.
- *   3. Everything else follows by rank; a product the store never puts in front (`not_featured`) comes last.
+ *   3. The places up to forty-eight (two pages of a list, four screens) are spread: by rank, but no screen of twelve is full of one kind of thing
+ *      (`spread` below; owner, 1 Jan 2027, session M7: places 13 to 24 of Saudi Arabia were lanterns and tents).
+ *   4. Everything else follows by rank; a product the store never puts in front (`not_featured`) comes last.
  *
  * A catalogue without any mark (before the first rebuild, and in older fixtures) stands by rank alone, as until then. Products that tie keep the order
  * they came in, so a page never reshuffles between two visits.
@@ -19,6 +21,8 @@ import {sameness} from "./recommendations";
 export const FIRST_SCREEN=12;
 /** How many of one sub-section, and on a page of the whole store of one section, stand among the first twelve. */
 export const MAX_SAME_USE=2,MAX_SAME_SECTION=3,MIN_OFFERS=3;
+/** How far down a list is spread, and how many of one use stand in it, once the store has enough different things. */
+export const SPREAD=48,MAX_SPREAD_USE=4;
 /** Two rows on a phone, one on a computer: the same kind of picture, white ground or a room. */
 const GROUPS:readonly number[]=[4,4,4];
 /** The home page's first shelf opens with one wide card; the tiles beside it come in fours. */
@@ -98,6 +102,27 @@ function arrange(may:readonly Card[],groups:readonly number[],wholeStore:boolean
  }
  return out.map(c=>c.row);
 }
+/** What is given up, one after the other, for a place after the first screen: [of one use in the screen, of one use so far, of one section in the screen, look-alikes kept apart]. */
+const SPREAD_STEPS:readonly (readonly [number,number,number,boolean])[]=[[1,MAX_SPREAD_USE,MAX_SAME_SECTION,true],[MAX_SAME_USE,MAX_SPREAD_USE,MAX_SAME_SECTION,true],[MAX_SAME_USE,MAX_SPREAD_USE,FIRST_SCREEN,true],[MAX_SAME_USE,SPREAD,FIRST_SCREEN,true],[3,SPREAD,FIRST_SCREEN,false]];
+/** Places 13 to 48: the next by rank that is not one more of what the same twelve cards show already. A list with nothing else to show goes on by rank. */
+function spread(first:readonly PublicListing[],rest:readonly PublicListing[],section:string|undefined,late:(r:PublicListing)=>boolean):PublicListing[]{
+ const cards=(list:readonly PublicListing[])=>list.map(r=>cardOf(r,section)),out=cards(first),start=out.length,wait:PublicListing[]=[],open:PublicListing[]=[];
+ for(const r of rest){if(open.length>=SPREAD_POOL)break;if(!r.not_featured)(late(r)?wait:open).push(r);}
+ const left=new Set(cards([...open,...wait]));
+ while(out.length<SPREAD&&left.size){
+  const screen=out.slice(Math.floor(out.length/FIRST_SCREEN)*FIRST_SCREEN),count=(list:readonly Card[],is:(c:Card)=>boolean)=>{let n=0;for(const c of list)if(is(c))n++;return n;};
+  let hit:Card|undefined;
+  for(const [here,all,sections,apart] of SPREAD_STEPS){
+   for(const c of left)if(count(screen,x=>x.use===c.use)<here&&count(out,x=>x.use===c.use)<all&&(!!section||count(screen,x=>x.section===c.section)<sections)&&!(apart&&screen.some(x=>sameness(x.row.title,c.row.title)>=0.5))){hit=c;break;}
+   if(hit)break;
+  }
+  if(!hit)break;
+  out.push(hit);left.delete(hit);
+ }
+ return out.slice(start).map(c=>c.row);
+}
+/** How many products by rank a place after the first screen is chosen from. */
+const SPREAD_POOL=240;
 /** How far down the marked products the first screen is looked for: far enough for every rule, and a large store costs no more than a small one. */
 const POOL=90,POOL_OFFERS=12;
 export function storeOrder(rows:readonly PublicListing[],{section,now=Date.now(),groups=GROUPS}:OrderOptions={}):PublicListing[]{
@@ -119,7 +144,8 @@ export function storeOrder(rows:readonly PublicListing[],{section,now=Date.now()
  const shown=new Set(first);
  // A list with too few marked products fills its first screen by rank, and a second look-alike waits behind it.
  if(first.length<FIRST_SCREEN)for(const r of sorted){if(first.length>=FIRST_SCREEN)break;if(!shown.has(r)&&!r.not_featured&&(r.lead||inSeason(r))&&(!!section||!isPlainThing(r))&&!first.some(x=>sameness(x.title,r.title)>=0.5)){first.push(r);shown.add(r);}}
- return [...first,...sorted.filter(r=>!shown.has(r))];
+ const rest=sorted.filter(r=>!shown.has(r)),next=spread(first,rest,section,r=>!inSeason(r)||(!section&&isPlainThing(r))),placed=new Set(next);
+ return [...first,...next,...rest.filter(r=>!placed.has(r))];
 }
 /** One section of the store, in the order its page shows it. */
 export const sectionOrder=(rows:readonly PublicListing[],slug:string,now:number=Date.now()):PublicListing[]=>storeOrder(rows.filter(r=>r.approved_category_slugs?.some(s=>s===slug)),{section:slug,now});
