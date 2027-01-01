@@ -37,9 +37,9 @@ describe("places for pictures (owner, 30 Dec 2026)",()=>{
   set["home-hero"]={...file("home-hero-1"),phone:{...file("home-hero-phone-1"),width:800}};
   const out=html(<PlacePicture id="home-hero" sizes="100vw" first/>);
   expect(out).toMatch(/fetchpriority="high"/i);expect(out).not.toContain("lazy");
-  expect(out.match(/<source[^>]*media="\(max-width: 639px\)"[^>]*home-hero-phone-1/g)??out.match(/home-hero-phone-1-480\.(avif|webp) 480w/g)).toHaveLength(2);
+  expect(out.match(/<source[^>]*media="\(max-width: 767px\)"[^>]*home-hero-phone-1/g)??out.match(/home-hero-phone-1-480\.(avif|webp) 480w/g)).toHaveLength(2);
   const links=picturePreload("home-hero","100vw")!;
-  expect(links.map(l=>"media" in l&&l.media)).toEqual(["(max-width: 639px)","(min-width: 640px)"]);
+  expect(links.map(l=>"media" in l&&l.media)).toEqual(["(max-width: 767px)","(min-width: 768px)"]);
   expect(links.every(l=>l.type==="image/avif"&&l.fetchPriority==="high")).toBe(true);
  });
  it("a section's picture is announced instead of its photograph; the four steps wait for all four",()=>{

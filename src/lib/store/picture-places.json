@@ -151,10 +151,21 @@
    256
   ]
  },
+ "helper-greeting": {
+  "name": "helper-greeting-c0bc6236",
+  "width": 480,
+  "height": 480,
+  "widths": [
+   96,
+   160,
+   240,
+   480
+  ]
+ },
  "home-hero": {
-  "name": "home-hero-e6cb0088",
+  "name": "home-hero-2dff2ba1",
   "width": 1920,
-  "height": 1080,
+  "height": 823,
   "widths": [
    480,
    768,
@@ -163,14 +174,15 @@
    1920
   ],
   "phone": {
-   "name": "home-hero-phone-cee9d876",
-   "width": 1080,
-   "height": 1350,
+   "name": "home-hero-phone-73503248",
+   "width": 1440,
+   "height": 1080,
    "widths": [
     360,
     480,
     720,
-    1080
+    1080,
+    1440
    ]
   }
  },
@@ -282,6 +294,17 @@
    1440
   ]
  },
+ "offers-tile": {
+  "name": "offers-tile-2fc6493e",
+  "width": 480,
+  "height": 480,
+  "widths": [
+   96,
+   160,
+   240,
+   480
+  ]
+ },
  "offers-top": {
   "name": "offers-top-065432c2",
   "width": 1920,
@@ -310,6 +333,17 @@
   "name": "page-about-8a033963",
   "width": 1440,
   "height": 810,
+  "widths": [
+   480,
+   768,
+   1080,
+   1440
+  ]
+ },
+ "page-about-opening": {
+  "name": "page-about-opening-cd4500ef",
+  "width": 1440,
+  "height": 900,
   "widths": [
    480,
    768,

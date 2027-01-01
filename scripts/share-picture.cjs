@@ -24,7 +24,7 @@ const pic = (place) => { const fsn = fs.readdirSync(path.join(root, "public/pict
   .slogan{position:absolute;bottom:44px;left:0;right:0;text-align:center;font:700 38px H;color:#2c3446}
   .guide{position:absolute;right:26px;bottom:14px;height:590px}
   </style></head><body>
-  <img class="scene" src="${pic("home-hero")}">
+  <img class="scene" src="${b64("scripts/share-scene.webp", "image/webp")}">
   <div class="card"><img src="${b64("public/logo/stacked.svg", "image/svg+xml")}"><div class="slogan">${slogan}</div></div>
   <img class="guide" src="${pic("guide-waving")}">
   </body></html>`;
