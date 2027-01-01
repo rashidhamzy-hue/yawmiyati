@@ -3,7 +3,7 @@ import {describe,expect,it,vi} from "vitest";
 // is the real one, reading the mocked constant. The repository's switch stays off (indexing-switch.test.ts).
 vi.mock("@/lib/seo/indexing-switch",()=>({INDEXING_LIVE:true}));
 import {INDEX,NOINDEX,PRODUCTION_HOSTS,hostMayBeIndexed,indexingLive,pageRobots,robotsHeaderFor} from "@/lib/seo/indexing";
-import {handleSeoRequest,robotsTxt} from "@/lib/seo/endpoints";
+import {WELCOME_BOTS,handleSeoRequest,robotsTxt} from "@/lib/seo/endpoints";
 import {shareMeta} from "@/lib/seo/share-meta";
 import {productHead} from "@/lib/seo/route-head";
 import {categoryPageMetadata,infoPageMetadata,productPageMetadata} from "@/lib/store/store-page-metadata";
@@ -51,6 +51,9 @@ describe("what turning the indexing switch on would do (mocked on, in this file 
    expect(lines).toContain("Sitemap: https://souqhana.com/sitemap.xml");
    for(const path of ["/admin","/i/",...MARKET_CODES.flatMap(m=>[`/${m}/cart`,`/${m}/checkout`,`/${m}/order/`,`/${m}/search`])])expect(lines,path).toContain("Disallow: "+path);
    expect(lines.filter(l=>l.startsWith("Disallow: "))).toHaveLength(2+5*4);
+   // Every name stands in the one group that holds the rules: no blank line between the names and the closed pages.
+   const first=lines.indexOf("User-agent: "+WELCOME_BOTS[0]),last=lines.indexOf("User-agent: *");
+   expect(lines.slice(first,last)).toEqual(WELCOME_BOTS.map(b=>"User-agent: "+b));expect(lines[last+1]).toBe("Allow: /");expect(lines.slice(last,-3)).not.toContain("");
    expect(await (await handleSeoRequest(new Request("https://"+host+"/robots.txt")))!.text()).toBe(lines.join("\n"));
   }
  });

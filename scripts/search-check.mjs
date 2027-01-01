@@ -90,9 +90,12 @@ async function check(base) {
       const alt = x.alternates;
       if (Object.keys(alt).length) {
         if (alt[LOCALE[store]] !== own) bad(p, "its own country version is " + alt[LOCALE[store]]);
-        if (!alt["x-default"] || Object.keys(alt).length !== 6) bad(p, "country versions: " + Object.keys(alt).join(","));
-        if (!LIVE) for (const other of STORES) { const q = path(alt[LOCALE[other]]); let y = pages.get(q); if (!y) { y = await read(q); if (y.status !== 200) bad(p, `its ${other} version answers ${y.status}`); } if (y.alternates[LOCALE[store]] !== own) bad(p, `its ${other} version does not name it back`); }
-      } else if (/^\/..(\/c\/[a-z]+|\/info\/.*|\/offers)?$/.test(p)) bad(p, "no country versions");
+        if (!alt["x-default"] || Object.keys(alt).length < 3) bad(p, "country versions: " + Object.keys(alt).join(","));
+        // A section this store does not list names no other version (and the check above fails when another store still names it).
+        // A version is named only where that store has the page (section-stores.ts); every shared page but a section has all five.
+        if (!/\/c\//.test(p) && Object.keys(alt).length !== 6) bad(p, "country versions: " + Object.keys(alt).join(","));
+        if (!LIVE) for (const other of STORES) { if (!alt[LOCALE[other]]) continue; const q = path(alt[LOCALE[other]]); let y = pages.get(q); if (!y) { y = await read(q); if (y.status !== 200) bad(p, `its ${other} version answers ${y.status}`); } if (y.alternates[LOCALE[store]] !== own) bad(p, `its ${other} version does not name it back`); }
+      } else if (/^\/..(\/info\/.*|\/offers)?$/.test(p) || (/^\/sa\/c\/[a-z]+$/.test(p))) bad(p, "no country versions");
       // Structured data: only what the page shows.
       const shows = (s) => x.text.includes(flat(String(s))), kinds = x.ld.map((n) => n["@type"]);
       if (!x.ld.length) bad(p, "no structured data");

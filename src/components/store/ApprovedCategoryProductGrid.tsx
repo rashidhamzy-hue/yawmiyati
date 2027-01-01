@@ -172,7 +172,6 @@ export function ApprovedCategoryProductGrid({market,slug,categoryTitle,page:page
    {/* Every page of the section, one tap from the first (30 Dec 2026): product 250 stood fifteen taps deep. One row that scrolls sideways. */}
    {paged&&pageCount>2&&<div className="mt-3 flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:flex-wrap sm:justify-center" data-all-pages="">{Array.from({length:pageCount},(_,i)=>i+1).map(n=><a key={n} href={sectionPagePath(market,slug,n)} aria-label={pc.sectionPage(n)} aria-current={n===pageNumber?"page":undefined} className={"ym-option min-w-11 shrink-0 justify-center text-xs "+(n===pageNumber?"ym-option-on":"")}>{n}</a>)}</div>}
    </nav>}
-  {pageNumber===1&&<section aria-labelledby="section-guide" className="max-w-3xl pt-6" data-section-guide=""><h2 id="section-guide" className="ym-h3">{pc.sectionGuideTitle(categoryTitle)}</h2><p className="ym-body mt-2">{pc.sectionGuide[slug as keyof typeof pc.sectionGuide]}</p></section>}
   {!!seedPage?.alone?.length&&<nav aria-label={pc.otherProducts} className="pt-2" data-products-alone=""><h2 className="ym-h3">{pc.otherProducts}</h2><ul className="mt-1 grid gap-x-6 sm:grid-cols-2">{seedPage.alone.map(p=><li key={p.slug}><a href={"/"+market+"/p/"+p.slug} className="ym-link inline-flex min-h-11 items-center">{p.title}</a></li>)}</ul></nav>}
  </section>;
 }

@@ -35,6 +35,8 @@ import {
  marketUrl,minorToDecimal,productSuffix,xmlEscape,
 } from "./site";
 import {hostMayBeIndexed,robotsDisallowPaths} from "./indexing";
+import {storesWith} from "./section-stores";
+import {saysSaving} from "@/lib/store/pair-reason";
 import {verifiedBrand} from "./verified-brand";
 import {BRAND,BRAND_BOTH,brandStore} from "@/lib/brand";
 export {robotsHeaderFor} from "./indexing";
@@ -69,6 +71,16 @@ async function released(read:CatalogReader,market:MarketCode):Promise<PublicList
  return rows.filter(row=>productSuffix(row.slug)!==null);
 }
 
+/**
+ * Who is welcome by name, each as its maker writes it (read at the makers' pages on 1 Jan 2027; bingbot from Microsoft's known name, its page could
+ * not be read). Search engines first, then what fetches pages to answer a person's question in an AI assistant. Crawlers that only collect
+ * text to train models are not named: they fall under "*". One group, so every name has the same closed pages.
+ */
+export const WELCOME_BOTS=[
+ "Googlebot","Googlebot-Image","bingbot","Applebot","DuckDuckBot",
+ "OAI-SearchBot","ChatGPT-User","Claude-SearchBot","Claude-User","PerplexityBot","Perplexity-User","DuckAssistBot","MistralAI-Index","MistralAI-User",
+ "meta-webindexer","Amzn-SearchBot","Amzn-User",
+] as const;
 export function robotsTxt(host:string):string{
  if(!hostMayBeIndexed(host))return [
   "# "+BRAND.nameLatin+" — not open for indexing on this host.",
@@ -76,7 +88,7 @@ export function robotsTxt(host:string):string{
  ].join("\n");
  return [
   "# "+BRAND.nameLatin+" — search engines and AI assistants are welcome to read and cite the store.",
-  "User-agent: *","Allow: /",...robotsDisallowPaths().map(p=>"Disallow: "+p),"",
+  ...WELCOME_BOTS.map(b=>"User-agent: "+b),"User-agent: *","Allow: /",...robotsDisallowPaths().map(p=>"Disallow: "+p),"",
   "Sitemap: "+SITE_ORIGIN+"/sitemap.xml","",
  ].join("\n");
 }
@@ -95,8 +107,9 @@ export function sharedSuffixes(sections:readonly string[]):string[]{
 }
 
 /** Same rule as the page head (sharedPageLinks): the store chooser at "/" is x-default for home pages, the default market otherwise. */
-function alternates(suffix:string):string{
- return MARKET_CODES.map(m=>`<xhtml:link rel="alternate" hreflang="${markets[m].locale}" href="${xmlEscape(marketUrl(m,suffix))}"/>`).join("")+
+function alternates(market:MarketCode,suffix:string):string{
+ const stores=storesWith(suffix);
+ return !stores.includes(market)?"":stores.map(m=>`<xhtml:link rel="alternate" hreflang="${markets[m].locale}" href="${xmlEscape(marketUrl(m,suffix))}"/>`).join("")+
   `<xhtml:link rel="alternate" hreflang="x-default" href="${xmlEscape(suffix?marketUrl(DEFAULT_MARKET,suffix):SITE_ORIGIN+"/")}"/>`;
 }
 
@@ -143,14 +156,14 @@ export function sitemapIndexXml():string{
  */
 export async function marketSitemapXml(market:MarketCode,read:CatalogReader=defaultCatalog,readSets:SetReader=defaultSets):Promise<string>{
  const url=(loc:string,extra="")=>`<url><loc>${xmlEscape(loc)}</loc>${extra}</url>`;
- const root=market===DEFAULT_MARKET?[url(SITE_ORIGIN+"/",alternates(""))]:[];
+ const root=market===DEFAULT_MARKET?[url(SITE_ORIGIN+"/",alternates(market,""))]:[];
  const reading=released(read,market),[rows,sets]=await Promise.all([reading,releasedSets(readSets,market,reading)]);
- const shared=sharedSuffixes(listedSectionSlugs(market,rows)).map(suffix=>url(marketUrl(market,suffix),alternates(suffix)));
+ const shared=sharedSuffixes(listedSectionSlugs(market,rows)).map(suffix=>url(marketUrl(market,suffix),alternates(market,suffix)));
  const products=rows.map(row=>url(marketUrl(market,productSuffix(row.slug)!),(row.updated_at?`<lastmod>${xmlEscape(row.updated_at)}</lastmod>`:"")+
   // The product's own main picture, the one its page and its structured data show first. A product without one names none.
   (row.image?`<image:image><image:loc>${xmlEscape(SITE_ORIGIN+productMediaPath(row.image))}</image:loc></image:image>`:"")));
  // The offers page exists in every store (its head carries the same alternates: sharedPageLinks); a set is this store's own.
- const offers=sets.length?[url(marketUrl(market,"/offers"),alternates("/offers")),...sets.map(slug=>url(marketUrl(market,"/set/"+slug)))]:[];
+ const offers=sets.length?[url(marketUrl(market,"/offers"),alternates(market,"/offers")),...sets.map(slug=>url(marketUrl(market,"/set/"+slug)))]:[];
  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">`+
   root.join("")+shared.join("")+products.join("")+offers.join("")+`</urlset>\n`;
 }
@@ -165,9 +178,10 @@ export async function llmsTxt(read:CatalogReader=defaultCatalog):Promise<string>
   "# "+BRAND_BOTH,"",
   "> "+BRAND.descriptionEn(BRAND.nameLatin),"",
   "The store in its own words (Arabic): "+storyCopy().paragraph,"",
+  "- How to order: choose a product, write a name, a mobile number of that country and an address. No account. The store calls to confirm the order before it ships. Pay in cash when it arrives.",
+  "- Each store delivers inside its own country only.",
   "- Language: Arabic. Every store is written in the same clear standard Arabic; only local facts differ (currency, delivery fee and time, country).",
   "- Payment: cash on delivery only. No card is needed to order.",
-  "- Every order is confirmed with the customer by phone before it ships.",
   "- Prices shown are the product price; the delivery fee is added once per order and the full total is shown before ordering."+(MARKET_CODES.some(deliveredOn)?" In a store whose section says so, every price already includes delivery.":""),"",
  ];
  for(const market of MARKET_CODES){
@@ -195,6 +209,7 @@ export async function llmsTxt(read:CatalogReader=defaultCatalog):Promise<string>
   lines.push("");
  }
  lines.push("## Optional","",
+  `- [Help: questions and answers](${marketUrl(DEFAULT_MARKET,"/info/help")})`,
   `- [Privacy](${marketUrl(DEFAULT_MARKET,"/info/privacy")})`,
   `- [Terms](${marketUrl(DEFAULT_MARKET,"/info/terms")})`,
   `- [Sitemap](${SITE_ORIGIN}/sitemap.xml)`,"");
@@ -243,7 +258,8 @@ function feedItem(platform:FeedPlatform,market:MarketCode,row:PublicListing,free
  const shipping=feedShipping(platform,facts.countryCode,(fee?minorToDecimal(String(fee),digits):"0")+" "+currency);
  // The feed carries the very figure the product page shows (delivery inside it while the store's switch is on; then no usual price beside it).
  // An owner-approved time-limited price: list price as the price, the offer as sale price, with its real end date.
- const sale=row.sale&&!on?`<g:price>${price(row.sale.list_price_minor)}</g:price><g:sale_price>${price(row.price_minor)}</g:sale_price><g:sale_price_effective_date>${minuteOf(new Date().toISOString().slice(0,10)+"T00:00:00Z")}/${minuteOf(row.sale.ends_at)}</g:sale_price_effective_date>`
+ // In Saudi Arabia no page says a saving or an old price (pair-reason.ts), so its feeds carry the price alone.
+ const sale=row.sale&&!on&&saysSaving(market)?`<g:price>${price(row.sale.list_price_minor)}</g:price><g:sale_price>${price(row.price_minor)}</g:sale_price><g:sale_price_effective_date>${minuteOf(new Date().toISOString().slice(0,10)+"T00:00:00Z")}/${minuteOf(row.sale.ends_at)}</g:sale_price_effective_date>`
   :`<g:price>${price(row.price_minor)}</g:price>`;
  // No brand unless the product page confirmed the maker (verified-brand.ts); the store's name is never a brand.
  const brand=verifiedBrand(row);

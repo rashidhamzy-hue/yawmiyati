@@ -7,6 +7,7 @@ import type {DailyOffers} from "./daily-offers";
 import type {SectionCounts,SectionPictures} from "./sections";
 import type {SectionPageSeed} from "./section-browse";
 import type {SearchView} from "./catalog-views";
+import type {SectionGuide} from "./section-guides";
 
 /**
  * What the server already read for this page (session 8). A route's loader reads the public catalogue (and, for the
@@ -19,7 +20,7 @@ import type {SearchView} from "./catalog-views";
 /** `rows` (25 Dec 2026): never the whole catalogue. On the offers page and a set's page: the sets' pieces, the first ready-made sets and the first deals (catalog-views.ts, `offersView`). */
 /** `search`: the search page's first answer (the one page of results for the address's `?q=` and `?page=`), with the word and page it answers. */
 /** `sectionCounts`: how many products each section holds, so the first HTML lists only sections worth opening (no jump later). */
-export type PageSeed={market:MarketCode;sectionCounts?:SectionCounts|null;sectionPictures?:SectionPictures|null;rows?:PublicListing[]|null;homePicks?:PublicListing[]|null;sectionPage?:SectionPageSeed|null;search?:{q:string;page:number;view:SearchView}|null;offers?:StoreOffers|null;daily?:DailyOffers|null;pieces?:Record<string,PublicProductPage>|null};
+export type PageSeed={market:MarketCode;sectionCounts?:SectionCounts|null;sectionPictures?:SectionPictures|null;rows?:PublicListing[]|null;homePicks?:PublicListing[]|null;sectionPage?:SectionPageSeed|null;/** The first page of a section: its introduction and three buying questions (section-guides/). */guide?:SectionGuide|null;search?:{q:string;page:number;view:SearchView}|null;offers?:StoreOffers|null;daily?:DailyOffers|null;pieces?:Record<string,PublicProductPage>|null};
 const Seed=createContext<PageSeed|null>(null);
 export function PageSeedProvider({seed,children}:{seed:PageSeed|null|undefined;children:ReactNode}){return <Seed.Provider value={seed??null}>{children}</Seed.Provider>;}
 /** The store's free-delivery amount as the server read it (`threshold`, minor units; null: none, or not read). One per page, from the root route. */
