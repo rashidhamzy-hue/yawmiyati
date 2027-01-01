@@ -28,14 +28,18 @@ const clean = (v: unknown): unknown => typeof v === "string" ? scrub(dated(v)) :
 // What a free limit counts, so that a day is never called a month.
 const COUNTS: Record<string, string> = { site_requests: "today", traffic: "this month", function_calls: "this month", emails: "this month", visitor_events: "this month", error_reports: "this month", robot_minutes: "this month" };
 const MEANS: Record<string, string> = { order_site: "Our order site does not answer. Customers can still order: their orders are kept and go on when it works again." };
-const explain = (k: string, v: unknown): unknown => !Array.isArray(v) ? v : k === "limits" ? v.map((x: { item?: string }) => ({ ...x, counts: COUNTS[x.item ?? ""] ?? "now" })) : k === "problems" ? v.map((x: { kind?: string }) => MEANS[x.kind ?? ""] ? { ...x, means: MEANS[x.kind!] } : x) : v;
+// Names that say what is counted. (Second real exam: "quantity: 44, free_delivery: 1" was read as "1 quantity offer".)
+const named = (v: unknown, names: (k: string) => string): unknown => v && typeof v === "object" && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).map(([k, x]) => [names(k), x])) : v;
+const explain = (k: string, v: unknown): unknown => k === "offers" ? named(v, (x) => `number_of_${x}_offers_running`) : k === "ai" ? named(v, (x) => x === "paused" ? "page_building_by_ai_is_paused" : x) : !Array.isArray(v) ? v : k === "limits" ? v.map((x: { item?: string }) => ({ ...x, counts: COUNTS[x.item ?? ""] ?? "now" })) : k === "problems" ? v.map((x: { kind?: string }) => MEANS[x.kind ?? ""] ? { ...x, means: MEANS[x.kind!] } : x) : v;
+// "Today", "yesterday" or the date, Beirut: last night's work after midnight is today's. (Second real exam: it was told as yesterday's.)
+const dayWord = (at: string, now: string): string => { const d = beirut(at, false); return d === beirut(now, false) ? "today" : d === beirut(new Date(new Date(now).getTime() - 864e5).toISOString(), false) ? "yesterday" : d; };
 /** Only these parts are ever sent. What customers typed (searches, questions) and single orders stay here. */
 export function pageFor(f: MasterFacts, most = MAX_PAGE): Record<string, PageFact> {
   const out: Record<string, PageFact> = {}, put = (k: string, v: unknown, source: string, at: string | null) => { out[k] = { v: clean(v), source, at }; }, look = f.state.looked_at;
   for (const [k, x] of Object.entries(f.state.all ?? {})) if (x && x.v !== null) put("all." + k, explain(k, x.v), x.source, x.at);
   for (const [s, facts] of Object.entries(f.state.stores ?? {})) for (const [k, x] of Object.entries(facts)) if (typeof x === "object" && x && (x as Fact).v !== null) put(`${s}.${k}`, explain(k, (x as Fact).v), (x as Fact).source, (x as Fact).at);
   put("today", { stage: f.today.words, minutes: f.today.minutes, tasks: f.today.tasks.map((t) => ({ at: t.at, minutes: t.minutes, goal: t.goal, clicks: t.steps, stores: t.stores })) }, "today's list", f.now);
-  f.decisions.filter((d) => d.by !== "owner").slice(0, 25).forEach((d, i) => put(`decision.${i + 1}`, { at: d.at, store: d.store, what: d.what, why: d.why, undo: d.undo }, "the decision log", d.at));
+  f.decisions.filter((d) => d.by !== "owner").slice(0, 25).forEach((d, i) => put(`decision.${i + 1}`, { day: dayWord(d.at, f.now), at: d.at, store: d.store, what: d.what, why: d.why, undo: d.undo }, "the decision log", d.at));
   f.outcomes.slice(0, 10).forEach((o, i) => put(`outcome.${i + 1}`, { after_days: o.days, words: o.words }, "the decision log", o.at));
   f.research.forEach((r, i) => put(`research.${i + 1}`, r, "the research list", f.now)); f.calendar.forEach((c, i) => put(`calendar.${i + 1}`, c, "the calendar", f.now));
   if (f.week) put("week", { week_of: f.week.week, what_the_Master_did_badly: f.week.says, what_it_wants_to_change: f.week.wants }, "the weekly sentence", look); if (f.skills) put("skills", f.skills, "the list of skills", f.now);
@@ -57,7 +61,8 @@ Rules for the answer:
 7. You know no customer. There is no name, phone, address or order number in the facts, and you never write one.
 8. Say "too early" when a fact says so. Say "likely" when a fact is marked likely.
 9. Asked why a store has no orders: say first whether it is open for orders (a closed store has none because nobody can order there), then, for an open one, how many visits it had yesterday, then its open problem if it has one and what that problem means.
-10. Read what a figure counts before you name it: "counts" says whether it is of today, of this month, or the state now.
+10. Read what a figure counts before you name it: "counts" says whether it is of today, of this month, or the state now. A name such as "number_of_quantity_offers_running" is the number of such offers.
+11. "day" says whether a decision was today, yesterday or on a date: asked about yesterday, tell only what has day "yesterday"; asked about last night, what the nightly rules did today. Asked about research, tell only real questions about the business.
 
 Answer only with one JSON object: {"known": true or false, "answer": "the text", "facts": ["key", "key"]}`;
 
