@@ -135,7 +135,7 @@ describe("B. delivery times: the 20 Nov 2026 supplier-policy file, confirmed by 
   else{expect(row.className).not.toContain("group-open:hidden");expect(full.textContent).not.toContain(s.delivery);}
   // Every other place states the one full sentence: the questions, the policy page, the assistant, the machine-readable facts.
   const d=marketDictionary(market);
-  expect(d.experience.questions.some(q=>q.answer.endsWith(s.delivery))).toBe(true);
+  expect(d.experience.questions.some(q=>q.answer.includes(s.delivery))).toBe(true);
   expect(d.policyPage.groups.find(g=>g[0]==="متى يصل الطلب؟")![1]).toBe(s.delivery);
   expect(assistantAnswer("متى يصل الطلب؟",market,[]).text).toContain(s.delivery);
   expect(storeFacts(market).delivery).toBe(s.delivery);

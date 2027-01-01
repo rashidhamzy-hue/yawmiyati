@@ -57,7 +57,7 @@ The third promise says "what arrives is written on its page", not "the box's con
 
 **Delivery, one wording everywhere** (`useFeeAnswer`, `freeSentence`): «رسوم التوصيل داخل السعودية 28 ريالًا للطلب كله. وإذا بلغ مجموع منتجاتك 239 ر.س أو أكثر، فالتوصيل مجاني. كل المنتجات تدخل في الحساب.» The amount is the store's live one.
 
-**Small repairs**: the gold «العروض» tile is the same square as its neighbours on a desktop; all five flags in the footer are drawn and in sight on a phone (Iraq's stood off the screen); the fourth social button is no longer cut; «210 × 210 × 140» no longer breaks across lines.
+**Small repairs**: the gold «العروض» tile is the same square as its neighbours on a desktop; all five flags in the footer are drawn and in sight on a phone (Iraq's stood off the screen); the fourth social button is no longer cut; «210 × 210 × 140» no longer breaks across lines; on a phone the two names in a "two together" card are no longer cut.
 
 ## 3. Still untrue, missing or open
 

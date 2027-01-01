@@ -79,6 +79,8 @@ describe("the story",()=>{
    expect(pc.buyerQuestions.filter(([,a])=>a===fee)).toHaveLength(1);
    expect(infoPage(m,"shipping-returns").groups.filter(([,a])=>a===fee)).toHaveLength(1);
    expect(homeQuestions(m).filter(q=>q.answer.includes(fee))).toHaveLength(1);
+   // The answers search engines read hold no free amount: the sentence may only follow them, never stand inside one.
+   for(const t of [...homeQuestions(m).map(q=>q.answer),...pc.helpSections.flatMap(s=>s.items.map(i=>i[1]))])if(t.includes(fee))expect(t.endsWith(fee),t).toBe(true);
   }
  });
 });
