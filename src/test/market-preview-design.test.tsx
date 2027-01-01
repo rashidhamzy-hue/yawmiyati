@@ -3,6 +3,7 @@ import {describe,it,expect,vi} from "vitest";
 vi.mock("../lib/store/staging-public-config",()=>({publicBrowserConfig:()=>({origin:"",key:""})}));
 import {customerServiceCopy} from "../lib/store/customer-service-copy";
 import {MarketPreview} from "../components/store/MarketPreview";
+import {shopCopy} from "../lib/store/shop-copy";
 describe("SouqHana premium storefront",()=>{
  it("shows original brand identity, clear prelaunch states and real-country selector",async()=>{
   render(<MarketPreview market="sa"/>);
@@ -13,7 +14,12 @@ describe("SouqHana premium storefront",()=>{
   expect(screen.getByRole("heading",{name:"اختيارات لبيتك وعائلتك"})).toBeTruthy();
   // The guide greets in the first person and says what she is (30 Dec 2026).
   expect(document.querySelector("[data-guide-says]")!.textContent).toContain("مساعدتك الذكية");
-  fireEvent.click(screen.getByRole("button",{name:"ابحث عمّا تريد"}));
+  // Her name stands in her speech bubble, not on a tag over the scene (1 Jan 2027); the search names what to look for and gives examples.
+  expect(document.querySelector("#store-hero .ym-hero-tag,#store-hero [data-guide-tag]")).toBeNull();
+  const heroSearch=screen.getByRole("button",{name:/^ابحث عمّا تريد/});
+  expect(heroSearch.matches("#store-hero [data-hero-search]")).toBe(true);
+  expect(heroSearch.querySelector("[data-search-examples]")!.textContent).toBe(shopCopy("sa").searchExamples);
+  fireEvent.click(heroSearch);
   expect(screen.getByRole("dialog",{name:"البحث في سوق هنا"})).toBeTruthy();
   fireEvent.click(screen.getByRole("button",{name:"إغلاق البحث"}));
   expect(screen.getByRole("heading",{name:"أسئلة شائعة"})).toBeTruthy();

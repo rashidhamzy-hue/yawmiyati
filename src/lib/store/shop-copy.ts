@@ -61,7 +61,7 @@ const build=(market:MarketCode)=>{
  addToCartNamed:(title:string)=>"أضف "+title+" إلى سلتك",reachesFreeDelivery:"يكمل التوصيل المجاني",
  // Stores whose prices include delivery (pricing/switch.ts; owner, 26 Dec 2026). «مرة واحدة»: the fee of every product after the first comes off.
  withDelivery:"شامل التوصيل",deliveryInPrice:"ضمن السعر",deliveryOnce:"التوصيل مرة واحدة",
- newChip:"جديد",newShelfTitle:"أُضيف حديثًا",trendingShelfTitle:`اختيارات «${BRAND_ASSISTANT}»`,setPieces:(n:number)=>counted(n,NOUNS.piece)+" معًا",
+ newChip:"جديد",pickOfDay:"اختيار اليوم",searchExamples:"مثل: قلاية، مكنسة، منظّم",newShelfTitle:"أُضيف حديثًا",trendingShelfTitle:`اختيارات «${BRAND_ASSISTANT}»`,setPieces:(n:number)=>counted(n,NOUNS.piece)+" معًا",
  // While the owner has not opened ordering in this store: one calm line at the top of the cart, and no order button.
  // Ordering stopped because the last sync of the stock is too old (docs/handoff/SAFETY-NET.md).
  orderingPaused:"توقّف استقبال الطلبات مؤقتًا إلى أن نحدّث توفّر المنتجات. اختياراتك تبقى في سلتك، ويمكنك تصفّح المتجر والعودة إلى الطلب لاحقًا.",

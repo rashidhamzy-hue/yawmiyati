@@ -133,7 +133,7 @@ export function StoreOffersPage({market}:{market:MarketCode}){
  const open=tab&&kinds.includes(tab)?tab:kinds[0]??null;
  const tabName=(k:OfferKind)=>k==="today"?copy.tabToday:k==="quantity"?copy.tabQuantity:k==="pair"?copy.tabPair:copy.tabSet;
  const panel=(k:OfferKind)=>({role:"tabpanel" as const,id:"offers-"+k,"aria-labelledby":"offers-tab-"+k,hidden:open!==k,"data-offer-panel":k});
- return <StoreFrame market={market}>
+ return <StoreFrame market={market} here="offers">
   <div className="mx-auto max-w-7xl px-4 pb-16 pt-3 sm:px-6 lg:px-8" data-offers-page="">
    <PageHeader market={market} crumbs={[{label:copy.offersNav}]} title={copy.offersTitle}/>
    {/* The free-delivery amount is in the strip right above: not said again here. */}

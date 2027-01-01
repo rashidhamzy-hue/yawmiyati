@@ -6,7 +6,7 @@ import {OfferLabel,offerKindOf} from "./OfferLabel";
 import {createContext,useContext,useState,type ReactNode} from "react";
 import type {MarketCode} from "@/lib/store/markets";
 import {formatPrice,type PublicListing} from "@/lib/store/public-catalog";
-import {PRODUCT_RAIL_SIZES,PRODUCT_TILE_SIZES,productMediaPath,productMediaSrcSet} from "@/lib/store/product-media";
+import {PRODUCT_RAIL_SIZES,PRODUCT_THUMB_SIZES,PRODUCT_TILE_SIZES,productMediaPath,productMediaSrcSet} from "@/lib/store/product-media";
 import {shopCopy} from "@/lib/store/shop-copy";
 import {addToCart} from "@/lib/store/shop-cart";
 import {track} from "@/lib/analytics/analytics";
@@ -62,6 +62,49 @@ export function ProductTile({item,market,image,eager=false,lead=false,className=
   {/* Outside the link: a 44 px button on the picture's lower corner (session 8 decision: cards can add to the cart). */}
   <div className="pointer-events-none absolute inset-x-0 top-0 aspect-square"><button type="button" onClick={add} aria-label={copy.addToCartNamed(item.title)} data-tile-add="" className={"btn-icon pointer-events-auto absolute bottom-2 end-2 shadow-lift "+(added?"bg-success text-card hover:bg-success":"bg-card text-primary hover:bg-primary hover:text-primary-foreground")}>{added?<Check className="h-5 w-5" aria-hidden="true"/>:<Plus className="h-5 w-5" strokeWidth={2.2} aria-hidden="true"/>}</button></div>
   <span role="status" aria-live="polite" className="sr-only">{added?copy.addedToCart:""}</span>
+ </article>;
+}
+/** What a card says under its price, the same on every size of card: the saving or "today's price", else one quiet true line. */
+function useTileFacts(item:PublicListing,market:MarketCode){
+ const from=useFreeFrom(market),was=saysSaving(market)?item.sale?.was_price_minor:undefined;
+ const quiet=item.kind!=="bundle"&&item.offer?"quantity" as const:from!==null&&hasFreeDelivery(market)&&!deliveredOn(market)&&BigInt(item.price_minor)>=BigInt(from)?"free" as const:null;
+ return {was,quiet,kind:offerKindOf(item)};
+}
+/**
+ * The other two sizes of a product card (owner, 1 Jan 2027: three sizes on the home page, one idea a shelf).
+ * `WideTile`: the pick of the day, the photo beside the words, as wide as its shelf on a phone.
+ * `RowTile`: a small card for a short list, a small photo beside a name and a price.
+ * Both carry the same data attributes as a tile, so list impressions and clicks are counted alike, and the same label and line.
+ */
+export function WideTile({item,market,eyebrow,className=""}:{item:PublicListing;market:MarketCode;/** One line above the name (whose pick it is). */eyebrow?:string;className?:string}){
+ const copy=shopCopy(market),picture=listingImage(item),{was,quiet,kind}=useTileFacts(item,market);
+ return <article className={"group relative min-w-0 "+className} data-product-tile="" data-tile-size="wide" data-slug={item.slug}>
+  <a href={productHref(market,item.slug)} className="ym-card flex h-full items-stretch gap-3 overflow-hidden p-2.5 sm:gap-4 sm:p-3">
+   <div className="ym-photo relative w-[44%] shrink-0 self-center sm:w-1/2">
+    {picture?<img src={picture.url} {...(picture.srcSet?{srcSet:picture.srcSet,sizes:PRODUCT_TILE_SIZES}:{})} alt={picture.alt||item.title} width={360} height={360} loading="lazy" decoding="async" className="transition-transform duration-500 group-hover:scale-[1.03]"/>
+     :<span className="grid h-full w-full place-items-center font-display text-2xl text-muted-foreground/50" aria-hidden="true">{copy.brand}</span>}
+    {kind&&<OfferLabel market={market} kind={kind} className="pointer-events-none absolute start-2 top-2"/>}
+   </div>
+   <div className="flex min-w-0 flex-1 flex-col justify-center py-1">
+    {eyebrow&&<p className="ym-eyebrow mb-1">{eyebrow}</p>}
+    <h3 className="line-clamp-3 font-display text-base font-bold leading-7 text-heading group-hover:underline sm:text-lg">{whole(item.title)}</h3>
+    <p className="mt-2 flex flex-wrap items-baseline gap-x-2"><span className={"ym-price text-lg sm:text-xl "+(item.sale?"text-sale":"")}>{formatShown(item.price_minor,market)}</span>{was&&<s className="text-xs text-muted-foreground">{formatPrice(was,market)}</s>}</p>
+    {item.sale?<p className="mt-0.5 text-2xs font-medium text-sale">{copy.priceToday}</p>:quiet&&<p className="mt-0.5 text-2xs font-medium text-muted-foreground" data-tile-line={quiet}>{quiet==="quantity"?copy.tileQuantity:copy.tileFreeDelivery}</p>}
+    <span className="ym-link mt-2 self-start text-sm" aria-hidden="true">{copy.productDetails}</span>
+   </div>
+  </a>
+ </article>;
+}
+export function RowTile({item,market,className=""}:{item:PublicListing;market:MarketCode;className?:string}){
+ const copy=shopCopy(market),picture=listingImage(item),{quiet,kind}=useTileFacts(item,market);
+ return <article className={"group relative min-w-0 "+className} data-product-tile="" data-tile-size="row" data-slug={item.slug}>
+  <a href={productHref(market,item.slug)} className="ym-card flex h-full items-center gap-3 p-2">
+   <div className="ym-photo w-20 shrink-0">{picture?<img src={picture.url} {...(picture.srcSet?{srcSet:picture.srcSet,sizes:PRODUCT_THUMB_SIZES}:{})} alt={picture.alt||item.title} width={360} height={360} loading="lazy" decoding="async"/>:<span className="grid h-full w-full place-items-center font-display text-sm text-muted-foreground/50" aria-hidden="true">{copy.brand}</span>}</div>
+   <div className="min-w-0 flex-1">
+    <h3 className="line-clamp-2 font-sans text-sm font-medium leading-[1.4rem] text-foreground group-hover:underline">{whole(item.title)}</h3>
+    <p className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1"><span className={"ym-price text-base "+(item.sale?"text-sale":"")}>{formatShown(item.price_minor,market)}</span>{kind?<OfferLabel market={market} kind={kind} className="shadow-none"/>:quiet==="free"&&<span className="text-2xs font-medium text-muted-foreground" data-tile-line="free">{copy.tileFreeDelivery}</span>}</p>
+   </div>
+  </a>
  </article>;
 }
 export function TileSkeleton(){

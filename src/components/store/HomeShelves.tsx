@@ -2,7 +2,7 @@ import type {MarketCode} from "@/lib/store/markets";
 import type {PublicListing} from "@/lib/store/public-catalog";
 import {shopCopy} from "@/lib/store/shop-copy";
 import {pageCopy} from "@/lib/store/page-copy";
-import {ProductRail,ProductTile,gridClass} from "./ProductTile";
+import {ProductRail,ProductTile,RowTile,gridClass} from "./ProductTile";
 import {lazy,Suspense,useMemo} from "react";
 import {homeShelfPlan,HOME_FIRST_SHELF,HOME_FIRST_SHELF_MIN,HOME_SHELF_ITEMS,HOME_SHELVES,HOME_MORE} from "@/lib/store/home-shelves";
 /** The shelves themselves are worked out in home-shelves.ts (shared with the server, which sends only their products). */
@@ -23,7 +23,11 @@ export function HomeShelves({market,rows:all,categories,shownAbove=0}:{market:Ma
   {!shownAbove&&rows.length>picks.length&&<div className="mt-8 text-center"><a href={path+"/search"} className="btn-outline">{copy.allProducts}</a></div>}
   {(fresh.length>=4||moving.length>=4)&&<div className="-mx-4 mt-4 sm:-mx-6 lg:-mx-8">
    {moving.length>=4&&<ProductRail title={copy.trendingShelfTitle} href={path+"/search"} linkLabel={copy.seeAll}>{moving.map(item=><ProductTile key={item.listing_id} item={item} market={market}/>)}</ProductRail>}
-   {fresh.length>=4&&<ProductRail title={copy.newShelfTitle} href={path+"/search"} linkLabel={copy.seeAll}>{fresh.map(item=><ProductTile key={item.listing_id} item={item} market={market}/>)}</ProductRail>}
+   {/* What is new is a short list of small cards (1 Jan 2027: three rails of the same tile read as one long row). */}
+   {fresh.length>=4&&<section aria-label={copy.newShelfTitle} className="ym-section" data-home-new="">
+    <div className="mb-4 flex items-end justify-between gap-3"><h2 className="ym-h2">{copy.newShelfTitle}</h2><a href={path+"/search?sort=newest"} className="ym-link shrink-0">{copy.seeAll}</a></div>
+    <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">{fresh.slice(0,6).map((item,i)=><RowTile key={item.listing_id} item={item} market={market} className={i>=4?"max-sm:hidden":""}/>)}</div>
+   </section>}
   </div>}
   <Suspense fallback={null}><ViewedRail market={market} rows={rows}/></Suspense>
   <div className="-mx-4 mt-4 sm:-mx-6 lg:-mx-8">{sectionShelves.map(({c,items})=><ProductRail key={c.slug} title={c.name} href={path+"/c/"+c.slug} linkLabel={copy.seeAll}>{items.map(item=><ProductTile key={item.listing_id} item={item} market={market}/>)}</ProductRail>)}</div>

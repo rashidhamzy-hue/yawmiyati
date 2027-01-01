@@ -87,7 +87,12 @@ async function main(){
      if(width<768){
        const mobileNav=page.getByRole("navigation",{name:labels[market].quickNav});
        assert.ok(await mobileNav.isVisible(),label+": mobile bottom navigation missing");
-       await mobileNav.getByRole("button",{name:labels[market].tabSearch}).click();
+       // Since 1 Jan 2027 the tab bar has no search tab (its fourth tab is the offers): on a phone search opens from the header's button.
+       assert.equal(await mobileNav.locator("[data-tab-offers]").getAttribute("href"),"/"+market+"/offers",label+": the offers tab is missing from the tab bar");
+       const headerSearch=page.locator("header [data-header-search]");
+       assert.ok(await headerSearch.isVisible(),label+": the header's search button is not shown on a phone");
+       assert.equal(await headerSearch.getAttribute("aria-label"),labels[market].openSearch,label+": the header's search button has another name");
+       await headerSearch.click();
        await dialog.waitFor({state:"visible"});
        await dialog.getByRole("button",{name:labels[market].searchClose}).click();
        await dialog.waitFor({state:"hidden"});

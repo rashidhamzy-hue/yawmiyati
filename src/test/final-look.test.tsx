@@ -7,7 +7,7 @@ import {chromeCopy} from "@/lib/store/chrome-copy";
 import {offerHeads} from "@/lib/store/offer-heads";
 import {pageCopy} from "@/lib/store/page-copy";
 import {shopCopy} from "@/lib/store/shop-copy";
-import {tileColumns} from "@/lib/store/tile-columns";
+import {tileColumns,tilePlan} from "@/lib/store/tile-columns";
 import {whole} from "@/lib/store/whole-numbers";
 import {SectionTiles} from "@/components/store/HomeParts";
 import {StoreCommerceGuard} from "@/components/store/StoreCommerceGuard";
@@ -46,19 +46,51 @@ describe("a shortened title keeps its numbers whole",()=>{
 });
 
 describe("section tiles never leave one alone in a row",()=>{
- it("on a phone and a tablet, for every number of sections a store can list",()=>{
+ // Since 1 Jan 2027 the row of sections ends with «العروض» (gold, always) and, where a phone row would stay short, «كل المنتجات»;
+ // the closing tiles widen so that no row has a hole. Read from what is drawn: the three custom properties and each tile's classes.
+ const section=(i:number)=>({slug:"s"+i,name:"قسم "+i,count:3});
+ const drawn=(n:number)=>{
+  const {container,unmount}=render(<SectionTiles market="sa" sections={Array.from({length:n},(_,i)=>section(i)) as never}/>);
+  const nav=container.querySelector("nav.ym-section-tiles") as HTMLElement,tiles=Array.from(nav.children) as HTMLElement[];
+  const columns={phone:Number(nav.style.getPropertyValue("--tiles")),tablet:Number(nav.style.getPropertyValue("--tiles-sm")),wide:Number(nav.style.getPropertyValue("--tiles-lg"))};
+  // A class without a prefix holds at every width until a prefixed one replaces it, exactly as in the built CSS.
+  const span=(t:HTMLElement)=>{const at=(p:string)=>{const m=new RegExp("(?:^|\\s)"+p+"col-span-(\\d)").exec(t.className);return m?Number(m[1]):null;},phone=at("")??1,tablet=at("sm:")??phone,wide=at("lg:")??tablet;return {phone,tablet,wide};};
+  const closing=tiles.filter(t=>t.hasAttribute("data-closing-tile")),out={columns,spans:tiles.map(span),kinds:closing.map(t=>t.getAttribute("data-closing-tile")),hrefs:closing.map(t=>t.getAttribute("href")),sections:tiles.length-closing.length,total:Number(nav.getAttribute("data-tiles")),gold:closing[0]?.querySelector("span")?.className??""};
+  unmount();return out;
+ };
+ it("on a phone, a tablet and a computer, for every number of sections a store can list",()=>{
+  for(let n=1;n<=14;n++){
+   const d=drawn(n),plan=tilePlan(n),where=(w:string)=>n+" sections, "+w;
+   // What is drawn is what the plan says: every section once, the offers always and in gold, all products only where the plan asks.
+   expect(d.sections).toBe(n);expect(d.kinds).toEqual(plan.all?["offers","all"]:["offers"]);expect(d.hrefs).toEqual(plan.all?["/sa/offers","/sa/search"]:["/sa/offers"]);
+   expect(d.gold).toContain("bg-gold");expect(d.total).toBe(n+d.kinds.length);expect(d.columns).toEqual(plan.columns);
+   expect(d.spans.slice(0,n).every(s=>s.phone===1&&s.tablet===1&&s.wide===1),where("a section is one column wide")).toBe(true);
+   expect(d.spans.slice(n).map(s=>s.phone)).toEqual(plan.phoneSpan.slice(0,d.kinds.length));expect(d.spans.slice(n).map(s=>s.tablet)).toEqual(plan.tabletSpan.slice(0,d.kinds.length));
+   // A phone always has four in a row, and every row is full.
+   const sum=(w:"phone"|"tablet"|"wide")=>d.spans.reduce((a,s)=>a+s[w],0);
+   expect(d.columns.phone).toBe(4);expect(sum("phone")%4,where("phone")).toBe(0);
+   // A tablet and a computer: one row (no tile alone under it), or rows that are all full. No tile is wider than two columns.
+   for(const w of ["tablet","wide"] as const){const cols=d.columns[w];if(sum(w)>cols)expect(sum(w)%cols,where(w+": "+sum(w)+" columns of tiles in rows of "+cols)).toBe(0);}
+   expect(d.spans.every(s=>s.phone<=2&&s.tablet<=2&&s.wide<=2)).toBe(true);
+   // The one row itself is full from four tiles on a tablet and from seven on a computer; with fewer the tiles keep their size and the row ends early.
+   if(d.total>=4)expect(sum("tablet")%d.columns.tablet,where("tablet")).toBe(0);
+   if(d.total>=7)expect(sum("wide")%d.columns.wide,where("computer")).toBe(0);
+  }
+  // Drawn, not only counted: a store with nine sections gets eleven tiles; «كل المنتجات» takes two columns on a phone (three rows of four)
+  // and on a tablet (two rows of six), and one on a computer (one row of eleven).
+  const nine=drawn(9);
+  expect(nine.columns).toEqual({phone:4,tablet:6,wide:11});expect(nine.kinds).toEqual(["offers","all"]);
+  expect(nine.spans.slice(9)).toEqual([{phone:1,tablet:1,wide:1},{phone:2,tablet:2,wide:1}]);
+  const css=read("src/styles.css");
+  expect(css).toMatch(/repeat\(var\(--tiles, 4\)/);expect(css).toMatch(/var\(--tiles-sm, 6\)/);expect(css).toMatch(/var\(--tiles-lg, 11\)/);
+ });
+ // A section page still lists the other sections with the older rule (StoreCategoryPage.tsx, no closing tiles): never one tile alone.
+ it("the other sections on a section page: no tile alone on a phone or a tablet, one row on a computer",()=>{
   for(let n=2;n<=12;n++){
    const c=tileColumns(n);
    for(const cols of [c.phone,c.tablet])if(n>cols)expect(n%cols,n+" tiles in "+cols+" columns").not.toBe(1);
    expect(c.wide).toBeGreaterThanOrEqual(n);
   }
-  // Drawn, not only counted: the tiles of a store with nine sections stand in three columns and ask for the picture that fits them.
-  const nine=["home","kitchen","beauty","kids","organize","cleaning","appliances","tools","car"].map(slug=>({slug,name:slug,count:3}));
-  const {container}=render(<SectionTiles market="sa" sections={nine as never}/>);
-  expect(container.querySelectorAll("a").length).toBe(9);
-  expect((container.querySelector("nav") as HTMLElement).style.getPropertyValue("--tiles")).toBe("3");
-  const css=read("src/styles.css");
-  expect(css).toMatch(/repeat\(var\(--tiles, 4\)/);expect(css).toMatch(/var\(--tiles-sm, 6\)/);expect(css).toMatch(/var\(--tiles-lg, 11\)/);
  });
 });
 
