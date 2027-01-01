@@ -62,7 +62,7 @@ export function StoreProductPage({market,slug,initial:loaded}:{market:MarketCode
   <main id="main-content">
    {/* Phones: nothing stands between the header and the picture, so the path sits at the end of the page (same links, same order in the HTML). */}
    <section id="collection" className="mx-auto flex max-w-7xl scroll-mt-24 flex-col px-4 pb-8 pt-3 sm:px-6 md:pt-6 lg:px-8">
-    <Crumbs market={market} data-crumbs="" className="order-last mt-6 md:order-none md:mb-2 md:mt-0" crumbs={[section?{label:section.name,href:path+"/c/"+section.slug}:{label:pc.allProducts,href:path+"/search"},{label:gone?gone.page.title:detail!.title}]}/>
+    <Crumbs market={market} data-crumbs="" className="order-last mt-6 max-md:[&_li:last-child]:sr-only md:order-none md:mb-2 md:mt-0" crumbs={[section?{label:section.name,href:path+"/c/"+section.slug}:{label:pc.allProducts,href:path+"/search"},{label:gone?gone.page.title:detail!.title}]}/>
     <div className="min-w-0 md:mt-2">
      {gone?<Suspense fallback={<div className="min-h-[33rem]"/>}><UnavailableProduct market={market} product={gone}/></Suspense>:detail&&<>
      <ReleasedEditorial key={market+slug} origin={origin} apiKey={key} market={market} slug={slug} fallback={<ReleasedProductPage key={detail.listing_id} origin={origin} apiKey={key} market={market} detail={detail} initialPage={initial?.page??null} takesOrders={initial?.takes_orders===true} fallback={<Suspense fallback={<div className="min-h-[33rem]"/>}><PlainProduct market={market} detail={detail}/></Suspense>}/>}/>

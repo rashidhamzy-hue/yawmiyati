@@ -44,8 +44,8 @@ afterEach(()=>{cleanup();vi.unstubAllGlobals();});
 describe("product page template",()=>{
  it("a full page: every part once, in the order a buyer asks",()=>{
   const c=show(full);sound(c);
-  expect(partIds(c)).toEqual(["benefits","about","box","use","specs","faq"]);
-  expect([...c.querySelectorAll("h1,h2")].map(h=>h.textContent)).toEqual(["خفاقة حليب كهربائية","أبرز المزايا","عن المنتج","محتويات العلبة","طريقة الاستخدام","المواصفات","أسئلة شائعة"]);
+  expect(partIds(c)).toEqual(["benefits","video","about","box","use","specs","faq"]);
+  expect([...c.querySelectorAll("h1,h2")].map(h=>h.textContent)).toEqual(["خفاقة حليب كهربائية","أبرز المزايا","فيديو المنتج","عن المنتج","محتويات العلبة","طريقة الاستخدام","المواصفات","أسئلة شائعة"]);
   // The buy box comes before the facts box, which comes before the details.
   const order=["[data-price]","[data-buy-box]","[data-service-facts]","[data-page-part=benefits]","[data-page-parts]","[data-ask-assistant]"].map(s=>c.querySelector(s)!);
   order.forEach((el,i)=>{expect(el).not.toBeNull();if(i)expect(order[i-1]!.compareDocumentPosition(el)&Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();});
@@ -73,8 +73,8 @@ describe("product page template",()=>{
   expect(partIds(c)).toEqual([]);
  });
  it("each optional part missing in turn leaves the others in order",()=>{
-  const without:Record<string,Partial<PublicProductPage>>={benefits:{bullets:[]},about:{description:""},box:{in_box:[]},use:{how_to_use:[]},specs:{specs:[]},faq:{faq:[]}};
-  const all=["benefits","about","box","use","specs","faq"];
+  const without:Record<string,Partial<PublicProductPage>>={benefits:{bullets:[]},video:{videos:[]},about:{description:""},box:{in_box:[]},use:{how_to_use:[]},specs:{specs:[]},faq:{faq:[]}};
+  const all=["benefits","video","about","box","use","specs","faq"];
   for(const [gone,patch] of Object.entries(without)){
    const c=show({...full,...patch});sound(c);
    expect(partIds(c)).toEqual(all.filter(p=>p!==gone));
@@ -84,25 +84,25 @@ describe("product page template",()=>{
   expect(show({...full,benefit_line:""}).querySelector("[data-benefit-line]")!.textContent).toBe("رغوة في ثوانٍ");cleanup();
   expect(show({...full,benefit_line:"",subtitle:""}).querySelector("[data-benefit-line]")).toBeNull();
  });
- it("on a phone the details fold: the first part open, each heading a button that opens its part",()=>{
+ it("every part is open at every width; a long list shows its beginning, and the rest is in the page and one tap away",()=>{
   const c=show(full);
-  const buttons=[...c.querySelectorAll<HTMLButtonElement>("[data-page-parts] h2 button")];
-  expect(buttons.map(b=>b.getAttribute("aria-expanded"))).toEqual(["true","false","false","false","false"]);
-  for(const b of buttons)expect(c.querySelector("#"+b.getAttribute("aria-controls"))).not.toBeNull();
-  // A closed part stays in the HTML (search engines and the wide layout read it); it is only folded on a phone.
-  const specs=c.querySelector("#pp-specs-body")!;
-  expect(specs.className).toContain("hidden md:block");expect(specs.textContent).toContain("بطاريتان");
-  fireEvent.click(buttons[3]!);
-  expect(buttons[3]!.getAttribute("aria-expanded")).toBe("true");expect(specs.className).not.toContain("hidden");
-  // Opening one part does not shut another.
-  expect(buttons[0]!.getAttribute("aria-expanded")).toBe("true");
-  fireEvent.click(buttons[0]!);expect(buttons[0]!.getAttribute("aria-expanded")).toBe("false");
- });
- it("on a wide screen the parts are open and their headings are plain headings",()=>{
-  vi.stubGlobal("matchMedia",(q:string)=>({matches:q.includes("min-width: 768px"),media:q,addEventListener(){},removeEventListener(){}}));
-  const c=show(full);sound(c);
   expect(c.querySelectorAll("[data-page-parts] h2 button")).toHaveLength(0);
-  expect(c.querySelector("[data-page-part=specs] h2")!.textContent).toBe("المواصفات");
+  expect(c.querySelector("[data-page-parts] [aria-expanded]")).toBeNull();
+  expect(c.querySelector("[data-page-part=specs] .hidden")).toBeNull();cleanup();
+  // Eight lines are simply shown; a longer list closes after six.
+  const lines=(n:number)=>Array.from({length:n},(_,i)=>"قطعة رقم "+(i+1));
+  expect(show({...full,in_box:lines(8)}).querySelectorAll("[data-page-part=box] li.hidden")).toHaveLength(0);cleanup();
+  const long=show({...full,in_box:lines(19)}),box=long.querySelector("[data-page-part=box]")!,more=box.querySelector<HTMLButtonElement>("button")!;
+  expect(box.querySelectorAll("li")).toHaveLength(19);expect(box.querySelectorAll("li.hidden")).toHaveLength(13);
+  expect(more.getAttribute("aria-expanded")).toBe("false");expect(long.querySelector("#"+more.getAttribute("aria-controls"))).not.toBeNull();
+  fireEvent.click(more);
+  expect(box.querySelectorAll("li.hidden")).toHaveLength(0);expect(more.getAttribute("aria-expanded")).toBe("true");
+ });
+ it("the guide's tip stands with the steps it was taken from, once",()=>{
+  const c=show({...full,how_to_use:["اغمس الرأس في الحليب.","شغّلها 20 ثانية.","اغسل الرأس بالماء بعد كل استخدام."]});sound(c);
+  const use=c.querySelector("[data-page-part=use]")!;
+  expect(use.querySelectorAll("ol li")).toHaveLength(2);expect(use.querySelector("[data-guide-tip]")!.textContent).toContain("اغسل الرأس");
+  expect(c.textContent!.split("اغسل الرأس بالماء")).toHaveLength(2);
  });
  it("a quantity offer: clear choices with the saving and the price per piece from the real prices, and the bar follows the choice",()=>{
   const c=show({...full,quantity_offers:[{quantity:2,price_minor:18900},{quantity:3,price_minor:24900},{quantity:4,price_minor:99900}]});sound(c);
@@ -184,7 +184,7 @@ describe("product page template",()=>{
   expect(bar.querySelectorAll("button,a")).toHaveLength(1);
   expect(bar.getAttribute("aria-hidden")).toBe("false");expect(bar.hasAttribute("inert")).toBe(false);
  });
- it("the gallery: the first picture is fetched first, the rest wait; a video is only a button until she presses it",()=>{
+ it("the gallery: the first picture is fetched first, the rest wait; the video has its own place, only a button until she presses it",()=>{
   const c=show(full);
   const imgs=[...c.querySelectorAll<HTMLImageElement>("[data-product-gallery] [aria-roledescription=slide] > img")];
   expect(imgs).toHaveLength(2);
@@ -206,9 +206,11 @@ describe("product page template",()=>{
   const strip=c.querySelector<HTMLElement>("[aria-roledescription=carousel]")!;
   expect(strip.getAttribute("tabindex")).toBe("0");
   fireEvent.keyDown(strip,{key:"ArrowLeft"});
-  expect(c.querySelector("[data-gallery-thumbs] [aria-current=true]")!.getAttribute("aria-label")).toBe(shopCopy("sa").video);
-  fireEvent.click(c.querySelector<HTMLButtonElement>("[aria-label='"+shopCopy("sa").watchVideo+"']")!);
-  const video=c.querySelector("video")!;
+  expect(c.querySelector("[data-gallery-thumbs] [aria-current=true]")!.getAttribute("aria-label")).toBe(shopCopy("sa").photo(2,2));
+  // The button on the picture leads to the video's own place and starts it there.
+  expect(c.querySelector("[data-product-gallery] video")).toBeNull();
+  fireEvent.click(c.querySelector<HTMLButtonElement>("[data-gallery-watch]")!);
+  const video=c.querySelector("[data-page-part=video] video")!;
   expect(video.hasAttribute("muted")).toBe(false);expect(video.querySelector("source")!.getAttribute("src")).toBe("/media/v/"+vid);
  });
  it("claims nothing it cannot know: no rating, sold count, stock pressure, timer or warranty",()=>{
