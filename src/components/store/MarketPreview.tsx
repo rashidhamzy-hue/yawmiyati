@@ -30,6 +30,7 @@ import {HomeShelves,HOME_FIRST_SHELF,HOME_FIRST_SHELF_MIN} from "./HomeShelves";
 import {usePageSeed} from "@/lib/store/page-seed";
 import {DailyOffersSection} from "./DailyOffers";
 import {PicksForYou} from "./PicksForYou";
+const ViewedRail=lazy(()=>import("./ProductRecommendations").then(m=>({default:m.ViewedRail})));
 const ProductRecommendations=lazy(()=>import("./ProductRecommendations").then(m=>({default:m.ProductRecommendations})));
 import {byRank} from "@/lib/store/store-catalog";
 import {shopCopy} from "@/lib/store/shop-copy";
@@ -159,6 +160,8 @@ export function MarketPreview({market,slug,searchOnly=false,initialSearch="",ini
      <div className="ym-scroller -mx-4 mt-4 px-4 sm:mx-0 sm:px-0 lg:mt-0 [&>*]:w-[42%] sm:[&>*]:w-[30%] md:[&>*]:w-[23%] lg:[&>*]:w-[calc((100%-3.75rem)/4)]">{firstShelf.slice(1).map(item=><ProductTile key={item.listing_id} item={item} market={market}/>)}</div>
     </div>
    </section>}
+   {/* A shopper who comes back (1 Jan 2027): what she looked at last, in her own browser, after her yes. It stood far down the page. */}
+   {homePage&&offers.state==="off"&&!previewMode&&homeRows&&rows&&<SafePart name="home_resume"><Suspense fallback={null}><div className="px-4 empty:hidden sm:px-6 lg:px-8"><ViewedRail market={market} rows={rows} resume/></div></Suspense></SafePart>}
    {/* "Picked for you": under the first shelf, so nothing on the first phone screen moves; nothing at all on the server and without her yes (picks.ts). */}
    {homePage&&offers.state==="off"&&!previewMode&&homeRows&&rows&&<SafePart name="home_picks"><PicksForYou market={market} rows={homeRows} skip={firstShelf?.map(r=>r.listing_id)} where="home"/></SafePart>}
    {homePage&&offers.state==="off"&&!previewMode&&<SafePart name="home_pairs"><HomePairs market={market}/></SafePart>}
