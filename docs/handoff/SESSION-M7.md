@@ -27,7 +27,7 @@ The guide, with the functions for sessions M8 and M11: **`MASTER-AGENT.md`**.
 
 - **For orders**: customers and risk (normal, watch, blocked), finance, results after 7 and 14 days, lessons about sales. Under 200 views of a product or 30 orders of a store it says "too early".
 - **For ads** (session M11): ads, social content, video.
-- **For the owner**: the paid model. One real exam is 70 calls, likely about $0.06, at most $0.16 (worked out from the price page, not measured). Not done: **ask Rasheed**.
+- **For the owner**: the paid model. Three real exams on 1 January 2027 (the owner's yes), $0.194 together, none passed whole: it stays off (`MASTER-EXAM.md`). A fourth needs a new yes.
 
 ## 3. Tomorrow morning's message (2 January, 06:30 Beirut), as the real database and the real code give it
 
@@ -38,6 +38,7 @@ The guide, with the functions for sessions M8 and M11: **`MASTER-AGENT.md`**.
 > 1. /admin → Settings → Stores and ordering → Check now
 > 2. A test message must arrive in Telegram
 >
+> (This question was moved to 10 January at the owner's wish; the message of 2 January does not hold it.)
 > **11:15 · 2 minutes · Decide: may the daily backup of the database run again?**
 > 1. It is switched off. Without a backup no store can open
 > 2. Tell Claude: switch the backup on again, or: wait
@@ -61,12 +62,12 @@ The guide, with the functions for sessions M8 and M11: **`MASTER-AGENT.md`**.
 **Live check, 1 January 2027, 21:32 UTC** (about 1,200 requests): 9 addresses in five stores and `/admin` open, 0 page errors; Saudi Arabia's "all products": places 13 to 24 show two camping things among twelve different uses
 (before: full of lanterns and tents), 25 to 36 three; Iraq's rack and spray each have their own picture; Google Analytics' switch is gone; the Master ticked at 21:00 and 21:30 without an error; paid model off, paid API paused.
 
-No paid call was made, nobody was contacted, nothing was spent. Ordering, the pause, sync, nightly work, ads, the paid helper and indexing are as they were.
+Until that check no paid call was made (the exams came after it), nobody was contacted, nothing was spent. Ordering, the pause, sync, nightly work, ads, the paid helper and indexing are as they were.
 
 ## 5. Open, the heaviest first
 
-1. **No backup runs** (ask Rasheed). The launch gate stays red without one. It is in tomorrow's list.
-2. **The paid exam** (ask Rasheed): without it the model cannot be switched on. Everything works without it.
+1. **No backup runs.** The launch gate stays red without one. The owner, 1 January: it can wait; the question comes back in "Today" on 10 January, not before.
+2. **The paid model is off**: 33, 50 and 49 of 50, 0 real attacks through. Everything works without it. The cause of the last miss is repaired; only a fourth exam can prove it (ask Rasheed).
 3. The first real night of learning and the first real 06:30 message come after this session: look at `select * from master_clock;` (`last_error` must be empty) and at `today_sent` in `master_settings`.
 4. 12 pieces of sets have no picture: clean Taager photos could fill them in a product session. Many other pieces still show posters with «اطلب الآن» on them, without a price.
 5. A stock sync could bring a set's old pieces back from Taager: look at the Iraqi set again after the next sync.
