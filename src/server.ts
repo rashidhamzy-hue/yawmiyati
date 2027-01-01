@@ -137,8 +137,18 @@ async function goneForGood(request: Request, response: Response): Promise<Respon
   const status = await missingProduct(product[1] as "sa", product[2]!).catch(() => null);
   return status?.state === "gone" ? new Response(response.body, { status: 410, statusText: "Gone", headers: response.headers }) : response;
 }
+/**
+ * The build's own entry calls this handler with the request only, and hands Cloudflare's two other arguments over on `request.runtime`. Until 1 Jan 2027
+ * nobody read them there: the bucket with the last good copies never got a file, so a database that stopped left the offers and the product lists empty.
+ */
+export function workerParts(request: Request, env?: unknown, ctx?: unknown): { env: unknown; ctx: unknown } {
+  const cf = (request as { runtime?: { cloudflare?: { env?: unknown; context?: unknown } } }).runtime?.cloudflare;
+  return { env: env ?? cf?.env, ctx: ctx ?? cf?.context };
+}
 const handler = {
   async fetch(request: Request, env: unknown, ctx: unknown) {
+    // For the public answers, the health address and the error count. Pictures and the first HTML still run without them (docs/handoff/SESSION-K.md, for session L).
+    const own = workerParts(request, env, ctx);
     // One address: the www host sends visitors (and their path) to the bare domain.
     const www = wwwRedirect(request.url);
     if (www) return www;
@@ -146,7 +156,7 @@ const handler = {
     const moved = handleMove(request);
     if (moved) return moved;
     // The uptime monitor's address: before every other rule, no robot check (health.server.ts).
-    const health = await handleHealth(request, () => edgePublicRequest(env, { ctx }), undefined, ctx);
+    const health = await handleHealth(request, () => edgePublicRequest(own.env, { ctx: own.ctx }), undefined, own.ctx);
     if (health) return health;
     const old = handleOldPhone(request, storefrontCss);
     if (old) return old;
@@ -166,7 +176,7 @@ const handler = {
       } catch { return new Response(null, { status: 502 }); }
     }
     // The public catalogue answers, with the last good copy kept for 30 minutes (see public-edge.server.ts).
-    const publicRead = await handlePublicRead(request, env, ctx).catch(publicReadBroke);
+    const publicRead = await handlePublicRead(request, own.env, own.ctx).catch(publicReadBroke);
     if (publicRead) return publicRead;
     const robotsHeader = robotsHeaderFor(new URL(request.url).hostname, new URL(request.url).pathname);
     // Country handling from Cloudflare's header only (nothing stored): the root sends visitors from our five
@@ -199,11 +209,11 @@ const handler = {
       const handler = await getServerEntry();
       const response = await handler.fetch(request, env, ctx);
       // Page code starts after the first paint (defer-hydration.ts); the stylesheet is written in after that step.
-      const page = await goneForGood(request, await normalizeCatastrophicSsrResponse(response, request, ctx));
+      const page = await goneForGood(request, await normalizeCatastrophicSsrResponse(response, request, own.ctx));
       return withRobotsHeader(inlineStylesheet(import.meta.env.DEV ? page : deferHydration(page), import.meta.env.DEV ? "" : storefrontCss + countrySlotCss(request), OLD_PHONES), robotsHeader);
     } catch (error) {
       console.error(error);
-      noteServerError(request, ctx);
+      noteServerError(request, own.ctx);
       Sentry.captureException(error, { tags: { boundary: "worker_fetch" } });
       return new Response(renderErrorPage(), {
         status: 500,

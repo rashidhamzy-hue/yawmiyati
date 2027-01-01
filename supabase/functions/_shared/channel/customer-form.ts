@@ -7,6 +7,7 @@ import { unrealPhone } from "../order/form-text.ts";
 import { orderNumberTyped } from "../order/status-lookup.ts";
 import { robotState, type checkRobot } from "../order/robot-check.ts";
 import { connectionOf } from "../order/caller.ts";
+import { whole } from "../whole.ts";
 import { hmac } from "./telegram.ts";
 
 export const FORM_TOPICS = ["complaint", "damaged", "return", "cancel", "person", "other", "change", "call_again", "late", "lost_parcel", "wrong", "missing_item", "refund", "warranty"] as const;
@@ -29,7 +30,7 @@ export type FormDeps = { rpc: (fn: string, args: Record<string, unknown>) => Pro
 export async function saveCustomerMessage(input: unknown, d: FormDeps): Promise<FormAnswer> {
   const no = (field?: "message" | "contact" | "order"): FormAnswer => ({ http: field ? 422 : 400, body: { status: "invalid", ...(field ? { field } : {}) } });
   if (!input || typeof input !== "object" || Array.isArray(input)) return no();
-  const v = input as Record<string, unknown>, s = (k: string) => (typeof v[k] === "string" ? v[k] as string : "");
+  const v = input as Record<string, unknown>, s = (k: string) => (typeof v[k] === "string" ? whole(v[k] as string) : "");
   if (!MARKETS.includes(s("market")) || !UUID.test(s("id"))) return no();
   const market = s("market") as Market;
   // A field people do not see: whoever fills it is a machine, and is told nothing.

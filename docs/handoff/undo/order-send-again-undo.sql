@@ -1,3 +1,4 @@
+do $$ begin if to_regprocedure('public.order_copies_tell(timestamptz)') is not null then raise exception 'undo orders-not-sent first'; end if; end $$;
 -- UNDO of supabase/migrations/20270111100000_order_send_again.sql (docs/handoff/ORDER-NEVER-LOST.md). Not a migration: to use it, copy it to
 -- supabase/migrations/ under a new time and apply it with Staging SQL, AFTER the order code before the change is deployed again. Orders still waiting
 -- are then no longer sent by themselves: look at `select store_code, order_number from public.order_copies` first. Tested by scripts/local-db/undo-test.sh.

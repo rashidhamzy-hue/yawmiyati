@@ -1,3 +1,4 @@
+do $$ begin if to_regprocedure('public.customer_take_back(text,text,text,text,text,timestamptz)') is not null then raise exception 'undo customer-take-back first'; end if; end $$;
 -- Takes 20270119100000_customer_consent.sql back: every tick and every marketing box is gone for good, the record itself stays.
 drop function public.customer_record_keep(text, text, text, text, text, jsonb, timestamptz);
 drop table public.customer_consents;

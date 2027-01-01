@@ -1,0 +1,9 @@
+# How to take a migration back
+
+1. **Newest first.** Take back every later migration that touched the same functions before the one you want. Nine files refuse when a newer repair would be lost and say so ("undo ... first"); the order of all of them is the list `PAIRS` in `scripts/local-db/undo-test.sh`.
+2. Back up first (workflow "Database backup"). Never between 03:15 and 04:05 UTC. Close the stores before an undo that touches orders or stock.
+3. The workflow "Staging SQL" takes file names with underscores only. Copy the undo into a new file `supabase/migrations/<new time>_<name>_undo.sql`, merge it, apply it.
+4. **Putting a migration in again** needs a new time **and** a new name as well. Under its old name the workflow answers "ALREADY APPLIED, nothing done" and is green, although the change is not there.
+5. `recall-undo.sql` refuses while a recall is open, because the product would be on sale again at once.
+
+Proof: `scripts/local-db/undo-test.sh` (CI): all of them back, newest first, and in again.

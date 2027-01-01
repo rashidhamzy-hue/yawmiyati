@@ -146,7 +146,37 @@ export function pairPrice(a: PairListing, b: PairListing, m: MarketFacts): numbe
   return best;
 }
 export const pairSlug = (a: string, b: string): string => `pair-${a.replace(/-/g, "").slice(0, 10)}-${b.replace(/-/g, "").slice(0, 10)}`.toLowerCase();
-const short = (t: string) => { const w = t.split(/\s+/).slice(0, 5).join(" "); return w.length > 60 ? w.slice(0, 58).trim() + "…" : w; };
+/** A word that begins what a product has or does, not what it is: the name stops before it. */
+const ASIDE = /^(?:مع|على|عن|من|في|إلى|ضد|ذات|ذو|سعة|بسعة|مقاس|تعمل|يعمل|يمنح|[ـً-ٰ]*\d|[×x+(:|–-]|ب(?!خار|خاخ|طاري|لاط|شر|ناطيل|لاستيك|وتاجاز|يت|لوتوث))/u;
+/** A word that cannot stand at the end of a name that was cut. */
+const HANGING = /^(?:و|ل|ب(?!خار|خاخ|طاري|لاط|شر|ناطيل|لاستيك|يت|لوتوث)|(?:ال)?(?:قابلة?|متعددة?|مانعة?|ذاتية?|عالية?|شديدة?|سهلة?|سريعة?|غير|شبه)$)/u;
+/**
+ * A product's short name inside a pair's name (owner, 1 Jan 2027: a pair was called by two titles cut after five words, «مفرمة لحم يدوية تُثبّت على + …»):
+ * what it is, in at most `max` words, and never half a phrase. For new pairs; a live pair keeps its name.
+ */
+export function pieceName(title: string, max = 4): string {
+  const all = title.trim().split(/\s+/), plain = (w: string) => w.replace(/[\u064B-\u0652]/g, "");
+  let n = 0, open = false; // open: the phrase goes on in the title
+  for (; n < all.length; n++) {
+    if (n >= max) { open = true; break; }
+    const w = plain(all[n]!);
+    if (n > 0 && (ASIDE.test(w) || /^(?:تثبت|تشحن|يحمي|تحمي)/.test(w)) && !(n === 1 && w.startsWith("ب"))) break;
+    if (/[،:,؛]$/.test(w)) { n++; break; }
+  }
+  const words = all.slice(0, n);
+  while (words.length > 1) {
+    const last = plain(words.at(-1)!);
+    // A second word belongs to the name («مسّاحة وبخاخة», «شماعة بناطيل») unless it only opens a figure.
+    if (words.length === 2 ? !/^ب(?:قدرة|سعة|طول|شكل|وضع|حجم|عدد|قوة)$/.test(last) : !HANGING.test(last) || (!open && /^ل/.test(last))) break;
+    words.pop();
+  }
+  return words.join(" ").replace(/[،:,؛]$/, "");
+}
+/** The two short names. Two pairs of one store are never called the same: the next one says more about its products. */
+export function pairName(a: string, b: string, taken: ReadonlySet<string> = new Set()): string {
+  const tries = [4, 6, 99].map((max) => `${pieceName(a, max)} + ${pieceName(b, max)}`);
+  return [...tries, `${a.trim()} + ${b.trim()}`].find((t) => !taken.has(t)) ?? tries[0]!;
+}
 
 export const PAIR_LIMITS = { per_main: 2, per_second: 4, per_section: 12, per_store: 60 } as const;
 /**
@@ -171,7 +201,7 @@ export function pairProposals(listings: PairListing[], m: MarketFacts, opts: { w
       const price = pairPrice(a, b, m);
       if (price === null) continue;
       const s = pairSums(a, b, price, m)!, separate = a.price_minor + b.price_minor;
-      all.push({ kind: "bundle", theme: "pair", slug, title: `${short(a.title)} + ${short(b.title)}`, items: [{ listing_id: a.listing_id, title: a.title, quantity: 1 }, { listing_id: b.listing_id, title: b.title, quantity: 1 }],
+      all.push({ kind: "bundle", theme: "pair", slug, title: "", items: [{ listing_id: a.listing_id, title: a.title, quantity: 1 }, { listing_id: b.listing_id, title: b.title, quantity: 1 }],
         price_minor: price, separate_minor: separate, saving_minor: separate - price, profit_minor: s.profit_minor, profit_full_minor: s.profit_full_minor, profit_if_split_minor: s.split_minor, section: a.category ?? "other",
         a: a.listing_id, b: b.listing_id, points: a.rank + i * 6 + n * 2 - Math.min(10, opts.results?.[slug] ?? 0) * 25 });
     }
@@ -185,5 +215,6 @@ export function pairProposals(listings: PairListing[], m: MarketFacts, opts: { w
     if (out.some((x) => x.a === o.b && x.b === o.a)) continue;
     out.push(o);
   }
-  return out.map(({ a: _a, b: _b, points: _p, ...o }) => o);
+  const taken = new Set<string>();
+  return out.map(({ a: _a, b: _b, points: _p, ...o }) => { const title = pairName(o.items[0]!.title, o.items[1]!.title, taken); taken.add(title); return { ...o, title }; });
 }

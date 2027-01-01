@@ -24,6 +24,7 @@ import { sealOrderCopy } from "./safe-copy.ts";
 import { keepCustomer } from "../customer/record.ts";
 import { ticksOf } from "../customer/consent-words.ts";
 import { basedCatalogue, closedLines, linesHolding, quoteOrder, requiredRegions, type CatalogRow, type OfferBundle, type OrderLineIn, type OrderOffers, type Quote } from "./price-order.ts";
+import { whole } from "../whole.ts";
 import { handOver } from "./hand-over.ts";
 import type { Connector, OrderSource } from "./woo-order.ts";
 
@@ -31,7 +32,7 @@ const MARKET_CODES = ["sa", "ae", "om", "eg", "iq"] as const;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 type Rec = Record<string, unknown>;
 const rec = (v: unknown): v is Rec => !!v && typeof v === "object" && !Array.isArray(v);
-const text = (v: unknown, max: number) => (typeof v === "string" ? v.normalize("NFKC").replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim().slice(0, max) : "");
+const text = (v: unknown, max: number) => (typeof v === "string" ? whole(v.normalize("NFKC").replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim().slice(0, max)).trim() : "");
 const tag = (v: unknown) => text(v, 150).replace(/[^\p{L}\p{N}_.\-+ |:/]/gu, "") || null;
 
 export type SubmitDeps = {
@@ -121,7 +122,7 @@ export async function submitOrder(input: unknown, d: SubmitDeps): Promise<Submit
   const name = text(form.name, 120), city = text(form.city, 80), address = text(form.address, 300), notes = text(form.notes, 200);
   const destination = text(input.destination, 60) || null;
   const phone = marketMobile(typeof form.phone === "string" ? form.phone.slice(0, 40) : "", market);
-  if (!phone) { const other = otherMarketOf(String(form.phone ?? "").slice(0, 40), market); return out(422, { status: "fix_form", field: "phone", reason: other ? "wrong_country_phone" : "invalid_phone", other_market: other }); }
+  if (!phone) { const other = otherMarketOf(typeof form.phone === "string" ? form.phone.slice(0, 40) : "", market); return out(422, { status: "fix_form", field: "phone", reason: other ? "wrong_country_phone" : "invalid_phone", other_market: other }); }
   if (oneDigitPhone(phone)) return out(422, { status: "fix_form", field: "phone", reason: "repeated_digit", other_market: null });
   const badName = nameProblem(name);
   if (badName) return out(422, { status: "fix_form", field: "name", reason: badName });

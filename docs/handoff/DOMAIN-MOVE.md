@@ -66,7 +66,7 @@ Each step waits for the one before. **(owner)** needs your yes or your hands: a 
 ### D. A month later
 
 19. Leave the redirect and the old domain in place for good (people keep links; the order sites live there).
-20. Optional tidy-up: `domain: "NEW"`, `move` back to off, the old name into `former`. **Not while the old address must redirect**: the redirect is made by `move`. So as a rule: leave it.
+20. **Do not do the tidy-up** (`domain: "NEW"`, `move` back to off, the old name into `former`; tried on 1 January 2027, session K). The redirect is made by `move`: without it the old address serves a second, indexable copy of the whole store instead of sending people on, and the brand check stays green. Also leave the old routes in `wrangler.jsonc`, both addresses in `YAWMIYATI_ALLOWED_ORIGINS` and in Turnstile, and **keep yawmiyati.shop paid**: the five order sites live on it (`connectorDomain`); when it ends, no order reaches Taager.
 
 ## The way back
 

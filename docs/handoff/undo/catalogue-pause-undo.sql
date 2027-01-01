@@ -1,3 +1,4 @@
+do $$ begin if pg_get_functiondef('public.stock_left(text, text[], timestamptz)'::regprocedure) like '%public.catalogue_pause%' then raise exception 'undo pause-stock (20270124092000) first'; end if; end $$;
 -- Takes 20270124090000_catalogue_pause.sql back (and with it the pause of 20270124091000). The night's job keeps its present state.
 create function pg_temp.swap(p_fn text, p_old text, p_new text) returns void language plpgsql as $$
 declare v text := pg_get_functiondef(p_fn::regprocedure); n integer := (length(v) - length(replace(v, p_old, ''))) / length(p_old);

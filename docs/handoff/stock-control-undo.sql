@@ -1,3 +1,22 @@
+-- Refuses while a newer migration has changed one of these functions: this file writes them back whole and would take that change away too.
+do $$ declare r record; begin for r in select * from (values
+  ('public.brain_listing_state_base(text)', 'eca34cc0b21e3740039604f603e5b964'),
+  ('public.order_attempt_open(text,uuid,text)', 'c337d1d69d32893c8803631671e1e652'),
+  ('public.order_begin(text,uuid,text,text,text,text,jsonb,jsonb,jsonb)', '2e5f11dfb3bb2840f02360c0b92879e0'),
+  ('public.owner_channel_checks(timestamp with time zone)', 'a71cb5ccc0a10c9e6b5d877a1d4af5f4'),
+  ('public.owner_stock_set(text,text,text)', '92da804c10da4c45b9cccbc6ff93c2af'),
+  ('public.public_order_status(text,text,uuid)', '2f5eebdc4dae426678acbb43d297f5ec'),
+  ('public.public_store_offers_live(text)', 'dc616178cb21324507c2613edb8543a6'),
+  ('public.stock_follow(text,timestamp with time zone)', 'c2557bd1e895f029437ec97f39d5e3f7'),
+  ('public.stock_left(text,text[],timestamp with time zone)', 'a51961db4b60fde3da4cee6d31760952'),
+  ('public.store_quantity_offers_compute(text)', '6d970d41d64ff40e6b34cbdf9c4b49f0'),
+  ('public.taager_import_begin(text,jsonb)', 'b3880857f7ff0548d61f216349ef9e24'),
+  ('public.taager_import_finish(text,uuid)', '3bef20ac817478c42e5a683b0eab98ef'),
+  ('public.taager_in_sync(text,timestamp with time zone)', '64aea4519e96a671ccda1bc0d264c3ff'),
+  ('public.taager_stock_finish(text,uuid)', '4a7f7094ef847b5d509f16ea17bdc726'),
+  ('public.taager_stock_rows(text,uuid,jsonb)', '74ff5e142946eea7ea1648f82a495882'),
+  ('public.woo_site_apply(text,text[],jsonb)', '506220cd70747d4bc6c3faf8d18a60bc')) v(fn, was) loop
+  if to_regprocedure(r.fn) is null or (select md5(p.prosrc) from pg_proc p where p.oid = to_regprocedure(r.fn)) <> r.was then raise exception 'undo the newer migrations first: % was changed after this one', r.fn; end if; end loop; end $$;
 -- Undo of 20270109090000_stock_control.sql: every changed function as it was, every new thing gone. Refused while a store is open.
 do $$ begin if exists (select 1 from public.stores where checkout_enabled) then raise exception 'a store is open'; end if; if exists (select 1 from pg_extension where extname = 'pg_cron') then perform cron.unschedule('yawmiyati-stock'); end if; end $$;
 CREATE OR REPLACE FUNCTION public.ads_blocker_product(c ad_campaigns, p_now timestamp with time zone)

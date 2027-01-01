@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import {afterEach,describe,expect,it,vi} from "vitest";
+import {afterEach,beforeEach,describe,expect,it,vi} from "vitest";
 import {cleanup,render} from "@testing-library/react";
 import {existsSync,readdirSync,readFileSync,statSync} from "node:fs";
 import path from "node:path";
@@ -20,6 +20,10 @@ import {sameSpotIn} from "../lib/store/visitor-country";
 import {pageContext} from "../lib/analytics/page-context";
 import {ADS_HASHED_CONTACT,ADS_LIVE} from "../lib/analytics/ads-switch";
 import type {MarketCode} from "../lib/store/markets";
+
+// An ordinary day: in Ramadan and on the Eids the delivery facts add a sentence of their own, and these tests turned red from 8 February to 11 March 2027.
+const ORDINARY_DAY=new Date("2027-01-20T09:00:00Z");
+beforeEach(()=>{vi.useFakeTimers({toFake:["Date"],now:ORDINARY_DAY});});afterEach(()=>{vi.useRealTimers();});
 
 /**
  * The owner's decisions of 26 December 2026, in his words:
@@ -137,6 +141,14 @@ describe("B. delivery times: the 20 Nov 2026 supplier-policy file, confirmed by 
   expect(d.policyPage.groups.find(g=>g[0]==="متى يصل الطلب؟")![1]).toBe(s.delivery);
   expect(assistantAnswer("متى يصل الطلب؟",market,[]).text).toContain(s.delivery);
   expect(storeFacts(market).delivery).toBe(s.delivery);
+ });
+});
+
+describe("B2. on a holiday the facts add that it may take longer, and change nothing else",()=>{
+ it.each(MARKETS)("%s: a day in Ramadan",market=>{
+  vi.setSystemTime(new Date("2027-02-20T09:00:00Z"));
+  const box=render(<DoorFacts market={market}/>).container;
+  expect(box.textContent).toContain("في شهر رمضان قد يستغرق التوصيل وقتًا أطول من المعتاد.");expect(box.textContent).toContain(customerServiceCopy[market].delivery);
  });
 });
 

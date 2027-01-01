@@ -1,3 +1,7 @@
+-- Refuses while a newer migration has changed one of these functions: this file writes them back whole and would take that change away too.
+do $$ declare r record; begin for r in select * from (values
+  ('public.taager_in_sync(text,timestamp with time zone)', 'd8464ee037950efa036ed685a6c790cd')) v(fn, was) loop
+  if to_regprocedure(r.fn) is null or (select md5(p.prosrc) from pg_proc p where p.oid = to_regprocedure(r.fn)) <> r.was then raise exception 'undo the newer migrations first: % was changed after this one', r.fn; end if; end loop; end $$;
 -- Undo of 20270112120000_quantity_and_lists.sql (docs/handoff/QUANTITY-AND-LISTS.md): the functions as they were, the marks gone.
 drop function if exists public.bought_in_several(text,text,bigint), public.taager_offers_over(text,timestamp with time zone), public.taager_second_prices(jsonb,smallint);
 CREATE OR REPLACE FUNCTION public.store_check_core(p_store text)

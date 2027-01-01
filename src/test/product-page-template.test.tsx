@@ -1,4 +1,4 @@
-import {afterEach,describe,expect,it,vi} from "vitest";
+import {afterEach,beforeEach,describe,expect,it,vi} from "vitest";
 import {cleanup,fireEvent,render} from "@testing-library/react";
 import {ProductPageView} from "@/components/store/ReleasedProductPage";
 import {parsePublicProductPage,type PublicDetail,type PublicProductPage} from "@/lib/store/public-catalog";
@@ -6,6 +6,10 @@ import {sentencesOf} from "@/components/store/PageParts";
 import {customerServiceCopy} from "@/lib/store/customer-service-copy";
 import {shopCopy} from "@/lib/store/shop-copy";
 import type {MarketCode} from "@/lib/store/markets";
+
+// An ordinary day: in Ramadan and on the Eids the delivery facts add a sentence of their own, and these tests turned red from 8 February to 11 March 2027.
+const ORDINARY_DAY=new Date("2027-01-20T09:00:00Z");
+beforeEach(()=>{vi.useFakeTimers({toFake:["Date"],now:ORDINARY_DAY});});afterEach(()=>{vi.useRealTimers();});
 
 /**
  * The product page template (25 Dec 2026): the page as a shopper's landing page. It must stand whole with a title, a
