@@ -35,7 +35,7 @@ export function HomeHero({market}:{market:MarketCode}){
  return <section id="store-hero" aria-label={pc.homeIntro} data-home-hero={season??""} className="ym-hero relative isolate mx-3 mt-2.5 grid sm:mx-6 sm:mt-4 sm:min-h-[340px] sm:content-center sm:overflow-hidden sm:rounded-media sm:px-8 sm:py-8 sm:ring-1 sm:ring-border lg:mx-auto lg:min-h-[420px] lg:w-[calc(100%-4rem)] lg:max-w-7xl lg:px-12">
   <div className="relative col-start-1 row-start-1 h-44 overflow-hidden rounded-media bg-surface sm:absolute sm:inset-0 sm:-z-10 sm:col-start-auto sm:row-start-auto sm:h-auto sm:rounded-none" data-hero-scene="">
    <PlacePicture id={season==="eid"&&placedPicture("home-hero-eid")?"home-hero-eid":season?"home-hero-ramadan":"home-hero"} sizes={HOME_HERO_SIZES} first className="ym-hero-picture absolute inset-0 h-full w-full object-cover"/>
-   <PlacePicture id={season?"guide-ramadan":"guide-waving"} sizes="(max-width: 639px) 160px, 240px" first className="ym-hero-guide absolute max-w-none"/>
+   <PlacePicture id={season?"guide-ramadan":"guide-waving"} sizes="(max-width: 639px) 137px, 240px" soon className="ym-hero-guide absolute max-w-none"/>
    <GuideTag className="ym-hero-tag"/>
   </div>
   <GuideSays className="z-10 col-start-1 row-start-1 m-3 max-w-[56%] self-start justify-self-start sm:m-0 sm:mb-4 sm:max-w-[19rem] lg:max-w-[30rem]"><span className="block">{season?pc.guideSeason[season](BRAND.guideName):pc.guideHello(BRAND.guideName)}</span><span className="mt-0.5 block text-xs font-medium leading-5 text-muted-foreground sm:text-sm">{pc.guideLine}</span></GuideSays>
@@ -53,7 +53,7 @@ const TILE_SIZES="(max-width: 639px) 22vw, 110px";
 export function SectionTile({market,section:c,tint,sizes=TILE_SIZES}:{market:MarketCode;section:StoreSection;tint:number;sizes?:string}){
  return <a href={"/"+market+"/c/"+c.slug} className="group flex min-w-0 flex-col items-center gap-1.5 rounded-card text-center">
   <span className={"grid aspect-square w-full place-items-center overflow-hidden rounded-card transition-transform duration-200 group-hover:-translate-y-0.5 "+TINTS[tint%TINTS.length]}>
-   <PlacePicture id={`section-${c.slug}`} sizes={sizes} className="h-[78%] w-[78%] object-contain">{(t=><img src={t.src} srcSet={t.srcSet} sizes={sizes} alt="" width={80} height={80} loading="lazy" data-section-picture={t.product?"product":"photo"} className="h-full w-full object-cover"/>)(sectionTileImage(c))}</PlacePicture>
+   <PlacePicture id={`section-${c.slug}`} sizes={sizes} className="h-[78%] w-[78%] object-contain">{(t=><img src={t.src} srcSet={t.srcSet} sizes={sizes} alt="" width={80} height={80} loading="lazy" fetchPriority="low" data-section-picture={t.product?"product":"photo"} className="h-full w-full object-cover"/>)(sectionTileImage(c))}</PlacePicture>
   </span>
   <span className="text-xs font-bold leading-4 text-foreground group-hover:underline sm:text-sm">{c.name}</span>
  </a>;

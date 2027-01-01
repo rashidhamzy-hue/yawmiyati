@@ -109,3 +109,16 @@ export function sectionSeedOrRedirect(market:MarketCode,slug:string,page:number,
  if(page>1&&sp&&sp.slug===slug&&sp.page===page&&!sp.rows.length)throw redirect({href:sectionPagePath(market,slug),statusCode:302});
  return seed;
 }
+/**
+ * The page of today's offers on a day without an offer and without a pair to show: on to the offers page (owner, 31 Dec 2026), by the
+ * server itself (1 Jan 2027: the browser did it, so she looked at an empty page until every script had run, and the offers came after 8 to
+ * 9 seconds). A temporary redirect: tomorrow the page has its own offers again. Only when the server READ the day and the store's offers; after a
+ * failed read the page decides in the browser, as before (StoreOffersPage, ToOffers).
+ */
+export async function todaySeedOrRedirect(market:MarketCode,seed:PageSeed|null):Promise<PageSeed|null>{
+ if(typeof window!=="undefined"||!seed||seed.daily!==null||!seed.rows||!seed.offers)return seed;
+ // Read here only: this file is part of every page, and the rules for pairs bring the search words with them.
+ const {shelfSets}=await import("./offer-sets");
+ if(!shelfSets(market,seed.offers.bundles,seed.rows).length)throw redirect({href:`/${market}/offers`,statusCode:302});
+ return seed;
+}
