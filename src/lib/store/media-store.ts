@@ -22,6 +22,15 @@ export function mediaBucket(env:unknown):MediaBucket|null{
  const b=env&&typeof env==="object"?(env as {MEDIA?:unknown}).MEDIA:null;
  return b&&typeof (b as MediaBucket).get==="function"&&typeof (b as MediaBucket).put==="function"?b as MediaBucket:null;
 }
+/**
+ * The Worker's storage and its "finish this after the answer" handle. The build tool (nitro) calls our server code with the request
+ * alone, so `env` and `ctx` arrive empty and no copy was ever kept (found on 1 Jan 2027: the bucket was empty). It hangs both on the
+ * request; what was really handed over comes first.
+ */
+export function workerParts(request:Request,env:unknown,ctx:unknown):{env:unknown;ctx:MediaContext}{
+ const cf=(request as {runtime?:{cloudflare?:{env?:unknown;context?:unknown}}}).runtime?.cloudflare;
+ return {env:env??cf?.env,ctx:(ctx??cf?.context) as MediaContext};
+}
 /** The format part of a key from the Accept header the handler already normalised ("image/webp,image/*;q=0.8" -> "webp"). */
 export const formatOf=(accept:string):string=>EXT[accept.split(",")[0]!.trim()]??"jpg";
 
