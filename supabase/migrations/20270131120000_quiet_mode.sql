@@ -23,6 +23,10 @@ create function public.quiet_now(p_now timestamptz default now()) returns boolea
 create function public.quiet_work(p_job text, p_now timestamptz default now()) returns boolean language sql stable security definer set search_path = '' as $$
   select case p_job
     when 'owner-channel' then exists (select 1 from public.owner_channel_outbox o where o.sent_at is null and o.send_after <= p_now and o.tries < 5)
+      -- A first bad reading is looked at again at once, so that a store that is down is told as soon as always.
+      or exists (select 1 from public.owner_channel_problems p where p.opened_at is null and p.seen_at > p_now - interval '2 hours')
+      -- A customer who just wrote: the message reaches the owner at once.
+      or exists (select 1 from public.customer_messages m where m.created_at > p_now - interval '15 minutes')
     when 'support' then exists (select 1 from public.support_cases c where c.state <> 'closed' and (c.told_at is null or c.news))
     when 'brain-runner' then exists (select 1 from public.brain_runs r where r.status in ('running', 'paused_budget'))
     when 'stock' then exists (select 1 from public.stock_holds h where h.released_at is null)

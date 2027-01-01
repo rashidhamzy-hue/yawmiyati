@@ -71,7 +71,7 @@ database itself, so nobody pays an old price meanwhile.
 
 While no store takes orders and no window is open, ten jobs that have nothing to do run every 30 minutes instead of every 1 to 10 (`quiet_mode`, `quiet_skip`).
 It ends by itself at the next turn when a store or a test window opens, an opening is planned within a day, or an order is waiting or younger than two days. A job with work of its own
-(a Telegram message, a case, a build, a failed check) is never slowed. Never slowed at all: the work after a sync, the rebuild of the stores' copies, the clock that closes windows.
+(a Telegram message, a customer who just wrote, a case, a build, a first bad check) is never slowed. Never slowed at all: the work after a sync, the rebuild of the stores' copies, the clock that closes windows.
 What may come later in quiet mode: a dry order every 6 hours and an order-site check every 30 minutes keep their times; a first fault is checked again after 15 minutes as always.
 Off: `update public.quiet_mode set enabled = false where one;` through a migration.
 

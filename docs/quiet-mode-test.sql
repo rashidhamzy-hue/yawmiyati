@@ -7,7 +7,7 @@ begin
  alter table public.stores disable trigger user;
  update public.stores set checkout_enabled = false where true; update public.launch_windows set closed_at = now() where closed_at is null; update public.sync_rhythm set opening_at = null where true;
  delete from public.order_copies where true; delete from public.owner_order_moves where true; update public.order_quality_queue set status = 'released' where status = 'waiting'; update public.store_orders set created_at = now() - interval '9 days' where created_at > now() - interval '3 days';
- update public.owner_channel_outbox set sent_at = now() where sent_at is null; update public.watch_state set ok = true where ok is false; update public.quiet_mode set enabled = true, every_minutes = 30 where one;
+ update public.owner_channel_outbox set sent_at = now() where sent_at is null; delete from public.owner_channel_problems where opened_at is null; update public.watch_state set ok = true where ok is false; update public.quiet_mode set enabled = true, every_minutes = 30 where one;
  if not public.quiet_now(t) or not public.quiet_skip('owner-channel', 1, t) then raise exception 'not quiet with every store closed'; end if;
  -- Two turns an hour, for every rhythm.
  foreach n in array array[1, 2, 5, 10] loop
@@ -17,6 +17,8 @@ begin
  insert into public.owner_channel_outbox(kind, via, dedupe, payload, send_after) values ('test', 'telegram', 'quiet-test', '{}', t - interval '1 minute');
  if public.quiet_skip('owner-channel', 1, t) then raise exception 'a message waits half an hour'; end if;
  if not public.quiet_skip('support', 2, t) then raise exception 'one job''s work wakes the others'; end if;
+ update public.owner_channel_outbox set sent_at = now() where sent_at is null; insert into public.owner_channel_problems(key, kind, detail, bad, seen_at) values ('quiet-test', 'store_down', '{}', 1, now());
+ if public.quiet_skip('owner-channel', 1, t) then raise exception 'a first bad reading waits half an hour'; end if;
  -- A store that opens, a window, a planned opening: awake at once; closed again: quiet again.
  update public.stores set checkout_enabled = true where code = 'om'; if public.quiet_now(t) then raise exception 'quiet with an open store'; end if; update public.stores set checkout_enabled = false where code = 'om';
  insert into public.launch_windows(store_code, ends_at) values ('ae', now() + interval '1 hour') returning id into v_id; if public.quiet_now(t) then raise exception 'quiet in a test window'; end if; update public.launch_windows set closed_at = now() where id = v_id;
