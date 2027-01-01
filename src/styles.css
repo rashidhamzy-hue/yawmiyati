@@ -391,6 +391,7 @@ summary::-webkit-details-marker { display: none; }
 /* A field to press: it opens the search. */
 .ym-search-field { display: flex; align-items: center; gap: .6rem; min-height: 52px; padding: 0 1.1rem; border-radius: var(--r-pill); background: var(--card); border: 1.5px solid var(--input); color: var(--muted-foreground); font-size: .9375rem; text-align: start; box-shadow: var(--shadow-soft); transition: border-color .2s; }
 .ym-search-field:hover { border-color: var(--primary); }
+.ym-search-field-tall { min-height: 58px; font-size: 1rem; }
 /* Sections: four tiles a row on a phone, six from 640 px, all eleven in one row on a computer. */
 .ym-section-tiles { display: grid; grid-template-columns: repeat(var(--tiles, 4), minmax(0, 1fr)); gap: .75rem .6rem; }
 @media (min-width: 640px) { .ym-section-tiles { grid-template-columns: repeat(var(--tiles-sm, 6), minmax(0, 1fr)); gap: 1rem; } }
@@ -476,3 +477,31 @@ html[data-cart-empty] [data-cart-pending] { display: none; }
 
 /* The search box has its own «مسح» button: the browser's second clear cross is not drawn beside it. */
 .ym-search-input::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; display: none; }
+
+/* ---- The tools above a list of products (session M4, 1 Jan 2027; ListTools.tsx) ----
+   A control of the row: sort, and on a phone the one sliders button. */
+.ym-tool { display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; padding: 0 .875rem; border-radius: var(--r-pill); border: 1px solid var(--border); background: var(--card); color: var(--foreground); font-size: .875rem; font-weight: 700; box-shadow: var(--shadow-soft); transition: border-color .2s; }
+.ym-tool:hover, .ym-tool[aria-expanded="true"] { border-color: var(--primary); }
+.ym-tool-arrow { display: grid; place-items: center; height: 1.5rem; width: 1.5rem; flex: none; border-radius: var(--r-pill); background: var(--primary-soft); color: var(--primary); }
+/* A choice opens as a sheet from the bottom on a phone and as a small menu under its button from 640 px. */
+.ym-pop-veil { position: fixed; inset: 0; z-index: 74; background: color-mix(in oklab, var(--photo-scrim) 45%, transparent); animation: ym-fade .18s ease-out; }
+.ym-pop { position: fixed; inset-inline: 0; bottom: 0; z-index: 75; max-height: 85vh; max-height: 85dvh; overflow-y: auto; overscroll-behavior: contain; border-radius: var(--r-media) var(--r-media) 0 0; background: var(--card); color: var(--foreground); padding: .5rem 1rem calc(1rem + env(safe-area-inset-bottom)); box-shadow: var(--shadow-lift); animation: ym-sheet-up .24s cubic-bezier(.2,.8,.2,1); }
+.ym-pop-handle { display: block; margin: 0 auto .5rem; height: 4px; width: 2.5rem; border-radius: var(--r-pill); background: var(--input); }
+.ym-pick { display: flex; align-items: center; gap: .75rem; width: 100%; min-height: 52px; padding: .5rem 1rem; border-radius: var(--r-control); border: 1px solid var(--border); background: var(--card); font-size: .9375rem; font-weight: 600; transition: border-color .2s, background-color .2s; }
+.ym-pick:hover { border-color: var(--primary); }
+.ym-pick[aria-checked="true"] { border-color: var(--primary); background: var(--primary-soft); color: var(--primary); }
+@media (min-width: 640px) {
+  .ym-pop-veil { background: transparent; animation: none; }
+  .ym-pop { position: absolute; inset-inline: 0 auto; bottom: auto; top: calc(100% + .5rem); width: 18rem; max-height: min(70vh, 30rem); border-radius: var(--r-card); border: 1px solid var(--border); padding: .5rem; animation: ym-fade .15s ease-out; }
+  .ym-pop-end { inset-inline: auto 0; }
+  .ym-pop-handle { display: none; }
+  .ym-pick { min-height: 44px; border-color: transparent; font-size: .875rem; }
+}
+@keyframes ym-sheet-up { from { transform: translateY(100%); } to { transform: none; } }
+@keyframes ym-fade { from { opacity: 0; } to { opacity: 1; } }
+/* A chip with a small round picture (the sections above "all products"). */
+.ym-picture-chip { display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; padding-block: 0; padding-inline: .3rem .9rem; border-radius: var(--r-pill); border: 1px solid var(--border); background: var(--card); font-size: .8125rem; font-weight: 600; white-space: nowrap; transition: border-color .2s, background-color .2s; }
+.ym-picture-chip:hover { border-color: var(--primary); }
+.ym-picture-chip-on { border-color: var(--primary); background: var(--primary-soft); color: var(--primary); font-weight: 700; }
+.ym-picture-chip-dot { display: grid; place-items: center; height: 2.25rem; width: 2.25rem; flex: none; overflow: hidden; border-radius: var(--r-pill); }
+.ym-chip-row { gap: .5rem; padding-bottom: 2px; }

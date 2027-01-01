@@ -9,6 +9,7 @@ import {seasonOrder} from "@/lib/store/season";
 import {marketExperience} from "@/lib/store/market-experience";
 import {listedSections,sectionCounts} from "@/lib/store/sections";
 import {SECTION_PAGE,onOffer,sectionPageSeed,sortSection} from "@/lib/store/section-browse";
+import {storeOrder} from "@/lib/store/store-order";
 import {filterApprovedListings} from "@/lib/store/approved-product-experience";
 import {smartCatalogSearch} from "@/lib/store/smart-search";
 import {completeTheSet,relatedProducts} from "@/lib/store/recommendations";
@@ -54,7 +55,7 @@ const pieces=(JSON.parse(readFileSync(join(fixtures,"public_store_offers.sa.json
 
 describe("each view is the page the browser used to work out from the whole catalogue",()=>{
  it("a section page: the store's order, any page of it, and the section's own numbers",()=>{
-  const ranked=byRank(BIG),all=ranked.filter(r=>r.approved_category_slugs?.some(s=>s===biggest));
+  const ranked=byRank(BIG),all=storeOrder(BIG).filter(r=>r.approved_category_slugs?.some(s=>s===biggest));
   expect(all.length).toBeGreaterThan(500);
   for(const page of [1,2,7]){
    const seed=sectionPageSeed(ranked,biggest,page),view=sectionView(BIG,{slug:biggest,page});
@@ -64,21 +65,21 @@ describe("each view is the page the browser used to work out from the whole cata
   }
   // Sort and the on-offer switch work on the whole section, one page at a time.
   const low=sortSection(all,"low"),offers=all.filter(onOffer);
-  expect(slugs(sectionView(BIG,{slug:biggest,sort:"low",page:3}).rows)).toEqual(slugs(low.slice(32,48)));
+  expect(slugs(sectionView(BIG,{slug:biggest,sort:"low",page:3}).rows)).toEqual(slugs(low.slice(2*SECTION_PAGE,3*SECTION_PAGE)));
   const onOfferPage=sectionView(BIG,{slug:biggest,offers:true,page:1});
-  expect(onOfferPage.listed).toBe(offers.length);expect(slugs(onOfferPage.rows)).toEqual(slugs(offers.slice(0,16)));
+  expect(onOfferPage.listed).toBe(offers.length);expect(slugs(onOfferPage.rows)).toEqual(slugs(offers.slice(0,SECTION_PAGE)));
   expect(onOfferPage.total).toBe(all.length);
   // A sub-section: its count is the chip's count, and a page past the end is empty, not an error.
   const sub=Object.entries(sectionView(BIG,{slug:biggest}).subs).sort((a,b)=>b[1]-a[1])[0]!;
   const inSub=sectionView(BIG,{slug:biggest,sub:sub[0],page:1});
-  expect(inSub.listed).toBe(sub[1]);expect(inSub.rows.length).toBe(Math.min(sub[1],16));
+  expect(inSub.listed).toBe(sub[1]);expect(inSub.rows.length).toBe(Math.min(sub[1],SECTION_PAGE));
   expect(sectionView(BIG,{slug:biggest,page:999}).rows).toEqual([]);
  });
  it("a not-featured product stays in its section and in search, and is never on the home page or among the offers",()=>{
   const hidden=BIG.filter(r=>r.not_featured);
   expect(hidden.length).toBeGreaterThan(200);
   const inSection=hidden.find(r=>r.approved_category_slugs?.some(s=>s===biggest))!;
-  const everyPage=Array.from({length:Math.ceil(sectionView(BIG,{slug:biggest}).total/16)},(_,i)=>sectionView(BIG,{slug:biggest,page:i+1}).rows).flat();
+  const everyPage=Array.from({length:Math.ceil(sectionView(BIG,{slug:biggest}).total/SECTION_PAGE)},(_,i)=>sectionView(BIG,{slug:biggest,page:i+1}).rows).flat();
   expect(everyPage.some(r=>r.listing_id===inSection.listing_id)).toBe(true);
   expect(searchView(BIG,"sa",{q:inSection.title}).products.some(r=>r.listing_id===inSection.listing_id)).toBe(true);
   expect(homeView(BIG,"sa").rows.some(r=>r.not_featured)).toBe(false);
@@ -87,13 +88,21 @@ describe("each view is the page the browser used to work out from the whole cata
   // A set's own piece is sent whatever it is: the set's page lists it.
   expect(offersView(BIG,[inSection.listing_id]).rows.some(r=>r.listing_id===inSection.listing_id)).toBe(true);
  });
- it("search: the measured ranking, a page at a time, and 'all products' in the database's order",()=>{
+ it("search: the measured ranking, a page at a time, and 'all products' in the store's own order",()=>{
   for(const q of ["مطبخ","زيت الشعر","منظم","سماعة"]){
    const old=filterApprovedListings(smartCatalogSearch(q,BIG,100),"sa",{page:2,pageSize:SEARCH_PAGE}),view=searchView(BIG,"sa",{q,page:2});
    expect(slugs(view.products)).toEqual(slugs(old.products));expect([view.total,view.pages]).toEqual([old.total,old.pages]);
   }
   const everything=searchView(BIG,"sa",{page:3});
-  expect(everything.total).toBe(3200);expect(slugs(everything.products)).toEqual(slugs(BIG.slice(24,36)));
+  expect(everything.total).toBe(3200);expect(slugs(everything.products)).toEqual(slugs(storeOrder(BIG).slice(2*SEARCH_PAGE,3*SEARCH_PAGE)));
+  // The store's order: a product the store never puts in front comes after every other one, the store's rank decides before it, and the database's order (the English address) no longer does.
+  const ordered=storeOrder(BIG),firstHidden=ordered.findIndex(r=>r.not_featured);
+  expect(ordered.slice(firstHidden).every(r=>r.not_featured)).toBe(true);expect(slugs(ordered)).not.toEqual(slugs(BIG));expect(slugs(ordered).sort()).toEqual(slugs(BIG).sort());
+  for(let i=1;i<firstHidden;i++)expect(ordered[i]!.rank??1e9).toBeGreaterThanOrEqual(ordered[i-1]!.rank??1e9);
+  // «العروض فقط» on all products: every product whose card carries an offer label, and only those.
+  const onOfferAll=searchView(BIG,"sa",{offers:true});
+  expect(onOfferAll.total).toBe(BIG.filter(onOffer).length);expect(onOfferAll.total).toBeGreaterThan(0);expect(onOfferAll.products.every(onOffer)).toBe(true);
+  expect(slugs(searchView(BIG,"sa",{sort:"newest"}).products)).toEqual(slugs(filterApprovedListings(BIG,"sa",{sort:"newest",pageSize:SEARCH_PAGE}).products));
   const cheap=searchView(BIG,"sa",{sort:"price_asc",category:biggest});
   expect(slugs(cheap.products)).toEqual(slugs(filterApprovedListings(BIG.filter(r=>r.approved_category_slugs?.some(c=>c===biggest)),"sa",{sort:"price_asc",pageSize:SEARCH_PAGE}).products));
   // Nothing found: «قد يعجبك» comes with the answer, without a not-featured product.

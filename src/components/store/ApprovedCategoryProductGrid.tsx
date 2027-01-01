@@ -9,8 +9,9 @@ import {assistantCopy} from "@/lib/store/assistant-copy";
 import {openAssistant} from "@/lib/store/assistant-open";
 import {previewCatalogActive,useOfferVersions} from "@/lib/store/offer-source";
 import {offerListing} from "@/lib/store/offer-version";
-import {SlidersHorizontal,Tag} from "lucide-react";
-import {SECTION_PAGE,isSectionSort,sectionPagePath,sectionPages,type SectionSort} from "@/lib/store/section-browse";
+import {ActiveFilters,FilterTools,SortPicker} from "./ListTools";
+import {marketIdentity} from "@/lib/store/market-identity";
+import {SECTION_PAGE,listSortOf,sectionPagePath,sectionPages,sectionSortOf,type SectionSort} from "@/lib/store/section-browse";
 import {ProductTile,GridSkeleton,gridClass,listingImage} from "./ProductTile";
 import {shopCopy} from "@/lib/store/shop-copy";
 import {publicBrowserConfig} from "@/lib/store/staging-public-config";
@@ -40,12 +41,10 @@ export function ApprovedCategoryProductGrid({market,slug,categoryTitle,page:page
  const copy=shopCopy(market),pc=pageCopy(market);
  // How many more pages «عرض المزيد» has added under the first one.
  const [more,setMore]=useState(0);
- const [filtersOpen,setFiltersOpen]=useState(false);
  const offers=useOfferVersions(market);
  const [sort,setSort]=useState<SectionSort>("featured");
  const [offersOnly,setOffersOnly]=useState(false);
  const [failed,setFailed]=useState(false),[attempt,setAttempt]=useState(0);
- const [query,setQuery]=useState("");
  const [minPrice,setMinPrice]=useState("");
  const [maxPrice,setMaxPrice]=useState("");
  // The chosen sub-section follows ?sub= (shareable, and "see all" under a product lands on it); read after the first paint so the server HTML stays the same.
@@ -54,8 +53,8 @@ export function ApprovedCategoryProductGrid({market,slug,categoryTitle,page:page
  const [pastEnd,setPastEnd]=useState(false);
  useEffect(()=>{setSub(new URLSearchParams(window.location.search).get("sub")??"");},[market,slug]);
  const chooseSub=(id:string)=>{setSub(id);const url=new URL(window.location.href);if(id)url.searchParams.set("sub",id);else url.searchParams.delete("sub");window.history.replaceState(window.history.state,"",url);};
- useEffect(()=>{setMore(0);setQuery("");setSort("featured");setOffersOnly(false);setPastEnd(false);},[market,slug]);
- useEffect(()=>setMore(0),[query,sort,minPrice,maxPrice,sub,offersOnly]);
+ useEffect(()=>{setMore(0);setSort("featured");setOffersOnly(false);setPastEnd(false);},[market,slug]);
+ useEffect(()=>setMore(0),[sort,minPrice,maxPrice,sub,offersOnly]);
  const live=offers.state==="off";
  const versions=offers.state==="ready"?offers.versions:[];
  const imageByListing=useMemo(()=>new Map(versions.map(v=>[v.listing_id,v.image])),[versions]);
@@ -64,7 +63,7 @@ export function ApprovedCategoryProductGrid({market,slug,categoryTitle,page:page
  const sampleHead=useMemo(()=>sample?sectionView(sample,{slug}):null,[sample,slug]);
  /**
   * The pages of the list asked for, one server page each (25 Dec 2026). Sort, the on-offer switch, a sub-section, the
-  * words and prices typed in the filter and «عرض المزيد» each ask for ONE page of 16 products (catalog-view-client.ts);
+  * words and prices typed in the filter and «عرض المزيد» each ask for ONE page of 24 products (catalog-view-client.ts);
   * the section's own numbers (how many products, how many on offer, how many in each sub-section) come with every
   * answer. The page used to download the whole catalogue (33 requests at 3,200 products) to do the same in the browser.
   * `id`: the question the pages answer; `start`: the first page held; `seeded`: still the server's first HTML, not read again yet.
@@ -80,10 +79,10 @@ export function ApprovedCategoryProductGrid({market,slug,categoryTitle,page:page
  // The "on offer" switch is shown only when the section holds such a product today (a lower price now, or delivery in the price).
  const total=head?.total??0;
  const offerCount=head?.offerCount??0,onlyOffers=offersOnly&&offerCount>0;
- const filtered=!!(activeSub||onlyOffers||query||minPrice||maxPrice);
+ const filtered=!!(activeSub||onlyOffers||minPrice||maxPrice);
  // Pages exist for the section as it is listed (no filter, the store's own order). A page past the end shows the first.
  const paged=!filtered&&sort==="featured"&&!invalidPrice,start=paged&&!pastEnd?pageNumber:1;
- const asked:SectionQuery={slug,sort,...(onlyOffers?{offers:true}:{}),...(activeSub?{sub:activeSub}:{}),...(query.trim()?{q:query}:{}),...(minMinor!==undefined?{min:minMinor}:{}),...(maxMinor!==undefined?{max:maxMinor}:{})};
+ const asked:SectionQuery={slug,sort,...(onlyOffers?{offers:true}:{}),...(activeSub?{sub:activeSub}:{}),...(minMinor!==undefined?{min:minMinor}:{}),...(maxMinor!==undefined?{max:maxMinor}:{})};
  const id=sectionAsk(market,asked,start);
  const local=useMemo(()=>sample&&!invalidPrice?Array.from({length:more+1},(_,i)=>sectionView(sample,{...asked,page:start+i})):null,[sample,id,more,invalidPrice]); // eslint-disable-line react-hooks/exhaustive-deps
  // Typing in the filter waits a moment before it asks; a tap asks at once.
@@ -129,7 +128,9 @@ export function ApprovedCategoryProductGrid({market,slug,categoryTitle,page:page
  const listed=views[0]?.listed??0,tiles=invalidPrice?[]:views.flatMap(v=>v.rows);
  const pageCount=sectionPages(listed),upTo=from+tiles.length,nextPage=upTo/SECTION_PAGE+1;
  const waiting=live&&!invalidPrice&&!!got&&(!loaded||(loaded.length<more+1&&upTo<listed));
- const clearAll=()=>{chooseSub("");setOffersOnly(false);setQuery("");setMinPrice("");setMaxPrice("");};
+ const clearAll=()=>{setOffersOnly(false);setMinPrice("");setMaxPrice("");};
+ const price={min:minPrice,max:maxPrice,setMin:(v:string)=>{typed.current=true;setMinPrice(v);},setMax:(v:string)=>{typed.current=true;setMaxPrice(v);},invalid:invalidPrice,currency:marketIdentity[market].currencyLabel};
+ const offersFilter={on:onlyOffers,toggle:()=>setOffersOnly(v=>!v),count:offerCount};
  const shownCount=failed||offers.state==="loading"||(live&&!got)?null:filtered&&!invalidPrice&&loaded?listed:total;
  useEffect(()=>{if(shownCount!==null)onCount?.(shownCount);},[shownCount,onCount]);
  if(failed)return <section data-section-products="" aria-label={pc.sectionProducts}><CatalogUnavailable market={market} onRetry={()=>{setFailed(false);setAttempt(n=>n+1);}}/></section>;
@@ -138,15 +139,19 @@ export function ApprovedCategoryProductGrid({market,slug,categoryTitle,page:page
  return <section data-section-products="" aria-label={pc.sectionProducts} className="mt-3 space-y-3">
   <h2 className="sr-only">{pc.productsOf(categoryTitle)} <span data-section-count="" aria-live="polite">{copy.productsCount(filtered&&!invalidPrice&&loaded?listed:total)}</span></h2>
   {offers.state==="ready"&&<p role="note" className="rounded-card border border-dashed p-3 text-xs">{pc.previewOnly}</p>}
-  {subs.length>=2&&<div role="group" aria-label={copy.subLabel} data-sub-sections="" className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:flex-wrap">
-   {[{id:"",label:copy.subAll,count:total},...subs].map(x=><button key={x.id} type="button" data-sub={x.id} aria-pressed={activeSub===x.id} onClick={()=>chooseSub(x.id)} className={"ym-option text-xs "+(activeSub===x.id?"ym-option-on":"")}>{x.label}<span className="text-muted-foreground">{x.count}</span></button>)}
+  {/* The section's own kinds as chips, one tidy row that scrolls sideways; then sort and what narrows the list (ListTools.tsx). */}
+  {subs.length>=2&&<div role="group" aria-label={copy.subLabel} data-sub-sections="" className="ym-scroller ym-chip-row -mx-4 px-4 sm:mx-0 sm:flex-wrap sm:px-0">
+   {[{id:"",label:copy.subAll,count:total},...subs].map(x=><button key={x.id} type="button" data-sub={x.id} aria-pressed={activeSub===x.id} onClick={()=>chooseSub(x.id)} className={"ym-option text-xs "+(activeSub===x.id?"ym-option-on":"")}>{x.label}<span className="font-medium text-muted-foreground">{x.count}</span></button>)}
   </div>}
-  <div>
-   <div className="flex items-center gap-2"><select data-sort="" aria-label={copy.sortLabel} value={sort} onChange={e=>{if(isSectionSort(e.target.value))setSort(e.target.value);}} className="field min-h-11 min-w-0 flex-1 text-base sm:max-w-xs sm:text-sm"><option value="featured">{copy.sortFeatured}</option><option value="newest">{copy.sortNewest}</option><option value="low">{copy.sortLow}</option><option value="high">{copy.sortHigh}</option><option value="offers">{copy.sortOffers}</option></select>{offerCount>0&&<button type="button" data-filter-offer="" aria-pressed={onlyOffers} onClick={()=>setOffersOnly(v=>!v)} className={"ym-option px-3.5 text-xs "+(onlyOffers?"ym-option-on":"")}><Tag className="h-3.5 w-3.5" aria-hidden="true"/>{copy.filterOffers}<span className="text-muted-foreground">{offerCount}</span></button>}<button type="button" aria-expanded={filtersOpen} aria-controls="category-filters" data-filter-toggle="" onClick={()=>setFiltersOpen(v=>!v)} aria-label={copy.filter} className="btn-quiet shrink-0 max-[430px]:min-w-11 max-[430px]:px-3"><SlidersHorizontal className="h-4 w-4" aria-hidden="true"/><span className="max-[430px]:sr-only">{copy.filter}</span>{(query||minPrice||maxPrice)?" •":""}</button></div>
-   <div id="category-filters" data-price-range="" className={(filtersOpen||query||minPrice||maxPrice?"grid":"hidden")+" mt-2 gap-2 sm:grid-cols-3"}><input type="search" data-section-search="" aria-label={pc.searchInThisSection} placeholder={copy.searchInSection} value={query} onChange={e=>{typed.current=true;setQuery(e.target.value);}} className="field min-h-11 min-w-0 text-base sm:col-span-2 sm:text-sm"/><div className="grid grid-cols-2 gap-2"><input inputMode="decimal" aria-label={pc.lowestPrice} placeholder={copy.priceFrom} value={minPrice} onChange={e=>{typed.current=true;setMinPrice(e.target.value);}} className="field min-w-0 text-base sm:text-sm"/><input inputMode="decimal" aria-label={pc.highestPrice} placeholder={copy.priceTo} value={maxPrice} onChange={e=>{typed.current=true;setMaxPrice(e.target.value);}} className="field min-w-0 text-base sm:text-sm"/></div></div>
+  <div className="flex items-center gap-2" data-list-tools="">
+   <SortPicker market={market} value={listSortOf(sort)} onChange={s=>setSort(sectionSortOf(s))}/>
+   <FilterTools market={market} price={price} offers={offerCount>0?offersFilter:null} onClear={clearAll}/>
   </div>
-  {invalidPrice&&<p role="alert" className="text-sm text-destructive">{copy.priceRangeError}</p>}{!invalidPrice&&!!loaded&&!listed&&<div role="status" className="ym-card p-4 text-sm"><p>{copy.noResults}</p>
-   {filtered&&<button type="button" className="mt-3 block min-h-11 font-bold underline underline-offset-4" onClick={clearAll} data-clear-filters="">{pc.clearFilters}</button>}
+  <ActiveFilters market={market} price={price} offers={offerCount>0?offersFilter:null} onClear={clearAll}/>
+  {/* A wrong price (letters, or lowest above highest) shows no product: the page says why, also after the sheet is closed. */}
+  {invalidPrice&&<div role="alert" className="ym-card flex flex-wrap items-center justify-between gap-3 p-4 text-sm" data-price-wrong=""><p>{copy.priceRangeError}</p><button type="button" className="btn-outline btn-compact" onClick={clearAll}>{copy.clearAll}</button></div>}
+  {!invalidPrice&&!!loaded&&!listed&&<div role="status" className="ym-card p-4 text-sm"><p>{copy.noResults}</p>
+   {filtered&&<button type="button" className="mt-3 block min-h-11 font-bold underline underline-offset-4" onClick={()=>{chooseSub("");clearAll();}} data-clear-all="">{pc.clearFilters}</button>}
    <button type="button" className="mt-1 block min-h-11 font-bold underline underline-offset-4" onClick={()=>openAssistant()} data-ask-assistant="">{assistantCopy(market).searchEmptyAsk}</button></div>}
   <div className={gridClass+(waiting?" opacity-60":"")} aria-busy={waiting||undefined} data-section-waiting={waiting?"":undefined}>
    {/* Tiles load lazily: the section banner above them is the largest thing on the page, and since the products come
@@ -155,7 +160,7 @@ export function ApprovedCategoryProductGrid({market,slug,categoryTitle,page:page
        ARE the largest thing on screen: they load at once, the first two ahead of everything else. */}
    {tiles.map((item,i)=><ProductTile key={item.listing_id} item={item} market={market} image={imageByListing.get(item.listing_id)??listingImage(item)} eager={i<FIRST_ROW_TILES} lead={i<2}/>)}
   </div>
-  {/* A long section stays light: 16 cards first, 16 more with each tap (one page asked of the server), and the count says how far she is. */}
+  {/* A long section stays light: 24 cards first, 24 more with each tap (one page asked of the server), and the count says how far she is. */}
   {!invalidPrice&&(listed>upTo||from>0)&&<nav aria-label={copy.sectionPages} className="pt-2 text-center" data-section-pages=""><p className="mb-3 text-xs text-muted-foreground" data-shown-of="">{copy.shownOf(upTo,listed,from+1)}</p>
    <div className="flex flex-wrap items-center justify-center gap-2">
     {from>0&&<a href={sectionPagePath(market,slug,pageNumber-1)} rel="prev" className="btn-quiet" data-prev-page="">{copy.previousPage}</a>}

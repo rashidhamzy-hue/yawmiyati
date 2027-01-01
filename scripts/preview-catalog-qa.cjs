@@ -61,12 +61,22 @@ async function main(){
    await page.waitForFunction(s=>!document.querySelector('[data-section-switch] a[href$="/c/'+s+'"]'),slug,{timeout:10000});
    assert.equal(await switches.locator('a[href$="/c/'+slug+'"]').count(),0,market+": the section's own tile stands among the other sections");
   }
-  await page.locator("[data-sort]").selectOption("low");
-  await page.locator("[data-filter-toggle]").click();
-  await page.locator("[data-section-search]").fill("zzzz-no-match");
+  // The sort is a picker (ListTools.tsx, 1 Jan 2027): its button opens a dialog of four choices, and a choice closes it.
+  await categoryGrid.locator("[data-sort-open]").click();
+  await categoryGrid.locator('[data-pop] [data-sort-choice="low"]').click();
+  await page.waitForFunction(()=>document.querySelector("[data-section-products] [data-sort]")?.getAttribute("data-sort-value")==="low"&&!document.querySelector("[data-pop]"));
+  assert.equal(await categoryGrid.locator("select").count(),0,market+": a native select is back on the section page");
+  // On a phone one button opens the price and «العروض فقط» in one sheet. A lowest price no product reaches empties the list; "clear all" brings it back.
+  await categoryGrid.locator("[data-filter-toggle]").click();
+  const sheet=categoryGrid.locator("[data-pop]");
+  await sheet.locator("[data-price-range] [data-price-min]").fill("999999");
   await page.waitForFunction(()=>document.querySelectorAll("[data-section-products] article").length===0);
-  await page.locator("[data-section-search]").fill("");
+  assert.equal(await categoryGrid.locator('[data-active-filter="price"]').count(),1,market+": the chosen price is not shown as a chip");
+  await sheet.locator("[data-clear-filters]").click();
   await categoryGrid.locator("article a").first().waitFor();
+  await sheet.locator("[data-pop-done]").click();
+  await sheet.waitFor({state:"detached"});
+  assert.equal(await categoryGrid.locator("[data-active-filter]").count(),0);
   assert.equal(forbidden.length,0);
   console.log("PASS preview catalog "+market+" search, pagination, product, checkout and category");
   await page.close();
