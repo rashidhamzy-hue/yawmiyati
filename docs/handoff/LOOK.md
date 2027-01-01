@@ -124,3 +124,10 @@ What every later change must keep. Details and reasons: `SESSION-M4.md`.
 - **Frame**: the header's country button is a flag and the short name; search is a header button at every width; the phone bar is home, sections, ask, offers, cart; the footer is four open columns and five flag chips, never an accordion and never a country and currency line.
 - **Helper window on a phone**: a sheet from the bottom (`.ym-assistant-sheet`): as tall as its content, at most 85% of the visible screen, the whole visible height while the keyboard is open. At most four starting questions (`startingQuestions`).
 - **Hero**: her name is said in her speech bubble only. The phone scene is 4:3; a new picture goes in with `scripts/place-picture.py` (`home-hero`, wide and phone files). On a computer the first offer must start in the first screen at 1440 x 900 (`scripts/browser-qa.cjs`): a taller hero fails the `responsive` check.
+
+## 10. The About page and the story (1 Jan 2027, session M6)
+
+- `StoreAboutPage.tsx` has its own layout: opening beside a 16:10 picture, then short blocks, each with its own shape (section tiles, the guide on emerald, three cards, the four promises, "what we never do" on gold, flag chips and contact). No paragraph over 190 characters; one strong button, which opens the helper.
+- The story line («تسوّق كما في السوق: …») is the last thing before the footer, on the home page and on About only.
+- The home hero's heading stays on one line on a phone; its picture is at most 240 px high there.
+- Every word: `src/lib/store/story-copy.ts`; the final Arabic is in `SESSION-M6.md`.

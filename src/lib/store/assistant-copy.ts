@@ -68,7 +68,7 @@ const base={
  pageLink:"صفحة المنتج",pageBoxLead:"تحتوي العلبة على:",pageUseLead:"طريقة الاستخدام:",pageSpec:(label:string,value:string)=>label+": "+value+".",
  pageUnknown:"لا تذكر صفحة المنتج هذه المعلومة، ولا أريد أن أخمّن. تجد كل ما نعرفه عنه في صفحته، ويمكنني إجابتك عن الدفع والتوصيل والاسترجاع.",
  productQuestionLead:"أخبرني أكثر عن: ",aboutThisProduct:"تجد وصف هذا المنتج ومواصفاته وأسئلته الشائعة في صفحته. اسألني عن الدفع أو التوصيل أو الاسترجاع.",
- greeting:(country:string)=>`أهلًا بك في ${brandStore(country)}! أنا «${ASSISTANT}»، مساعدتك الذكية`+". اسألني عن منتج، أو عن الدفع والتوصيل والاسترجاع.",
+ greeting:(country:string)=>`أهلًا بك في ${brandStore(country)}! أنا «${ASSISTANT}»، مساعدتك الذكية`+". اسألني كما تسأل البائع في السوق: عن منتج، أو عن الدفع والتوصيل والاسترجاع.",
  emptyQuestion:"اكتب سؤالك لأساعدك.",
  // The same assistant on WhatsApp (one number for the five stores). Service facts still come from customer-service-copy.ts.
  waGreeting:`أهلًا بك في ${B}. أنا «${ASSISTANT}»، مساعدتك الذكية. اسألني عن منتج أو عن الدفع والتوصيل، أو اكتب رقم طلبك لمعرفة حالته.`,

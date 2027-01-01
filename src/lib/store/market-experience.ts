@@ -58,7 +58,8 @@ const build=(market:MarketCode):MarketExperience=>{
    {question:"كيف أجد ما يناسبني؟",answer:`استخدم البحث، أو تصفّح الأقسام، أو اضغط زر «اسأل ${ASSISTANT}» أسفل الشاشة، فتقترح عليك مساعدتنا الذكية «${ASSISTANT}» ما يناسبك من المنتجات المتاحة.`},
    {question:"كيف أدفع؟",answer:service.payment},
    {question:"هل الأسعار ب"+local.currencyDefinite+"؟",answer:"نعم، جميع الأسعار في متجر "+local.name+" ب"+local.currencyDefinite+"."},
-   {question:"كم رسوم التوصيل ومتى يصل؟",answer:service.shipping+" "+service.delivery},
+   // The time first: the page adds the free-delivery sentence after the fee (useFeeAnswer), and the answer search engines read must stand on the page in one piece.
+   {question:"متى يصل طلبي، وكم رسوم التوصيل؟",answer:service.delivery+" "+service.shipping},
    {question:"هل يمكنني استرجاع المنتج؟",answer:service.returns},
   ],
  };

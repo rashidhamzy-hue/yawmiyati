@@ -126,11 +126,16 @@ const build=(market:MarketCode):CustomerServiceCopy=>({
  tracking:"بعد إرسال الطلب تتلقّى اتصالًا لتأكيده قبل الشحن. احتفظ برقم الطلب الذي يظهر لك بعد إرساله لأي سؤال عنه.",
  confirmation:"راجع المنتج والكمية والعنوان ورقم "+marketLocal[market].phone+" قبل إرسال الطلب.",
  paymentHeading:paymentLabel,paymentHeadingCash:paymentStrip,returnsHeading:"الاسترجاع",
- shippingIntro:`تفاصيل واضحة عن الدفع والتوصيل والاسترجاع في ${brandStore(marketLocal[market].name)}.`,
- preCheckoutNotice:"الطلب عبر الموقع غير متاح الآن. يمكنك تصفّح المنتجات والأقسام.",
+ shippingIntro:"كم تدفع، وكيف يصلك طلبك، وكيف تسترجع منتجًا: كل ذلك واضح قبل أن تطلب.",
+ preCheckoutNotice:"الطلب غير متاح الآن، ونفتحه قريبًا. تجوّل على مهلك، واختياراتك تبقى في سلتك.",
  ...deliveredWords(market),
 });
 export const customerServiceCopy:Readonly<Record<MarketCode,CustomerServiceCopy>>={sa:build("sa"),ae:build("ae"),om:build("om"),eg:build("eg"),iq:build("iq")};
+/**
+ * From which total delivery is free, for a first-time reader, with what counts (owner, 1 Jan 2027). It follows the fee sentence (`shipping`) wherever a page
+ * explains what delivery costs: the home page's questions, a section's, the help centre, the delivery page and the offers. The one wording for all of them.
+ */
+export const freeSentence=(amount:string):string=>`وإذا بلغ مجموع منتجاتك ${amount} أو أكثر، فالتوصيل مجاني. كل المنتجات تدخل في الحساب.`;
 /** «مجاني للطلبات من 319 ر.س»: the store's live amount (minor units), or "" while the store has none. */
 export const freeFromWords=(market:MarketCode,threshold:number|null):string=>threshold!==null&&hasFreeDelivery(market)?"مجاني للطلبات من "+formatMoney(BigInt(threshold),market):"";
 /** The strip's second fact, short enough for one line at 360 px in every store: «توصيل مجاني من 239 ر.س». */

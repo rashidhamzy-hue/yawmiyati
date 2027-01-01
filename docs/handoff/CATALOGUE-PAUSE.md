@@ -28,3 +28,7 @@ The button (`owner_catalogue_resume`, the owner only) also switches the night's 
 new sync the store is "late" or "closed" at once, as it would be without the pause. The gate turns green again only after a good sync and a good night.
 
 SQL tests that describe the normal state lift the pause inside their own rolled-back run (`update public.catalogue_pause set since = null where one;`).
+
+## After the pause: one line of the store
+
+When the syncs and the nightly price work run again, set `DAILY_CHECKS_RUN` to `true` in `src/lib/store/daily-checks.ts` and merge: only then may the About page say that prices and stock are reviewed every day (session M6, 1 Jan 2027).

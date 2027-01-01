@@ -49,7 +49,7 @@ const build=(market:MarketCode)=>{
  relatedTitle:"قد يعجبك أيضًا",viewedTitle:"شاهدتها مؤخّرًا",
  // "Picked for you" (owner, 31 Dec 2026, picks.ts): the heading, one quiet line and the one switch to forget. Never a word that names what she saw or bought.
  picksTitle:"مختارات لك",picksHint:"بناءً على ما شاهدته في هذا المتصفح.",picksForget:"نسيان مختاراتي",
- cartTitle:"سلتك",cartEmptyTitle:"سلتك فارغة",cartEmptyBody:"تصفّح الأقسام واختر ما يناسبك.",startShopping:"تسوّق الآن",
+ cartTitle:"سلتك",cartEmptyTitle:"سلتك فارغة",cartEmptyBody:"تجوّل في الأقسام واختر على مهلك. لا تدفع شيئًا قبل أن يصلك طلبك.",startShopping:"تسوّق الآن",
  remove:"حذف",increase:"زيادة الكمية",decrease:"تقليل الكمية",unavailable:"غير متاح الآن",
  addSecond:(amount:string)=>"أضف قطعة ثانية ووفّر "+amount,youSave:"وفّرت",subtotal:"المنتجات",delivery:"التوصيل",deliveryFree:"مجاني",
  // Under a price (owner, 26 Dec 2026): what delivery adds, or that this order already ships free.
@@ -86,10 +86,10 @@ const build=(market:MarketCode)=>{
  dailySeeAll:"كل عروض اليوم",priceToday:"سعر اليوم",
  colourLabel:"اللون",
  colourNames:{black:"أسود",white:"أبيض",red:"أحمر",blue:"أزرق",pink:"زهري",grey:"رمادي",beige:"بيج",brown:"بني",green:"أخضر",gold:"ذهبي",silver:"فضي",purple:"بنفسجي",navy:"كحلي"} as Record<ColourKey,string>,
- offersNav:"العروض",offersTitle:"العروض",offersIntro:"أسعار أقل على منتجات مختارة.",
+ offersNav:"العروض",offersTitle:"العروض",offersLead:"هذه العروض المتاحة الآن، وسعر كل عرض مكتوب أمامك.",offersIntro:"أسعار أقل على منتجات مختارة.",
  ourSetsTitle:"منتجان معًا بسعر أقل",quantityDealsTitle:"وفّر عند شراء أكثر من قطعة",
  offersEmptyTitle:"لا توجد عروض الآن",offersEmptyBody:"تصفّح كل المنتجات، وستظهر العروض في هذه الصفحة عند إضافتها.",
- freeDeliveryFrom:(amount:string)=>"التوصيل مجاني للطلبات من "+amount,setNotFoundTitle:"هذا العرض غير متاح الآن",insteadOf:(amount:string)=>"بدل "+amount,
+ setNotFoundTitle:"هذا العرض غير متاح الآن",insteadOf:(amount:string)=>"بدل "+amount,
  orderNow:"اطلب الآن",addToCart:"أضف إلى السلة",addedToCart:"تمت الإضافة إلى السلة",viewCart:"عرض السلة",cart:"السلة",
  chooseQuantity:"اختر الكمية",onePiece:"قطعة واحدة",twoPieces:"قطعتان",pieces:(n:number)=>counted(n,NOUNS.piece),
  fewLeft:"بقيت قطع قليلة من هذا المنتج",save:(amount:string)=>"وفّر "+amount,setSave:(amount:string)=>"وفّر "+amount+" مقارنةً بشراء كل منتج وحده",

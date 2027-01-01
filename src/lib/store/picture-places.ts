@@ -12,8 +12,8 @@ export const STEP_PLACES=["step-1","step-2","step-3","step-4"] as const;
 /** The guide: the woman in the store's pictures (an AI helper; she never pretends to be a person). One file per pose; "ramadan" only in Ramadan and Eid. */
 export const GUIDE_POSES=["standing","waving","showing","thinking","phone","delivery","sorry","ramadan"] as const;
 export const GUIDE_FACES=["happy","laughing","sorry","surprised","thinking","wink"] as const;
-/** The wide picture at the head of an information page and of the page where the country is chosen (31 Dec 2026). */
-export const PAGE_PICTURES=["about","help","delivery-returns","choose-country"] as const;
+/** The wide picture at the head of an information page (`about-opening`, 1600 × 1000: waits for the owner's picture; `about` stands there until it comes) and of the page where the country is chosen (31 Dec 2026). */
+export const PAGE_PICTURES=["about","about-opening","help","delivery-returns","choose-country"] as const;
 /** Heads of the information pages and of the links to them. */
 export const INFO_ICONS=["payment","delivery","returns","privacy","terms","contact"] as const;
 /** The states of an order: the look-up and the thank-you page. */

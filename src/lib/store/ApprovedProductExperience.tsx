@@ -131,7 +131,8 @@ export function ApprovedCatalogBrowser({market,products,images={},initialQuery="
   const group={value:category==="all"?"":category,onChange:(slug:string)=>{setCategory(slug||"all");again();},options:[{id:"",label:pc.allSections},...available.map(s=>({id:s.slug as string,label:s.name}))]};
   const head=<div className="flex flex-wrap items-baseline gap-x-3 gap-y-1"><h1 className="ym-h1 max-sm:text-2xl">{q?pc.resultsFor(q):pc.allProducts}</h1>
     {/* The one count on the page. A search counts results; the whole catalogue counts products. */}
-    {view&&<p className="text-sm text-muted-foreground" data-result-count=""><span role="status">{invalidRange?pc.priceRangeCheck:counted?pc.resultCount(total):pc.productCount(total)}</span></p>}</div>;
+    {view&&<p className="text-sm text-muted-foreground" data-result-count=""><span role="status">{invalidRange?pc.priceRangeCheck:counted?pc.resultCount(total):pc.productCount(total)}</span></p>}
+    {!q&&<p className="w-full text-sm leading-6 text-foreground" data-all-products-intro="">{pc.allProductsIntro}</p>}</div>;
   // Nothing to show yet: the first answer is on its way (no server answer came with the page), or it failed.
   if(!products&&!view&&!invalidRange)return <section dir="rtl" aria-label={pc.browseAllLabel} className="space-y-4" data-catalog-browser="" aria-busy={!failed||undefined}>
     {head}
