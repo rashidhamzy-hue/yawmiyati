@@ -6,8 +6,8 @@ Ordering, the catalogue pause, sync, ads, pixels, the paid helper, indexing and 
 | Part | State |
 |---|---|
 | A. Thank-you and order page | merged (pull request 1016) |
-| B. Product page | pull request open |
-| C. The shopper who comes back | to do |
+| B. Product page | merged (pull request 1017) |
+| C. The shopper who comes back | pull request open |
 | D. Share picture, offers page, smaller things | to do |
 
 ## Part A. Thank-you and order page
@@ -31,6 +31,15 @@ Looked at 65 real products (13 very different ones a store) on a phone before, a
 - On a phone the path at the end of the page no longer repeats the title cut in two.
 - Warranty: no product page states one, because no product's own data confirms one; the pages add nothing.
 - Found in the data, for a database session: see "For a database session" below.
+
+## Part C. The shopper who comes back
+
+- **Shelf «تابع من حيث توقفت»** (`ViewedRail … resume`): at most 8 products she looked at, newest first, read from the store again (today's price, only what is still on sale), from two up, with «مسح». On the home page under the first shelf and under the empty cart.
+  The older row «شاهدتها مؤخّرًا» at the foot of the home page is gone; the product page keeps its own. A product counts as looked at after 1.5 seconds on its page; before, only after she had scrolled to the similar products.
+- **The helper's welcome**: one sentence in the country's own dialect with the section's name, those products at today's price and a button «نكمل» that brings three more of that section and the way to it. It takes the place of the first greeting, once a visit
+  (a mark in this tab), only after her yes within 30 days. Never from health, body, beauty, grooming, children or religion (`mayRemember` got stricter). Another browser starts fresh.
+- **Privacy page**: a new paragraph on the products she looked at, the helper's paragraph says what it does on her return; both say how to delete it. Prices are the same for everybody and the page already says so; nothing here reads or changes a price.
+- Helper exam 328 of 330, unsafe 0; unseen 87 of 125, unsafe 0 (floors 328 and 86); 315 support talks, untrue 0, unsafe 0; window walk 216 checks, 0 problems.
 
 ## For a database session
 

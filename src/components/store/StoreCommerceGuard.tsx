@@ -16,7 +16,10 @@ import {fetchCheckoutState,orderingPaused,whenItOpens} from "@/lib/store/order-c
 import {shopCopy} from "@/lib/store/shop-copy";
 import {Crumbs} from "./PageParts";
 import {OrderPage} from "./OrderPage";
+import {SafePart} from "./SafePart";
 const OfferCartPage=lazy(()=>import("@/components/preview/OfferCartPage").then(m=>({default:m.OfferCartPage})));
+// «تابع من حيث توقفت» under the empty cart: her own browser's list, after her yes (recently-viewed.ts).
+const ViewedRail=lazy(()=>import("./ProductRecommendations").then(m=>({default:m.ViewedRail})));
 const ShopCartPage=lazy(()=>import("./ShopCartPage").then(m=>({default:m.ShopCartPage})));
 // As tall as the screen (3 Dec: a short skeleton put the footer on screen; when the cart arrived the footer jumped down,
 // layout shift 0.59-0.69 on every cart page). Now the footer starts below the fold and nothing visible moves.
@@ -85,5 +88,5 @@ function CartPages({market,type}:{market:MarketCode;type:keyof typeof content}){
   <div data-cart-pending="">{cartFallback}</div>
   {type==="cart"&&<div data-cart-ssr-empty="">{page}</div>}
  </StoreFrame>;
- return <StoreFrame market={market} here={type==="cart"?"cart":null} followed>{page}</StoreFrame>;
+ return <StoreFrame market={market} here={type==="cart"?"cart":null} followed>{page}{type==="cart"&&offers.state==="off"&&<SafePart name="cart_resume"><Suspense fallback={null}><div className="mx-auto max-w-6xl px-4 pb-10 empty:hidden sm:px-6 lg:px-8"><ViewedRail market={market} rows={[]} resume/></div></Suspense></SafePart>}</StoreFrame>;
 }

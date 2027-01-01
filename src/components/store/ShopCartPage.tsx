@@ -2,7 +2,7 @@ import {priceWords,severalPieces} from "@/lib/store/price-copy";
 import {saysSaving} from "@/lib/store/pair-reason";
 import {whole} from "@/lib/store/whole-numbers";
 import {CatalogUnavailable} from "./CatalogUnavailable";
-import {useEffect,useMemo,useRef,useState} from "react";
+import {lazy,Suspense,useEffect,useMemo,useRef,useState} from "react";
 import {ArrowLeft,ChevronDown,Minus,Plus,RotateCcw,ShieldCheck,Tag,Trash2} from "lucide-react";
 import type {MarketCode} from "@/lib/store/markets";
 import {fetchPublicProductPage,formatPrice,type PublicListing} from "@/lib/store/public-catalog";
@@ -33,6 +33,8 @@ import {OrderRegionField} from "./OrderRegionField";
 import {productHref} from "./ProductTile";
 import {EmptyState,Notice} from "./PageParts";
 import {pageCopy} from "@/lib/store/page-copy";
+// Under a cart she has just emptied: «تابع من حيث توقفت» (recently-viewed.ts).
+const ViewedRail=lazy(()=>import("./ProductRecommendations").then(m=>({default:m.ViewedRail})));
 
 /** The closed products of a basket by name, and one button to go on without them (docs/handoff/ORDER-NEVER-LOST.md, section 5). */
 function ClosedProducts({text,count,label,onRemove,className=""}:{text:string;count:number;label:(n:number)=>string;onRemove:()=>void;className?:string}){
@@ -220,9 +222,9 @@ export function ShopCartPage({market,type}:{market:MarketCode;type:"cart"|"check
   {type==="cart"&&<a href={path+"/info/shipping-returns"} className="-mb-2 inline-flex min-h-11 items-center text-xs font-semibold text-primary underline underline-offset-4">{pageCopy(market).policiesLink}</a>}
  </div>;
 
- if(!cart.lines.length)return <section className="mx-auto max-w-xl px-4 py-12" data-cart-empty="">
+ if(!cart.lines.length)return <><section className="mx-auto max-w-xl px-4 py-12" data-cart-empty="">
   <EmptyState level="h1" status={false} picture="empty-cart" says={pageCopy(market).guideMoments.cart} title={copy.cartEmptyTitle} body={copy.cartEmptyBody}><a href={path+"#discover"} className="btn-primary">{copy.startShopping}</a><a href={path+"/offers"} className="btn-outline">{copy.offersTitle}</a></EmptyState>
- </section>;
+ </section>{type==="cart"&&<SafePart name="cart_resume"><Suspense fallback={null}><div className="mx-auto max-w-6xl px-4 pb-10 empty:hidden sm:px-6 lg:px-8"><ViewedRail market={market} rows={[]} resume/></div></Suspense></SafePart>}</>;
 
  const list=<ul className="space-y-3" data-cart-lines="">{priced.lines.map(p=>{const id=lineId(p.line),img=picture(p),most=p.line.kind==="item"?lineLimit(offers,p.line.listing_id,MAX_LINE_QUANTITY):MAX_LINE_QUANTITY;return <li key={id} className={"ym-card flex gap-3 p-3 "+(p.available?"":"opacity-70")} data-cart-line="">
    <a href={p.line.kind==="item"?productHref(market,p.line.slug):path+"/set/"+encodeURIComponent(p.line.slug)} className="h-20 w-20 shrink-0 overflow-hidden rounded-card bg-surface" tabIndex={-1} aria-hidden="true">{img&&<img src={productMediaPath(img,360)} alt="" width={80} height={80} loading="lazy" decoding="async" className="h-full w-full bg-card object-contain"/>}</a>

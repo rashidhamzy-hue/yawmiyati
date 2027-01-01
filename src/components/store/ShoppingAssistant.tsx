@@ -8,7 +8,7 @@ import {Check,MessageCircle,Plus,Send,ShieldCheck,X} from "lucide-react";
 import type {MarketCode} from "@/lib/store/markets";
 import {formatPrice,type PublicListing} from "@/lib/store/public-catalog";
 import {countryName,marketGreeting,nextContext,startingQuestions,type AssistantLink,type AssistantMessage} from "@/lib/store/shop-assistant";
-import {forget,readMemory,remember,startMemory} from "@/lib/store/assistant-memory";
+import {forget,greetedThisVisit,markGreeted,mayRemember,readMemory,remember,startMemory} from "@/lib/store/assistant-memory";
 import {converse,hiddenNumbers,NEW_CONVERSATION,type Conversation} from "@/lib/store/assistant-conversation";
 import {lookupOrder} from "@/lib/store/order-lookup";
 import {fetchCheckoutState,orderingPaused} from "@/lib/store/order-client";
@@ -21,6 +21,7 @@ import {productMediaPath} from "@/lib/store/product-media";
 import {addToCart} from "@/lib/store/shop-cart";
 import {readCatalogView} from "@/lib/store/catalog-view-client";
 import {useStoreOffers} from "@/lib/store/store-offers";
+import {storeSection} from "@/lib/store/sections";
 import {useListedSections} from "@/lib/store/listed-sections";
 import {HELPER_LEARNS} from "@/lib/store/helper-learns";
 import {withoutPerson} from "../../../supabase/functions/_shared/assistant/reply-check";
@@ -140,13 +141,14 @@ export function ShoppingAssistant({market,products,productPage}:{market:MarketCo
   const kept=readMemory(market);if(!kept)return;
   setMemory("on");
   if(kept.voice&&!conversation.current.voice)conversation.current={...conversation.current,voice:kept.voice};
-  if(!kept.slugs.length||previewCatalogActive())return;
+  if(!kept.slugs.length||greetedThisVisit(market)||previewCatalogActive())return;
   let left=false;
   void readCatalogView(market,"rows",{slugs:kept.slugs},{kept:true}).then(v=>{
-   const shown=kept.slugs.map(s=>v.rows.find(r=>r.slug===s)).filter((r):r is PublicListing=>!!r).slice(0,3);
-   if(left||!shown.length||!readMemory(market))return;
-   // Only as the first thing in the window: never in the middle of a conversation.
-   setMessages(prev=>{if(prev.length!==1)return prev;conversation.current={...conversation.current,ctx:{shown}};return [...prev,{role:"assistant",text:assistantCopy(market,kept.voice??market).backAgain,products:shown,links:[]}];});
+   const shown=kept.slugs.map(s=>v.rows.find(r=>r.slug===s)).filter((r):r is PublicListing=>!!r&&mayRemember(r)).slice(0,3),section=shown[0]?storeSection(market,shown[0].approved_category_slugs![0]!):null;
+   if(left||!section||!readMemory(market))return;
+   markGreeted(market);const back=assistantCopy(market,kept.voice??market);
+   // Only as the first thing in the window: never in the middle of a conversation. It takes the place of the first greeting: one welcome, not two (1 Jan 2027).
+   setMessages(prev=>{if(prev.length!==1)return prev;conversation.current={...conversation.current,ctx:{shown}};return [{role:"assistant",text:back.backAgain(section.name),products:shown,links:[],resume:section.slug,options:[{label:back.backYes,question:section.name}]}];});
   }).catch(()=>{/* nothing remembered is shown */});
   return()=>{left=true;};
  },[open,market]);
@@ -206,9 +208,19 @@ export function ShoppingAssistant({market,products,productPage}:{market:MarketCo
   if(answer.products?.length)remember(market,answer.products,turn.conversation.voice);
   setMessages(prev=>[...prev.slice(-15),answer]);setBusy(false);
  }
+ /** «نعم، نكمل»: more products of the section she asked about, and the way to all of it. Read from the store, never guessed from words. */
+ async function goOn(slug:string,label:string){
+  if(busy)return;
+  const words=assistantCopy(market,conversation.current.voice??market),section=storeSection(market,slug),had=new Set(messages.flatMap(m=>m.products??[]).map(p=>p.listing_id));
+  setBusy(true);setMessages(prev=>[...prev,{role:"visitor",text:label}]);
+  const more=(await readCatalogView(market,"section",{slug},{kept:true}).catch(()=>({rows:[] as PublicListing[]}))).rows.filter(r=>!had.has(r.listing_id)&&mayRemember(r)).slice(0,3);
+  if(more.length){conversation.current={...conversation.current,ctx:{shown:more}};remember(market,more,conversation.current.voice);}
+  track("assistant_answer",{market,intent:"products",products:more.length,paid:false,source:"option"});
+  setMessages(prev=>[...prev,{role:"assistant",text:more.length?words.moreLead:words.noMore,products:more,links:section?[{label:section.name,href:`/${market}/c/${slug}`}]:[]}]);setBusy(false);
+ }
  const spoken=assistantCopy(market,conversation.current.voice??market);
  const forgetAll=()=>{forget(market);conversation.current=NEW_CONVERSATION;setMessages([{role:"assistant",text:marketGreeting(market)}]);setMemory("gone");inputRef.current?.focus({preventScroll:true});};
- const agree=()=>{if(!startMemory(market)){setMemory("failed");return;}remember(market,messages.flatMap(m=>m.products??[]).slice(-6),conversation.current.voice);setMemory("on");inputRef.current?.focus({preventScroll:true});};
+ const agree=()=>{if(!startMemory(market)){setMemory("failed");return;}markGreeted(market);remember(market,messages.flatMap(m=>m.products??[]).slice(-6),conversation.current.voice);setMemory("on");inputRef.current?.focus({preventScroll:true});};
  const showedProducts=messages.some(m=>m.products?.length);
  // Other parts of the page can open the assistant, optionally with a first question (product page, empty search).
  useEffect(()=>{
@@ -235,9 +247,9 @@ export function ShoppingAssistant({market,products,productPage}:{market:MarketCo
      {m.products&&m.products.length>0&&!(m.compare&&m.compare.length===2)&&<ul className="mt-3 space-y-2">{m.products.map(p=><ProductCard key={p.listing_id} item={p} market={market} primary={m.addSlug===p.slug||m.products!.length===1}/>)}</ul>}
      {m.links&&m.links.length>0&&<Links links={m.links}/>}
      {m.person&&<div className="mt-3"><CustomerMessageForm market={market} topic={m.person} folded={!m.formOpen}/></div>}
-     {m.options&&m.options.length>0&&i===messages.length-1&&<div className="mt-3 flex flex-wrap gap-2" data-assistant-options="">{m.options.map(o=><button key={o.label} type="button" disabled={busy} onClick={()=>{scrollRef.current?.focus({preventScroll:true});void send(o.question,"option",o.label);}} className="ym-option ym-option-on h-auto min-h-11 whitespace-normal border-primary/20 bg-card py-2 text-note font-bold hover:border-primary">{o.label}</button>)}</div>}
+     {m.options&&m.options.length>0&&i===messages.length-1&&<div className="mt-3 flex flex-wrap gap-2" data-assistant-options="">{m.options.map(o=><button key={o.label} type="button" disabled={busy} onClick={()=>{scrollRef.current?.focus({preventScroll:true});void(m.resume?goOn(m.resume,o.label):send(o.question,"option",o.label));}} className="ym-option ym-option-on h-auto min-h-11 whitespace-normal border-primary/20 bg-card py-2 text-note font-bold hover:border-primary">{o.label}</button>)}</div>}
     </div></div>)}
-    {messages.length===1&&<div className="flow-root space-y-2" data-assistant-starts="">
+    {messages.length===1&&!messages[0]!.resume&&<div className="flow-root space-y-2" data-assistant-starts="">
      {/* A new talk: she waves from behind her greeting, in the room the questions leave free. She floats, so a question too long to stand beside her goes under her, never over her. */}
      <div /* rtl-ok: the end side; `float: inline-end` is unknown to the oldest phones we support */ className="float-left -mt-6 hidden h-32 w-32 min-[340px]:block group-data-[tight]/sheet:hidden" aria-hidden="true"><PlacePicture id="helper-greeting" sizes="128px" soon className="h-full w-full object-contain"/></div>
      {startingQuestions(market,listed.map(s=>s.slug),typeof window==="undefined"?null:/\/c\/([^/?#]+)/.exec(window.location.pathname)?.[1]??null).map(s=><button key={s} type="button" disabled={busy} onClick={()=>{scrollRef.current?.focus({preventScroll:true});void send(s,"suggestion");}} className="ym-option ym-option-on !flex h-auto w-fit justify-start whitespace-normal border-primary/20 py-2 text-start text-note font-bold hover:border-primary">{s}</button>)}</div>}

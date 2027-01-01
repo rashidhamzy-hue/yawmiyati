@@ -72,6 +72,11 @@ under ten parcels at the door is not shown, and a store under ten shows nothing.
 the connection address. Never a product of wellness or grooming, nor a health or personal-care product elsewhere (by the words of its
 title), neither as a pick nor as a reason. The title says only «مختارات لك». One switch forgets it.
 
+### «تابع من حيث توقفت» and the helper's welcome (1 January 2027)
+
+The shelf shows her own list of products looked at (`recently-viewed.ts`, kept only after a yes to the measuring question, 12 at most); «مسح» empties it here and for the picks. The browser asks the store for those products by
+name, as it asks for any page, to show today's price; nothing is kept on our side. The helper says "welcome back" once a visit from `assistant-memory.ts` (its own yes, 30 days): the section's name only, never health, body, children or religion.
+
 ## The nightly clean-up of orders, OFF
 
 **The owner decided on 28 December 2026: it stays off for now. On 31 December 2026: it is built ready and goes on only after one real order was cleared by hand without Taager's plugin reacting.** The same switch also lets the nightly step empty customer records after 180 days.
