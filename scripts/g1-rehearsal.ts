@@ -97,6 +97,10 @@ const late = (await send({ ...order, event_id: crypto.randomUUID() })).body; ok(
 
 // ---- the owner's tap, after the window has closed: two at once count once
 const queue = await one("select id::text as v from public.order_quality_queue where order_ref = $1", [number]), tap = () => sim.call<Row>("brain_order_queue_decide", { p_store: S, p_id: queue, p_decision: "released" }, owner).then((r) => r["status"], () => "decided");
+// Step 8 of the sheet read both stores minutes ago. Were it left out, the button would say so first and send nothing (SYNC-RHYTHM.md, section 4).
+await sql(`update public.taager_catalog set synced_at = now() - interval '20 hours' where market = '${S}'`);
+const old = await sim.call<Row>("brain_order_queue_decide", { p_store: S, p_id: queue, p_decision: "released" }, owner); ok(old["status"] === "waiting" && !!old["old"] && !made.length, "without step 8: the button asks for the small sync first, nothing leaves", old);
+await sql(`update public.taager_catalog set synced_at = now() - interval '5 minutes' where market = '${S}'`);
 ok((await Promise.all([tap(), tap()])).sort().join() === "decided,released", "\"Send to Taager\" pressed twice at once counts once"); await Promise.all([resend(), resend()]); await resend();
 const sent = await look(); ok(sent["status"] === "sent" && sent["at_site"], "stage 2c: sent, also though the window is closed", sent);
 ok(made.length === 1 && made[0]!["line_items"].length === listings.length && made[0]!["status"] === "processing", "one order at the order site, with its products, processing", made.map((m) => [m["status"], m["line_items"].length]));

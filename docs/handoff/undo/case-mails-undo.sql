@@ -39,8 +39,11 @@ $n$);
 delete from public.owner_channel_outbox o where o.kind like 'mail\_%' or o.action_id in (select a.id from public.owner_actions a where a.type = 'mail_draft');
 delete from public.owner_actions a where a.type = 'mail_draft';
 delete from public.owner_action_types t where t.type = 'mail_draft';
-alter table public.owner_action_types drop constraint owner_action_types_handler_check;
-alter table public.owner_action_types add constraint owner_action_types_handler_check check (handler in ('record', 'order_queue', 'customer_message', 'hide_product', 'ads', 'case', 'stop'));
+-- Only its own word leaves the list: a handler that came later (the sync rhythm) stays.
+do $$ declare v text := (select pg_get_constraintdef(c.oid) from pg_constraint c where c.conrelid = 'public.owner_action_types'::regclass and c.conname = 'owner_action_types_handler_check'); begin
+  if position(', ''mail''::text' in v) = 0 then raise exception 'the word mail is not in the list: %', v; end if;
+  alter table public.owner_action_types drop constraint owner_action_types_handler_check;
+  execute 'alter table public.owner_action_types add constraint owner_action_types_handler_check ' || replace(v, ', ''mail''::text', ''); end $$;
 update public.support_cases c set kind = 'other' where c.kind = 'notice';
 delete from public.support_rules r where r.kind = 'notice';
 alter table public.owner_channel_outbox drop column mail_id, drop column reply_id;
