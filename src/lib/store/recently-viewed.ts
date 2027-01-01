@@ -19,6 +19,16 @@ export function rememberViewed(market:MarketCode,slug:string):void{
   window.localStorage.setItem(KEY(market),JSON.stringify([slug,...readViewed(market).filter(s=>s!==slug)].slice(0,LIMIT)));
  }catch{/* storage unavailable: nothing to remember */}
 }
+/**
+ * A head script for the home page and the cart (1 Jan 2027). Only this browser knows that «تابع من حيث توقفت» has something to show, and the page
+ * was drawn without it: the shelf pushed everything under it down (layout shift 0.43 on a phone). <html data-resume> keeps its room from the first
+ * paint (`[data-resume-place]`, styles.css); ViewedRail takes the mark away when there is nothing to show after all.
+ */
+export function resumePrecheck(market:MarketCode):string{
+ return `try{var v=JSON.parse(localStorage.getItem(${JSON.stringify(KEY(market))})||"null");if(localStorage.getItem("yawmiyati.consent.v1")==="granted"&&v&&v.length>1)document.documentElement.setAttribute("data-resume","")}catch(e){}`;
+}
+/** No shelf after all (cleared, or fewer than two are still on sale): its room goes too. */
+export function dropResumeRoom():void{document.documentElement.removeAttribute("data-resume");}
 const FORGOTTEN="viewed-forgotten";
 /** Empties the list, and a "viewed before" row on the page with it (the forget switch of "picked for you", picks.ts). */
 export function forgetViewed(market:MarketCode):void{

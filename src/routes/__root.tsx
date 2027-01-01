@@ -52,7 +52,7 @@ function NotFoundComponent() {
      <PlacePicture id="not-found" sizes="240px" className="mx-auto mb-5 h-36 w-auto max-w-full object-contain sm:h-44"/>
      <h1 className="ym-h2">{copy.notFoundTitle}</h1>
      <p className="ym-body mt-3">{copy.notFoundBodySite}</p>
-     <nav aria-label={copy.chooserStoresLabel} className="mt-6 grid gap-2 sm:grid-cols-2">{MARKET_CODES.map(m=><a key={m} href={"/"+m} className="ym-option justify-start gap-2.5 font-bold" data-store-link={m}><Flag code={m}/>{marketIdentity[m].name}</a>)}</nav>
+     <nav aria-label={copy.chooserStoresLabel} className="mt-6 grid gap-2 sm:grid-cols-2">{MARKET_CODES.map(m=><a key={m} href={"/"+m} className="ym-option justify-start gap-2.5 font-bold sm:first:col-span-2" data-store-link={m}><Flag code={m}/>{marketIdentity[m].name}</a>)}</nav>
     </div>
     <p className="mt-4 text-xs text-muted-foreground">{copy.notFoundBadge}</p>
    </div>

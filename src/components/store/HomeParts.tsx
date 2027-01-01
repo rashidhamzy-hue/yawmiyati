@@ -1,6 +1,8 @@
 import {priceWords} from "@/lib/store/price-copy";
 import {useFeeAnswer} from "./FreeDeliveryBar";
 import {homeQuestions} from "@/lib/store/editorial-schema";
+import {useArriveBelow} from "@/lib/store/arrive-below";
+import {TINTS} from "./section-tints";
 import {planStyle,tilePlan} from "@/lib/store/tile-columns";
 import type {ReactNode} from "react";
 import {whole} from "@/lib/store/whole-numbers";
@@ -62,7 +64,6 @@ export function HomeHero({market,sections=[]}:{market:MarketCode;/** The store's
   </div>
  </section>;
 }
-const TINTS=["bg-blush","bg-emerald-soft","bg-gold-soft","bg-surface"] as const;
 /** One section: its drawing on a soft tint, its name under it. */
 const TILE_SIZES="(max-width: 639px) 22vw, 110px";
 export function SectionTile({market,section:c,tint,sizes=TILE_SIZES}:{market:MarketCode;section:StoreSection;tint:number;sizes?:string}){
@@ -98,7 +99,7 @@ export function HomePromises({market,title}:{market:MarketCode;/** Another headi
  const story=storyCopy();
  const to=["/"+market+"/info/shipping-returns",null,null,null] as const;
  const card="flex h-full w-full flex-col items-center gap-1.5 rounded-card bg-card p-3 text-center ring-1 ring-border sm:flex-row sm:gap-3 sm:p-4 sm:text-start";
- return <section aria-labelledby="promises-title" data-home-promise="" data-home-part="" className={title?"w-full":"mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8"}>
+ return <section data-home-promises="" aria-labelledby="promises-title" data-home-promise="" data-home-part="" className={title?"w-full":"mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8"}>
   <h2 id="promises-title" className="ym-h2">{title??story.promisesTitle}</h2>
   <ul className="mt-4 grid grid-cols-2 gap-2.5 lg:grid-cols-4">{story.promises.map(([title,line],i)=>{
    const inside=<><PlacePicture id={PROMISE_PLACES[i]!} sizes="56px" className="h-12 w-12 shrink-0 object-contain sm:h-14 sm:w-14"/><span className="min-w-0"><span className="block font-display text-sm font-bold leading-5 text-heading sm:text-base sm:leading-6">{title}</span><span className="mt-0.5 block text-xs leading-5 text-muted-foreground">{line}</span></span></>;
@@ -122,7 +123,8 @@ export function homePairs(bundles:ReturnType<typeof useStoreOffers>,rows:readonl
 export function HomePairs({market}:{market:MarketCode}){
  const pc=pageCopy(market),sc=shopCopy(market),offers=useStoreOffers(market),catalog=useCatalogRows(market,"offers",{},offers.bundles.length>0);
  const pairs=catalog.state==="ready"?homePairs(offers,catalog.rows):[];
- if(!pairs.length)return null;
+ const put=useArriveBelow(pairs.length>0,"collection");
+ if(!put)return null;
  const threshold=offers.free_delivery?.threshold_minor??null;
  return <section aria-labelledby="pairs-title" data-home-pairs="" data-home-part="" data-placement="home_pairs" className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
   <div className="flex items-end justify-between gap-3"><h2 id="pairs-title" className="ym-h2">{pc.pairsTitle}</h2><a href={"/"+market+"/offers"} className="ym-link shrink-0">{sc.seeAll}</a></div>

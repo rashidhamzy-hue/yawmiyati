@@ -234,7 +234,8 @@ export function ShoppingAssistant({market,products,productPage}:{market:MarketCo
  // From 640 px up: the bubble in the corner and a panel above it, as before.
  // Beside the order form of the one-step order (one-step-order.ts) the floating button would lie on the form's fields and its
  // send button: there it is left out, and the page's own "ask about this product" button opens the same helper.
- return <div dir="rtl" data-shopping-assistant="" data-open={open?"":undefined} className="z-[70] sm:fixed sm:bottom-6 sm:end-6 sm:[body:has([data-one-step-order])_&:not([data-open])]:hidden" onKeyDown={e=>{if(!open)return;if(e.key==="Escape")setOpen(false);else trapTab(e,e.currentTarget);}}>
+ // On a product page it waits until the order button has gone by (1 Jan 2027): on a laptop it lay on the total at the door.
+ return <div dir="rtl" data-shopping-assistant="" data-open={open?"":undefined} className="z-[70] sm:fixed sm:bottom-6 sm:end-6 sm:[body:has([data-one-step-order])_&:not([data-open])]:hidden sm:[body.order-ahead_&:not([data-open])]:hidden" onKeyDown={e=>{if(!open)return;if(e.key==="Escape")setOpen(false);else trapTab(e,e.currentTarget);}}>
   {open&&<section ref={sheetRef} role="dialog" aria-label={copy.title} aria-modal="true" className="ym-assistant-sheet group/sheet flex flex-col overflow-hidden bg-card sm:mb-3 sm:h-[min(74dvh,580px)] sm:max-h-[calc(100dvh-5rem)] sm:w-[min(calc(100vw-24px),390px)] sm:rounded-media sm:border sm:border-border sm:shadow-lift">
    {/* Phone: a sheet from the bottom with a handle; her small face, her name and what she is in one row, and a clear close button. */}
    <span className="ym-sheet-handle sm:hidden" aria-hidden="true"/>
