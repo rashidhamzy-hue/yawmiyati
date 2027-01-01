@@ -74,7 +74,7 @@ const STATES=[["products-0","products",0,"before"],["products-1","products",1,"b
      await p.locator("[data-total]").filter({hasText:"2,000 products"}).waitFor({timeout:10000});await rows.first().getByRole("button").click();
      await p.locator("[data-place-why]").waitFor({timeout:10000});await wide("place");await p.locator("[data-product-place]").screenshot({path:path.join(out,`place-${w}.png`)});
      await p.getByRole("button",{name:"Show first"}).click();await p.getByText(/^Saved\. The store shows it/).waitFor({timeout:10000});if(!asked.some(x=>x.startsWith("owner_product_place:")&&x.includes('"first"')))bad("show first was not sent");
-     await p.locator("[data-product-place] select").selectOption("5");await p.getByText(/sold but never promoted/).waitFor({timeout:10000});
+     await p.locator("[data-product-place] select").selectOption("5");await p.getByText(/^Not changed: this product/).waitFor({timeout:10000});
      await p.locator("[data-recall-open]").click();await p.locator("[data-recall-form]").scrollIntoViewIfNeeded();await wide("recall form");if(!(await p.locator("[data-recall-now]").isDisabled()))bad("a recall without a reason");
      const flat=await p.locator("[data-recall-form] label,[data-recall-form] button").evaluateAll(all=>all.filter(e=>e.offsetHeight&&e.offsetHeight<44).length);if(flat)bad(flat+" small targets in the recall form");
      await p.getByLabel(/Why\?/).fill("The plug gets hot");await p.screenshot({path:path.join(out,`recall-form-${w}.png`)});

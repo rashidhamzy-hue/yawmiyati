@@ -1,3 +1,4 @@
+import {byTitle} from "./by-title";
 import {isFeatured} from "./featured";
 import {SECTION_AFFINITY} from "../../../supabase/functions/_shared/brain/affinity";
 import {BUNDLE_THEMES,themeRole} from "../../../supabase/functions/_shared/brain/bundles";
@@ -24,18 +25,13 @@ const SPEC=new Set(["كهربايي","كهرباييه","الكهربايي","ا
  "ستانلس","ستيل","بلاستيك","ابيض","اسود","سرعات","مستويات","اوضاع","بثلاث","بثلاثه","واحد","واحده","بدون","اكثر","داخل","المنزل","البيت","للبيت","للمنزل","رقميه","بشاشه","شاشه","سريع","سريعه","يدوي","يدويه","للاستخدام"]);
 /** Title words that say what the product is or what it is for (no pack, spec or build words). */
 const usesOf=(title:string)=>{const out=new Set<string>();for(const w of titleWords(title))if(!SPEC.has(w)&&!/^\d/.test(w))out.add(w);return out;};
-/** An answer read from a title (or a title and its section), kept: a cart compares each of its lines with every product, and the title does not change. */
-function keptPer<T>(read:(text:string)=>T){
- const all=new Map<string,T>();
- return (text:string):T=>{let v=all.get(text);if(v===undefined){if(all.size>=6000)all.clear();v=read(text);all.set(text,v);}return v;};
-}
-const useWords=keptPer(usesOf),headOf=keptPer(headWord),genericStart=keptPer(opensGeneric);
-const subs=keptPer((key:string)=>{const i=key.indexOf("|");return {id:subSectionOf(key.slice(i+1),key.slice(0,i))};});
+const useWords=byTitle(usesOf),headOf=byTitle(headWord),genericStart=byTitle(opensGeneric);
+const subs=byTitle((key:string)=>{const i=key.indexOf("|");return {id:subSectionOf(key.slice(i+1),key.slice(0,i))};});
 const subOf=(title:string,cat:string)=>subs(cat+"|"+title).id;
-const roles=keptPer((key:string)=>{const i=key.indexOf("|");return {role:themeRole(key.slice(0,i),key.slice(i+1))};});
+const roles=byTitle((key:string)=>{const i=key.indexOf("|");return {role:themeRole(key.slice(0,i),key.slice(i+1))};});
 const roleIn=(theme:string,title:string)=>roles(theme+"|"+title).role;
 /** The words of a title that can say what it is. Kept per title, never changed by a caller. */
-export const titleWords:(title:string)=>ReadonlySet<string>=keptPer(title=>new Set(normalizeSearch(title).split(" ").filter(w=>w.length>=3&&!STOP.has(w))));
+export const titleWords:(title:string)=>ReadonlySet<string>=byTitle(title=>new Set(normalizeSearch(title).split(" ").filter(w=>w.length>=3&&!STOP.has(w))));
 const shared=(a:ReadonlySet<string>,b:ReadonlySet<string>)=>{let n=0;for(const w of a)if(b.has(w))n++;return n;};
 /** 0..1: how much two titles describe the same thing (near 1 = the same product in another pack or colour). */
 export function sameness(a:string,b:string){const x=titleWords(a),y=titleWords(b);const m=Math.min(x.size,y.size);return m?shared(x,y)/m:0;}

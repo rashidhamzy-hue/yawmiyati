@@ -54,17 +54,18 @@ export async function openSim(DB: string, max = 4, gate = false) {
     }) as Promise<T>;
   };
   const select = async <T>(table: string, query: string): Promise<T[]> => {
-    const p = new URLSearchParams(query), where: string[] = [], v: unknown[] = []; let order = "", limit = "", cols = "*";
+    const p = new URLSearchParams(query), where: string[] = [], v: unknown[] = []; let order = "", limit = "", offset = "", cols = "*";
     for (const [k, x] of p) {
-      if (k === "select") cols = x; else if (k === "limit") limit = ` limit ${Number(x)}`; else if (k === "order") order = " order by " + x.split(",").map((o) => o.split(".").join(" ")).join(", ");
+      if (k === "select") cols = x; else if (k === "limit") limit = ` limit ${Number(x)}`; else if (k === "offset") offset = ` offset ${Number(x)}`; else if (k === "order") order = " order by " + x.split(",").map((o) => o.split(".").join(" ")).join(", ");
       else {
         const col = k.includes("->>") ? k.replace(/->>(\w+)/, "->>'$1'") : k, eq = /^eq\.(.*)$/s.exec(x), inn = /^in\.\((.*)\)$/s.exec(x);
         if (eq) { v.push(eq[1]); where.push(`(${col})::text = $${v.length}`); }
         else if (inn) { v.push(JSON.stringify(inn[1]!.split(",").map((s) => s.replace(/^"|"$/g, "")))); where.push(`(${col})::text in (select jsonb_array_elements_text($${v.length}::text::jsonb))`); }
+        else if (/^(gt|gte|lt|lte)\./.test(x)) { const [, op, than] = /^(gt|gte|lt|lte)\.(.*)$/s.exec(x)!; v.push(than); where.push(`${col} ${({ gt: ">", gte: ">=", lt: "<", lte: "<=" } as Record<string, string>)[op!]} $${v.length}`); }
         else throw Error("filter not understood: " + k + "=" + x);
       }
     }
-    const r = await sql(`select coalesce(jsonb_agg(to_jsonb(x)), '[]')::text as v from (select ${cols} from public.${table}${where.length ? " where " + where.join(" and ") : ""}${order}${limit}) x`, v);
+    const r = await sql(`select coalesce(jsonb_agg(to_jsonb(x)), '[]')::text as v from (select ${cols} from public.${table}${where.length ? " where " + where.join(" and ") : ""}${order}${limit}${offset}) x`, v);
     return JSON.parse(r[0]!["v"]);
   };
   return {

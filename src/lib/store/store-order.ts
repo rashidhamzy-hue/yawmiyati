@@ -98,14 +98,27 @@ function arrange(may:readonly Card[],groups:readonly number[],wholeStore:boolean
  }
  return out.map(c=>c.row);
 }
+/** How far down the marked products the first screen is looked for: far enough for every rule, and a large store costs no more than a small one. */
+const POOL=90,POOL_OFFERS=12;
 export function storeOrder(rows:readonly PublicListing[],{section,now=Date.now(),groups=GROUPS}:OrderOptions={}):PublicListing[]{
- const sorted=byRank(rows);
- if(!sorted.some(r=>r.lead))return sorted;
+ const sorted=byRank(rows),marked=sorted.filter(r=>r.lead&&!r.not_featured);
+ if(!marked.length)return sorted;
  const off:readonly SeasonKind[]=offSeasonKinds(marketOf(rows),now),ramadan=!off.includes("ramadan");
- const may=sorted.filter(r=>r.lead&&!r.not_featured&&(r.lead==="first"||(!seasonKinds(r.title).some(k=>off.includes(k))&&(!!section||(!isOpenedCategory(r)&&!isPlainThing(r)))))).map(r=>cardOf(r,section));
- const first=arrange(ramadan?[...may.filter(c=>c.ramadan),...may.filter(c=>!c.ramadan)]:may,groups,!section),shown=new Set(first);
+ const inSeason=(r:PublicListing)=>!seasonKinds(r.title).some(k=>off.includes(k));
+ const may=(r:PublicListing)=>r.lead==="first"||(inSeason(r)&&(!!section||(!isOpenedCategory(r)&&!isPlainThing(r))));
+ // The best of them by rank, the best with an offer label, and in its weeks everything of Ramadan.
+ const pool=(size:number)=>{
+  const chosen=new Set<PublicListing>();let offers=0;
+  for(const r of marked){if(chosen.size>=size)break;if(may(r)){chosen.add(r);if(labelled(r))offers++;}}
+  for(const r of marked){if(offers>=POOL_OFFERS)break;if(!chosen.has(r)&&labelled(r)&&may(r)){chosen.add(r);offers++;}}
+  if(ramadan)for(const r of marked)if(!chosen.has(r)&&r.title.includes("رمضا")&&may(r))chosen.add(r);
+  const cards=marked.filter(r=>chosen.has(r)).map(r=>cardOf(r,section));
+  return arrange(ramadan?[...cards.filter(c=>c.ramadan),...cards.filter(c=>!c.ramadan)]:cards,groups,!section);
+ };
+ let first=pool(POOL);if(first.length<FIRST_SCREEN&&marked.length>POOL)first=pool(marked.length);
+ const shown=new Set(first);
  // A list with too few marked products fills its first screen by rank, and a second look-alike waits behind it.
- for(const r of sorted){if(first.length>=FIRST_SCREEN)break;if(!shown.has(r)&&!r.not_featured&&(r.lead||!seasonKinds(r.title).some(k=>off.includes(k)))&&(!!section||!isPlainThing(r))&&!first.some(x=>sameness(x.title,r.title)>=0.5)){first.push(r);shown.add(r);}}
+ if(first.length<FIRST_SCREEN)for(const r of sorted){if(first.length>=FIRST_SCREEN)break;if(!shown.has(r)&&!r.not_featured&&(r.lead||inSeason(r))&&(!!section||!isPlainThing(r))&&!first.some(x=>sameness(x.title,r.title)>=0.5)){first.push(r);shown.add(r);}}
  return [...first,...sorted.filter(r=>!shown.has(r))];
 }
 /** One section of the store, in the order its page shows it. */

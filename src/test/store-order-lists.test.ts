@@ -65,7 +65,7 @@ describe.each(STORES)("the first screen of every list in %s",m=>{
   expect(shown.length).toBeGreaterThan(2);expect(all.length).toBe(FIRST_SCREEN);
   expect(shown).toEqual(sectionOrder(rows,slug).slice(0,shown.length).map(r=>r.listing_id));
   expect(searchView(rows,m,{q:"زززز قققق"}).mayLike.map(r=>r.listing_id)).toEqual(curatedOf(rows,m).slice(0,4).map(r=>r.listing_id));
-  expect(offersView(rows,m,[]).rows.length).toBeGreaterThanOrEqual(0);expect(computeView("home",rows,m,{},[]).rows.length).toBeGreaterThan(0);
+  const deals=offersView(rows,[]).rows.filter(r=>r.offer&&r.kind!=="bundle"&&!r.not_featured).length;expect(deals).toBe(Math.min(12,rows.filter(r=>r.offer&&r.kind!=="bundle"&&!r.not_featured).length));expect(computeView("home",rows,m,{},[]).rows.length).toBeGreaterThan(0);
  });
  it("is quick: every list of a store in a fraction of a second",()=>{
   const t=performance.now();storeOrder(rows,{now:NOW});for(const s of PUBLIC_CATEGORY_SLUGS)sectionOrder(rows,s,NOW);expect(performance.now()-t).toBeLessThan(400);
