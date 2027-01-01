@@ -60,6 +60,8 @@ jobs:
       # The default build must ship no storefront offer fixtures.
       - run: node scripts/check-offer-fixture-isolation.mjs --build .output
       - run: bun run test
+      # The weekly warning on a slow main picture judges the middle of several runs, never one unlucky run.
+      - run: node scripts/main-picture.mjs --selftest
       # The score of the helper's exam, free part, to read in the log (the test above fails when it falls).
       - run: bun scripts/helper-exam.ts && bun scripts/helper-exam.ts --unseen | tail -1
       # Visitors who leave must never break another visitor's read: the real code in Cloudflare's own runtime.

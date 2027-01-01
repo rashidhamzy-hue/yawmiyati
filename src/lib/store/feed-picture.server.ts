@@ -13,11 +13,11 @@ import jpegWasm from "@jsquash/jpeg/codec/enc/mozjpeg_enc.wasm?module";
 
 type Pixels={data:Uint8ClampedArray;width:number;height:number};
 /** The decoder answers with the browser's ImageData, which the Workers runtime does not have. */
-function imageDataShim(){
+export function imageDataShim(){
  const g=globalThis as {ImageData?:unknown};
  g.ImageData??=class{data:Uint8ClampedArray;width:number;height:number;constructor(data:Uint8ClampedArray,width:number,height:number){this.data=data;this.width=width;this.height=height;}};
 }
-const from=(wasm:unknown)=>({noInitialRun:true,instantiateWasm:(imports:WebAssembly.Imports,done:(i:WebAssembly.Instance)=>void)=>{const i=new WebAssembly.Instance(wasm as WebAssembly.Module,imports);done(i);return i.exports;}});
+export const from=(wasm:unknown)=>({noInitialRun:true,instantiateWasm:(imports:WebAssembly.Imports,done:(i:WebAssembly.Instance)=>void)=>{const i=new WebAssembly.Instance(wasm as WebAssembly.Module,imports);done(i);return i.exports;}});
 /** Kept between requests: the two finished tools, never a promise (a promise dies with the request that made it). */
 let tools:{decode(b:ArrayBuffer):unknown;encode(d:Uint8ClampedArray,w:number,h:number,o:object):Uint8Array}|null=null;
 async function start(){

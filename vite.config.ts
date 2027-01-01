@@ -19,7 +19,8 @@ const wasmForTheWorker = {
   enforce: "pre" as const,
   resolveId(this: { environment?: { name: string } }, id: string) {
     if (!id.endsWith(".wasm?module") || this.environment?.name !== "ssr") return null;
-    return { id: fileURLToPath(new URL("./node_modules/" + id, import.meta.url)), external: "absolute" as const };
+    // The mark stays on the address: fileURLToPath drops it, and a file the Worker build cannot read itself (SIMD) would then be started without its imports.
+    return { id: fileURLToPath(new URL("./node_modules/" + id, import.meta.url)) + "?module", external: "absolute" as const };
   },
 };
 

@@ -37,11 +37,21 @@ export function productVideoPath(id:string){
  return `/media/v/${id}`;
 }
 export type ProductMediaSize=typeof PRODUCT_MEDIA_SIZES[number];
+/**
+ * Studio pictures on a page (1 Jan 2027): `/media/w/<width>/studio-<uuid>.webp`, the same picture as WebP in the width the screen
+ * needs, made once by light-picture.server.ts and kept in R2. The studio's own JPEG files were up to ten times heavier than what a
+ * phone shows and held the main picture back. `/media/p/studio-….jpg` stays what it was, for share cards, structured data and the
+ * product lists of the ad platforms, which want a JPEG. 1200 is the whole picture: never enlarged, most are 1,000 px.
+ */
+export const LIGHT_WIDTHS=[360,720,1200] as const;
+const LIGHT_PATH=/^\/media\/w\/(360|720|1200)\/(studio-[0-9a-f-]{36})\.webp$/;
+const lightPath=(id:string,width:typeof LIGHT_WIDTHS[number])=>`/media/w/${width}/${id.replace(/\.jpg$/,".webp")}`;
 const UPSTREAM="https://media.taager.com/";
 
 export const isProductMediaId=(value:unknown):value is string=>typeof value==="string"&&(SUPPLIER_PICTURE_ID.test(value)||STUDIO_MEDIA_ID.test(value));
 export function productMediaPath(id:string,size?:ProductMediaSize){
  if(!isProductMediaId(id))throw Error("Invalid picture id");
+ if(size&&STUDIO_MEDIA_ID.test(id))return lightPath(id,size);
  return size?`/media/p/${size}/${id}`:`/media/p/${id}`;
 }
 
@@ -69,18 +79,48 @@ async function handleFeedPicture(request:Request,url:URL,upstream:typeof fetch,s
  return new Response(request.method==="HEAD"?null:got.body,{status:200,headers:{"content-type":got.type,"cache-control":"public, max-age=2592000, immutable","x-content-type-options":"nosniff",...(got.length?{"content-length":String(got.length)}:{})}});
 }
 
+/** `toWebp`: the converter, handed in by the Worker (server.ts) so that no page a visitor loads ever carries it. */
+export type ToWebp=(jpeg:ArrayBuffer,width:number)=>Promise<ArrayBuffer>;
+async function handleLightPicture(request:Request,url:URL,upstream:typeof fetch,store:{bucket:MediaBucket|null;ctx?:MediaContext;toWebp?:ToWebp}):Promise<Response>{
+ if(request.method!=="GET"&&request.method!=="HEAD")return new Response(null,{status:405});
+ const m=url.search?null:LIGHT_PATH.exec(url.pathname),id=m&&m[2]+".jpg";
+ if(!m||!id||!STUDIO_MEDIA_ID.test(id))return new Response("Not found",{status:404});
+ const answer=(body:BodyInit|null,type:string,length:number|null,age:string)=>new Response(request.method==="HEAD"?null:body,{status:200,headers:{"content-type":type,"cache-control":age,"x-content-type-options":"nosniff",...(length?{"content-length":String(length)}:{})}});
+ // The studio's file, from our own copy when we hold it (the key of /media/p/), so the bucket it came from is not asked again.
+ let plain:{bytes:ArrayBuffer;type:string}|null=null;
+ const got=await readThrough(store.bucket,`product/w/${m[1]}/${m[2]}.webp`,async()=>{
+  const from=await readThrough(store.bucket,`product/${id}.webp`,async()=>{
+   const res=await upstream(source(id),{headers:{accept:"image/jpeg,image/*;q=0.8"},redirect:"manual",cf:{cacheEverything:true,cacheTtl:2592000}} as RequestInit);
+   return res.status===404||res.status===403||res.status===400||(res.status>=300&&res.status<400)?null:res;
+  },store.ctx);
+  if(from.status==="missing")return null;
+  if(from.status==="error")throw Error("no source");
+  plain={bytes:await new Response(from.body).arrayBuffer(),type:from.type};
+  if(!store.toWebp)throw Error("no converter");
+  const bytes=await store.toWebp(plain.bytes,Number(m[1]));
+  return new Response(bytes,{headers:{"content-type":"image/webp","content-length":String(bytes.byteLength)}});
+ },store.ctx);
+ if(got.status==="missing")return new Response("Not found",{status:404});
+ if(got.status!=="error")return answer(got.body,got.type,got.length,"public, max-age=2592000, immutable");
+ // Not converted: she still sees the picture, as the studio made it, and only for a while, so the next visit tries again.
+ const whole=plain as {bytes:ArrayBuffer;type:string}|null;
+ return whole?answer(whole.bytes,whole.type,whole.bytes.byteLength,"public, max-age=300"):new Response(null,{status:502});
+}
+
 /**
  * Sharp tiles: the 360 px card file only where the tile really is that small on screen; anywhere larger (desktop
  * grids, phones with dense screens) the browser takes the full picture. The 360 file upscaled looked pixelated.
  *
  * Built from PRODUCT_MEDIA_SIZES, so the list of files, the addresses the Worker accepts and what the browser is offered
- * cannot drift apart. There are only two files per picture today (25 Dec 2026): the 360 px one and the full one. A
+ * cannot drift apart. A studio picture has three widths (LIGHT_WIDTHS): a 3x phone takes the middle one for a card and no longer the whole
+ * picture. A supplier picture has only two files (25 Dec 2026): the 360 px one and the full one. A
  * middle width (480 or 640) would stop dense phones (3x screens) taking the full file for a 150-185 px tile, but a width
  * may be added to PRODUCT_MEDIA_SIZES only when BOTH sources can serve it: the supplier's media host at
  * `/<n>x<n>/<id>` (only 360 and 100 are known to answer) and our studio folder at `studio/<n>/<uuid>.jpg` (the picture
  * studio writes 360 only). Not checked here: no request leaves a local run. docs/handoff/SPEED-2026-12-25.md.
  */
 export function productMediaSrcSet(id:string){
+ if(STUDIO_MEDIA_ID.test(id))return LIGHT_WIDTHS.map(w=>`${lightPath(id,w)} ${w}w`).join(", ");
  return [...PRODUCT_MEDIA_SIZES.map(size=>`${productMediaPath(id,size)} ${size}w`),`${productMediaPath(id)} 1200w`].join(", ");
 }
 /**
@@ -94,6 +134,8 @@ export const PRODUCT_TILE_SIZES="(min-width: 1280px) 289px, (min-width: 1024px) 
 export const PRODUCT_RAIL_SIZES="(min-width: 1280px) 193px, (min-width: 1024px) calc(16.7vw - 21px), (min-width: 768px) calc(23vw - 11px), (min-width: 640px) calc(30vw - 15px), calc(42vw - 14px)";
 /** The product page's gallery: the page width less its margins on phones, one column of two from 1024 px. */
 export const PRODUCT_GALLERY_SIZES="(min-width: 1280px) 584px, (min-width: 1024px) calc(50vw - 56px), calc(100vw - 32px)";
+/** A set page's cover: pictures side by side, each about half the page on phones; beside two small ones the first is two thirds. */
+export const SET_COVER_SIZES={half:"(min-width: 1024px) 270px, calc(50vw - 30px)",wide:"(min-width: 1024px) 370px, calc(67vw - 30px)"} as const;
 /** A small fixed thumbnail (a wide offer card: 112 px, 128 px from 640 px). */
 export const PRODUCT_THUMB_SIZES="(min-width: 640px) 128px, 112px";
 
@@ -169,10 +211,11 @@ async function handleProductVideo(request:Request,url:URL,upstream:typeof fetch,
  return new Response(request.method==="HEAD"?null:res.body,{status:res.status,headers});
 }
 
-export async function handleProductMedia(request:Request,upstream:typeof fetch=fetch,store:{bucket:MediaBucket|null;ctx?:MediaContext;toJpeg?:ToJpeg}={bucket:null}):Promise<Response|null>{
+export async function handleProductMedia(request:Request,upstream:typeof fetch=fetch,store:{bucket:MediaBucket|null;ctx?:MediaContext;toJpeg?:ToJpeg;toWebp?:ToWebp}={bucket:null}):Promise<Response|null>{
  const url=new URL(request.url);
  if(url.pathname.startsWith("/media/v/"))return handleProductVideo(request,url,upstream,store);
  if(url.pathname.startsWith("/media/j/"))return handleFeedPicture(request,url,upstream,store);
+ if(url.pathname.startsWith("/media/w/"))return handleLightPicture(request,url,upstream,store);
  if(!url.pathname.startsWith("/media/p/"))return null;
  if(request.method!=="GET"&&request.method!=="HEAD")return new Response(null,{status:405});
  const target=productUpstream(url);

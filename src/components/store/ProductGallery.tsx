@@ -48,7 +48,7 @@ export function ProductGallery({market,images,videos,count=1,lead,compact=false,
       :s.type==="lead"?lead!.node:s.type==="image"
       ?<>
         {/* A tap on the picture enlarges it; the button in the corner does the same for the keyboard and a screen reader. */}
-        <img src={productMediaPath(s.id)} srcSet={productMediaSrcSet(s.id)} sizes={PRODUCT_GALLERY_SIZES} alt={s.alt} width={800} height={800} {...(i===0?{fetchPriority:"high" as const}:{loading:"lazy" as const,decoding:"async" as const})} onClick={()=>openZoom({id:s.id,alt:s.alt})} className="h-full w-full cursor-zoom-in object-contain"/>
+        <img src={productMediaPath(s.id)} srcSet={productMediaSrcSet(s.id)} sizes={PRODUCT_GALLERY_SIZES} alt={s.alt} width={800} height={800} {...(i===0?{fetchPriority:"high" as const}:{loading:"lazy" as const,decoding:"async" as const,fetchPriority:"low" as const})} onClick={()=>openZoom({id:s.id,alt:s.alt})} className="h-full w-full cursor-zoom-in object-contain"/>
         <button type="button" onClick={()=>openZoom({id:s.id,alt:s.alt})} aria-label={copy.enlargePhoto} data-gallery-zoom="" className="btn-icon absolute end-2 top-2 bg-card/85 shadow-soft"><ZoomIn className="h-5 w-5" aria-hidden="true"/></button>
        </>
       :playing===s.id
@@ -109,7 +109,7 @@ function EnlargedPhoto({photo,label,close,onClose}:{photo:{id:string;alt:string}
   <div className="relative flex h-full w-full flex-col bg-background">
    <div className="flex justify-end p-2"><button type="button" autoFocus onClick={onClose} aria-label={close} className="btn-icon bg-card shadow-soft"><X className="h-5 w-5" aria-hidden="true"/></button></div>
    <div className="min-h-0 flex-1 overflow-auto overscroll-contain [touch-action:pan-x_pan-y_pinch-zoom]">
-    <img src={productMediaPath(photo.id)} alt={photo.alt} width={1200} height={1200} onClick={()=>setBig(v=>!v)} className={"mx-auto block object-contain "+(big?"h-auto w-[200%] max-w-none cursor-zoom-out":"h-full w-full cursor-zoom-in")}/>
+    <img src={productMediaPath(photo.id)} srcSet={productMediaSrcSet(photo.id)} sizes="1200px" alt={photo.alt} width={1200} height={1200} onClick={()=>setBig(v=>!v)} className={"mx-auto block object-contain "+(big?"h-auto w-[200%] max-w-none cursor-zoom-out":"h-full w-full cursor-zoom-in")}/>
    </div>
   </div>
  </dialog>;
