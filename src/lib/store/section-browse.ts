@@ -1,6 +1,6 @@
 import type {PublicListing} from "./public-catalog";
 import {subSectionOf} from "./sub-sections";
-import {storeOrder,type ListSort} from "./store-order";
+import {sectionOrder,type ListSort} from "./store-order";
 /**
  * Sorting and the "on offer" filter of a section page (session 15, 13 Dec 2026). Pure, so it is measured by
  * src/test/section-browse.test.ts on the real catalogue. Every order is stable: products that tie keep the store's own
@@ -62,7 +62,7 @@ export function productsAlone(rows:readonly PublicListing[],least:number):{slug:
 }
 /** `ranked`: the store's catalogue in the store's own order (byRank). A page past the end has no rows (the loader redirects it). */
 export function sectionPageSeed(ranked:readonly PublicListing[],slug:string,page=1):SectionPageSeed{
- const all=storeOrder(ranked).filter(row=>row.approved_category_slugs?.some(s=>s===slug)),subs:Record<string,number>={};
+ const all=sectionOrder(ranked,slug),subs:Record<string,number>={};
  for(const row of all){const id=subSectionOf(row.title,slug);if(id)subs[id]=(subs[id]??0)+1;}
  const from=(page-1)*SECTION_PAGE;
  return {slug,page,total:all.length,offerCount:all.filter(onOffer).length,subs,rows:all.slice(from,from+SECTION_PAGE)};

@@ -9,10 +9,10 @@ export type PosthogEnv = { host: string; projectId: string; apiKey: string };
 const day = (d: string) => { if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) throw Error("invalid_day"); return d; };
 const next = (d: string) => new Date(Date.parse(d + "T00:00:00Z") + 86_400_000).toISOString().slice(0, 10);
 const range = (d: string) => `timestamp >= toDateTime('${day(d)} 00:00:00') and timestamp < toDateTime('${next(d)} 00:00:00')`;
-/** Production reads leave staging traffic out; the staging smoke test reads staging traffic only. */
+/** Production reads leave staging traffic out, and every visit to a shop on somebody's own computer (an address that begins with 127.); the staging smoke test reads staging traffic only. */
 let STAGING = false;
 export const readStagingTraffic = (on: boolean) => { STAGING = on; };
-const store = (m: Market) => `properties.market = '${m}' and properties.staging = ${STAGING ? "true" : "false"}`;
+const store = (m: Market) => `properties.market = '${m}' and properties.staging = ${STAGING ? "true" : "false"} and not startsWith(ifNull(toString(properties.$host), ''), '127.')`;
 
 /** Per product: views, add to cart, order-form starts, clicks from listings and the 75% scroll mark. */
 export const productFunnelQuery = (m: Market, d: string) => `select properties.slug as slug,

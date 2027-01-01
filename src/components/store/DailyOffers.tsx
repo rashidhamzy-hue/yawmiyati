@@ -8,7 +8,7 @@ import {PRODUCT_RAIL_SIZES,PRODUCT_THUMB_SIZES,PRODUCT_TILE_SIZES,productMediaPa
 import {useDailyOffers,type DailyOffer,type DailyOffers} from "@/lib/store/daily-offers";
 import {shopCopy} from "@/lib/store/shop-copy";
 import {formatSaving} from "@/lib/store/piece-price";
-import {isOpenedCategory} from "@/lib/store/opened-categories";
+import {isOpenedCategory,isPlainThing} from "@/lib/store/opened-categories";
 import {inSeasonFirst} from "@/lib/store/season";
 import {StoreFrame} from "./StoreChrome";
 import {PlacePicture} from "./PlacePicture";
@@ -77,7 +77,7 @@ export function DailyOffersSection({market,lead=false,standIn=true,plain=false}:
  // On the home page (not lead) power tools, car accessories, dash cams and gaming gear are left out (fill-week rule 3,
  // owner, 20 Dec 2026); the offers page lists every offer of the day.
  // What belongs to another season stands after the rest (season.ts): a deal on it is still a deal.
- const shown=data?inSeasonFirst(lead?data.offers:data.offers.filter(o=>!isOpenedCategory({title:o.title,approved_category_slugs:o.category?[o.category]:null})),market,o=>o.title):[];
+ const shown=data?inSeasonFirst(lead?data.offers:data.offers.filter(o=>{const row={title:o.title,approved_category_slugs:o.category?[o.category]:null};return !isOpenedCategory(row)&&!isPlainThing(row);}),market,o=>o.title):[];
  // No price cut today: on the home page two products together at a lower price stand here instead (the offers page lists them below anyway).
  if(!data||shown.length<DAILY_HOME_MIN)return lead||!standIn?null:<Suspense fallback={null}><PairShelf market={market}/></Suspense>;
  const thin=shown.length<DAILY_ROW_MIN,roomy=shown.length<=5;

@@ -42,6 +42,8 @@ export type PublicListing={listing_id:string;slug:string;title:string;price_mino
  trending?:boolean;
  /** Sold normally but never promoted (src/lib/store/featured.ts). */
  not_featured?:boolean;
+ /** Good enough to greet a visitor (the database decides: picture, stock, price): "white" or "scene" is the ground of its picture, "first" the owner's own choice. Absent: it stands lower down (store-order.ts). */
+ lead?:"white"|"scene"|"first";
  /**
   * When the product's page, price or pictures last changed, if the database says so (the sitemap's lastmod).
   * 25 Dec 2026: `public_catalog` does not send it yet, so no sitemap entry carries a lastmod; nothing is ever guessed.
@@ -79,7 +81,7 @@ export function parsePublicListings(data:unknown,market:MarketCode,now:number=Da
   const several=r.offer===true&&minorNumber(r["from_quantity"])&&r["from_quantity"]>1&&r["from_quantity"]<=10&&minorNumber(r["from_price_minor"])&&r["from_price_minor"]<r["from_quantity"]*(onSale?r.sale_price_minor as number:list);
   return {listing_id:r.listing_id,slug:r.slug,title:r.title,price_minor:onSale?String(r.sale_price_minor):String(list),currency:r.currency,
     ...(onSale?{sale:{ends_at:r.sale_ends_at as string,list_price_minor:String(list),...(was?{was_price_minor:was}:{})}}:{}),
-    ...(r.is_new===true?{is_new:true}:{}),...(r.trending===true?{trending:true}:{}),...(r.not_featured===true?{not_featured:true}:{}),...(pastIso(r["updated_at"],now)?{updated_at:new Date(Date.parse(r["updated_at"])).toISOString()}:{}),
+    ...(r.is_new===true?{is_new:true}:{}),...(r.trending===true?{trending:true}:{}),...(r.not_featured===true?{not_featured:true}:{}),...(r["lead"]==="white"||r["lead"]==="scene"||r["lead"]==="first"?{lead:r["lead"] as "white"|"scene"|"first"}:{}),...(pastIso(r["updated_at"],now)?{updated_at:new Date(Date.parse(r["updated_at"])).toISOString()}:{}),
     ...(declared?{approved_category_slugs:[...(categories as PublicCategorySlug[])]}:{}),
     ...(r.popularity_rank!==undefined?{popularity_rank:r.popularity_rank as number}:{}),
     ...(typeof r.image==="string"?{image:r.image}:{}),

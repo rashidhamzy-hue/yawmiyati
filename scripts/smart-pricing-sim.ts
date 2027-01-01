@@ -16,7 +16,7 @@ import { proposeDailyOffers, type DailyFacts } from "../supabase/functions/_shar
 import { proposeOffers } from "../supabase/functions/_shared/brain/offers.ts";
 import { styleFrom } from "../supabase/functions/_shared/pricing/price-style.ts";
 import { DELIVERY_FEE, FREE_DELIVERY_FROM, ORDER_MIN_MARGIN_BPS } from "../supabase/functions/_shared/pricing/offer-rules.ts";
-import { SMART_OUT, SMART_ROLES, allowed, safeNow, savedRole, type SmartOut, type SmartRole } from "../supabase/functions/_shared/pricing/smart.ts";
+import { SMART_OUT, SMART_ROLES, allowed, riseFits, safeNow, savedRole, type SmartOut, type SmartRole } from "../supabase/functions/_shared/pricing/smart.ts";
 import { MAX_LINE_QUANTITY, quoteOrder, requiredRegions, type OrderLineIn } from "../supabase/functions/_shared/order/price-order.ts";
 
 type Money = { price: number; cost: number };
@@ -66,13 +66,13 @@ type Product = { row: Row; id: string; before: SmartRole; role: SmartRole; first
 type Sold = { id: string; price: number; row: Row; role: SmartRole; steps: { quantity: number; price_minor: number }[] };
 const count = <T,>(xs: readonly T[], f: (x: T) => boolean) => xs.reduce((n, x) => n + (f(x) ? 1 : 0), 0), pct = (n: number, of: number) => (of ? Math.round((n / of) * 100) + "%" : "-");
 const middle = (xs: number[]) => { if (!xs.length) return null; const s = Float64Array.from(xs).sort(); return s[s.length >> 1]!; }, share = (v: number | null) => (v === null ? "-" : (Math.floor(v * 1000) / 10).toFixed(1) + "%");
-let losing = 0, baskets = 0, faults = 0;
+let losing = 0, baskets = 0, faults = 0, passed = 0, held = 0;
 
 for (const code of CODES) {
   const rows = real ? real[code] ?? [] : madeUp(code, MARKETS[code], rng(SEED * 97 + code.charCodeAt(0) * 31 + code.charCodeAt(1))), rand = rng(SEED + code.charCodeAt(0) * 31 + code.charCodeAt(1));
   // The store's own percentages stand in the database (price_rules); an invented one is used here, unless the private export brings them.
-  const rules = (rows[0] as { rules?: MarketFacts["rules"] } | undefined)?.rules ?? { real_above_bps: 1500, similar_above_bps: code === "sa" ? 1000 : null, days: 30 };
-  if (!real && rules.similar_above_bps !== null) for (const r of rows) if (rand() < 0.3) r.similar = Math.round((r.price + DELIVERY_FEE[code]) * (0.75 + rand() * 0.5));
+  const rules = (rows[0] as { rules?: MarketFacts["rules"] } | undefined)?.rules ?? { real_above_bps: 1500, similar_above_bps: code === "sa" ? 1000 : null, days: 30, rise_above_similar_bps: 700, first_rise_bps: 1200 };
+  if (!real) for (const r of rows) if (rand() < 0.3) r.similar = Math.round((r.price + DELIVERY_FEE[code]) * (0.75 + rand() * 0.5));
   const m: MarketFacts = { ...MARKETS[code], smart: true, rules };
   console.log(`\n== ${code}: ${rows.length} ${real ? "" : "made-up "}products on sale today · dollars counted at ${orderRate(m)}`);
   if (!rows.length) { console.log("   nothing to judge"); continue; }
@@ -88,13 +88,17 @@ for (const code of CODES) {
       if (r.action === "pause" || !r.decision.smart) { p.out = r.decision.blocked_reason === "missing_taager_cost" ? "no_cost" : (r.decision.blocked_reason as SmartOut); p.first = p.end = null; return p; }
       const roleNow = r.decision.smart.role, moved = r.action === "change" ? r.new_price_minor! : price;
       if (!(ALIGN && night === 1) && Math.abs(moved - price) * 20 > price) faults++;
+      // The brake (1 Jan 2027): in the alignment up by no more than the first step, and never up to a dearer door than the similar store allows.
+      if (moved > price && ((ALIGN && night === 1 && (moved - price) * 10000 > price * (rules.first_rise_bps ?? 500)) || (r.decision && !riseFits(smartInput(a), moved)))) { faults++; passed++; }
       if (r.action === "keep" && role !== roleNow) { role = roleNow; continue; } // tonight only the role changed
       role ??= before ?? "normal";
-      if (r.action === "keep") { const s = smartInput(a); if (!allowed(s, price)) p.kept = "owner"; break; }
+      if (r.action === "keep") { const s = smartInput(a); if (!allowed(s, price) && row.owner_price === true) p.kept = "owner"; break; }
       price = moved; p.nights++; if (p.nights === 1) p.first = moved;
     }
     p.role = reprice(ask(row, price, null)).decision.smart!.role; p.end = price; p.restsFirst = !safeNow(smartInput(ask(row, p.first!, null)), p.first!);
     if (p.nights >= 70) faults++;
+    // Held by the brake under what an order needs: it stays hidden (the database: margin_below_share), so it is in no basket.
+    if (row.owner_price !== true && !safeNow(smartInput(ask(row, price, null)), price)) { held++; p.restsFirst = true; p.end = null; p.first = null; p.out = "several_limits"; }
     return p;
   });
   const stay = products.filter((p) => p.end !== null), gone = products.filter((p) => p.end === null), down = stay.filter((p) => p.end! < p.row.price), up = stay.filter((p) => p.end! > p.row.price), move = (xs: Product[]) => share(middle(xs.map((p) => Math.abs(p.end! / p.row.price - 1))));
@@ -164,6 +168,7 @@ for (const code of CODES) {
   console.log(`   an order keeps, of its products' price: lowest ${share(least)}, median ${share(middle(kept))} (lowest ${share(worst)} if Taager charged every piece singly) · of everything paid at the door: lowest ${share(door)}, median ${share(middle(atDoor))}`);
   console.table(table);
 }
-if (faults) console.log(`${faults} price(s) moved more than 5% in a night or never arrived.`);
+if (held) console.log(`${held} product(s) stay hidden: under the limits, and a similar store sells for less than the price they would need.`);
+if (faults) console.log(`${faults} price(s) moved more than 5% in a night, never arrived, or (${passed}) passed the brake on rises.`);
 console.log(losing || faults || !baskets ? `\nFAILED: ${losing} of ${baskets.toLocaleString("en-US")} baskets lose money.` : `\nPASSED: ${baskets.toLocaleString("en-US")} random baskets, none loses money, also when Taager charges its single price for every piece.`);
 process.exit(losing || faults || !baskets ? 1 : 0);

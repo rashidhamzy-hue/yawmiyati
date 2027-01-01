@@ -1,6 +1,7 @@
 import {offerHeads} from "@/lib/store/offer-heads";
 import {whole as wholeNumbers} from "@/lib/store/whole-numbers";
 import {featuredOnly} from "@/lib/store/featured";
+import {storeOrder} from "@/lib/store/store-order";
 import {CatalogUnavailable} from "./CatalogUnavailable";
 import {useEffect,useMemo,useRef,useState,type ReactNode} from "react";
 import {sayOnce} from "@/lib/store/say-once";
@@ -124,7 +125,7 @@ export function StoreOffersPage({market}:{market:MarketCode}){
  const rows=catalog.state==="ready"?catalog.rows:[];
  // A product marked "not featured" is not promoted here either: no deal card, no ready set, no offer of two products built around it.
  const promoted=featuredOnly(rows);
- const every=promotedSets(resolveSets(offers.bundles,rows)),sets=withReason(every),rest=every.filter(s=>!sets.includes(s)),ready=promoted.filter(r=>r.kind==="bundle"),deals=promoted.filter(r=>r.offer&&r.kind!=="bundle");
+ const every=promotedSets(resolveSets(offers.bundles,rows)),sets=withReason(every),rest=every.filter(s=>!sets.includes(s)),ready=storeOrder(promoted.filter(r=>r.kind==="bundle")),deals=storeOrder(promoted.filter(r=>r.offer&&r.kind!=="bundle"));
  const [shownSets,setShownSets]=useState(SETS_PAGE),[tab,setTab]=useState<OfferKind|null>(null);
  const nothing=catalog.state==="ready"&&!sets.length&&!rest.length&&!ready.length&&!deals.length&&!offers.free_delivery;
  const today=useDailyOffers(market),daily=!!today.data&&today.data.offers.length>=DAILY_HOME_MIN;

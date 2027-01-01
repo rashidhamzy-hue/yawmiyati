@@ -406,7 +406,10 @@ export function reprice(args: RepriceArgs): Reprice {
   if (args.owner_price && cost !== null && cost > 0 && now >= (min ?? 0) && (max === null || now <= max)
     && netPerDelivered(now, { cost_minor: cost, floor_minor: min }, m, args.deliveryRateBps ?? m.defaultDeliveryRateBps) >= floorMinor(m, args.level))
     return { action: "keep", reason: "The owner approved this price.", decision: decidePrice(args) };
-  return repriceByRules(args);
+  const r = repriceByRules(args), cap = riseCap(args), to = r.new_price_minor ?? null;
+  // No price rises above the cheapest similar store and a little, whatever asks for it (owner, 1 Jan 2027).
+  if (r.action === "change" && cap !== null && to !== null && to > now && to + (to >= FREE_DELIVERY_FROM[m.code] ? 0 : worstDeliveryFee(m)) > cap) return { action: "keep", reason: "It would have to rise, but a similar store sells it for less: the price stays.", decision: r.decision };
+  return r;
 }
 /**
  * A listing after a new Taager sync or new shop prices. Pause (hidden at once, the database does the same on every
@@ -490,8 +493,10 @@ export function smartInput(args: SmartArgs): SmartInput {
     shop: ref.basis === "exact" ? { basis: "exact", door_minor: ref.cheapest_delivered_minor!, pass_minor: atMost(ref.cheapest_minor!, m.rules?.real_above_bps ?? REAL_SHOP_ABOVE_BPS) } : ref.basis === "similar" ? { basis: "similar", door_minor: ref.median_minor! } : { basis: "none" },
     // Only where the store has such a rule (Saudi Arabia). The cheapest similar store never touches `shop`, which is what a PASS is read from.
     similar_cap_minor: m.rules?.similar_above_bps != null && (args.similar_door_minor ?? 0) > 0 ? atMost(args.similar_door_minor!, m.rules.similar_above_bps) : null,
-    align: args.align, not_featured: args.not_featured, owner_price: args.owner_price };
+    rise_cap_minor: riseCap(args), first_rise_bps: m.rules?.first_rise_bps, align: args.align, not_featured: args.not_featured, owner_price: args.owner_price };
 }
+/** How far above the cheapest similar store a price may rise stands in the database (`price_rules`); where it cannot be read, not at all. */
+const riseCap = (a: { m: MarketFacts; similar_door_minor?: number | null }): number | null => (a.similar_door_minor ?? 0) > 0 ? atMost(a.similar_door_minor!, a.m.rules?.rise_above_similar_bps ?? 0) : null;
 export const smartFor = (args: SmartArgs): SmartAnswer => smartPrice(smartInput(args));
 
 /** The answer in the shape every reader of a price decision knows. `at`: the price it describes (tonight's step, else the target). */
@@ -519,6 +524,6 @@ function smartReprice(args: RepriceArgs): Reprice {
   const outside = !allowed(input, now), tonight = oneChange({ outside, role_before: args.role_before === undefined ? s.role : args.role_before, role: s.role, price_moves: next !== now });
   if (tonight === "role" && !args.align) return { action: "keep", reason: "Its role changes tonight; the price waits for another night.", decision: smartDecision(args, s, now) };
   if (next === now) return { action: "keep", reason: s.why, decision: smartDecision(args, s, now) };
-  return { action: "change", reason: s.why + (args.align ? " The store's first alignment." : next === s.target_minor ? "" : " One step of at most 5% tonight.") + (s.rests ? " It rests until its price is back inside the limits." : ""),
+  return { action: "change", reason: s.why + (args.align ? " " + (next === s.target_minor ? "The store's first alignment." : "The store's first alignment: the rest climbs at most 5% a night.") : next === s.target_minor ? "" : " One step of at most 5% tonight.") + (s.rests ? " It rests until its price is back inside the limits." : ""),
     new_price_minor: next, forced: true, decision: smartDecision(args, s, next) };
 }

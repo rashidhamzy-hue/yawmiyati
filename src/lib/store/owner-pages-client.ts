@@ -133,6 +133,9 @@ export function ownerPagesClient(origin: string, publicKey: string, token: strin
     helperEnd: (id: string) => rpc<null>("owner_helper_end", { p_id: id }),
     helperSwitch: (on: boolean) => rpc<boolean>("owner_helper_switch", { p_on: on }),
     recalls: () => rpc<Recall[]>("owner_recalls", {}),
+    /** Which products show first (docs/handoff/PRODUCT-ORDER.md): the owner's own place for one product, and her own score for its picture. Null gives it back. */
+    productPlace: (store: MarketCode, listing: string, choice: "first" | "never" | null) => rpc<string>("owner_product_place", { p_store: store, p_listing: listing, p_choice: choice }),
+    pictureScore: (picture: string, score: number | null) => rpc<string>("owner_picture_score", { p_picture: picture, p_score: score }),
     recallFind: (store: MarketCode, sku: string) => rpc<RecallChoice[]>("owner_recall_find", { p_store: store, p_sku: sku }),
     recall: (items: { store: MarketCode; sku: string }[], reason: string) => rpc<{ recall: string; stopped: number }>("owner_recall", { p_items: items, p_reason: reason }),
     recallEnd: (recall: string) => rpc<number>("owner_recall_end", { p_recall: recall }),

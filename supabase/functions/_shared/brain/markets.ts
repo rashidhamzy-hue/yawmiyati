@@ -3,7 +3,8 @@
 // Values marked "assumption" are replaced by measured data once orders exist.
 import { DELIVERY_FEE, PROFIT_LEVEL_USD } from "../pricing/offer-rules.ts";
 /** `similar_above_bps` null: the store does not follow similar stores (every store but Saudi Arabia). */
-export type PriceRules = { real_above_bps: number; similar_above_bps: number | null; /** A comparison older than this counts no more. */ days: number };
+export type PriceRules = { real_above_bps: number; similar_above_bps: number | null; /** A comparison older than this counts no more. */ days: number;
+  /** Every store: no price rises to more than this over the cheapest similar store, delivery included; and the most a price rises in the first alignment. */ rise_above_similar_bps?: number; first_rise_bps?: number };
 export type Market = "sa" | "ae" | "om" | "eg" | "iq";
 export type MarketFacts = {
   code: Market;

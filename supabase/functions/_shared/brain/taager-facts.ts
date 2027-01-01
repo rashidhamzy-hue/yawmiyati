@@ -298,10 +298,11 @@ async function smartSwitch(db: Reader, market: Market): Promise<Pick<MarketFacts
 }
 /** The store's comparison rules (table price_rules). Without the table: the 15% of economics.ts and no similar-store rule. */
 async function priceRules(db: Reader, market: Market): Promise<Pick<MarketFacts, "rules">> {
-  const rows = await db.select<{ real_shop_above_bps?: number; similar_store_above_bps?: number | null; compare_days?: number }>("price_rules", `select=real_shop_above_bps,similar_store_above_bps,compare_days&store_code=eq.${market}`)
+  const rows = await db.select<{ real_shop_above_bps?: number; similar_store_above_bps?: number | null; compare_days?: number; rise_above_similar_bps?: number; first_rise_bps?: number }>("price_rules", `select=*&store_code=eq.${market}`)
     .catch((e) => { if (/_404\b|PGRST205|42P01/.test(String(e))) return []; throw e; });
   const r = rows?.[0], real = Number(r?.real_shop_above_bps), similar = r?.similar_store_above_bps;
-  return r && Number.isFinite(real) && real >= 0 ? { rules: { real_above_bps: real, similar_above_bps: similar === null || similar === undefined ? null : Number(similar), days: Number(r.compare_days) || 30 } } : {};
+  return r && Number.isFinite(real) && real >= 0 ? { rules: { real_above_bps: real, similar_above_bps: similar === null || similar === undefined ? null : Number(similar), days: Number(r.compare_days) || 30,
+    ...(r.rise_above_similar_bps != null ? { rise_above_similar_bps: Number(r.rise_above_similar_bps) } : {}), ...(r.first_rise_bps != null ? { first_rise_bps: Number(r.first_rise_bps) } : {}) } } : {};
 }
 export async function loadMarket(db: Reader, market: Market, rateFailed?: (e: unknown) => void): Promise<{ m: MarketFacts & { factsNotes: string[] }; stored: StoredFact[] }> {
   try {

@@ -18,6 +18,9 @@ export type ProductFact = {
   shops?: DatedEvidence[]; quantity?: { quantity: number; price_minor: number }[]; in_set?: boolean;
   daily_minor?: number; sale_minor?: number; views?: number; added?: number; orders?: number;
   picture_ok?: boolean; stock_low?: number; /** The pieces left: Taager's own count where it gives one, else the lower end of its range. */ pieces?: number; /** Our own real sales, pieces a day. */ sales_day?: number; per_day?: number; nearly_out?: boolean; delivery_rate?: number; deal_score?: number; video?: boolean; ad_stop?: boolean;
+  /** Its place in the store's rank and the parts it was made of, each from 0 to 1 (product_rank). Absent before the first rebuild. */
+  rank?: { place?: number; lead?: string; supplier?: number; earning?: number; season?: number; fresh?: number; own?: number; own_weight?: number; stock_ok?: boolean; price_ok?: boolean };
+  /** The owner's "show first" or "never first". */ choice?: string; picture_score?: number; picture_why?: string; picture_by_owner?: boolean;
 };
 export type StoreFacts = { store: Market; full_sync_at: string | null; visible: boolean; free_from: number | null; /** The dollar rate the owner reads (reporting_rates); absent before its update = the price rate. */ per_usd?: number; ad_stop?: boolean; /** The most the owner pays for an order there, in dollars. */ ad_target?: number | null; rows: ProductFact[] };
 /** Which rate and which moment a row is worked out for. */
@@ -45,6 +48,8 @@ export type ProductRow = {
   ad_ok: boolean; ad_reasons: AdReason[]; ad_why: string[];
   views: number; orders: number;
   shown: boolean; hidden_why: string | null;
+  /** 1 = first in its store, counted over the products on sale. */ place: number | null; /** One plain sentence: why it stands there. */ place_why: string | null; /** Good enough for the first screen of a page. */ first_screen: boolean;
+  choice: "first" | "never" | null; picture_score: number | null; picture_why: string | null; picture_by_owner: boolean;
 };
 
 const HIDDEN: Record<string, string> = {
@@ -83,6 +88,17 @@ export function stockWords(bucket: string | undefined): string {
 /** Unknown is never "None" and never a number. */
 export const stockOf = (f: Pick<ProductFact, "gone" | "orderable" | "bundle" | "pieces_unknown" | "pieces" | "stock">): string =>
   f.gone ? "No longer at Taager" : f.orderable === false ? "None" : !f.bundle ? stockWords(f.stock) : f.pieces_unknown ? "Pieces unknown" : typeof f.pieces === "number" ? `About ${f.pieces}` : "Quantity unknown";
+/** Why a product stands where it stands, in one sentence. The strongest reason first; the figures behind it stay in the database. */
+export function placeWhy(f: Pick<ProductFact, "rank" | "choice" | "picture_score" | "not_featured">): string | null {
+  const r = f.rank; if (!r) return null;
+  if (f.choice === "first" && r.lead === "first") return "You put it first.";
+  if (f.choice === "never") return "You said never first, so it stands after the others.";
+  if (f.not_featured) return "It is sold but never promoted, so it stands at the end.";
+  const good = [f.picture_score !== undefined && f.picture_score >= 4 ? "a good picture" : "", (r.own_weight ?? 0) >= 0.1 && (r.own ?? 0) >= 0.6 ? "good results with our own customers" : "", (r.supplier ?? 0) >= 0.6 ? "it does well at Taager" : "", (r.earning ?? 0) >= 0.6 ? "it earns well" : "", (r.season ?? 0) >= 0.9 ? "it is in season" : "", (r.fresh ?? 0) >= 0.9 ? "it has an offer" : (r.fresh ?? 0) >= 0.5 ? "it is new" : ""].filter(Boolean);
+  const weak = [f.picture_score === undefined ? "nobody has scored its picture yet" : f.picture_score < 4 ? `its picture has only ${f.picture_score} of 5` : "", r.stock_ok === false ? "Taager may not have enough for two weeks" : "", r.price_ok === false ? "its price is high against other shops" : "", r.season === 0 ? "it is out of season" : ""].filter(Boolean);
+  const list = (x: string[]) => (x.length > 1 ? x.slice(0, -1).join(", ") + " and " + x[x.length - 1] : x[0] ?? "");
+  return r.lead ? `It may greet visitors: ${list(good.slice(0, 3)) || "nothing speaks against it"}.` : weak.length ? `It stays off the first screen: ${list(weak)}.` : "It stands by its own merits, behind the stronger products.";
+}
 const cents = (x: number) => Math.round(x * 100) / 100;
 /** https://taager.com/<country>/products/<Taager id>: the address the "Taager add all" bookmark opens (tools/taager/add-all.js). */
 export const taagerProductUrl = (store: Market, id: number | null | undefined): string | null => (id && Number.isSafeInteger(id) && id > 0 ? `https://taager.com/${store}/products/${id}` : null);
@@ -116,9 +132,15 @@ export function productRow(store: Market, f: ProductFact, freeFrom: number | nul
     delivery: usd(delivery), profit: net === null ? null : usd(net), profit_pct: net === null ? null : Math.round(marginBps(net, own) / 100),
     shop: shop ? asShop(shop) : null, gap_pct: shop && cheapest ? Math.round((door / cheapest - 1) * 100) : null, taager_seller: others[0] ? asShop(others[0]) : null,
     offers, ad_profit: cost === null ? null : usd(adNet), ad_ok: ad.ok, ad_reasons: ad.reasons, ad_why: ad.reasons.map((r) => AD_WHY[r] ?? "It does not meet the ad rule."), views: f.views ?? 0, orders: f.orders ?? 0, shown, hidden_why: hiddenWhy(f),
+    place: shown ? f.rank?.place ?? null : null, place_why: shown ? placeWhy(f) : null, first_screen: shown && !!f.rank?.lead, choice: f.choice === "first" || f.choice === "never" ? f.choice : null, picture_score: f.picture_score ?? null, picture_why: f.picture_why ?? null, picture_by_owner: f.picture_by_owner === true,
   };
 }
-export const storeRows = (s: StoreFacts): ProductRow[] => s.rows.map((f) => productRow(s.store, f, s.free_from, { per_usd: s.per_usd, ad_stop: s.ad_stop, ad_target: s.ad_target }));
+export function storeRows(s: StoreFacts): ProductRow[] {
+  const rows = s.rows.map((f) => productRow(s.store, f, s.free_from, { per_usd: s.per_usd, ad_stop: s.ad_stop, ad_target: s.ad_target }));
+  // A product hidden since the last rebuild leaves no gap in the count.
+  rows.filter((r) => r.place !== null).sort((a, b) => a.place! - b.place!).forEach((r, i) => { r.place = i + 1; });
+  return rows;
+}
 /** How many shown products earn too little to be advertised, at the real dollar rate and at the rate that sets the prices. */
 export type AdLevels = { store: Market; shown: number; level_usd: number; under: number; under_at_price_rate: number; ready: number };
 export function adLevels(s: StoreFacts): AdLevels {
@@ -130,7 +152,7 @@ export function adLevels(s: StoreFacts): AdLevels {
 export const PAGE_SIZE = 50;
 export const VIEWS = ["all", "ads", "dearer", "low_profit", "out_of_stock", "gone", "no_shop", "hidden"] as const;
 export type View = typeof VIEWS[number];
-export const SORTS = ["title", "store", "taager_id", "sku", "stock", "cost", "minimum", "price", "delivery", "profit", "profit_pct", "shop", "gap_pct", "offers", "ad", "views", "orders"] as const;
+export const SORTS = ["title", "store", "taager_id", "sku", "stock", "cost", "minimum", "price", "delivery", "profit", "profit_pct", "shop", "gap_pct", "offers", "ad", "views", "orders", "place", "picture"] as const;
 export type Sort = typeof SORTS[number];
 export type ProductQuery = { section?: string; status?: "shown" | "hidden"; offer?: OfferType | "none"; q?: string; view?: View; sort?: Sort; dir?: "asc" | "desc"; page?: number };
 
@@ -145,7 +167,7 @@ const VIEW_SORT: Partial<Record<View, [Sort, "asc" | "desc"]>> = { ads: ["profit
 const stockRank = (r: ProductRow) => (r.stock_state === "gone" ? -1 : r.stock_state === "out" ? 0 : r.stock.startsWith("Under") ? 1 : Number(/\d+/.exec(r.stock)?.[0] ?? NaN));
 const value: Record<Sort, (r: ProductRow) => number | string | null> = {
   title: (r) => r.title, store: (r) => r.store, taager_id: (r) => r.taager_id, sku: (r) => r.sku, stock: (r) => { const n = stockRank(r); return Number.isNaN(n) ? null : n; }, cost: (r) => r.cost, minimum: (r) => r.minimum, price: (r) => r.price,
-  delivery: (r) => r.delivery, profit: (r) => r.profit, profit_pct: (r) => r.profit_pct, shop: (r) => r.shop?.delivered_usd ?? null, gap_pct: (r) => r.gap_pct, offers: (r) => r.offers.length, ad: (r) => (r.ad_ok ? 1 : 0), views: (r) => r.views, orders: (r) => r.orders,
+  delivery: (r) => r.delivery, profit: (r) => r.profit, profit_pct: (r) => r.profit_pct, shop: (r) => r.shop?.delivered_usd ?? null, gap_pct: (r) => r.gap_pct, offers: (r) => r.offers.length, ad: (r) => (r.ad_ok ? 1 : 0), views: (r) => r.views, orders: (r) => r.orders, place: (r) => r.place, picture: (r) => r.picture_score,
 };
 const norm = (s: string) => s.toLowerCase().normalize("NFKC").replace(/[\u064B-\u0652\u0640]/g, "").replace(/[أإآ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه").replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x0660)).trim();
 
@@ -195,7 +217,7 @@ const COLUMNS: [string, (r: ProductRow) => string | number | null][] = [
   ["Name", (r) => r.title], ["Store", (r) => r.store.toUpperCase()], ["Section", (r) => r.section], ["Taager ID", (r) => r.taager_id], ["SKU", (r) => r.sku], ["Our page", (r) => r.our_url], ["Taager page", (r) => r.taager_url], ["Picture", (r) => (r.image ? mediaUrl(r.image) : null)],
   ["Stock at last sync", (r) => r.stock], ["Last sync", (r) => r.synced_at?.slice(0, 10) ?? null], ["Taager cost, USD", (r) => r.cost], ["Taager minimum, USD", (r) => r.minimum], ["Our price, USD", (r) => r.price], ["Our price, local", (r) => r.price_local], ["Delivery, USD", (r) => r.delivery],
   ["Profit, USD", (r) => r.profit], ["Profit, %", (r) => r.profit_pct], ["Cheapest shop with delivery, USD", (r) => r.shop?.delivered_usd ?? null], ["Shop", (r) => r.shop?.name ?? null], ["Shop link", (r) => r.shop?.url ?? null], ["Shop price seen", (r) => r.shop?.seen_at?.slice(0, 10) ?? null], ["We are dearer by, %", (r) => r.gap_pct],
-  ["Other Taager seller with delivery, USD", (r) => r.taager_seller?.delivered_usd ?? null], ["Offers", (r) => r.offers.map((o) => OFFER_WORDS[o]).join(" + ")], ["Ready for ads", (r) => (r.ad_ok ? "Yes" : "No")], ["Why not", (r) => r.ad_why.join(" ")], ["Views, 30 days", (r) => r.views], ["Orders, 30 days", (r) => r.orders], ["Shown", (r) => (r.shown ? "Yes" : "No")], ["Why hidden", (r) => r.hidden_why],
+  ["Other Taager seller with delivery, USD", (r) => r.taager_seller?.delivered_usd ?? null], ["Offers", (r) => r.offers.map((o) => OFFER_WORDS[o]).join(" + ")], ["Ready for ads", (r) => (r.ad_ok ? "Yes" : "No")], ["Why not", (r) => r.ad_why.join(" ")], ["Views, 30 days", (r) => r.views], ["Orders, 30 days", (r) => r.orders], ["Shown", (r) => (r.shown ? "Yes" : "No")], ["Why hidden", (r) => r.hidden_why], ["Place in the store", (r) => r.place], ["Picture score", (r) => r.picture_score], ["Why this place", (r) => r.place_why],
 ];
 /** A cell never starts a formula in the spreadsheet: names and shop names come from outside. */
 const cell = (v: string | number | null) => { if (v === null || v === "") return ""; if (typeof v === "number") return String(v); const s = /^[=+\-@\t\r]/.test(v) ? "'" + v : v; return `"${s.replace(/"/g, '""')}"`; };

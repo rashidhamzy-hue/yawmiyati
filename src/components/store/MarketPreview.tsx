@@ -10,8 +10,7 @@ import {HomeHero,HomePairs,HomePromises,HomeQuestions,SectionTiles,StoryLine} fr
 import {marketIdentity} from "@/lib/store/market-identity";
 import {marketExperience} from "@/lib/store/market-experience";
 import {recommendOffers} from "@/lib/store/offer-recommendations";
-import {curateCatalog} from "@/lib/store/curated-merchandising";
-import {seasonOrder} from "@/lib/store/season";
+import {homeOrder} from "@/lib/store/curated-merchandising";
 import {ReleasedEditorial} from "./EditorialPage";
 import {ReleasedProductPage} from "./ReleasedProductPage";
 import {SafePart} from "./SafePart";
@@ -122,7 +121,7 @@ export function MarketPreview({market,slug,searchOnly=false,initialSearch="",ini
   return()=>{alive=false;clearTimeout(timer);};
  },[market,rows,slug,term,offers.state]);
  // Worked out when the products or the word change, not on every render (25 Dec 2026: 11 ms a render at 3,200 products).
- const localMatches=useMemo(()=>rows?(term.trim()?smartCatalogSearch(term,rows,100):!searchOnly&&!slug&&!curated?seasonOrder(curateCatalog(byRank(rows),experience.categoryOrder),market):rows):[],[rows,term,searchOnly,slug,curated,experience]);
+ const localMatches=useMemo(()=>rows?(term.trim()?smartCatalogSearch(term,rows,100):!searchOnly&&!slug&&!curated?homeOrder(byRank(rows),market):rows):[],[rows,term,searchOnly,slug,curated,market]);
  useEffect(()=>setVisibleCount(16),[market,term]);
  const remoteMatches=remoteSearch?.query===term?remoteSearch.rows:[];
  const matchedIds=new Set(localMatches.map(x=>x.listing_id));

@@ -112,3 +112,12 @@ Tested on made-up figures: 23 unit tests; the SQL test of this migration and the
 
 Not proven: anything on the real catalogue; that Taager charges what it lists, or pays out at the reporting rate; the four hooks, which are not written; and that lower prices sell more.
 Shop prices are only as good as the evidence saved: Noon has not been read since 21 December, so many products will be "normal" because nobody checked them, not because they are.
+
+## 9. The brake (owner, 1 January 2027, session M5)
+
+- In a store's one first alignment a price may fall the whole way to its place, but it rises by at most `price_rules.first_rise_bps`. The rest climbs on later nights at the nightly limit.
+- In every store, every night, with smart pricing on or off: no price rises to where the shopper pays more at the door than the cheapest similar store and `price_rules.rise_above_similar_bps`. This also holds where a store does not follow similar stores downwards. It lowers no price by itself.
+- A product that the brake keeps under a safety limit (profit floor, 12.5%, Taager's lowest price) is hidden until its price has climbed back. It is never sold at a loss.
+- The two figures stand only in the database. An empty figure counts as the strictest: the nightly limit, and nothing above the similar store.
+- Worked out in `_shared/pricing/smart.ts` (`riseFits`, `nightStep`), locked in the database by `price_rise_held` (read by `smart_step_ok` and `brain_reprice_apply_rules`).
+- Tests: `docs/smart-finished-test.sql`, `src/test/smart-pricing.test.ts`, `bun scripts/smart-pricing-sim.ts --align`.
