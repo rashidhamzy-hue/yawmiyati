@@ -16,6 +16,8 @@ begin
     if not exists (select 1 from public.brain_listings where sku = p.sku and store_code = p.store) then raise exception 'not on the store: %', r; end if;
   end loop;
   update public.brain_listings set media = media || '[{"id":"studio-9fbd7fef-89d7-5aee-82f0-a5fc5a053198.jpg","alt":"أطباق"}]' where sku = 'EG030501LLLD99';
+  -- Moved to another section after it was built, as the real door closer was.
+  update public.brain_listings set category = 'tools' where sku = 'OMTESTDOOR1';
   insert into seen select store_code, listing_id, sku, page, extras from public.brain_listings where taager_product_id between 900000961 and 900000963;
 end $$;
 \ir ../supabase/migrations/20270129130000_texts_of_session_j.sql
@@ -24,6 +26,7 @@ declare p jsonb; e jsonb; b jsonb;
 begin
   select page into p from public.brain_listings where sku = 'EGTESTCREAM1'; if p::text like '%نقدّمه هنا%' or p::text not like '%نقدّمه كريمًا للترطيب%' then raise exception 'cream: %', p; end if;
   select page into p from public.brain_listings where sku = 'OMTESTDOOR1'; if p->'seo'->>'description' not like '%سلطنة عُمان.' then raise exception 'oman: %', p->'seo'; end if;
+  if (select category from public.brain_listings where sku = 'OMTESTDOOR1') <> 'tools' then raise exception 'the page went back to its old section'; end if;
   select l.page, l.extras, a.content into p, e, b from public.brain_listings l join public.brain_product_analysis a on a.run_id = l.run_id and a.product_id = l.taager_product_id where l.sku = 'EG030501LLLD99';
   if p::text ~ 'استيل' or p::text ~ 'ستانلس(?! ستيل)' or p->'in_box' <> '[]' or b->'seo'->>'slug' <> 'made-up-900000963' or b->'seo'->'keywords' <> '["مطبقية استيل"]' then raise exception 'kitchen set: %', p; end if;
   if p->'specs'->0->>'value' <> 'ستانلس ستيل مع إطار خشبي' or p->>'description' <> 'رف من الستانلس ستيل.' then raise exception 'kitchen words: %', p; end if;

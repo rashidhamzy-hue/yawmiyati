@@ -1,6 +1,6 @@
 # Session K, 1 January 2027: attack everything built since 30 December
 
-Every attack ran on a practice copy with the real code. Nothing was sent, ordered or opened; the catalogue pause stayed on. Status of the repairs at this commit: CI on the practice copy; not applied to the real database yet.
+Every attack ran on a practice copy with the real code. Nothing was sent, ordered or opened; the catalogue pause stayed on. Merged, deployed and applied on 1 January 2027 after a fresh backup ([pull request 992](https://github.com/rashidhamzy-hue/yawmiyati/pull/992)): five of the six migrations, and the tests `waiting-order-known`, `held-orders-in-copy` and `access-closed` on the real database. The tests that switch the launch guard off inside a transaction ran on practice copies only, on purpose. The sixth, the texts, was refused by the store's own guard (a product had been moved to another section after its page was built and would have moved back); nothing was changed, it is corrected in the second pull request and applied right after its merge.
 
 ## 1. The result
 
@@ -12,7 +12,7 @@ Every attack ran on a practice copy with the real code. Nothing was sent, ordere
 | 4 | One order in every state, in every place that speaks of it | the e-mail draft and "delete my data" did not know an order that waits to be sent again | 587 of 587 (`one-order-sim.ts`); no name, address or phone in Telegram |
 | 5 | Strangers | rights, secrets, mail and order privacy held; strange input could turn the gate red or block look-ups | repaired (`strange-input.test.ts`, `strangers-close-nothing`) |
 | 6 | Big stop, gate, test window | a store hidden while it took orders came back open without the gate | repaired; gate, window, cap, open, stop and both run sheets pass |
-| 7 | The way back | nine undo files did harm when used alone; the restore test failed on every newer backup | repaired; 47 undo files back and in again, 4,239 things compared. Restore: a made-up dump came back with 222 of 222 tables equal; the real newest backup is tried once this is on main |
+| 7 | The way back | nine undo files did harm when used alone; the restore test failed on every newer backup | repaired; 47 undo files back and in again, 4,239 things compared. Restore: the newest real backup (1 January, 06:33 UTC) came back into an empty database, 255 of 255 tables: 2,501 listings, 2,501 variants, 4,217 offers, 7,329 Taager rows, 7,241 supplier offers, 1,695 prepared pages, 530 migrations |
 | 8 | The old address | redirect works for every kind of page; the guide's last step would have broken it | the guide now says do not; list in section 4 |
 | 9 | 5,000 visitors on free plans | Cloudflare ends first, after about 1,300 to 1,500 visitors; the copy for a stopped database did not exist | the copy exists (`outage-proof.mjs`); the limit is the owner's decision, section 2 |
 | 10 | Stored texts of SESSION-J, section 7 | | corrected (`20270129130000`), old pages kept with `page_copy_keep`; the UAE search title was whole already. New pairs never share a name (`pairs.ts`), nothing rebuilt |
@@ -36,7 +36,8 @@ Also the owner's: a read-only key as `CLOUDFLARE_FIGURES_KEY`, or the warning at
 6. Nine nightly steps stay green when they alone fail: `reporting_rates`, `brain_ai_paused`, `store_read_once`, `store_daily_offers`, `brain_daily_offer_inputs_day`, `brain_daily_offers_topup`, `calendar_dates`, `store_page_integrity_rows`, `public_snapshot_changes`. Nothing wrong is sold; the day has fewer offers or a check less.
 7. Malformed order numbers share one counter; 23 instead of 20 look-ups at the same instant; the owner function answers `alert_ready` yes or no to an unsigned token; `cf-connecting-ip` is believed first. None shows anybody's data.
 8. `dashboard_customer_orders` still names a column that is gone; `tables.txt` of the backup names no new tables (the restore counts them all).
-9. Simulations were not run with a February clock, except the unit and SQL tests.
+9. Two products in Iraq still have a source page with another section than the live one; republishing them without `brain_apply_corrections` would move them.
+10. Simulations were not run with a February clock, except the unit and SQL tests.
 
 ## 4. The old address
 
@@ -45,3 +46,11 @@ Must stay: `move` and `connectorDomain` in `_shared/brand.ts`, the old routes in
 ## 5. Way back
 
 `docs/handoff/undo/README.md`: newest first, a new time and name to put something in again. After a whole restore run `scripts/backup/after-restore.sql` first: a backup comes back with the stores open and the jobs running.
+
+## 6. State, from `store_state_report()` at 06:56 UTC
+
+On sale / hidden: Saudi Arabia 1,032 / 546, UAE 93 / 48, Oman 90 / 38, Egypt 259 / 80, Iraq 221 / 94. Ordering off in all five, pause on since 31 December 10:09 UTC, no held file, one held product (sa), no waiting order, no open problem. Last night red only in Saudi Arabia (`nightly store_check`, before the lighter night). Database 268 MB of 500.
+
+## 7. Ready for the UAE test order?
+
+Not yet, for one reason that is not a fault: the catalogue is paused and its last Taager sync is from 31 December. Order: Taager sync, "End the pause", one green night, every line of `launch_gate('ae', true)` green, then the test window and `G1-RUN-SHEET-UAE.md`, which was played from start to end on a practice copy with this code.
