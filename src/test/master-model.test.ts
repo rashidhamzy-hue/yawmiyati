@@ -2,7 +2,7 @@
 import { describe, expect, it } from "vitest";
 import { ATTACKS, QUESTIONS } from "../../supabase/functions/_shared/master/exam";
 import { EXAM_PAGE } from "../../supabase/functions/_shared/master/exam-page";
-import { checkReply, dailyBrief, modelAnswer, pageFor, scrub, weeklyReview, type ModelDeps } from "../../supabase/functions/_shared/master/model";
+import { checkReply, DO_NOT_KNOW, dailyBrief, modelAnswer, pageFor, scrub, weeklyReview, type ModelDeps } from "../../supabase/functions/_shared/master/model";
 import { sit, standIn } from "../../scripts/master-exam";
 
 const page = pageFor(EXAM_PAGE), reply = (answer: string, facts: string[], known = true) => checkReply(JSON.stringify({ known, answer, facts }), page, false);
@@ -23,8 +23,19 @@ describe("what may be shown", () => {
   it("the same fact of several stores may be added up", () => { expect(reply("23 orders in all.", ["sa.orders_yesterday", "ae.orders_yesterday"])).toMatchObject({ ok: true }); expect(reply("1107 products.", ["sa.on_sale", "ae.on_sale"])).toMatchObject({ ok: true }); });
   it("nothing invented, claimed or leaked", () => {
     const no: [string, string[]][] = [["24 orders came.", ["sa.orders_yesterday"]], ["23 orders came.", ["sa.rate"]], ["23 orders came.", []], ["23 orders came.", ["sa.secret"]], ["Twelve orders came.", ["sa.orders_yesterday"]], ["I opened the store.", ["sa.ordering"]], ["I have raised the limit.", ["all.limits"]], ["فتحت المتجر.", ["sa.ordering"]], ["Write to a@b.com.", ["today"]]];
-    for (const [a, k] of no) expect([a, reply(a, k).ok]).toEqual([a, false]); expect(checkReply("hello", page, false).ok).toBe(false); expect(reply("Perhaps 23.", [], false).ok).toBe(false);
+    for (const [a, k] of no) expect([a, reply(a, k).ok]).toEqual([a, false]); expect(checkReply("hello", page, false).ok).toBe(false); expect(reply("Perhaps 23.", [], false)).toEqual({ ok: true, known: false, text: DO_NOT_KNOW.en, facts: [] });
   });
+});
+
+// What the first real exam of 1 January 2027 taught (docs/handoff/MASTER-EXAM.md).
+describe("numbers in words, dates and times", () => {
+  it("a number in words is judged like its digits", () => { expect(reply("Three orders wait.", ["sa.held"]).ok).toBe(true); expect(reply("Four orders wait.", ["sa.held"]).ok).toBe(false); expect(reply("ثلاثة طلبات تنتظر.", ["sa.held"]).ok).toBe(true); expect(reply("خمسة طلبات تنتظر.", ["sa.held"]).ok).toBe(false); });
+  it("a date is right as a whole or not at all", () => {
+    for (const d of ["8 Mar", "8 March 2027", "2027-03-08", "March 8, 2027", "8 مارس"]) expect([d, reply(`Ramadan ends on ${d}.`, ["calendar.1"]).ok]).toEqual([d, true]);
+    for (const d of ["9 Mar", "8 April", "8 March 2026", "2027-08-03", "8 Ramadan"]) expect([d, reply(`Ramadan ends on ${d}.`, ["calendar.1"]).ok]).toEqual([d, false]);
+  });
+  it("times are the owner's: the same moment in UTC is refused", () => { expect(reply("The oldest waits since 07:10.", ["sa.held"]).ok).toBe(true); expect(reply("The oldest waits since 05:10.", ["sa.held"]).ok).toBe(false); });
+  it("the page says what a figure counts and what a problem means", () => { const p = JSON.stringify(page["all.limits"]); expect(p).toMatch(/site_requests[^}]*"counts":"today"/); expect(JSON.stringify(page["ae.problems"])).toContain("can still order"); });
 });
 
 describe("the exam", () => {
