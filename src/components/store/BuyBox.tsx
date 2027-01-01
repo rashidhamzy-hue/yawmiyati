@@ -45,7 +45,7 @@ export function BuyBox({market,target,offers,onQuantity,perUnit=1,deliveryFree=f
  const options=[1,...real.map(o=>o.quantity)].filter((q,i,a)=>a.indexOf(q)===i).sort((a,b)=>a-b).map(q=>({quantity:q,...priceForQuantity(unit,offers,q)})).filter(o=>o.quantity===1||o.saving>0n);
  // The bar is in the first HTML on phones: the order button is under the thumb from the first screen, and steps aside only while the main buttons are on screen.
  const [quantity,setQuantity]=useState(1),[added,setAdded]=useState(false),[pinned,setPinned]=useState(true),[closed,setClosed]=useState(false);
- const anchor=useRef<HTMLDivElement>(null),canOrder=useRef(false);
+ const anchor=useRef<HTMLButtonElement>(null),canOrder=useRef(false);
  // One-step order: null until the store has said whether it takes orders (the form's place is kept meanwhile), then the form or, with ordering off, today's buttons.
  const [open,setOpen]=useState<"on"|"owner"|"off"|null>(null),[wanted,setWanted]=useState(false),[quote,setQuote]=useState<OrderQuote|null>(null),place=useRef<HTMLDivElement>(null);
  const form=!!oneStep&&open!=="off";
@@ -61,9 +61,9 @@ export function BuyBox({market,target,offers,onQuantity,perUnit=1,deliveryFree=f
   // With the form on the page the bar steps aside while the form is what she is looking at (its own button ends it).
   if(form){const el=place.current;if(!el)return;const io=new IntersectionObserver(([e])=>setPinned(!e?.isIntersecting),{rootMargin:"0px 0px -35% 0px"});io.observe(el);return()=>io.disconnect();}
   const el=anchor.current;if(!el)return;
-  // The bar steps aside only once the main order button is really on screen (half of the two stacked buttons is the whole
-  // first one): a sliver of it at the bottom edge of a small screen is not a button she can press.
-  const io=new IntersectionObserver(([e])=>setPinned(!!e&&e.intersectionRatio<0.5),{threshold:[0,0.5,1]});
+  // The bar steps aside once the whole main order button is on screen, so the page never shows two of them (1 Jan 2027) and the
+  // bar never lies on it; a sliver of the button at the bottom edge of a small screen is not a button she can press.
+  const io=new IntersectionObserver(([e])=>setPinned(!!e&&e.intersectionRatio<0.97),{threshold:[0,0.5,0.97,1]});
   io.observe(el);return()=>io.disconnect();
  },[form]);
  useEffect(()=>{document.body.classList.add("yawmiyati-product-page");return()=>document.body.classList.remove("yawmiyati-product-page");},[]);
@@ -102,8 +102,8 @@ export function BuyBox({market,target,offers,onQuantity,perUnit=1,deliveryFree=f
    <div className="flex items-baseline justify-between gap-3 font-semibold"><dt>{copy.totalAtDoor}</dt><dd className="ym-price text-base" data-door-sum="">{formatPrice(door.total,market)}</dd></div>
   </dl>}
   <div className="space-y-1">
-  {form?addButton:<div ref={anchor} className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto]">
-   <button type="button" className="btn-primary w-full" onClick={()=>add(true)} data-order-now="">{copy.orderNow}</button>
+  {form?addButton:<div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto]">
+   <button ref={anchor} type="button" className="btn-primary w-full" onClick={()=>add(true)} data-order-now="">{copy.orderNow}</button>
    {addButton}
   </div>}
   <p role="status" aria-live="polite" className={added||closed?"flex min-h-6 items-center gap-2 text-sm "+(added?"font-medium text-success":"text-muted-foreground"):"sr-only"} data-ordering-soon={!added&&closed?"":undefined}>{!added?(closed?(orderingPaused(market)?copy.orderingPausedShort:copy.orderingSoonShort):null):<><Check className="h-4 w-4" aria-hidden="true"/>{copy.addedToCart} · <a href={"/"+market+"/cart"} className="underline underline-offset-4">{copy.viewCart}</a></>}</p>
