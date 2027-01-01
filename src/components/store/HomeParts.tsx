@@ -33,17 +33,17 @@ export function HomeHero({market,sections=[]}:{market:MarketCode;/** The store's
  const x=marketExperience[market],pc=pageCopy(market);
  // Ramadan and the two Eids (ramadan-look.ts, off): the season's picture, her Ramadan pose and greeting. Everything else is as on any day.
  const season=ramadanLook(market)?ramadanWords(market):null;
- return <section id="store-hero" aria-label={pc.homeIntro} data-home-hero={season??""} className="ym-hero relative isolate mx-3 mt-2.5 grid sm:mx-6 sm:mt-4 sm:min-h-[340px] sm:content-center sm:overflow-hidden sm:rounded-media sm:px-8 sm:py-8 sm:ring-1 sm:ring-border lg:mx-auto lg:min-h-[420px] lg:w-[calc(100%-4rem)] lg:max-w-7xl lg:px-12">
+ return <section id="store-hero" aria-label={pc.homeIntro} data-home-hero={season??""} className="ym-hero relative isolate mx-3 mt-2.5 grid sm:mx-6 sm:mt-4 sm:min-h-[340px] sm:content-center sm:overflow-hidden sm:rounded-media sm:px-8 sm:py-6 lg:py-5 sm:ring-1 sm:ring-border lg:mx-auto lg:min-h-[380px] lg:w-[calc(100%-4rem)] lg:max-w-7xl lg:px-12">
   <div className="relative col-start-1 row-start-1 aspect-[4/3] max-h-64 w-full overflow-hidden sm:aspect-auto sm:max-h-none rounded-media bg-surface sm:absolute sm:inset-0 sm:-z-10 sm:col-start-auto sm:row-start-auto sm:h-auto sm:rounded-none" data-hero-scene="">
    <PlacePicture id={season==="eid"&&placedPicture("home-hero-eid")?"home-hero-eid":season?"home-hero-ramadan":"home-hero"} sizes={HOME_HERO_SIZES} first className="ym-hero-picture absolute inset-0 h-full w-full object-cover"/>
    <PlacePicture id={season?"guide-ramadan":"guide-waving"} sizes="(max-width: 639px) 137px, 240px" soon className="ym-hero-guide absolute max-w-none"/>
   </div>
-  <GuideSays className="z-10 col-start-1 row-start-1 m-3 max-w-[56%] self-start justify-self-start sm:m-0 sm:mb-4 sm:max-w-[19rem] lg:max-w-[30rem]"><span className="block">{season?pc.guideSeason[season](BRAND.guideName):pc.guideHello(BRAND.guideName)}</span><span className="mt-0.5 block text-xs font-medium leading-5 text-muted-foreground sm:text-sm">{pc.guideLine}</span></GuideSays>
+  <GuideSays className="z-10 col-start-1 row-start-1 m-3 max-w-[56%] self-start justify-self-start sm:m-0 sm:mb-3 sm:max-w-[19rem] lg:max-w-[30rem]"><span className="block">{season?pc.guideSeason[season](BRAND.guideName):pc.guideHello(BRAND.guideName)}</span><span className="mt-0.5 block text-xs font-medium leading-5 text-muted-foreground sm:text-sm">{pc.guideLine}</span></GuideSays>
   <div className="col-start-1 row-start-2 min-w-0 pt-3 sm:max-w-[19rem] sm:pt-0 lg:max-w-[30rem]">
    <h1 className="ym-display text-heading lg:text-5xl lg:leading-tight">{x.heroStart}<br/><span className="text-success">{x.heroAccent}</span></h1>
-   <p className="mt-2 hidden max-w-md text-base leading-7 text-foreground lg:block">{x.heroDescription}</p>
+   <p className="mt-2 hidden max-w-md text-base leading-7 text-foreground min-[1700px]:block">{x.heroDescription}</p>
    <p className="mt-1 text-xs font-medium leading-5 text-muted-foreground sm:mt-2 sm:text-sm sm:text-foreground" data-hero-country="">{x.heroCountry}</p>
-   <button type="button" onClick={()=>document.dispatchEvent(new CustomEvent("yawmiyati:open-search"))} className="ym-search-field ym-search-field-tall mt-3 w-full sm:mt-5 sm:max-w-md" data-hero-search=""><Search className="h-5 w-5 shrink-0 text-primary" aria-hidden="true"/><span className="min-w-0 truncate"><span className="font-semibold text-foreground">{x.searchCta}</span>{" "}<span className="ms-1" data-search-examples="">{shopCopy(market).searchExamples}</span></span></button>
+   <button type="button" onClick={()=>document.dispatchEvent(new CustomEvent("yawmiyati:open-search"))} className="ym-search-field ym-search-field-tall mt-3 w-full sm:mt-4 sm:max-w-md" data-hero-search=""><Search className="h-5 w-5 shrink-0 text-primary" aria-hidden="true"/><span className="min-w-0 truncate"><span className="font-semibold text-foreground">{x.searchCta}</span>{" "}<span className="ms-1" data-search-examples="">{shopCopy(market).searchExamples}</span></span></button>
    {sections.length>=3&&<nav aria-label={pc.shopBySection} className="ym-scroller ym-chip-row -mx-3 mt-2.5 px-3 sm:mx-0 sm:px-0" data-hero-chips="">{sections.slice(0,3).map(c=><a key={c.slug} href={"/"+market+"/c/"+c.slug} className="ym-option bg-card">{c.name}</a>)}</nav>}
   </div>
  </section>;
