@@ -303,7 +303,7 @@ export async function runDaily(d: DailyDeps): Promise<DailyResult> {
 
   // 5. Re-price from Taager's current cost and the dated shop prices. Proposals only; the floor itself is enforced by the database.
   const repriceOut = await attempt("reprice", async () => {
-    // The store's one first alignment (price_alignment_begin says whether tonight is the night): smart pricing is on from here, and every price goes straight to its place.
+    // The store's one first alignment (price_alignment_begin says whether tonight is the night): smart pricing is on from here, and every price goes to its place: down the whole way, up by at most the store's first step (price_rules).
     const align = (await d.db.rpc<boolean>("price_alignment_begin", { p_store: d.market }).catch((e) => { if (!/_404\b|PGRST202/.test(String(e))) lost("first_alignment", e); return false; })) === true;
     if (align) m = { ...m, ...(await loadMarketStrict(d.db, d.market)).m };
     const r = await proposeReprices(d.db, d.market, m, planning, listings, true, align);
@@ -315,7 +315,7 @@ export async function runDaily(d: DailyDeps): Promise<DailyResult> {
       const moved = (up: boolean) => r.rows.filter((x) => x.action === "change" && (Number(x.new_price_minor) > Number(x.old_price_minor)) === up).length, result = { up: moved(true), down: moved(false), applied: rules.applied, refused: rules.refused, no_price: r.pauses };
       await d.db.rpc("price_alignment_end", { p_store: d.market, p_result: result });
       steps.first_alignment = `done: ${result.up} prices up, ${result.down} down, ${result.applied} applied, ${result.refused} refused, ${result.no_price} without an allowed price`;
-      notes.push(`The first alignment of this store ran tonight: ${result.up} prices went up and ${result.down} down. From now on a night moves a price by at most 5%.`);
+      notes.push(`The first alignment of this store ran tonight: ${result.up} prices went up and ${result.down} down. No price rose by more than the first step; what is left, and every later night, moves at most 5%.`);
     } else if (align) steps.first_alignment = "failed: not finished, it goes again tomorrow";
     // After the alignment the offers are worked out from the new prices the same night; on other nights one thing changes per product.
     return { changes: r.changes, pauses: r.pauses, examples: r.examples, applied: Number(rules?.applied) || 0, changed: align ? [] : r.changed };
@@ -509,11 +509,11 @@ export async function auditPlanningBps(db: Pick<Db, "select">, market: string, m
 
 /** The price audit over every live product, with the pricing rules themselves (brain/price-audit.ts). Saved unless `save` is false. */
 /**
- * The cheapest similar store of each product, delivery included, where the store follows them (price_rules): the audit and the night's prices
+ * The cheapest similar store of each product, delivery included: the audit and the night's prices
  * read the same rows. Kept apart from a shop's evidence: it is never a PASS or a FAIL.
  */
 export async function similarDoors(db: Pick<Db, "select">, market: string, m: MarketFacts, now: number): Promise<Map<string, number>> {
-  const out = new Map<string, number>(); if (!m.smart || m.rules?.similar_above_bps == null) return out;
+  const out = new Map<string, number>(); if (!m.rules) return out;
   const since = new Date(now - m.rules.days * 86_400_000).toISOString().slice(0, 10);
   for (let from = 0; ; from += 1000) {
     const rows = await db.select<{ sku: string; price_minor: number; delivery_minor: number }>("similar_store_prices", `select=sku,price_minor,delivery_minor&store_code=eq.${market}&checked_on=gt.${since}&order=sku,url&limit=1000&offset=${from}`);
@@ -689,7 +689,7 @@ export async function proposeReprices(db: DailyDeps["db"], market: string, m: Ma
   // The two profit levels (offer-rules.ts): the rule answers once per level, and at most 20% of the shown products get the
   // flexible one, only to stay listed or to come closer to a known shop price. The choice and its reason are saved.
   const ask = (l: Listing, level: ProfitLevel) => reprice({ inputs: { cost_minor: l.cost_minor, floor_minor: l.floor_minor, suggested_minor: null, max_minor: maxPrice.get(l.sku) ?? null }, competitors: evidence.get(l.sku) ?? [], m, deliveryRateBps: planning,
-    current_price_minor: l.price_minor, exception_approved: !!l.pricing?.band_exception, not_featured: l.not_featured === true, owner_price: l.pricing?.owner_price === true, level, ...(m.smart ? { role_before: savedRole(l.pricing), similar_door_minor: similar.get(l.sku) ?? null, align } : {}) });
+    current_price_minor: l.price_minor, exception_approved: !!l.pricing?.band_exception, not_featured: l.not_featured === true, owner_price: l.pricing?.owner_price === true, level, similar_door_minor: similar.get(l.sku) ?? null, ...(m.smart ? { role_before: savedRole(l.pricing), align } : {}) });
   const answer = (l: Listing, r: ReturnType<typeof reprice>): LevelAnswer => ({ action: r.action, price_minor: r.action === "pause" ? null : r.action === "change" && r.new_price_minor ? r.new_price_minor : l.price_minor });
   const cases: LevelCase[] = live.map((l) => { const n = ask(l, "normal"), f = ask(l, "flexible"), d = n.decision;
     return { id: l.listing_id, normal: answer(l, n), flexible: answer(l, f), delivery_fee_minor: m.shippingMinor, owner_price: l.pricing?.owner_price === true,

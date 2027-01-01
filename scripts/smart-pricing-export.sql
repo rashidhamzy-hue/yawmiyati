@@ -21,7 +21,7 @@ select jsonb_object_agg(q.code, q.rows) as export from (
                   from jsonb_array_elements(case when jsonb_typeof(c.tiers) = 'array' then c.tiers else '[]'::jsonb end) v),
       'second', c.second, 'sale', c.sale_now, 'not_featured', b.not_featured, 'owner_price', coalesce((b.pricing->>'owner_price')::boolean, false), 'is_bundle', coalesce(c.is_bundle, false),
       'role', b.pricing->'smart'->'role', 'delivery_rate_bps', c.delivery_rate_bps, 'shops', coalesce(shops.list, '[]'::jsonb), 'similar', d.door_minor,
-      'rules', (select jsonb_build_object('real_above_bps', r.real_shop_above_bps, 'similar_above_bps', r.similar_store_above_bps, 'days', r.compare_days) from public.price_rules r where r.store_code = c.code)) order by c.sku) as rows
+      'rules', (select jsonb_build_object('real_above_bps', r.real_shop_above_bps, 'similar_above_bps', r.similar_store_above_bps, 'days', r.compare_days, 'rise_above_similar_bps', r.rise_above_similar_bps, 'first_rise_bps', r.first_rise_bps) from public.price_rules r where r.store_code = c.code)) order by c.sku) as rows
     from c join public.brain_listings b on (b.store_code, b.listing_id) = (c.code, c.listing_id)
     left join public.taager_catalog t on (t.market, t.sku) = (c.code, c.sku)
     left join shops on (shops.store_code, shops.sku) = (c.code, c.sku)

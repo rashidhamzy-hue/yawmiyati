@@ -46,7 +46,11 @@ begin
  if public.smart_step_ok('ae', a, 9900, 8500, 4000, 6000) then raise exception 'a step of 14 percent on an ordinary night'; end if;
  if not public.price_alignment_begin('ae') then raise exception 'begin'; end if;
  if not public.price_alignment_running('ae') then raise exception 'running'; end if;
- if not public.smart_step_ok('ae', a, 9900, 8500, 4000, 6000) then raise exception 'the alignment may go the whole way'; end if;
+ if not public.smart_step_ok('ae', a, 9900, 8500, 4000, 6000) then raise exception 'the alignment may go the whole way down'; end if;
+ -- The brake (session M5): up only by the first step; without a figure, by the nightly limit.
+ if not public.smart_step_ok('ae', a, 9900, 10300, 4000, 6000) or public.smart_step_ok('ae', a, 9900, 10500, 4000, 6000) then raise exception 'no figure: the nightly limit'; end if;
+ update public.price_rules set first_rise_bps = 1200 where store_code = 'ae';
+ if not public.smart_step_ok('ae', a, 9900, 11000, 4000, 6000) or public.smart_step_ok('ae', a, 9900, 11200, 4000, 6000) then raise exception 'the first step up'; end if;
  if public.smart_step_ok('ae', a, 9900, 5900, 4000, 6000) or public.smart_step_ok('ae', a, 9900, 4500, 4000, 0) then raise exception 'a loss or under the lowest price'; end if;
  -- Two stores never share it, and a run that broke off ends by itself.
  if public.price_alignment_running('sa') then raise exception 'another store'; end if;
@@ -57,6 +61,22 @@ begin
  if public.price_alignment_waits('ae') <> 'done' or public.price_alignment_begin('ae') or public.price_alignment_end('ae', '{}') then raise exception 'only once'; end if;
  if public.smart_step_ok('ae', a, 9900, 8500, 4000, 6000) then raise exception 'afterwards five percent a night'; end if;
  begin perform public.owner_price_alignment_set('ae', true); raise exception 'done cannot be switched'; exception when sqlstate '22023' then null; end;
+
+ -- No price rises above the cheapest similar store, delivery included, and its allowance; a fall is never held, and an old comparison holds nothing.
+ if public.price_rise_held('ae', a, 9900, 20000) then raise exception 'no similar store known'; end if;
+ insert into public.similar_store_prices(store_code, sku, shop, url, price_minor, delivery_minor, checked_on) values ('ae', 'SFA', 'test-shop', 'https://example.com/a', 9000, 2000, current_date);
+ update public.price_rules set rise_above_similar_bps = 1000 where store_code = 'ae';
+ select delivery_fee_minor into k from public.store_commerce_facts where store_code = 'ae';
+ if public.price_rise_held('ae', a, 12100 - k - 100, 12100 - k) or not public.price_rise_held('ae', a, 12100 - k - 100, 12100 - k + 1) then raise exception 'the edge'; end if;
+ if public.price_rise_held('ae', a, 30000, 20000) then raise exception 'a fall is held'; end if;
+ if public.price_rise_held('ae', b, 9900, 20000) then raise exception 'another product'; end if;
+ insert into public.brain_reprice_proposals(store_code, listing_id, old_price_minor, new_price_minor, action, reason, pricing, status) select 'ae', a, price_minor, 13000, 'change', 'test', '{"state":"priced"}', 'proposed' from public.brain_listings where store_code = 'ae' and listing_id = a;
+ update public.store_smart_pricing set enabled = false where store_code = 'ae';
+ res := public.brain_reprice_apply_rules('ae');
+ if (res->>'capped')::int <> 1 or (res->>'applied')::int <> 0 then raise exception 'held with smart pricing off too: %', res; end if;
+ update public.store_smart_pricing set enabled = true where store_code = 'ae';
+ update public.similar_store_prices set checked_on = current_date - 400 where store_code = 'ae' and sku = 'SFA';
+ if public.price_rise_held('ae', a, 9900, 20000) then raise exception 'an old comparison'; end if;
 
  -- No price allowed: hidden while smart pricing is on.
  if public.brain_smart_roles_save('ae', jsonb_build_array(jsonb_build_object('listing_id', a, 'role', 'normal', 'out', 'free_delivery_share'))) <> 1 then raise exception 'one role'; end if;

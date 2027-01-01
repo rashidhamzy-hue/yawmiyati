@@ -142,7 +142,7 @@ export function auditPrices(input: AuditInput, m: MarketFacts, now: number): Aud
     let dearerBecause: string | null = null;
     if (profit !== null) {
       const r = reprice({ inputs: { cost_minor: l.cost_minor, floor_minor: l.floor_minor, suggested_minor: null, max_minor: l.max_minor }, competitors: evidence as CompetitorEvidence[], m, deliveryRateBps: rate,
-        current_price_minor: l.price_minor, exception_approved: l.band_exception, not_featured: l.not_featured === true, owner_price: l.owner_price === true, level, ...(m.smart ? { similar_door_minor: input.similar?.get(l.sku) ?? null } : {}) });
+        current_price_minor: l.price_minor, exception_approved: l.band_exception, not_featured: l.not_featured === true, owner_price: l.owner_price === true, level, similar_door_minor: input.similar?.get(l.sku) ?? null });
       const dearer = cheapest !== null && door > cheapest.door_minor;
       // No shop evidence: the daily loop keeps a price that still earns the floor (it never drifts to Taager's default).
       const acts = r.action !== "keep" && (evidence.length > 0 || r.action === "pause" || r.forced === true);

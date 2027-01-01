@@ -139,6 +139,32 @@ describe("a night", () => {
   });
 });
 
+describe("the brake on rises (owner, 1 Jan 2027)", () => {
+  const rules = { real_above_bps: 1500, similar_above_bps: null, days: 30, first_rise_bps: 800, rise_above_similar_bps: 700 }; // invented: the store's own stand in the database
+  it("the first alignment rises by the first step at most, falls the whole way, and never passes its target", () => {
+    for (const code of CODES) { const r = rng(5); let up = 0, down = 0;
+      for (let i = 0; i < 400; i++) {
+        const p = random(code, r), a = args(code, p), s = smartFor({ ...a, m: { ...a.m, rules }, align: true }), now = p.now!; if (!s.corridor) continue;
+        if (s.next_minor! > now) { up++; expect((s.next_minor! - now) * 10000).toBeLessThanOrEqual(now * 800); expect(s.next_minor!).toBeLessThanOrEqual(s.target_minor!); }
+        else if (s.next_minor! < now) { down++; expect(s.next_minor).toBe(s.target_minor); }
+      }
+      expect(Math.min(up, down)).toBeGreaterThan(5);
+    }
+  });
+  it("in every store no price rises above the cheapest similar store and its allowance, smart pricing on or off; a fall is never held", () => {
+    for (const code of CODES) for (const smart of [true, false]) { const r = rng(9); let held = 0;
+      for (let i = 0; i < 400; i++) {
+        const p = random(code, r), a = args(code, p), now = p.now!, similar = Math.round(now * (0.8 + r() * 0.6)), m = { ...a.m, smart, rules }, x = reprice({ ...a, m, similar_door_minor: similar }), free = reprice({ ...a, m });
+        const to = x.new_price_minor ?? now, door = (v: number) => v + (v >= FREE_DELIVERY_FROM[code] ? 0 : DELIVERY_FEE[code]);
+        if (x.action === "change" && to > now) expect(door(to) * 10000).toBeLessThanOrEqual(similar * 10700);
+        if (free.action === "change" && free.new_price_minor! > now && x.action === "keep") held++;
+        if (free.action === "change" && free.new_price_minor! < now) expect(to).toBeLessThanOrEqual(now);
+      }
+      expect(held).toBeGreaterThan(smart ? 3 : 0);
+    }
+  });
+});
+
 describe("profit is judged per order", () => {
   it("no order of any products loses, whatever is in it, with tax on the whole profit", () => {
     for (const code of CODES) {
