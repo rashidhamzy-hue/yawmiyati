@@ -2,7 +2,17 @@
 
 Nothing here opened a store: ordering, ads, syncs, the nightly work, the paid helper and indexing stayed off the whole time. No real order, nobody contacted, nothing spent.
 
-**Status: SOURCE-ONLY on the branch, tested on practice copies.** Not merged, the three migrations (`20270130090000`, `100000`, `110000`) not applied, functions not deployed, live check not done. Until this line changes, the steps below do not work on souqhana.com yet, and the database is **not** free.
+**Status.** Merged and deployed 1 January 2027 ([pull request 1000](https://github.com/rashidhamzy-hue/yawmiyati/pull/1000), all 24 checks green). Migrations `20270130090000_test_orders_whole`, `20270130100000_quiet_opening`,
+`20270130110000_one_sender` applied the same morning; the functions for orders, brain, watcher, Telegram, message form and owner pages deployed. Each migration has its undo file and was
+practised forward and back. Read afterwards: no store open, both new switches off in all five stores, no test order yet.
+
+| What | How sure |
+|---|---|
+| Send button, owner's test pages (product, cart, form, one-step form, thank-you, look-up), a stranger sees none of it, all five stores refuse a stranger's order | VERIFIED LIVE on souqhana.com (`LIVE=1 scripts/owner-test-walk.cjs`: the session was made up and every order was answered in the browser; 24 walks right; three stops of the script itself and one page load that timed out did not come back when repeated) |
+| The store after the deploy, all five stores ("Staging storefront QA (live)", once) | VERIFIED LIVE: 170 pages, 0 problems |
+| What the database does with a test order: kept apart, listed, told, found, removed | DATABASE-TESTED on the real database, rolled back |
+| A test order from your own sign-in, and its Telegram message on your phone | not yet: only you can do it (section 2) |
+| Quiet opening, "no receiver", the clock, limits per sender, night lines | DATABASE-TESTED on a practice copy; live but switched off or waiting for the end of the pause |
 
 ## 1. The send button
 
@@ -42,7 +52,7 @@ To be found by phone a test order now keeps a one-way mark of the phone (never t
 
 | Proof | Result |
 |---|---|
-| `scripts/owner-test-walk.cjs`: closed store, five stores, 390 and 1280 px: product, cart, form, one-step form, thank-you, look-up; and the same as a stranger | 24 walks, 266 checks, 0 problems |
+| `scripts/owner-test-walk.cjs`: closed store, five stores, 390 and 1280 px: product, cart, form, one-step form, thank-you, look-up; and the same as a stranger | 24 walks, 0 problems |
 | `docs/owner-test-orders-test.sql`: kept apart from real orders; nothing in `store_orders`, `order_copies`, `stock_holds`; Telegram line; the list; the removal | passed |
 | `scripts/admin-simple-qa.cjs` at 1280, 390, 360 px, with the new card and both new switches | 0 problems |
 
@@ -117,3 +127,5 @@ The daily cap is written in all five stores.
 3. 9 or 10 January: sync, **End the pause**, one good night. 11 January: section 0 of `G1-RUN-SHEET-UAE.md` from step 4 (sync, stock, add all, quiet opening on, test message, call the tester).
 4. 12 January UAE, 13 January Saudi Arabia: the run sheets, click by click.
 5. A store opens quietly when its gate is green: quiet opening stays **on**, then Settings → Stores and ordering → **Start ordering**. Ads come later and separately.
+
+The database is free.
