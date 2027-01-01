@@ -47,6 +47,7 @@ Looked at 65 real products (13 very different ones a store) on a phone before, a
 - **Offers page**: no empty place at the end of a list (a closing card to all products); under fewer than 12 offers a shelf of the store's own products, called no offer; no row of one tab; pair names without a reason folded behind one button.
 - **Nothing jumps any more.** Measured on a slow line while scrolling, at 360, 390, 768, 1280 and 1920 px: the home page moved by up to 0.62 (1.21 with the new shelf of part C) and the empty cart by 0.60 (0.69); now at most 0.06 and 0.05.
   The causes: the shelf had no room before the page's code ran; the lower shelves had none either; the pairs dropped in above what she was reading; the empty cart's mark was taken away one frame too early.
+- On a phone the returning shopper's shelf takes the place of «لماذا سوق هنا؟» (about the same height): her home page stays at 5.99 screens.
 - **Helper's button** lay on the total at the door of a product page on a laptop: it waits until the order button has gone by.
 - **Search sheet**: the sections' drawings instead of the same photograph twice and three times. **404 of the chooser**: five stores without a hole.
 

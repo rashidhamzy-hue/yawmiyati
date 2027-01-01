@@ -142,5 +142,5 @@ What every later change must keep. Details and reasons: `SESSION-M4.md`.
 - The share picture uses the home page's own scene, cropped only (session M10, 1 Jan 2027); she stands in it once, so no second figure is placed beside her.
 - **Session M10 (1 Jan 2027)**: a grid of offers ends with one closing card as wide as the room left (`closingRoom`); under fewer than 12 offers stand the store's own products, called no offer; one kind of offer has no tab row.
 - **Nothing jumps**: what only this browser knows gets its room from a head script before the first paint (`order-precheck.ts`, `resumePrecheck`); what arrives late is put in only while its place is under the screen (`useArriveBelow`).
-- **The helper's floating button** waits on a product page until the order button has gone by (`yawmiyati-order-ahead`).
+- **The helper's floating button** waits on a product page until the order button has gone by (`order-ahead`).
 - **The search sheet** shows the sections' own drawings, like every other list of sections.
