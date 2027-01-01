@@ -27,7 +27,7 @@ beforeEach(()=>{vi.useFakeTimers({toFake:["Date"],now:ORDINARY_DAY});});afterEac
 
 /**
  * The owner's decisions of 26 December 2026, in his words:
- *  A. "Remove the story"
+ *  A. "Remove the story" (replaced on 1 January 2027: a new, true story on the About page and in story-copy.ts; the old origin story, its page and its address stay gone)
  *  B. "Delivery times from the 20 November supplier-policy file: yes, treat them as confirmed, shown as 'usually X–Y days'."
  *  C. "Keep «وحقوقك النظامية محفوظة» in the Saudi returns sentence."
  *  D. "Hashed phone to ad platforms at purchase: yes, hashed only, and say so on the privacy page."
@@ -48,7 +48,7 @@ const ORIGIN=/قصتنا|قصة سوق هنا|كيف بدأت|بدأت سوق ه
 const reader=async()=>[];
 afterEach(cleanup);
 
-describe("A. the brand story is removed",()=>{
+describe("A. the old origin story is gone",()=>{
  it("no route, page, dictionary or link of the story is left in the source",()=>{
   for(const m of MARKETS)expect(existsSync(path.join(root,"src/routes",m+".story.tsx")),m).toBe(false);
   expect(existsSync(path.join(root,"src/lib/store/brand-story.ts"))).toBe(false);
@@ -57,11 +57,10 @@ describe("A. the brand story is removed",()=>{
   // inside the store, which answers 404 (scripts/browser-qa.cjs asserts the status in a real browser).
   expect(readFileSync(path.join(root,"src/routeTree.gen.ts"),"utf8")).not.toMatch(/story/i);
   const source=walk(path.join(root,"src")).filter(f=>/\.(tsx?|css)$/.test(f)&&!f.includes(path.join("src","test")+path.sep));
-  for(const f of source){const text=readFileSync(f,"utf8");expect(/["'`/]story\b|brandStory|StoreStoryPage|storyPageMetadata|navStory|id="story"/.test(text),path.relative(root,f)).toBe(false);}
+  for(const f of source){const text=readFileSync(f,"utf8");expect(/["'`/]story\b(?!-copy)|brandStory|StoreStoryPage|storyPageMetadata|navStory|id="story"/.test(text),path.relative(root,f)).toBe(false);}
  });
  it.each(MARKETS)("%s: no word of the dictionary tells the origin story or names it",market=>{
   const d=marketDictionary(market);
-  expect(Object.keys(d)).not.toContain("story");
   expect(strings(d).filter(s=>ORIGIN.test(s))).toEqual([]);
   expect(JSON.stringify(Object.keys(d.experience))).not.toMatch(/story/i);expect(JSON.stringify(Object.keys(d.pages))).not.toMatch(/story|journey/i);
   expect(JSON.stringify(Object.keys(d.chrome))).not.toMatch(/story/i);expect(JSON.stringify(Object.keys(d.meta))).not.toMatch(/story/i);
@@ -73,7 +72,6 @@ describe("A. the brand story is removed",()=>{
    expect(Array.from(v.container.querySelectorAll("a")).map(a=>a.getAttribute("href")).filter(h=>/story/.test(h??""))).toEqual([]);
    expect(v.container.textContent).not.toMatch(ORIGIN);
   }
-  expect(readFileSync(path.join(root,"src/components/store/MarketPreview.tsx"),"utf8")).not.toMatch(/story/i);
  });
  it("sitemaps, llms.txt, store facts, structured data and the assistant: no story address and no origin claim",async()=>{
   const llms=await llmsTxt(reader);

@@ -20,6 +20,6 @@ export function SocialButtons({market,title,plain=false,className="",...rest}:{m
  const copy=chromeCopy(market),said=title??copy.footerSocial;
  return <nav aria-label={said} className={"flex flex-col gap-2.5 "+(plain?"items-start ":"items-center ")+className} {...rest}>
   {!plain&&<p className="font-display text-base font-bold text-heading" aria-hidden="true">{said}</p>}
-  <ul className="flex items-center gap-3">{BRAND.social.map(s=><li key={s.url}><a href={s.url} target="_blank" rel="me noopener noreferrer" aria-label={copy.socialOn(s.label)} data-social={s.network} className="ym-social"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">{SIGN[s.network]&&<path d={SIGN[s.network]}/>}</svg></a></li>)}</ul>
+  <ul className={plain?"grid w-fit grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center sm:gap-3":"flex items-center gap-3"}>{BRAND.social.map(s=><li key={s.url}><a href={s.url} target="_blank" rel="me noopener noreferrer" aria-label={copy.socialOn(s.label)} data-social={s.network} className="ym-social"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">{SIGN[s.network]&&<path d={SIGN[s.network]}/>}</svg></a></li>)}</ul>
  </nav>;
 }

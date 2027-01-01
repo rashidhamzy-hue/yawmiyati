@@ -6,6 +6,7 @@ import {BRAND} from "../../supabase/functions/_shared/brand";
 import {chromeCopy} from "@/lib/store/chrome-copy";
 import {offerHeads} from "@/lib/store/offer-heads";
 import {pageCopy} from "@/lib/store/page-copy";
+import {marketExperience} from "../lib/store/market-experience";
 import {shopCopy} from "@/lib/store/shop-copy";
 import {tileColumns,tilePlan} from "@/lib/store/tile-columns";
 import {whole} from "@/lib/store/whole-numbers";
@@ -124,9 +125,9 @@ describe("the name «هنا» is never mistaken for the word 'here'",()=>{
  it("the footer invites to follow the store by its full name, and the guide's greeting quotes hers",()=>{
   for(const m of MARKETS){
    const c=chromeCopy(m);
-   expect(c.footerSocial).toContain(BRAND.nameAr);expect(c.footerSocialDaily).toContain(BRAND.nameAr);
+   expect(c.footerSocial).toContain(BRAND.nameAr);expect(c.footerSocialThanks).toContain(BRAND.nameAr);
    expect(pageCopy(m).guideHello(BRAND.guideName)).toContain("«"+BRAND.guideName+"»");
-   expect(shopCopy(m).trendingShelfTitle).toContain("«"+BRAND.guideName+"»");
+   expect(marketExperience[m].collectionTitle).toContain("«"+BRAND.guideName+"»");
   }
  });
  it("her name tag stands under her, never over her shoes, and the 404 sentence has a line of its own",()=>{

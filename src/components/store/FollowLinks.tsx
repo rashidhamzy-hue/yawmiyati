@@ -8,5 +8,5 @@ import {SocialButtons} from "./SocialButtons";
  */
 export const hasFollowLinks=()=>BRAND.social.length>0;
 export function FollowLinks({market}:{market:MarketCode}){
- return <SocialButtons market={market} title={chromeCopy(market).footerSocialDaily} className="mt-4 rounded-card border border-border bg-surface p-4" data-follow-links=""/>;
+ return <SocialButtons market={market} title={chromeCopy(market).footerSocialThanks} className="mt-4 rounded-card border border-border bg-surface p-4" data-follow-links=""/>;
 }
