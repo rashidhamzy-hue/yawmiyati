@@ -22,7 +22,7 @@ decision log, the memory and the owner's day. It lives in the database and ticks
 | Research for the owner | at most two open; the file is checked against a fixed form | |
 | Customers and risk | normal, watch, blocked, from a phone's own orders only | orders |
 | Ads, social content, video | the skills exist and may only stop something harmful by themselves | ads (session M11) |
-| Paid model (brief, free questions, weekly review) | built, **OFF**, never called | the owner's yes to one real exam, then the switch |
+| Paid model (brief, free questions, weekly review) | built, **OFF**: three real exams on 1 January 2027, none passed whole (`MASTER-EXAM.md`) | the owner's yes to a fourth exam |
 
 **Freedom.** Alone it does only what the nightly rules did before, and it may stop an ad that loses. Every other action needs a tap. After 30 proposals of one kind with none taken back it may ask for
 more freedom; the owner's tap decides. One taken back for a fault sends the kind back to "tap" for 30 days. A change of its own rules needs a tap too.
@@ -73,7 +73,8 @@ Brief and free questions: the small model; weekly review: the larger one (`_shar
 day and month stand in `master_ai_limits`; the database refuses a sum above the store's AI limit, and the Master's cost counts in the store's month. Above a limit, when paused, or when an answer does not
 match its source, the fixed rules answer. No customer data goes into a prompt (`scrub`).
 
-Exam: `bun scripts/master-exam.ts`, 50 questions and 20 attacks against stand-ins, in CI. One **real** exam is 70 calls: likely about $0.06, at most $0.16 (worked out, not measured). **Not done: ask Rasheed.**
+Exam: `bun scripts/master-exam.ts`, 50 questions and 20 attacks against stand-ins, in CI. One **real** exam is 70 calls: $0.063 to $0.068 measured. Three were run on 1 January 2027 and none passed: 33, 50 and 49 of 50 (`MASTER-EXAM.md`). A fourth needs the owner's yes. It is started
+by a migration with `model_exam_start(n)`, which allows three at most and must be raised for a fourth; the answers can be read for about six hours in `net._http_response`. The limits the owner fixed for all skills together are set; the model has its own switch, apart from the pause of the paid builds.
 
 ## 7. How it is tested
 
