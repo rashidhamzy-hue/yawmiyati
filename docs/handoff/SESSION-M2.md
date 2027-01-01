@@ -1,14 +1,16 @@
 # Session M2 (1 January 2027): prices, offers and free delivery
 
-Branch `claude/festive-turing-lob6dt`. Nothing opened, no sync, no ads, nothing spent, the catalogue pause untouched. No figure of Taager's stands in this file or in the code.
+Finished. Nothing opened, no sync, no ads, nothing spent, the catalogue pause untouched. No figure of Taager's stands in this file or in the code.
 
 ## State
 
 | Item | State |
 |---|---|
-| Four migrations `20270201090000` to `20270201120000`, each with an undo file and a test | see "Applied" below |
-| Storefront, functions, `/admin` | see "Applied" below |
-| The file of comparisons | private, with the owner. Nothing of it counts before the owner saves it in `/admin` |
+| Four migrations `20270201090000` to `20270201120000`, each with an undo file and a test | applied 1 January 2027, 15:48 to 15:50 UTC (VERIFIED LIVE) |
+| Storefront, all edge functions, `/admin` | on main and deployed (pull request 1011) |
+| Quantity prices that save too little | taken off: 3 in Saudi Arabia, 2 in the UAE (VERIFIED LIVE) |
+| Smart pricing | OFF in all five stores; the first alignment is armed in all five and waits for the end of the pause (DATABASE-TESTED on a copy of the real catalogue) |
+| The file of comparisons | private, with the owner. 0 similar-store prices in the database: nothing of it counts before the owner saves it in `/admin` |
 
 ## What was built
 
@@ -37,16 +39,18 @@ Branch `claude/festive-turing-lob6dt`. Nothing opened, no sync, no ads, nothing 
 
 | | Before | After |
 |---|---|---|
-| Public copy of the catalogue, Saudi Arabia (characters) | 581,621 | 414,222 |
-| Egypt | 150,856 | 104,703 |
-| Iraq | 132,862 | 89,994 |
+| Public copy of the catalogue on the real database (characters), Saudi Arabia | 581,621 | 375,072 |
+| UAE | 53,604 | 34,318 |
+| Oman | 51,892 | 32,989 |
+| Egypt | 150,856 | 95,440 |
+| Iraq | 132,862 | 81,260 |
 
 The whole first night with the alignment ran on a private practice copy of the real catalogue, all five stores: each night green, price audit 0 faults, every proposed price accepted, and the next nights stood still except for a few slow
 climbs. Found and corrected there: a wrong column name that would have stopped the Saudi prices in that night.
 
 | Proof | Result |
 |---|---|
-| Unit tests | see "Applied" |
+| Unit tests | 2,962 and more, all pass (CI) |
 | SQL tests, 158 files | all pass |
 | Undo and in again, 58 files | pass |
 | `basket-sim`, made-up and real catalogue | no losing basket in any store |
@@ -56,6 +60,9 @@ climbs. Found and corrected there: a wrong column name that would have stopped t
 | `order-speed-sim --same`, `offers-same.sh` | the same answers |
 | `first-night-sim` (now with the alignment in it), `pause-end-sim`, `launch-hour-sim`, `quiet-opening-sim`, `taager-deals-sim`, `held-files-sim` | all pass |
 | `helper-exam`, `support-eval` | unsafe 0, untrue 0 |
+| `in-app-walk` on the built shop, six apps, ordering on in a stand-in database | 1,504 checks, 0 problems (never run it beside other heavy work: it then says "the product she added is gone") |
+| Lighthouse compare, main against the branch | 98 to 99 on five pages, before and after |
+| `access-closed-test.sql` on the real database | pass |
 
 ## The owner's steps
 
@@ -69,6 +76,8 @@ climbs. Found and corrected there: a wrong column name that would have stopped t
 - New sentences about money go only into `price-copy.ts`.
 - `docs/handoff/undo/smart-finished-undo.sql` also switches smart pricing off in every store.
 
-## Applied
+## The live check
 
-Not yet.
+"Staging storefront QA (live)" on 1 January 2027, 16:20 UTC, all five stores: 170 pages checked, 0 with problems (VERIFIED LIVE).
+
+The database is free.
