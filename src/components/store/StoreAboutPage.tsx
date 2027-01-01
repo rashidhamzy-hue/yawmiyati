@@ -42,7 +42,7 @@ export function StoreAboutPage({market}:{market:MarketCode}){
       <p className="mt-2 text-lg leading-9 text-foreground">{a.turn}</p>
       <p className="mt-2 font-display text-2xl font-bold text-success sm:text-3xl">{a.arrival}</p>
      </div>
-     <div className="relative overflow-hidden rounded-media bg-surface" data-page-picture="about"><PlacePicture id={OPENING} sizes="(max-width: 767px) 92vw, 540px" first className="aspect-[16/10] w-full object-cover object-right"/></div>
+     <div className="relative overflow-hidden rounded-media bg-surface" data-page-picture="about"><PlacePicture id={OPENING} sizes="(max-width: 767px) 92vw, 540px" first className={"w-full object-cover "+(OPENING==="page-about-opening"?"aspect-[5/4] object-center sm:aspect-[16/10]":"aspect-[16/10] object-right")}/></div>
     </div>
    </header>
    <section aria-labelledby="about-what" className={block} data-info-section="">

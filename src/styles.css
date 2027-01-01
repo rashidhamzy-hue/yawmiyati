@@ -53,6 +53,7 @@
   --color-gold: var(--gold);
   --color-gold-foreground: var(--gold-foreground);
   --color-gold-soft: var(--gold-soft);
+  --color-offers-tile: var(--offers-tile);
   --color-blush: var(--blush);
   --color-blush-foreground: var(--blush-foreground);
   --color-primary-hover: var(--primary-hover);
@@ -119,6 +120,7 @@
   --gold: oklch(0.78 0.12 75);
   --gold-foreground: oklch(0.25 0.03 70);
   --gold-soft: oklch(0.955 0.04 85);
+  --offers-tile: #f7e4bc; /* the ground the drawing of the «العروض» tile was made on */
   --surface: oklch(0.955 0.009 78);
   /* Offer text on a light background (a saving, an offer price): dark saffron, readable where gold itself is not. */
   --sale: oklch(0.45 0.1 60);
@@ -379,9 +381,16 @@ summary::-webkit-details-marker { display: none; }
  .ym-hero-guide { top: 1.25rem; inset-inline-end: auto; inset-inline-start: 23rem; height: 30rem; }
 }
 @media (min-width: 1024px) { .ym-hero-guide { top: 1.5rem; inset-inline-start: 34rem; height: 37rem; } }
+/* The ordinary day: the guide at her own stall, on the left of the picture; its plain wall on the right carries the words. Her face and her hand are between
+   29% and 58% of the picture's height: wherever it is cut, that band stays. From 1024 px it is drawn from the left edge, as tall as the block. */
+.ym-hero-stall { object-position: 0 35%; }
+@media (min-width: 1024px) { .ym-hero-stall { object-position: 0 40%; } }
 /* What the guide says: a note with a tail towards her (she stands at the end side). */
 .ym-bubble { position: relative; border-radius: 1.1rem; background: var(--card); padding: .55rem .8rem; font-size: .8125rem; font-weight: 600; line-height: 1.6; color: var(--foreground); box-shadow: var(--shadow-soft); }
 .ym-bubble::after { content: ""; position: absolute; inset-inline-end: -5px; top: 1.1rem; width: 12px; height: 12px; background: var(--card); transform: rotate(45deg); border-radius: 2px; }
+/* Her note beside her stall: a longer tail, towards her mouth. */
+.ym-hero-says.ym-bubble::after { inset-inline-end: -15px; top: 50%; width: 22px; height: 18px; border-radius: 0; transform: none; clip-path: polygon(100% 0, 0 70%, 100% 100%); }
+@media (min-width: 1024px) { .ym-hero-says.ym-bubble::after { inset-inline-end: -19px; top: 58%; width: 30px; height: 24px; clip-path: polygon(100% 0, 0 100%, 100% 75%); } }
 @media (min-width: 640px) { .ym-bubble { font-size: .9375rem; padding: .7rem 1rem; } }
 /* Her name on a small tag beside or under her picture. */
 .ym-guide-tag { display: inline-flex; align-items: center; border-radius: var(--r-pill); background: var(--primary); color: var(--primary-foreground); padding: .1rem .7rem; font-size: .8125rem; font-weight: 700; line-height: 1.5; box-shadow: var(--shadow-soft); }

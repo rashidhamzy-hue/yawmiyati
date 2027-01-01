@@ -33,6 +33,18 @@ describe("the three places for a logo (wide, stacked, symbol)",()=>{
   // 0.385 of the picture from its reading side is bare wall in all three; the words take 2rem + 19rem, then 3rem + 30rem.
   expect(width).toHaveLength(2);expect(width[0]!*.385).toBeGreaterThan(21*16);expect(width[1]!*.385).toBeGreaterThan(33*16);
  });
+ it("the guide at her stall: her words stay clear of the stall on a computer, and her face and hand are in the cut at every width",()=>{
+  // The stall and its side table end at 0.49 of the picture's width (measured on the owner's file); the words take 3rem + 26rem from 1024 px, 3rem + 30rem from 1280 px.
+  const parts=readFileSync("src/components/store/HomeParts.tsx","utf8"),[,lg,xl]=/words:"[^"]*lg:max-w-\[(\d+)rem\][^"]*xl:max-w-\[(\d+)rem\]"/.exec(parts)!.map(Number),p=placedPicture("home-hero")!;
+  for(const [screen,rem] of [[1024,lg],[1280,xl],[1920,xl]] as const){const box=Math.min(screen-64,1280);expect(box*.51).toBeGreaterThan((3+rem!)*16);}
+  // Face and hand stand between 0.29 and 0.58 of the height of both files. [box width, box height, file, focus] as the classes of HomeHero and .ym-hero-stall draw them.
+  const phone=p.phone!,css=readFileSync("src/styles.css","utf8"),focus=[...css.matchAll(/\.ym-hero-stall \{ object-position: 0 (\d+)%; \}/g)].map(m=>Number(m[1])/100);
+  expect(focus).toHaveLength(2);
+  for(const [w,h,f,at] of [[296,222,phone,0],[336,224,phone,0],[366,224,phone,0],[615,224,phone,0],[616,288,phone,0],[719,288,phone,0],[720,309,p,0],[975,336,p,0],[960,380,p,1],[1216,436,p,1],[1280,436,p,1]] as const){
+   const tall=Math.max(h,w*f.height/f.width),top=(tall-h)*focus[at]!/tall,end=top+h/tall;
+   expect(top,w+" px").toBeLessThan(.28);expect(end,w+" px").toBeGreaterThan(.59);
+  }
+ });
  it("with a file the drawing takes the place: its own width and height, the name only as its description",()=>{
   const logo={wide:shape(240,60),stacked:shape(160,120),symbol:shape(64,64)};
   const wide=html(<BrandLogo slot="wide" name="الاسم" logo={logo}/>);

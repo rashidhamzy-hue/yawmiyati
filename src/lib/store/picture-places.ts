@@ -18,7 +18,7 @@ export const PAGE_PICTURES=["about","about-opening","help","delivery-returns","c
 export const INFO_ICONS=["payment","delivery","returns","privacy","terms","contact"] as const;
 /** The states of an order: the look-up and the thank-you page. */
 export const ORDER_ICONS=["received","confirmed","preparing","on-the-way","delivered","cancelled"] as const;
-export type PictureId="home-hero"|"home-hero-ramadan"|"home-hero-eid"|"offers-top"|`section-${PublicCategorySlug}`|typeof PROMISE_PLACES[number]|typeof STEP_PLACES[number]
+export type PictureId="home-hero"|"home-hero-ramadan"|"home-hero-eid"|"offers-top"|"offers-tile"|"helper-greeting"|`section-${PublicCategorySlug}`|typeof PROMISE_PLACES[number]|typeof STEP_PLACES[number]
  |`guide-${typeof GUIDE_POSES[number]}`|`guide-face-${typeof GUIDE_FACES[number]}`
  |"empty-cart"|"no-result"|"order-received"|"not-found"|"help-button"
  |`page-${typeof PAGE_PICTURES[number]}`|`info-${typeof INFO_ICONS[number]}`|`status-${typeof ORDER_ICONS[number]}`;
@@ -27,17 +27,18 @@ export type PictureFile={name:string;width:number;height:number;widths:number[]}
 /** `phone`: another cut for a narrow screen. `alt` only where the picture says something the words beside it do not. */
 export type PlacedPicture=PictureFile&{alt?:string;phone?:PictureFile};
 
-export const PHONE="(max-width: 639px)";
+/** Up to here a place with a `phone` cut shows it (only the home hero has one: its words stand under the picture up to 1023 px). */
+export const PHONE="(max-width: 767px)";
 export const placedPicture=(id:PictureId):PlacedPicture|null=>(filled as Partial<Record<PictureId,PlacedPicture>>)[id]??null;
 export const pictureSrcSet=(file:PictureFile,type:"avif"|"webp")=>file.widths.map(w=>`/pictures/${file.name}-${w}.${type} ${w}w`).join(", ");
 /** The file for a browser that reads no srcset. */
 export const pictureSrc=(file:PictureFile)=>`/pictures/${file.name}-${file.widths.find(w=>w>=640)??file.widths.at(-1)}.webp`;
 /** The first big picture, announced in <head>. A browser without AVIF skips these by their type. Null: nothing placed. */
-/** The souq behind the home page's greeting. On a phone it is a low band cut from a tall picture, so a file narrower than the screen is sharp enough. */
-export const HOME_HERO_SIZES="(max-width: 639px) 60vw, 100vw";
+/** The guide at her stall, the home page's opening. On a phone 60vw asks for two dots a pixel on a three-dot screen: sharp, and half the weight. */
+export const HOME_HERO_SIZES="(max-width: 767px) 60vw, (max-width: 1343px) 100vw, 1280px";
 export function picturePreload(id:PictureId,sizes:string){
  const p=placedPicture(id);
  if(!p)return null;
  const link=(file:PictureFile,media?:string)=>({rel:"preload",as:"image",type:"image/avif",href:pictureSrc(file).replace(/webp$/,"avif"),imageSrcSet:pictureSrcSet(file,"avif"),imageSizes:sizes,fetchPriority:"high" as const,...(media?{media}:{})});
- return p.phone?[link(p.phone,PHONE),link(p,"(min-width: 640px)")]:[link(p)];
+ return p.phone?[link(p.phone,PHONE),link(p,"(min-width: 768px)")]:[link(p)];
 }

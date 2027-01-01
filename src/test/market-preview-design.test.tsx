@@ -15,6 +15,8 @@ describe("SouqHana premium storefront",()=>{
   // The guide greets in the first person and says what she is (30 Dec 2026).
   expect(document.querySelector("[data-guide-says]")!.textContent).toContain("مساعدتك الذكية");
   // Her name stands in her speech bubble, not on a tag over the scene (1 Jan 2027); the search names what to look for and gives examples.
+  // She stands in the picture itself: no second figure of her over it (owner, 1 Jan 2027).
+  expect(document.querySelector("#store-hero [data-picture-place^=guide-]")).toBeNull();
   expect(document.querySelector("#store-hero .ym-hero-tag,#store-hero [data-guide-tag]")).toBeNull();
   const heroSearch=screen.getByRole("button",{name:/^ابحث عمّا تريد/});
   expect(heroSearch.matches("#store-hero [data-hero-search]")).toBe(true);
