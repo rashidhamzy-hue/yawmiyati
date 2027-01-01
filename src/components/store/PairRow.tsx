@@ -10,6 +10,7 @@ import {shopCopy} from "@/lib/store/shop-copy";
 import {track} from "@/lib/analytics/analytics";
 import {listingImage,productHref} from "./ProductTile";
 import {saysSaving} from "@/lib/store/pair-reason";
+import {OfferLabel} from "./OfferLabel";
 
 /** One "add this for X": the second product, what it costs with the main one, what it costs alone, one saving, one button. */
 export function PairRow({market,pair,source,named=false,reason}:{market:MarketCode;pair:PairChoice;source:string;/** Why the two belong together (pair-reason.ts), where the page knows it. */reason?:string;/** The cart: say which of its products this goes with. */named?:boolean}){
@@ -18,6 +19,7 @@ export function PairRow({market,pair,source,named=false,reason}:{market:MarketCo
  const add=()=>{joinPair(market,{kind:"bundle",bundle_id:bundle.id,slug:bundle.slug,title:bundle.title,image:main.image??null,quantity:1},bundle.items.map(i=>i.listing_id));
   track("add_to_cart",{market,slug:bundle.slug,quantity:1,value_minor:String(shownMinor(market,bundle.price_minor)),source});};
  return <li className="ym-card flex flex-wrap items-center gap-3 p-2.5" data-pair={bundle.slug}>
+  <OfferLabel market={market} kind="pair" className="shrink-0 shadow-none"/>
   <a href={productHref(market,second.slug)} className="h-16 w-16 shrink-0 overflow-hidden rounded-card bg-surface" tabIndex={-1} aria-hidden="true">{image&&<img src={image.url} alt="" width={64} height={64} loading="lazy" decoding="async" className="h-full w-full bg-card object-contain"/>}</a>
   <div className="min-w-0 flex-1">
    <a href={productHref(market,second.slug)} className="flex min-h-11 items-center text-note font-medium leading-5 hover:underline"><span className="line-clamp-2">{whole(second.title)}</span></a>

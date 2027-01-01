@@ -21,7 +21,7 @@ type Section="home"|"kitchen"|"kids"|"beauty"|"wellness"|"organize"|"cleaning"|"
 type Pair=readonly [string,string];
 const shared={
  crumbs:"مسار الصفحة",skip:"الانتقال إلى المحتوى",brand:B,allProducts:"كل المنتجات",switchSections:"تغيير القسم",otherSections:"أقسام أخرى",sectionProducts:"منتجات القسم",
- productsOf:(name:string)=>"منتجات قسم "+name,searchInThisSection:"البحث في هذا القسم",lowestPrice:"الأقل سعرًا",highestPrice:"الأعلى سعرًا",
+ productsOf:(name:string)=>"منتجات قسم "+name,
  previewOnly:"هذه المنتجات للمعاينة فقط، ولا يمكن إرسال طلب فعلي.",sectionNotFound:"القسم غير موجود",backToStore:`العودة إلى ${B}`,
  cartEyebrow:`سلة ${B}`,cartAlt:"أفكار منزلية دافئة",checkoutEyebrow:"إتمام الطلب",checkoutAlt:"تفاصيل ركن القهوة",orderEyebrow:"متابعة الطلب",orderAlt:"مساحة منزلية مرتّبة",
  policiesLink:"تفاصيل الدفع والتوصيل والاسترجاع",fullPolicyLink:"سياسة المتجر كاملة",
@@ -32,9 +32,9 @@ const shared={
  browseFrothers:"خفّاقات الحليب",browseHair:"أدوات تصفيف الشعر",browseSpices:"علب التوابل",browseBath:"أطقم الحمّام",
   linkAbout:"عن المتجر",linkHelp:"مركز المساعدة",linkShipping:"الدفع والتوصيل",linkPrivacy:"الخصوصية",linkTerms:"الشروط",
  metaDescription:BRAND.description(B),
- browseAllLabel:"تصفّح جميع المنتجات",filterBySection:"تصفية حسب القسم",searchBox:"البحث في المنتجات",sortLabel:"ترتيب المنتجات",sortRelevance:"الأقرب إلى بحثك",sortLow:"السعر: من الأقل إلى الأعلى",sortHigh:"السعر: من الأعلى إلى الأقل",sortName:"الاسم",
- clearFilters:"مسح التصفية",priceRangeCheck:"تحقّق من نطاق السعر.",priceRangeError:"أدخل سعرًا صحيحًا، وتأكّد من أن الحد الأدنى لا يتجاوز الحد الأقصى.",showAll:"عرض كل المنتجات",noPicture:"الصورة غير متاحة",
- pagesLabel:"صفحات المنتجات",previousPage:"السابقة",nextPage:"التالية",pageOf:(page:number,pages:number)=>"الصفحة "+page+" من "+pages,productCount:(n:number)=>counted(n,NOUNS.product),resultCount:(n:number)=>n===0?"لا توجد نتائج":counted(n,NOUNS.result),
+ browseAllLabel:"تصفّح جميع المنتجات",filterBySection:"الأقسام",searchBox:"البحث في المنتجات",
+ clearFilters:"مسح الكل",priceRangeCheck:"تحقّق من نطاق السعر.",priceRangeError:"أدخل سعرًا صحيحًا، وتأكّد من أن الحد الأدنى لا يتجاوز الحد الأقصى.",showAll:"عرض كل المنتجات",noPicture:"الصورة غير متاحة",
+ pagesLabel:"صفحات المنتجات",previousPage:"السابقة",nextPage:"التالية",productCount:(n:number)=>counted(n,NOUNS.product),resultCount:(n:number)=>n===0?"لا توجد نتائج":counted(n,NOUNS.result),
  productPrice:"سعر المنتج",shippingFee:"رسوم التوصيل",totalWithShipping:"المجموع عند الاستلام",
  galleryLabel:"صور المنتج",showPhoto:(i:number)=>"عرض الصورة "+i,optionsTitle:"الخيارات",optionsNote:"الاختيار هنا للعرض فقط.",specsTitle:"المواصفات",previewNote:"هذه معاينة للمنتج، وليست صفحة لإتمام الطلب.",
  // Section pages

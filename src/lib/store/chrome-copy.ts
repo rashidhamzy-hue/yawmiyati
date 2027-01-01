@@ -30,7 +30,7 @@ const build=(market:MarketCode)=>{
  formGiftNote:"مَن يستلم الطلب هو مَن يدفع عند الاستلام، فتأكّد من أنه يعلم بالطلب، واكتب رقم "+bare+"ه.",
  errPhoneOtherCountry:(here:string,there:string)=>"هذا الرقم من "+there+"، وهذا المتجر يوصّل داخل "+here+" فقط. اكتب رقم مَن سيستلم الطلب داخل "+here+"، أو انتقل إلى متجر "+there+".",
  chooseCountry:"اختر بلد التوصيل",countryNote:"يعرض كل متجر منتجات بلده وأسعاره.",storeOf:(name:string)=>"متجر "+name,
- footerLinks:"روابط المتجر",footerSocial:`تابع ${B}`,footerSocialDaily:`${BRAND.offersSlogan}، تابع ${B}`,emailLabel:"راسلنا بالبريد",socialOn:(name:string)=>`${B} على ${name}`,footerDiscover:`اكتشف ${B}`,footerBySection:"تسوّق حسب القسم",footerOffers:"العروض والأطقم",footerHelp:"مركز المساعدة",
+ footerLinks:"روابط المتجر",footerSocial:`تابع ${B}`,footerSocialDaily:`${BRAND.offersSlogan}، تابع ${B}`,emailLabel:"راسلنا بالبريد",socialOn:(name:string)=>`${B} على ${name}`,footerDiscover:`اكتشف ${B}`,footerBySection:"تسوّق حسب القسم",footerOffers:"العروض",footerHelp:"مركز المساعدة",
  footerPolicies:"السياسات والبلدان",footerInfo:"معلومات تهمّك",footerAbout:"عن المتجر",footerShipping:"الدفع والتوصيل والاسترجاع",footerPrivacy:"سياسة الخصوصية",footerTerms:"شروط الاستخدام",
  // The year is never typed in (words audit, 25 Dec 2026): it is the year of the moment the page is made.
  rights:rightsLine(new Date().getUTCFullYear()),

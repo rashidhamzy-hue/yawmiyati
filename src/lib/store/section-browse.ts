@@ -1,6 +1,7 @@
 import type {PublicListing} from "./public-catalog";
 import {subSectionOf} from "./sub-sections";
 import {listingShown} from "./delivered-prices";
+import {storeOrder,type ListSort} from "./store-order";
 /**
  * Sorting and the "on offer" filter of a section page (session 15, 13 Dec 2026). Pure, so it is measured by
  * src/test/section-browse.test.ts on the real catalogue. Every order is stable: products that tie keep the store's own
@@ -10,14 +11,17 @@ export const SECTION_SORTS=["featured","newest","low","high","offers"] as const;
 export type SectionSort=typeof SECTION_SORTS[number];
 export const isSectionSort=(v:string):v is SectionSort=>(SECTION_SORTS as readonly string[]).includes(v);
 /** How many cards a section shows first, and how many each «عرض المزيد» adds. */
-export const SECTION_PAGE=16;
+export const SECTION_PAGE=24;
+/** The four orders the shopper chooses between (ListTools.tsx) and the section's own name for each. «العروض أولًا» stays readable in an old address; no page offers it any more. */
+export const sectionSortOf=(s:ListSort):SectionSort=>s==="best"?"featured":s;
+export const listSortOf=(s:SectionSort):ListSort=>s==="featured"||s==="offers"?"best":s;
 /** `?page=N` on a section address: a whole number from 2 up names a later page; anything else is the first page. */
 export const sectionPageNumber=(value:unknown):number=>{const n=typeof value==="number"?value:typeof value==="string"&&/^\d{1,4}$/.test(value)?Number(value):1;return Number.isInteger(n)&&n>=2&&n<=9999?n:1;};
 /**
- * "On offer" on a card means something the shopper gets today without doing anything: a lower price that is running now.
- * A quantity deal (296 of 343 Saudi products have one) is not counted here: nearly every product would be "on offer" and the filter would say nothing.
+ * «العروض فقط» (session M4, 1 Jan 2027): every product whose card carries an offer label: today's price («اليوم») or a quantity
+ * price («×2»). Until then only today's price counted, and the chip left out the cards marked as an offer right beside it.
  */
-export const onOffer=(row:PublicListing):boolean=>!!row.sale;
+export const onOffer=(row:PublicListing):boolean=>!!row.sale||!!row.offer;
 /** The supplier's product number at the end of a slug: a higher number was introduced later. 0 when the slug has none. */
 export const supplierNumber=(slug:string):number=>{const m=/-(\d{1,9})$/.exec(slug);return m?Number(m[1]):0;};
 const price=listingShown;
@@ -55,7 +59,7 @@ export function productsAlone(rows:readonly PublicListing[],least:number):{slug:
 }
 /** `ranked`: the store's catalogue in the store's own order (byRank). A page past the end has no rows (the loader redirects it). */
 export function sectionPageSeed(ranked:readonly PublicListing[],slug:string,page=1):SectionPageSeed{
- const all=ranked.filter(row=>row.approved_category_slugs?.some(s=>s===slug)),subs:Record<string,number>={};
+ const all=storeOrder(ranked).filter(row=>row.approved_category_slugs?.some(s=>s===slug)),subs:Record<string,number>={};
  for(const row of all){const id=subSectionOf(row.title,slug);if(id)subs[id]=(subs[id]??0)+1;}
  const from=(page-1)*SECTION_PAGE;
  return {slug,page,total:all.length,offerCount:all.filter(onOffer).length,subs,rows:all.slice(from,from+SECTION_PAGE)};

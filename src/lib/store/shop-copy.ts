@@ -18,11 +18,14 @@ const build=(market:MarketCode)=>{
  seeAll:"عرض الكل",allProducts:"كل المنتجات",loadMore:"عرض المزيد",previousPage:"الصفحة السابقة",sectionPages:"صفحات القسم",
  // How far the shopper is in a list, in words: bare numbers («17 - 32 / 40») are drawn in the opposite order in a right-to-left line.
  shownOf:(to:number,total:number,from=1)=>from>1?`${from} إلى ${to} من ${total}`:`${to} من ${total}`,retry:"إعادة المحاولة",
- bundleChip:"طقم",offerChip:"عرض الكمية",
+ labelQuantity:(pieces:number)=>"×"+pieces,labelPair:"+",labelSet:"طقم",labelToday:"اليوم",
+ lineQuantity:"أكثر من قطعة من المنتج نفسه، بسعر خاص",linePair:"منتج ومعه ما يكمّله، بسعر واحد",lineSet:"عدة قطع تُباع معًا في عبوة واحدة",lineToday:"سعر هذا اليوم، حتى منتصف الليل",
+ tabQuantity:"أكثر من قطعة",tabPair:"منتجان معًا",tabSet:"أطقم جاهزة",tabToday:"عروض اليوم",offerTabs:"أنواع العروض",priceTogether:"السعر معًا",
+
  loadError:"تعذّر تحميل المنتجات الآن.",loadErrorHint:"أعد المحاولة بعد لحظات، أو تصفّح أحد الأقسام.",noResults:"لا توجد نتائج مطابقة.",
  sectionEmptyTitle:"لا توجد منتجات في هذا القسم الآن",sectionEmptyBody:"تصفّح بقية الأقسام أو كل المنتجات.",
  // Sub-sections of a section page (sub-sections.ts reads them from the product's title); "section:id" → label.
- subAll:"الكل",subLabel:"تصفية حسب النوع",
+ subAll:"الكل",subLabel:"أنواع هذا القسم",
  subSections:{"home:appliances":"الأجهزة المنزلية","home:cleaning":"التنظيف والعناية","home:storage":"التنظيم والتخزين","home:comfort":"الراحة","home:decor":"الديكور والإضاءة",
   "appliances:cooling":"التبريد والتهوية","appliances:heating":"التدفئة","appliances:laundry":"الغسيل والكي","appliances:floors":"المكانس والتنظيف",
   "cleaning:floors":"المماسح","cleaning:laundry":"الغسيل والنشر","cleaning:bathroom":"الحمام والتصريف","cleaning:surfaces":"الأسطح والمطبخ",
@@ -31,9 +34,14 @@ const build=(market:MarketCode)=>{
   "kids:seats":"كراسي ومقاعد","kids:rideons":"دراجات وسيارات","kids:play":"ألعاب","kids:care":"عناية وأمان",
   "wellness:massage":"أجهزة التدليك","wellness:fitness":"اللياقة والتمارين","wellness:relax":"النوم والاسترخاء",
   "organize:kitchenbath":"المطبخ والحمام","organize:wardrobe":"الملابس والأحذية","organize:general":"منظّمات ورفوف"} as Readonly<Record<string,string>>,
- sortLabel:"ترتيب المنتجات",sortFeatured:"اختيارات المتجر",sortLow:"السعر: من الأقل إلى الأعلى",sortHigh:"السعر: من الأعلى إلى الأقل",
- sortNewest:"الأحدث",sortOffers:"العروض أولًا",filterOffers:"عليه عرض",
- filter:"تصفية",searchInSection:"ابحث في هذا القسم",priceFrom:"السعر من",priceTo:"السعر إلى",priceRangeError:"تحقّق من نطاق السعر.",
+ // The tools above every list (ListTools.tsx, session M4). The word that also means a clearance sale is written nowhere: a control is named by what it does.
+ sortLabel:"ترتيب المنتجات",sortTitle:"الترتيب",sortBest:"الأنسب",sortNewest:"الأحدث",sortLow:"السعر: من الأقل",sortHigh:"السعر: من الأعلى",
+ chipPrice:"السعر",chipOffers:"العروض فقط",chipSection:"القسم",narrow:"السعر والعروض والقسم",narrowOn:(n:number)=>"السعر والعروض والقسم، المختار: "+n,
+ priceChosen:(min:string,max:string)=>min&&max?"السعر: من "+min+" إلى "+max:min?"السعر: من "+min:"السعر: إلى "+max,sectionChosen:(name:string)=>"القسم: "+name,
+ clearAll:"مسح الكل",showResults:"عرض النتائج",closeSheet:"إغلاق",removeChoice:(name:string)=>"إزالة "+name,
+ priceFrom:"من",priceTo:"إلى",priceRangeError:"تحقّق من نطاق السعر.",
+ // One quiet, true line under a card's price (session M4): only what the listing itself says.
+ tileQuantity:"×2 بسعر خاص",tileFreeDelivery:"التوصيل مجاني",
  productsCount:(n:number)=>counted(n,NOUNS.product),
  completeSet:"أكمل الطقم",completeSetHint:"قطع تناسب اختيارك",addOne:"أضف",addedOne:"تمت الإضافة",
  // A product that cannot be bought now. «غير متوفر حاليًا» are the owner's own words (27 Dec 2026): the one place the store says «متوفر».
@@ -78,8 +86,8 @@ const build=(market:MarketCode)=>{
  dailySeeAll:"كل عروض اليوم",priceToday:"سعر اليوم",
  colourLabel:"اللون",
  colourNames:{black:"أسود",white:"أبيض",red:"أحمر",blue:"أزرق",pink:"زهري",grey:"رمادي",beige:"بيج",brown:"بني",green:"أخضر",gold:"ذهبي",silver:"فضي",purple:"بنفسجي",navy:"كحلي"} as Record<ColourKey,string>,
- offersNav:"العروض",offersTitle:"العروض والأطقم",offersSlogan:BRAND.offersSlogan,offersIntro:"أسعار أقل على منتجات مختارة.",
- ourSetsTitle:"منتجان معًا بسعر أقل",readySetsTitle:"أطقم جاهزة",quantityDealsTitle:"وفّر عند شراء أكثر من قطعة",
+ offersNav:"العروض",offersTitle:"العروض",offersSlogan:BRAND.offersSlogan,offersIntro:"أسعار أقل على منتجات مختارة.",
+ ourSetsTitle:"منتجان معًا بسعر أقل",quantityDealsTitle:"وفّر عند شراء أكثر من قطعة",
  offersEmptyTitle:"لا توجد عروض الآن",offersEmptyBody:"تصفّح كل المنتجات، وستظهر العروض في هذه الصفحة عند إضافتها.",
  freeDeliveryFrom:(amount:string)=>"التوصيل مجاني للطلبات من "+amount,setNotFoundTitle:"هذا العرض غير متاح الآن",insteadOf:(amount:string)=>"بدل "+amount,
  orderNow:"اطلب الآن",addToCart:"أضف إلى السلة",addedToCart:"تمت الإضافة إلى السلة",viewCart:"عرض السلة",cart:"السلة",

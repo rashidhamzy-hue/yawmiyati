@@ -10,7 +10,7 @@ import { formatListingPrice, type PublicDetail, type PublicListing } from "./pub
 import { smartCatalogSearch } from "./smart-search";
 import { listingShown } from "./delivered-prices";
 
-export type ApprovedSort = "popular" | "default" | "price_asc" | "price_desc" | "title";
+export type ApprovedSort = "popular" | "default" | "newest" | "price_asc" | "price_desc" | "title";
 export type ApprovedFilter = {
   query?: string;
   sort?: ApprovedSort;
@@ -31,7 +31,7 @@ export function filterApprovedListings(rows: readonly PublicListing[], market: M
   const { query = "", sort = "default", minPriceMinor, maxPriceMinor, page = 1, pageSize = 12 } = filter;
   if (!Number.isSafeInteger(page) || page < 1 || !Number.isSafeInteger(pageSize) || pageSize < 1 || pageSize > 48)
     throw Error("invalid_pagination");
-  if (!["popular", "default", "price_asc", "price_desc", "title"].includes(sort)) throw Error("invalid_sort");
+  if (!["popular", "default", "newest", "price_asc", "price_desc", "title"].includes(sort)) throw Error("invalid_sort");
   if (query.length > 120) throw Error("invalid_query");
   if ([minPriceMinor,maxPriceMinor].some(v => v !== undefined && (!Number.isSafeInteger(v) || v < 0)) ||
       (minPriceMinor !== undefined && maxPriceMinor !== undefined && minPriceMinor > maxPriceMinor))
@@ -53,6 +53,8 @@ export function filterApprovedListings(rows: readonly PublicListing[], market: M
       (maxPriceMinor === undefined || price <= maxPriceMinor);
   });
   if (sort === "popular") products.sort((a,b) => (a.popularity_rank??Number.MAX_SAFE_INTEGER)-(b.popularity_rank??Number.MAX_SAFE_INTEGER));
+  // «الأحدث»: what the supplier introduced within 30 days first, then the later product numbers (the same rule as a section's page).
+  if (sort === "newest") { const n=(slug:string)=>{const m=/-(\d{1,9})$/.exec(slug);return m?Number(m[1]):0;}; products.sort((a,b) => (b.is_new?1:0)-(a.is_new?1:0) || n(b.slug)-n(a.slug) || a.slug.localeCompare(b.slug)); }
   if (sort === "price_asc") products.sort((a,b) => Number(listingShown(a)-listingShown(b)) || a.slug.localeCompare(b.slug));
   if (sort === "price_desc") products.sort((a,b) => Number(listingShown(b)-listingShown(a)) || a.slug.localeCompare(b.slug));
   if (sort === "title") products.sort((a,b) => a.title.localeCompare(b.title, "ar") || a.slug.localeCompare(b.slug));

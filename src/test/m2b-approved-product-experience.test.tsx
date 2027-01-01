@@ -78,13 +78,26 @@ describe("M2B approved UI",()=>{
     const {container}=render(<ApprovedCatalogBrowser market="sa" products={sa}/>);
     expect(screen.getByText("3 منتجات")).toBeTruthy();
     expect(container.querySelectorAll("article")).toHaveLength(3);
-    fireEvent.change(screen.getByRole("combobox",{name:"ترتيب المنتجات"}),{target:{value:"price_desc"}});
+    // The sort is a picker (ListTools.tsx), not a native select: its button opens a dialog of four choices.
+    expect(screen.queryByRole("combobox")).toBeNull();expect(container.querySelector("[data-sort]")!.getAttribute("data-sort-value")).toBe("best");
+    fireEvent.click(screen.getByRole("button",{name:"ترتيب المنتجات، الأنسب"}));
+    fireEvent.click(within(screen.getByRole("dialog",{name:"الترتيب"})).getByRole("radio",{name:"السعر: من الأعلى"}));
+    expect(screen.queryByRole("dialog")).toBeNull();expect(container.querySelector("[data-sort]")!.getAttribute("data-sort-value")).toBe("high");
     const articles=container.querySelectorAll("article");
     expect(within(articles[0] as HTMLElement).getByText(sa[0].title)).toBeTruthy();
     fireEvent.change(screen.getByRole("searchbox",{name:"البحث في المنتجات"}),{target:{value:"لا يوجد"}});
     expect(screen.getByText("لم نجد منتجات تطابق «لا يوجد»")).toBeTruthy();expect(screen.getByRole("heading",{level:1}).textContent).toBe("نتائج البحث عن «لا يوجد»");
     fireEvent.change(screen.getByRole("searchbox",{name:"البحث في المنتجات"}),{target:{value:""}});
-    fireEvent.change(screen.getByRole("textbox",{name:"السعر من"}),{target:{value:"abc"}});
-    expect(screen.getByRole("alert")).toBeTruthy();
+    // The price is typed in the sheet the phone's one button opens («السعر», «العروض فقط», «القسم»); a wrong price is said there and on the page.
+    fireEvent.click(container.querySelector("[data-filter-toggle]")!);
+    const sheet=screen.getByRole("dialog",{name:"السعر والعروض والقسم"});
+    expect(sheet.querySelector("[data-price-range] [data-price-max]")).not.toBeNull();expect(sheet.querySelector("[data-filter-offer]")).not.toBeNull();expect(sheet.querySelector("[data-clear-filters]")).not.toBeNull();expect(sheet.querySelector("[data-pop-done]")).not.toBeNull();
+    fireEvent.change(within(sheet).getByRole("textbox",{name:"من"}),{target:{value:"abc"}});
+    expect(within(sheet).getByRole("alert")).toBeTruthy();expect(screen.getAllByRole("alert")).toHaveLength(2);expect(container.querySelectorAll("article")).toHaveLength(0);
+    expect(container.querySelector('[data-active-filter="price"]')).not.toBeNull();
+    fireEvent.click(sheet.querySelector("[data-clear-filters]")!);
+    expect(screen.queryByRole("alert")).toBeNull();expect(container.querySelector("[data-active-filter]")).toBeNull();expect(container.querySelectorAll("article")).toHaveLength(3);
+    fireEvent.click(sheet.querySelector("[data-pop-done]")!);
+    expect(screen.queryByRole("dialog")).toBeNull();
   });
 });
