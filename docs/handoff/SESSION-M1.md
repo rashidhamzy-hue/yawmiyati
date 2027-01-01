@@ -1,6 +1,6 @@
 # Session M1: the order path ready for the first orders (1 January 2027)
 
-Work in progress. This file is brought up to date after every finished item.
+Work in progress; items 2 to 6 are on the branch and tested on practice copies, nothing of them is applied yet.
 
 ## 1. The send button
 

@@ -11,7 +11,7 @@ A store starts to take orders only when every line below is green. The database 
 | Stock control | on | **Closes.** It cannot be switched off while the store is open; if it is lost by force the store closes within ten minutes |
 | Prices and offers | last night's audit has no flag (an old comparison with another shop is not a wrong price) and the offer steps worked | **Pauses ads.** Every order is priced again when it is sent |
 | Kinds of offer | each kind the store uses is confirmed or watched | Only tells. A kind Taager charges wrongly goes off by itself |
-| Last night | the store's nightly work had no red step | Only tells |
+| Last night | the store's nightly work had no red step; since 1 January 2027 every step that fails alone has a line of its own (`dollar_rate`, `ai_pause`, `shared_read…`, `offers_today`, `calendar`, `page_texts`, `rebuild_wait`) | Only tells |
 | Order site | answers, takes our key, has our file, and Taager listens there; looked at within 75 minutes | **Pauses ads.** Orders are kept and sent later |
 | Order search | the site finds orders with the real key | Only tells |
 | Dry order | the last one went through; at most 8 hours old (45 minutes once the store is open) | **Pauses ads** after two failures in a row. If only the test fails, closing would send good customers away |
@@ -21,13 +21,19 @@ A store starts to take orders only when every line below is green. The database 
 | Daily cap | the owner wrote a figure | Only tells |
 | Customer pages | delivery and returns, privacy, terms open and hold text | Only tells, after two looks |
 | No open problem | nothing open that touches orders | **Pauses ads** |
-| Test order (customers only) | one real order, placed in a test window of this store, was delivered | It stays delivered |
+| Test order (customers only) | one real order, placed in a test window of this store, was delivered | It stays delivered. In Oman, Egypt and Iraq the owner can say that nobody there can receive one; what stands in for it: `QUIET-OPENING.md` |
 
 **One failed reading closes nothing.** Lines without a message of their own must be red twice, five minutes apart, before the owner hears of them; the watcher's looks must fail twice.
 
 ## The test window
 
 `launch_window_open(store, minutes)`: the button "Open a test window", or a session with Staging SQL after the owner's yes. All lines but the delivered test order. At most 2 hours (a rule of the table itself). It closes by itself: from the second it ends no order is taken, also from a page that is still open and also when the clock's job is late; the job then switches the store off and the owner gets one message. A window never turns into a real opening: it must end first.
+
+## A store that was never rightly opened (1 January 2027)
+
+The lock writes down how a store was opened (`store_opening.opened_as`): through the whole gate, or for a test window. The clock (`launch_tick`, every minute) closes a
+store that is open with neither, also when the window's row was deleted by hand, and tells the owner (`closed_unproven`); from the same second no order is taken. A store
+that passed the gate is **not** closed here when a line turns red later: what each red line does to an open store is the table above.
 
 ## The daily cap
 
