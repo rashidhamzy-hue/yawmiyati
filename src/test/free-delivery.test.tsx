@@ -81,7 +81,10 @@ describe("approved offers arrive fail-closed",()=>{
   expect(container.querySelector("[data-tile-saving]")!.textContent).toMatch(/وفّر 20/);
   // One badge at most.
   rerender(<ProductTile market="sa" item={row("a","12900",{kind:"bundle",is_new:true} as never)}/>);
-  expect(container.querySelectorAll(".ym-chip")).toHaveLength(1);expect(container.querySelector("[data-tile-badge]")!.getAttribute("data-tile-badge")).toBe("bundle");
+  expect(container.querySelectorAll(".ym-chip")).toHaveLength(1);expect(container.querySelector("[data-offer-label]")!.getAttribute("data-offer-label")).toBe("set");expect(container.querySelector("[data-tile-badge]")).toBeNull();
+  // A set on today's price with a quantity price still carries one label: what it is.
+  rerender(<ProductTile market="sa" item={row("a","12900",{kind:"bundle",offer:true,sale:{ends_at:"2099-12-28T19:59:59Z",list_price_minor:"14900"}} as never)}/>);
+  expect(container.querySelectorAll("[data-offer-label]")).toHaveLength(1);
  });
 });
 

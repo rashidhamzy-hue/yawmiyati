@@ -254,6 +254,11 @@
 @utility ym-chip-sand { background: var(--accent); color: var(--accent-foreground); }
 /* Offers only: sale and "عرض" badges, the daily-offers countdown, free-delivery labels. */
 @utility ym-chip-gold { background: var(--gold); color: var(--gold-foreground); }
+/* The other three offer labels (OfferLabel.tsx): a pair is emerald, today's price rose; a ready set is ym-chip-ink. */
+@utility ym-chip-emerald { background: var(--success); color: var(--primary-foreground); }
+@utility ym-chip-rose { background: var(--rose); color: var(--foreground); }
+/* An offer label: a short sign («×2», «+», «طقم», «اليوم»), a little heavier than a chip of words. */
+@utility ym-label { min-width: 2.25rem; justify-content: center; padding: 0 .6rem; font-size: .8125rem; font-weight: 800; }
 /* A choice the shopper taps (a filter, a sort, a sub-section, a suggested question): the chip at tap size. The chosen
    one adds ym-option-on. */
 @utility ym-option {

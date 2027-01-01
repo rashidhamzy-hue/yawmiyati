@@ -14,6 +14,7 @@ import {inSeasonFirst} from "@/lib/store/season";
 import {StoreFrame} from "./StoreChrome";
 import {PlacePicture} from "./PlacePicture";
 import {saysSaving} from "@/lib/store/pair-reason";
+import {OfferLabel} from "./OfferLabel";
 import {lazy,Suspense} from "react";
 import {GridSkeleton,gridClass,productHref} from "./ProductTile";
 // Loaded only on a day without a price cut (and it keeps the two files from needing each other at load).
@@ -46,6 +47,7 @@ function OfferCard({market,offer,eager=false,lead=false,wide=false,rail=false,ro
    <div className={"ym-photo relative "+(wide?"w-28 shrink-0 sm:w-32":"")}>
     {offer.image?<img src={productMediaPath(offer.image,360)} srcSet={productMediaSrcSet(offer.image)} sizes={wide?PRODUCT_THUMB_SIZES:rail&&!roomy?PRODUCT_RAIL_SIZES:PRODUCT_TILE_SIZES} alt={offer.title} width={360} height={360} loading={eager?"eager":"lazy"} decoding={lead?undefined:"async"} fetchPriority={lead?"high":undefined} className="transition-transform duration-500 group-hover:scale-[1.03]"/>
      :<span className="grid h-full w-full place-items-center font-display text-2xl text-muted-foreground/50" aria-hidden="true">{copy.brand}</span>}
+    <OfferLabel market={market} kind="today" className="pointer-events-none absolute start-2 top-2"/>
    </div>
    <div className={"flex min-w-0 flex-1 flex-col "+(wide?"":"px-0.5 pt-2.5")}>
     <h3 className="line-clamp-2 font-sans text-sm font-medium leading-[1.4rem] text-foreground group-hover:underline">{whole(offer.title)}</h3>

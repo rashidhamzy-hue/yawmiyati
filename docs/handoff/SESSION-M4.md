@@ -13,7 +13,7 @@ look-up or `/admin`.
 | Part | Points | State |
 |---|---|---|
 | A | 1 all products and section pages, 2 sort, 3 filter, the quiet line of 10 | in the pull request of part A |
-| B | 4 offers page and one label everywhere, 5 set page | not started |
+| B | 4 offers page and one label everywhere, 5 set page | in the pull request of part B |
 | C | 6 home page, 7 header, menu, top strip, 8 footer | not started |
 | D | 9 helper window on the phone, 10 small things | not started |
 | End | before and after pictures in all five stores, second round, Lighthouse compare, main picture, live check | "before" pictures taken from `main` (local shop) |
@@ -49,6 +49,32 @@ look-up or `/admin`.
 **10 (one line). A quiet line under a card's price**: «×2 بسعر خاص» where the product has a quantity price, else
 «التوصيل مجاني» where this one piece reaches the store's free-delivery amount (the live amount of the first HTML).
 Nothing where neither is true, and nothing under a card that already says «سعر اليوم».
+
+## Part B: what changed
+
+**4. Offers page and one label everywhere**
+- One label component, `OfferLabel` (`src/components/store/OfferLabel.tsx`), on every card of the store: «×2» gold (a price for
+  several pieces), «+» emerald (a product with what completes it), «طقم» raspberry (a ready set), «اليوم» rose (today's
+  price). One label a card at most: what the product is (a set) before what its price is today, then the quantity price.
+  Each label reads its sentence to a screen reader. Product tiles, daily-offer cards, pair cards, the pair row on a product
+  page and in the cart's suggestions, the set page and a ready set's product page all use it.
+- The offers page is titled «العروض» and has one tab per kind the store has now; a kind without an offer has no tab. Under
+  the tabs stands the kind's one sentence. Every panel stays in the page (the closed ones hidden), so each offer's link is
+  in the first HTML.
+- A pair card: the two photos, each product's short name on its own line (`shortName`, `src/lib/store/short-name.ts`),
+  «السعر معًا» and one total, one button.
+- **Changed from the owner's words, because the language guard refuses them**: the sentence for today's price is
+  «سعر هذا اليوم، حتى منتصف الليل», not «سعر اليوم فقط» (the guard counts «اليوم فقط» as pressure; the guard was not weakened).
+- **Not done, the data is missing**: a quantity card cannot say the price for two and per piece, and a ready set's card
+  cannot say its number of pieces: the public row carries neither (see the notes for M5 below). The set's product page
+  says the number beside its label.
+
+**5. Set page**
+- A ready set's product page lists its pieces once, under «محتويات الطقم»: the fold «محتويات العلبة» is not drawn for a set.
+- Its gallery is the set's own approved pictures; the pieces' supplier pictures (with sales text) no longer join it. They
+  stay as the small pictures of the list of pieces. (Where the set's own first picture carries sales text, that is the
+  stored picture: a job for the picture ladder, not for the page.)
+- The page of two products together (`/set/…`): the cover, then one approved picture of each piece, not four.
 
 ## What M5 and M6 must know
 

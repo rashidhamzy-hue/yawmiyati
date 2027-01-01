@@ -18,7 +18,10 @@ const build=(market:MarketCode)=>{
  seeAll:"عرض الكل",allProducts:"كل المنتجات",loadMore:"عرض المزيد",previousPage:"الصفحة السابقة",sectionPages:"صفحات القسم",
  // How far the shopper is in a list, in words: bare numbers («17 - 32 / 40») are drawn in the opposite order in a right-to-left line.
  shownOf:(to:number,total:number,from=1)=>from>1?`${from} إلى ${to} من ${total}`:`${to} من ${total}`,retry:"إعادة المحاولة",
- bundleChip:"طقم",offerChip:"عرض الكمية",
+ labelQuantity:(pieces:number)=>"×"+pieces,labelPair:"+",labelSet:"طقم",labelToday:"اليوم",
+ lineQuantity:"أكثر من قطعة من المنتج نفسه، بسعر خاص",linePair:"منتج ومعه ما يكمّله، بسعر واحد",lineSet:"عدة قطع تُباع معًا في عبوة واحدة",lineToday:"سعر هذا اليوم، حتى منتصف الليل",
+ tabQuantity:"أكثر من قطعة",tabPair:"منتجان معًا",tabSet:"أطقم جاهزة",tabToday:"عروض اليوم",offerTabs:"أنواع العروض",priceTogether:"السعر معًا",
+
  loadError:"تعذّر تحميل المنتجات الآن.",loadErrorHint:"أعد المحاولة بعد لحظات، أو تصفّح أحد الأقسام.",noResults:"لا توجد نتائج مطابقة.",
  sectionEmptyTitle:"لا توجد منتجات في هذا القسم الآن",sectionEmptyBody:"تصفّح بقية الأقسام أو كل المنتجات.",
  // Sub-sections of a section page (sub-sections.ts reads them from the product's title); "section:id" → label.
@@ -83,8 +86,8 @@ const build=(market:MarketCode)=>{
  dailySeeAll:"كل عروض اليوم",priceToday:"سعر اليوم",
  colourLabel:"اللون",
  colourNames:{black:"أسود",white:"أبيض",red:"أحمر",blue:"أزرق",pink:"زهري",grey:"رمادي",beige:"بيج",brown:"بني",green:"أخضر",gold:"ذهبي",silver:"فضي",purple:"بنفسجي",navy:"كحلي"} as Record<ColourKey,string>,
- offersNav:"العروض",offersTitle:"العروض والأطقم",offersSlogan:BRAND.offersSlogan,offersIntro:"أسعار أقل على منتجات مختارة.",
- ourSetsTitle:"منتجان معًا بسعر أقل",readySetsTitle:"أطقم جاهزة",quantityDealsTitle:"وفّر عند شراء أكثر من قطعة",
+ offersNav:"العروض",offersTitle:"العروض",offersSlogan:BRAND.offersSlogan,offersIntro:"أسعار أقل على منتجات مختارة.",
+ ourSetsTitle:"منتجان معًا بسعر أقل",quantityDealsTitle:"وفّر عند شراء أكثر من قطعة",
  offersEmptyTitle:"لا توجد عروض الآن",offersEmptyBody:"تصفّح كل المنتجات، وستظهر العروض في هذه الصفحة عند إضافتها.",
  freeDeliveryFrom:(amount:string)=>"التوصيل مجاني للطلبات من "+amount,setNotFoundTitle:"هذا العرض غير متاح الآن",insteadOf:(amount:string)=>"بدل "+amount,
  orderNow:"اطلب الآن",addToCart:"أضف إلى السلة",addedToCart:"تمت الإضافة إلى السلة",viewCart:"عرض السلة",cart:"السلة",
