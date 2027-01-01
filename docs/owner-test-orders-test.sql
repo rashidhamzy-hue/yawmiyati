@@ -114,6 +114,8 @@ begin
  if not exists (select 1 from cron.job where jobname='yawmiyati-test-orders-purge') then raise exception 'purge is not scheduled'; end if;
 
  -- 8. The storefront's read problems: counted by the hour, shown on the owner page, one per report.
+ -- On the live store real visitors fill the same counter: this part starts from its own figures (everything here is rolled back).
+ delete from public.public_read_incidents where store_code='sa';
  perform public.public_snapshot_refresh_due();
  if (public.public_read_health('sa')->>'ok')::boolean is not true then raise exception 'healthy store reported unhealthy: %',public.public_read_health('sa'); end if;
  perform set_config('request.jwt.claims','{"role":"anon"}',true);
