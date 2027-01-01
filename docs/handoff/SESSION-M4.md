@@ -97,7 +97,9 @@ Nothing where neither is true, and nothing under a card that already says «سع
 - **In-app walk** on a built local shop (`FIXTURES=fixtures-cases CHECKOUT_ON=1`): 1,000 checks, 0 problems. **Helper window walk**: 9 walks, 216 checks, 0 problems.
 - **Home page length on a 390 px phone** (whole page, 844 px screens): Saudi Arabia 5.9, Egypt 5.9, UAE 5.2, Oman 5.2, Iraq 5.2. It grew by about half a screen (4:3 hero scene, chips, the wide card); it is under six but has no room left.
 - **Tests**: 3,035 pass together with M1's work; dictionaries, style census, right-to-left, contrast (55 pairs), brand, old phones: pass.
-- **Live check and main picture on souqhana.com**: LIVE_RESULT
+- **Live check and main picture on souqhana.com**: after the merge, on 1 January 2027.
+  - "Staging storefront QA (live)", all five stores, the usual pages (run 53128972782): 170 checks, 165 clean. The five others were one and the same line, one per store: the check still demanded a full-screen helper window on a phone, and the window is a bottom sheet now. That was the check describing the old look, not a fault of the store; `scripts/design-qa.cjs` now asks for a sheet that stands on the bottom edge, is as wide as the screen and at most 85% of its height. The corrected check has not run on the live store (one full live check was the limit).
+  - Main picture, middle of five runs, every page type in Saudi Arabia, the UAE, Oman and Egypt (run 53130440990; the workflow does not measure Iraq): all 56 rows under 2.5 s, from 1.94 s to 2.37 s. Home 2.08 to 2.14 s, section 2.06 to 2.12 s, search 2.07 to 2.37 s (Oman the slowest), offers 1.94 to 2.09 s, today's offers 2.20 to 2.35 s, set 2.03 to 2.25 s, product 1.99 to 2.25 s.
 
 ## Honest score per page type
 
