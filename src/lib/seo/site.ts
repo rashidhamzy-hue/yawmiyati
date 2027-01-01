@@ -9,6 +9,7 @@
  */
 import {markets,type MarketCode} from "@/lib/store/markets";
 import {BRAND_ORIGIN} from "@/lib/brand";
+import {storesWith} from "./section-stores";
 
 /** The production origin, from the brand configuration (src/lib/brand.ts: `domain`). */
 export const SITE_ORIGIN=BRAND_ORIGIN;
@@ -37,9 +38,12 @@ type HeadLink={rel:string;href:string;hrefLang?:string};
  * each one serves. x-default: the store chooser for home pages, the default market otherwise.
  */
 export function sharedPageLinks(market:MarketCode,suffix=""):HeadLink[]{
+ // Only the stores that have this page; a page no other store has, or one its own store does not list, names none.
+ const stores=storesWith(suffix);
+ if(!stores.includes(market))return canonicalLink(market,suffix);
  return [
   {rel:"canonical",href:marketUrl(market,suffix)},
-  ...MARKET_CODES.map(m=>({rel:"alternate",hrefLang:markets[m].locale,href:marketUrl(m,suffix)})),
+  ...stores.map(m=>({rel:"alternate",hrefLang:markets[m].locale,href:marketUrl(m,suffix)})),
   // The store chooser at "/" is the page for every other country; deeper shared pages fall back to the default market.
   {rel:"alternate",hrefLang:"x-default",href:suffix?marketUrl(DEFAULT_MARKET,suffix):SITE_ORIGIN+"/"},
  ];

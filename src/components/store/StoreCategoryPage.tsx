@@ -1,7 +1,7 @@
 import {useFeeAnswer} from "./FreeDeliveryBar";
 import {pageCopy} from "@/lib/store/page-copy";
 import {tileStyle} from "@/lib/store/tile-columns";
-import {useState} from "react";
+import {useEffect,useState} from "react";
 import {PUBLIC_CATEGORY_SLUGS,type PublicCategorySlug} from "@/lib/store/public-catalog";
 import {SECTION_DRAWING_SIZES,SECTION_PHOTOS,storeSection} from "@/lib/store/sections";
 import {useListedSections} from "@/lib/store/listed-sections";
@@ -13,12 +13,25 @@ import {ApprovedCategoryProductGrid} from "./ApprovedCategoryProductGrid";
 import {usePageSeed} from "@/lib/store/page-seed";
 import {shopCopy} from "@/lib/store/shop-copy";
 import {SectionTile} from "./HomeParts";
+import {sectionGuide,type SectionGuide} from "@/lib/store/section-guides";
+import {guideWords} from "@/lib/store/section-guides/words";
 
 import {marketExperience} from "@/lib/store/market-experience";
 import type {MarketCode} from "@/lib/store/markets";
 
 /** Sections that have a page: slug and photo. Names and short lines come from the market dictionary. */
 export const EDITORIAL_CATEGORIES=PUBLIC_CATEGORY_SLUGS.map(slug=>({slug,image:SECTION_PHOTOS[slug]}));
+/** What this section holds and how to choose (1 Jan 2027). In the first HTML through the seed; after a move inside the store the browser asks for it. It stands after the products, so nothing above it moves. */
+function Guide({market,slug,name}:{market:MarketCode;slug:string;name:string}){
+ const seeded=usePageSeed(market)?.guide,[late,setLate]=useState<SectionGuide|null>(null),guide=seeded?.slug===slug?seeded:late?.slug===slug?late:null,ready=!!guide;
+ useEffect(()=>{if(ready)return;let on=true;sectionGuide(market,slug).then(g=>{if(on)setLate(g);}).catch(()=>undefined);return()=>{on=false;};},[market,slug,ready]);
+ return guide&&<section aria-labelledby="section-guide" className="mt-12 max-w-3xl" data-section-guide="">
+  <h2 id="section-guide" className="ym-h3">{pageCopy(market).sectionGuideTitle(name)}</h2>
+  {guide.intro.map(p=><p key={p} className="ym-body mt-3">{p}</p>)}
+  <h3 className="mb-3 mt-6 text-body font-semibold">{guideWords.questions}</h3>
+  <QuestionList items={guide.questions}/>
+ </section>;
+}
 export function StoreCategoryPage({market,slug,page=1}:{market:MarketCode;slug:string;page?:number}){
  const listed=useListedSections(market,slug);
  const seedCount=usePageSeed(market)?.sectionCounts?.[slug as PublicCategorySlug],[count,setCount]=useState<number|null>(seedCount??null);
@@ -39,6 +52,7 @@ export function StoreCategoryPage({market,slug,page=1}:{market:MarketCode;slug:s
     <PlacePicture id={`section-${category.slug}`} sizes={SECTION_DRAWING_SIZES} first className="h-16 w-16 shrink-0 object-contain sm:h-28 sm:w-28"/>
    </section>
    <ApprovedCategoryProductGrid market={market} slug={category.slug} categoryTitle={category.title} page={page} onCount={setCount}/>
+   {page===1&&count!==0&&<Guide market={market} slug={category.slug} name={category.title}/>}
    {/* What shoppers ask before ordering, answered from the store's published facts, with links onward. */}
    <section aria-label={pc.questionsTitle} className="mt-12 max-w-3xl" data-section-questions="">
     <h2 className="ym-h3 mb-3">{pc.questionsTitle}</h2>

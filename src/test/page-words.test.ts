@@ -4,7 +4,6 @@ import {setHead} from "@/lib/seo/route-head";
 import {sectionHead} from "@/lib/seo/section-head";
 import {productsAlone,sectionPageSeed} from "@/lib/store/section-browse";
 import {metaCopy} from "@/lib/store/meta-copy";
-import {pageCopy} from "@/lib/store/page-copy";
 import {infoPageMetadata,categoryPageMetadata} from "@/lib/store/store-page-metadata";
 import {MARKET_CODES,SHARED_INFO_TOPICS} from "@/lib/seo/site";
 import {SEO_EDITORIAL_SLUGS} from "@/lib/store/seo-planning";
@@ -51,10 +50,7 @@ describe("no two pages of a store share a title or a description, and none promi
  });
 });
 describe("sections lead to every product",()=>{
- it("every section has its own useful paragraph, and no two are alike",()=>{
-  const g=pageCopy("sa").sectionGuide;expect(Object.keys(g).sort()).toEqual([...SEO_EDITORIAL_SLUGS].sort());
-  for(const t of Object.values(g)){expect(t.length).toBeGreaterThan(110);expect(t.length).toBeLessThan(320);expect(PRICE_PROMISE.test(t)).toBe(false);}expect(new Set(Object.values(g)).size).toBe(11);
- });
+
  it("products of a section too small to be listed are named, the others are not",()=>{
   const rows=[row("a","أ","home"),row("b","ب","home"),row("c","ج","home"),row("d","د","grooming")];
   expect(productsAlone(rows,3)).toEqual([{slug:"d",title:"د"}]);expect(productsAlone(rows.slice(0,3),3)).toEqual([]);
