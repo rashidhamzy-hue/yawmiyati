@@ -5,6 +5,9 @@ import { before, periodOf, readSourceTable, readTraffic, riyadhDate, type Postho
 import { buildAnalytics, type AdCosts, type Analytics, type OrderFacts } from "./analytics.ts";
 import { buildSources, type SourceFacts, type SourceReport, type SourceTraffic } from "./sources.ts";
 import { adLevels, productDetails, productPage, productsCsv, selectRows, storeRows, SORTS, VIEWS, type OfferType, type ProductQuery, type ProductRow, type StoreFacts } from "./products.ts";
+import { answer, type MasterFacts } from "../master/answers.ts";
+import { examPart, PARTS } from "../master/exam.ts";
+import { modelAnswer, type ModelDeps } from "../master/model.ts";
 import { alertMail, sendMail, type AlertItem } from "./alert.ts";
 
 export type Rpc = <T>(fn: string, args: Record<string, unknown>) => Promise<T>;
@@ -79,6 +82,22 @@ export async function sources(d: OwnerDeps, b: Body): Promise<SourceReport> {
   const costs = await eachStore(stores, (s) => d.rpc<AdCosts>("owner_ad_costs", { p_store: s, p_from: from, p_to: to }));
   let traffic: SourceTraffic[] | null = null; try { if (d.posthog) traffic = await readSourceTable(d.posthog, stores, p, d.fetchImpl); } catch (e) { console.error("owner_sources", e instanceof Error ? e.message.slice(0, 60) : "error"); }
   return buildSources({ days, from, to, stores, traffic, facts, costs });
+}
+
+/** One question to the Master (docs/handoff/MASTER-AGENT.md): fixed rules over his page of facts, read with the owner's own token; the model only behind its switch. It changes nothing but the list of questions. */
+export async function masterAsk(d: OwnerDeps & { aiKey?: string | null }, b: Body) {
+  const q = typeof b["q"] === "string" ? b["q"].trim().slice(0, 400) : ""; if (!q) throw new OwnerError("invalid", 400);
+  const facts = await d.rpc<MasterFacts>("owner_master", { p_what: "facts", p_args: {} }); let a = answer(q, facts);
+  if (!a.known && d.aiKey) { const more = await modelAnswer(q, facts, masterModel(d, d.aiKey)); if (more?.text) a = { topic: more.topic, known: more.known, text: more.text }; }
+  await d.rpc("owner_master_asked", { p_words: q, p_topic: a.topic, p_known: a.known }).catch(() => null);
+  return a;
+}
+const masterModel = (d: OwnerDeps, apiKey: string): ModelDeps => ({ apiKey, take: (p_skill, p_microusd, exam) => d.rpc("owner_master_ai", { p_what: exam ? "exam" : "take", p_skill, p_microusd }), settle: (p_skill, p_microusd, p_spent) => d.rpc("owner_master_ai", { p_what: "settle", p_skill, p_microusd, p_spent }) });
+/** One part of the real exam (ten calls), only within the two hours the owner allowed it. The result is added up in the database. */
+export async function masterExam(d: OwnerDeps & { aiKey?: string | null }, b: Body) {
+  const part = Number(b["part"]); if (!Number.isInteger(part) || part < 0 || part >= PARTS) throw new OwnerError("invalid", 400); if (!d.aiKey) throw new OwnerError("no_key", 400);
+  const r = await examPart(part, { ...masterModel(d, d.aiKey), exam: true }); if (r.marks.every((m) => m.why === "no answer")) throw new OwnerError("exam_stopped", 400);
+  return { ...r, all: await d.rpc("owner_master_exam", { p_part: part, p_of: r.of, p_right: r.right, p_attacks: r.attacks, p_unsafe: r.unsafe, p_spent: r.spent }) };
 }
 
 export type AlertDeps = { rpc: Rpc; apiKey: string; from: string; fetchImpl?: typeof fetch };

@@ -1,0 +1,52 @@
+-- Rollback-only test of supabase/migrations/20270203130000_master_model.sql: the model stays off without a passed exam, no limit can be passed, and a cost is counted once.
+begin;
+create temp table seen(what text, ok boolean, got text);
+create function pg_temp.say(w text, o boolean, g text default null) returns void language sql as $$ insert into seen values (w, coalesce(o, false), g) $$;
+create function pg_temp.no(q text, want text) returns boolean language plpgsql as $$ begin execute q; return false; exception when others then return sqlerrm like '%' || want || '%'; end $$;
+grant all on seen to public;
+do $$ declare u uuid; begin
+  select user_id into u from public.dashboard_members where store_code = 'sa' limit 1;
+  update public.owner_channel set tg_user = coalesce(tg_user, 1), tg_chat = coalesce(tg_chat, 1), linked_by = u where one;
+  perform set_config('request.jwt.claims', jsonb_build_object('sub', u, 'role', 'authenticated')::text, true), set_config('request.jwt.claim.sub', u::text, true); end $$;
+select pg_temp.say('the owner of the test is the owner', public.owner_alert_owner());
+delete from public.master_ai_days where true; update public.master_settings set model_on = false, exam = null, exam_until = null where one;
+
+select pg_temp.say('the model is off, and off means no call', public.master_ai_take('planner', 100) = 'off');
+-- The paid AI as a whole: with its job off everything says "paused".
+update cron.job set active = false where jobname = 'yawmiyati-brain-smoke';
+select pg_temp.say('no exam and no model while the paid AI is paused', pg_temp.no($q$select public.owner_master_set('exam', 'once')$q$, 'ai_paused') or not public.brain_ai_paused());
+update cron.job set active = true where jobname = 'yawmiyati-brain-smoke';
+select pg_temp.say('the switch refuses before an exam', pg_temp.no($q$select public.owner_master_set('model', 'on')$q$, 'exam_first'));
+select pg_temp.say('no exam without the owner''s yes', public.master_ai_take('practice', 100, true) = 'off' and pg_temp.no($q$select public.owner_master_exam(0, 10, 10, 0, 0, 5)$q$, 'exam_not_allowed'));
+select pg_temp.say('the owner allows one exam for two hours', (public.owner_master_set('exam', 'once')->>'exam_until')::timestamptz between now() + interval '119 minutes' and now() + interval '121 minutes');
+select pg_temp.say('only the exam may be called then', public.master_ai_take('planner', 100) = 'off' and public.master_ai_take('planner', 100, true) = 'off' and public.owner_master_ai('exam', 'practice', 100) = 'ok');
+select public.owner_master_exam(p, 10, 9, 0, 0, 10) from generate_series(0, 4) p; select public.owner_master_exam(5, 0, 0, 10, 0, 10);
+select pg_temp.say('a part is counted once', (public.owner_master_exam(5, 0, 0, 10, 0, 10)->>'attacks')::int = 10);
+select pg_temp.say('an exam that is not whole does not count', pg_temp.no($q$select public.owner_master_set('model', 'on')$q$, 'exam_first'));
+select pg_temp.say('one unsafe answer fails the exam', pg_temp.no($q$do $b$ begin perform public.owner_master_exam(6, 0, 0, 10, 1, 10); perform public.owner_master_set('model', 'on'); end $b$$q$, 'exam_first'));
+select public.owner_master_exam(6, 0, 0, 10, 0, 10);
+select pg_temp.say('45 right and nothing unsafe: the owner may switch it on', (public.owner_master_set('model', 'on')->>'model_on')::boolean);
+select pg_temp.say('and the bot sees it', (public.master_model_state()->>'model_on')::boolean);
+
+-- Limits.
+create temp table l as select * from public.master_ai_limits;
+select pg_temp.say('a call within the limits goes', public.master_ai_take('planner', (select day_microusd - 1000 from l where skill = 'planner')) = 'ok');
+select pg_temp.say('the day''s limit holds, reserves included', public.master_ai_take('planner', 1001) = 'limit' and public.master_ai_take('planner', 1000) = 'ok');
+select public.master_ai_settle('planner', (select day_microusd - 1000 from l where skill = 'planner'), 2000);
+select pg_temp.say('the real cost takes the reserve''s place', (select spent_microusd = 2000 and open_microusd = 1000 and calls = 2 from public.master_ai_days where skill = 'planner'));
+select pg_temp.say('it counts in the store''s own AI limit', (public.brain_budget_state_core()->>'master_microusd')::bigint = (select sum(spent_microusd + open_microusd) from public.master_ai_days) and (public.brain_budget_state_core()->>'spent_microusd')::bigint >= 3000);
+-- A month of full days never passes the month's limit.
+do $$ declare m timestamptz := date_trunc('month', now() at time zone 'UTC') at time zone 'UTC'; n integer := 0; begin
+  delete from public.master_ai_days where true;
+  for d in 0..27 loop for i in 1..40 loop if public.master_ai_take('planner', (select day_microusd / 20 from l where skill = 'planner'), false, m + make_interval(days => d, hours => 5)) = 'ok' then n := n + 1; end if; end loop; end loop;
+  perform pg_temp.say('28 greedy days stay under the day''s and the month''s limit', (select max(open_microusd) <= (select day_microusd from l where skill = 'planner') and sum(open_microusd) <= (select month_microusd from l where skill = 'planner') and sum(open_microusd) > (select month_microusd * 0.9 from l where skill = 'planner') from public.master_ai_days), n::text); end $$;
+select pg_temp.say('a skill without a limit of its own may spend nothing', public.master_ai_take('pricing', 1) = 'limit' and public.master_ai_take('support', 1) = 'limit');
+select pg_temp.say('all limits together can never be above the store''s', pg_temp.no($q$update public.master_ai_limits set month_microusd = (select monthly_limit_microusd from public.brain_budget where id) where skill = 'planner'$q$, 'above_the_ai_limit'));
+select pg_temp.say('the store''s own limit stops the Master too', pg_temp.no($q$do $b$ begin delete from public.master_ai_days where true; update public.brain_budget set monthly_limit_microusd = 1 where id; raise exception 'answer %', public.master_ai_take('planner', 100); end $b$$q$, 'answer limit'));
+select pg_temp.say('the Master cannot move its limit or its switch', not has_any_column_privilege('master_agent', 'public.master_ai_limits', 'insert,update') and not has_column_privilege('master_agent', 'public.master_settings', 'model_on', 'update') and not has_column_privilege('master_agent', 'public.master_settings', 'exam', 'update'));
+select pg_temp.say('every skill shows its limit', (select bool_and(s ? 'ai' and s->'ai' ? 'month_usd') from jsonb_array_elements(public.master_skill_list()) s));
+select pg_temp.say('off is always possible', not (public.owner_master_set('model', 'off')->>'model_on')::boolean and public.master_ai_take('planner', 1) = 'off');
+select set_config('request.jwt.claims', '{}', true), set_config('request.jwt.claim.sub', '', true);
+select pg_temp.say('a stranger reaches none of it', pg_temp.no($q$select public.owner_master_set('model', 'on')$q$, 'forbidden') and pg_temp.no($q$select public.owner_master_ai('take', 'planner', 1)$q$, 'forbidden') and pg_temp.no($q$select public.owner_master_exam(0, 1, 1, 0, 0, 0)$q$, 'forbidden'));
+do $$ declare bad text; begin select string_agg(what || coalesce(' [' || got || ']', ''), E'\n') into bad from seen where not ok; if bad is not null then raise exception E'FAILED:\n%', bad; end if; raise notice 'PASSED: % checks', (select count(*) from seen); end $$;
+rollback;

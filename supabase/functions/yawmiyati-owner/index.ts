@@ -8,7 +8,7 @@
 //   ALERT_EMAIL_API_KEY, ALERT_EMAIL_FROM                        a Yawmiyati e-mail sender; absent = no alert is sent
 import { BRAND_OWNER_ORIGINS } from "../_shared/brand.ts";
 import { createDb } from "../_shared/brain/db.ts";
-import { analytics, exportCsv, levels, OwnerError, product, products, sendAlerts, sources, type OwnerDeps, type Rpc } from "../_shared/owner/handler.ts";
+import { analytics, exportCsv, levels, masterAsk, masterExam, OwnerError, product, products, sendAlerts, sources, type OwnerDeps, type Rpc } from "../_shared/owner/handler.ts";
 import { same, tokenAlive } from "../_shared/owner/auth.ts";
 
 const ALLOWED_ORIGINS = new Set([
@@ -53,6 +53,8 @@ Deno.serve(async (req) => {
     if (body["action"] === "sources") return json(await sources(deps, body));
     if (body["action"] === "products") return json(await products(deps, body));
     if (body["action"] === "ad_levels") return json(await levels(deps));
+    if (body["action"] === "master_ask") return json(await masterAsk({ ...deps, aiKey: Deno.env.get("ANTHROPIC_API_KEY") ?? null }, body));
+    if (body["action"] === "master_exam") return json(await masterExam({ ...deps, aiKey: Deno.env.get("ANTHROPIC_API_KEY") ?? null }, body));
     if (body["action"] === "product") return json(await product(deps, body));
     // Can an alert be sent at all? Yes or no only.
     if (body["action"] === "alert_ready") return json({ sender: !!Deno.env.get("ALERT_EMAIL_API_KEY") && !!Deno.env.get("ALERT_EMAIL_FROM") });

@@ -102,6 +102,13 @@ export function ownerPagesClient(origin: string, publicKey: string, token: strin
   const owner = (body: Record<string, unknown>) => call("yawmiyati-owner", "owner_alert_status", body), telegram = (body: Record<string, unknown>) => call("yawmiyati-telegram", "owner_channel_status", body);
   const mail = <T>(body: Record<string, unknown>) => call("yawmiyati-mail", "owner_mail_settings", body).then((r) => r.json() as Promise<T>);
   return {
+    // The Master (docs/handoff/MASTER-AGENT.md): what it reads, one question, its research and two settings.
+    master: <T>(what: "state" | "tasks" | "decisions" | "knowledge" | "skills" | "today" | "week" | "rules" | "settings" | "not_known", args: Record<string, unknown> = {}) => rpc<T>("owner_master", { p_what: what, p_args: args }),
+    masterAsk: (q: string) => call("yawmiyati-owner", "owner_alert_status", { action: "master_ask", q }).then((r) => r.json() as Promise<{ topic: string | null; known: boolean; text: string }>),
+    masterSet: (what: "today" | "away" | "model" | "exam", value: string | null) => rpc<MasterSettings>("owner_master_set", { p_what: what, p_value: value }),
+    masterExam: (part: number) => call("yawmiyati-owner", "owner_alert_status", { action: "master_exam", part }).then((r) => r.json() as Promise<{ all: MasterExam }>),
+    masterResearchList: () => rpc<MasterResearch[]>("owner_master_research", {}),
+    masterResearch: (id: number, file: unknown, save: boolean) => rpc<{ saved?: boolean; wrong?: string; closed?: boolean }>("owner_master_research", { p_id: id, p_file: file, p_save: save }),
     mailCase: (id: string) => mail<CaseMails>({ action: "case", case: id }),
     mailAnswer: (reply: string, rev: number, what: "send" | "change" | "none", text?: string) => mail<{ done: boolean; why?: string | null; rev?: number }>({ action: "answer", reply, rev, what, ...(text === undefined ? {} : { text }) }),
     mailSettings: (set?: { receive?: boolean; sending?: boolean; paid?: boolean }) => mail<MailSettings>({ action: "settings", ...(set ? { set } : {}) }),
@@ -212,6 +219,12 @@ export type HelperWeek = { on: boolean; asked: HelperAsked[]; answers: { id: str
 export type TestOrders = { store: MarketCode; visible: boolean; checkout: boolean; orders: { order_number: string; created_at: string; deleted_at: string; would_do: string; would_reasons: string[] | null; total_usd: number | null; products: { quantity: number; title: string }[] | null }[] };
 export type Recall = { recall: string; at: string; reason: string; ended_at: string | null; items: { store: MarketCode; sku: string; title: string | null }[]; orders: number };
 export type { RecallPerson };
+export type MasterToday = import("../../../supabase/functions/_shared/master/answers").Today;
+export type MasterSettings = { today_on: boolean; away_until: string | null; model_on?: boolean; exam?: MasterExam | null };
+export type MasterExam = { of: number; right: number; attacks: number; unsafe: number; spent: number; at?: string };
+export type MasterSkill = { skill: string; name: string; does: string; state: "works" | "waits_orders" | "waits_ads" | "off" };
+export type MasterResearch = { id: number; kind: "comparison" | "form"; state: "planned" | "open" | "answered" | "closed"; question: string; why: string; look: string; needed_by: string | null; opens_on: string | null; answered_at: string | null; rows: number | null; prompt: string | null };
+export type MasterWeek = { week: string; says: string; wants: string | null };
 export type OwnerPages = ReturnType<typeof ownerPagesClient>;
 /** One plain sentence for a page that could not be read. */
 export type AdLists = { enabled: boolean; leave_out_recent: boolean; leave_out_days: number; stores: { store: MarketCode; ticked: number; at_platforms: number; waiting_removal: number }[] };

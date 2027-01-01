@@ -1,6 +1,6 @@
 // Minimal Anthropic Messages client for the brain: exact cost metering from
 // the usage block, web search as a server tool, and JSON extraction.
-// Prices: platform.claude.com/docs/en/about-claude/pricing (checked 30 Nov 2026; figures and sources in docs/AI-COSTS.md).
+// Prices: platform.claude.com/docs/en/about-claude/pricing (checked 30 Nov 2026 and 1 Jan 2027; figures and sources in docs/AI-COSTS.md).
 // Rates are micro-USD per million tokens; web search is $10 per 1,000 searches.
 // Message Batches API: 50% off input and output tokens, and the cache multipliers stack with it; a web search costs the
 // same in a batch as in a direct call.
@@ -12,6 +12,7 @@ const PRICES: Record<string, { base: Rate; longPrompt?: Rate; longPromptOver?: n
     longPrompt: { input: 500_000, output: 2_500_000, cacheWrite: 625_000, cacheWrite1h: 1_000_000, cacheRead: 50_000 }, longPromptOver: 100_000,
   },
   "claude-sonnet-5-5": { base: { input: 2_000_000, output: 10_000_000, cacheWrite: 2_500_000, cacheWrite1h: 4_000_000, cacheRead: 100_000 } },
+  "claude-sonnet-5-6": { base: { input: 2_000_000, output: 10_000_000, cacheWrite: 2_500_000, cacheWrite1h: 4_000_000, cacheRead: 100_000 } },
   "claude-opus-5-5": { base: { input: 4_000_000, output: 20_000_000, cacheWrite: 5_000_000, cacheWrite1h: 8_000_000, cacheRead: 200_000 } },
 };
 export const WEB_SEARCH_MICROUSD = 10_000;
