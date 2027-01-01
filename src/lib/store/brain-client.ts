@@ -59,7 +59,7 @@ export type RepriceProposal = { id: string; listing_id: string; title: string | 
 export type AssistantStatus = { enabled: boolean; daily_budget_usd: number; daily_request_cap: number; minute_request_cap: number; model: string | null;
   days: { day: string; calls: number; discarded: number; cost_usd: number; input_tokens: number; output_tokens: number }[] };
 export type OrderQuality = { queue: { id: string; order_ref: string; reasons: string[]; summary: Record<string, unknown>; created_at: string; customer: string; undelivered_90d: number }[];
-  blacklist: { customer: string; key: string; undelivered_90d: number; last_at: string; delivered_all_time: number }[]; rule: { window_days: number; refuse_at: number } };
+  blacklist: { customer: string; key: string; undelivered_90d: number; last_at: string; delivered_all_time: number; standing?: { standing: string; reason?: string; until?: string } }[]; rule: { window_days: number; refuse_at: number } };
 /** What brain_order_report returns: every product with an order in the window, as Taager reports each step. */
 export type OrderReport = { days: number; orders: number; unknown_status: string[]; last_read: string | null; last_error: string | null;
   products: { sku: string; title: string; orders: number; confirmed: number; shipped: number; delivered: number; returned: number; refused: number; not_confirmed: number; profit_per_delivered_usd: number | null }[] };

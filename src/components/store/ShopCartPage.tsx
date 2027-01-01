@@ -292,6 +292,7 @@ export function ShopCartPage({market,type}:{market:MarketCode;type:"cart"|"check
     <button type="button" disabled={!canSend} aria-disabled={!canSend} aria-busy={sending} onClick={()=>void confirmOrder()} data-submit-order="" data-checkout={checkoutOn?"on":ownerTest?"owner-test":"off"} data-form-valid={formValid} className="btn-primary mt-5 hidden w-full disabled:opacity-60 md:flex">{sending?copy.orderSending:server?priceWords.goOn:copy.sendOrder}</button>
     {notice&&(order.closed.length>0?<div ref={closedBox}><ClosedProducts className="mt-3" text={notice} count={closedNames(order.closed).length} label={copy.removeAndGoOn} onRemove={()=>goOnWithout(order.closed)}/></div>
      :<Notice alert className="mt-3 font-medium" data-order-notice="">{notice}</Notice>)}
+    {notice===copy.orderRefused&&<a href={"/"+market+"/info/help#message"} className="btn-outline btn-compact mt-3" data-order-write="">{copy.orderRefusedWrite}</a>}
    </div>
    <div id="order-summary" className="scroll-mt-28 space-y-3 lg:sticky lg:top-28"><h2 className="ym-h3">{copy.orderSummary}</h2>{list}{summary}</div>
   </div>

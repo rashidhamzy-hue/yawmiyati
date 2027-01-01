@@ -118,7 +118,7 @@ describe("the invisible robot check in the browser",()=>{
 
 describe("the owner's side",()=>{
  const sql=readFileSync("supabase/migrations/20261231140000_order_safety.sql","utf8");
- const signs=[...new Set([...sql.matchAll(/v_signs := v_signs \|\| '([a-z_]+)'::text/g)].map(m=>m[1]!).concat("refused_twice"))];
+ const signs=[...new Set([...sql.matchAll(/v_signs := v_signs \|\| '([a-z_]+)'::text/g)].map(m=>m[1]!).concat("refused_twice","false_and_refused"))];
  it("every sign has plain words on the page and on Telegram, and none names a limit",async()=>{
   const {heldWhy}=await import("@/lib/store/held-reasons"),{reason}=await import("../../supabase/functions/_shared/channel/messages");expect(signs.length).toBeGreaterThan(14);
   for(const s of signs)for(const words of [heldWhy([s]),reason(s)]){expect(words.toLowerCase().replace(/\.$/,""),s).not.toBe(s.replace(/_/g," "));expect(words.replace("90 days",""),s).not.toMatch(/\d|more than/);}

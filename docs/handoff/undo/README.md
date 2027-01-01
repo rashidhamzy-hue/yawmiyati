@@ -12,5 +12,6 @@
 
 8. Session M5: `first-alignment-brake-undo.sql` takes the brake away, so the first alignment may again raise a price all the way at once. Take it back only when every store's first alignment is over.
 9. Session M5: `right-products-first-undo.sql` takes away the rank, the picture scores and the owner's two buttons; the brain's old score decides the order again. The scores are lost: copy `picture_scores` and `product_place_choices` first if they may be wanted. Run it before number 8.
+10. Session M7: `master-core-undo.sql` takes the Master Agent away (its tasks, decisions and outcomes are lost; the existing logs stay). `customer-standing-undo.sql` goes back to the older rule for refused parcels and missed calls: decide every order that waits with one of those two reasons first.
 
 Proof: `scripts/local-db/undo-test.sh` (CI): all of them back, newest first, and in again.

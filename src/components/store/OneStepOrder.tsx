@@ -45,6 +45,7 @@ export default function OneStepOrder({market,line,products,total,ownerTest,offer
    <div className="flex items-baseline justify-between gap-3 font-semibold"><dt>{copy.totalAtDoor}</dt><dd className="ym-price text-xl" data-door-sum="">{formatPrice(pay,market)}</dd></div>
   </dl>
   {order.notice&&<Notice alert className="font-medium" data-order-notice="">{order.notice}</Notice>}
+  {order.notice===copy.orderRefused&&<a href={"/"+market+"/info/help#message"} className="btn-outline btn-compact" data-order-write="">{copy.orderRefusedWrite}</a>}
   <button type="button" disabled={order.sending} aria-disabled={order.sending} aria-busy={order.sending} data-submit-order="" data-checkout={ownerTest?"owner-test":"on"} data-form-valid={order.formValid}
    onClick={()=>void order.send({lines:[line],total,can:true,ownerTest,quantity_offer:offer,set:isSet})} className="btn-primary w-full disabled:opacity-60">{order.sending?copy.orderSending:quote?priceWords.goOn:copy.sendOrder}</button>
  </div>;

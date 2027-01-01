@@ -5,6 +5,7 @@ import { ORDER_STATUSES, type brainClient, type OrderQuality, type OrderStatusNa
 import { orderStatusCsv } from "@/components/owner/OrderStatusPanel";
 import type { MarketCode } from "@/lib/store/markets";
 import { dollars, STORE_NAME, STORE_ORDER } from "@/lib/store/owner-simple";
+import { heldWhy } from "@/lib/store/held-reasons";
 import { card, heading, muted, type useAct } from "@/components/owner/owner-parts";
 
 type Brain = ReturnType<typeof brainClient>;
@@ -53,9 +54,9 @@ export function OrderTools({ brain, act, busy, blocked }: Act & { brain: Brain; 
         <label className="font-semibold">Why<input name="reason" required minLength={5} className={field} /></label>
         <div><button type="submit" disabled={!!busy} className="btn-outline btn-compact">Correct</button></div>
       </form></details>
-    <details data-tool="blocked"><summary className={fold}>Blocked customers ({blocked.length})</summary>
-      <p className={"pb-2 " + muted}>{blocked.length ? "They did not receive an order, so their next one waits for you or is refused." : "Nobody."}</p>
-      {blocked.length > 0 && <ul className="divide-y pb-2">{blocked.map(({ m, b }) => <li key={m + b.key} data-blocked={b.customer} className="flex flex-wrap items-center justify-between gap-2 py-2"><span>{STORE_NAME[m]}, customer {b.customer}: {b.undelivered_90d} not received in 90 days, {b.delivered_all_time} received</span>
+    <details data-tool="blocked"><summary className={fold}>Customers on watch or blocked ({blocked.length})</summary>
+      <p className={"pb-2 " + muted}>{blocked.length ? "They refused a parcel, sent a false order, or were not reached twice in a row. The next order waits for you, or is refused for 180 days." : "Nobody."}</p>
+      {blocked.length > 0 && <ul className="divide-y pb-2">{blocked.map(({ m, b }) => <li key={m + b.key} data-blocked={b.customer} className="flex flex-wrap items-center justify-between gap-2 py-2"><span>{STORE_NAME[m]}, customer {b.customer}: {b.standing?.reason ? heldWhy([b.standing.reason]) : `${b.undelivered_90d} not received in 90 days`}, {b.delivered_all_time} received. {b.standing?.until ? `Refused until ${new Date(b.standing.until).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}.` : "The next order waits for you."}</span>
         <button type="button" disabled={!!busy} className="btn-outline btn-compact" onClick={() => void act("unblock:" + b.key, `Let customer ${b.customer} in ${STORE_NAME[m]} order again?`, () => brain.customerUnblock(m, b.key), `Customer ${b.customer} can order again.`)}>Unblock</button></li>)}</ul>}</details>
     <details data-tool="products" onToggle={(e) => setProducts(e.currentTarget.open)}><summary className={fold}>Orders by product</summary>{products && <ByProduct brain={brain} />}</details>
   </section>;
