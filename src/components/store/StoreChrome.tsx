@@ -10,7 +10,8 @@ import {COUNTRY_SLOT_CLASS} from "@/lib/store/visitor-country";
 // Shown only to visitors outside this store's country, after the page is interactive.
 const CountryNotice=lazy(()=>import("./CountryNotice"));
 import type {ReactNode} from "react";
-import {ChevronDown,Home,LayoutGrid,Menu,MessageCircle,Search,ShoppingBag,X} from "lucide-react";
+import {Check,ChevronDown,Home,LayoutGrid,Menu,MessageCircle,Search,ShoppingBag,Tag,X} from "lucide-react";
+import {sectionTileImage,type StoreSection} from "@/lib/store/sections";
 import {openAssistant} from "@/lib/store/assistant-open";
 import {useOfferVersions} from "@/lib/store/offer-source";
 import {useOfferCart} from "@/lib/store/offer-cart";
@@ -29,7 +30,13 @@ import {ShoppingAssistant} from "./ShoppingAssistantDeferred";
 
 const countryCodes:MarketCode[]=["sa","ae","om","eg","iq"];
 const tab="flex min-h-[60px] min-w-0 flex-col items-center justify-center gap-1 px-0.5 text-2xs font-bold leading-4";
-const navLinks=(c:ChromeCopy)=>[[c.navSections,"#discover"],[c.navAll,"/search"],[c.navOffers,"/offers"],[c.navFaq,"#questions"]] as const;
+/** The sections as small picture tiles: the desktop panel and the phone menu show the same grid. */
+function SectionGrid({path,sections,className,onPick}:{path:string;sections:readonly StoreSection[];className:string;onPick?:()=>void}){
+ return <ul className={"grid gap-x-3 gap-y-4 "+className} data-section-grid="">{sections.map((c,i)=><li key={c.slug}><a href={path+"/c/"+c.slug} onClick={onPick} className="group flex flex-col items-center gap-1.5 rounded-card text-center"><span className={"grid aspect-square w-full place-items-center overflow-hidden rounded-card "+PANEL_TINTS[i%PANEL_TINTS.length]}><PlacePicture id={`section-${c.slug}`} sizes="96px" className="h-[78%] w-[78%] object-contain">{(t=><img src={t.src} srcSet={t.srcSet} sizes="96px" alt="" width={80} height={80} loading="lazy" className="h-full w-full object-cover"/>)(sectionTileImage(c))}</PlacePicture></span><span className="text-xs font-bold leading-4 group-hover:underline">{c.name}</span></a></li>)}</ul>;
+}
+/** The desktop menu after «الأقسام» (which opens the panel of sections). «وصل حديثًا» is left out: the public data knows only a yes or no for "new", no date (SESSION-M4.md). */
+const PANEL_TINTS=["bg-blush","bg-emerald-soft","bg-gold-soft","bg-surface"] as const;
+const navLinks=(c:ChromeCopy)=>[[c.navOffers,"/offers"],[c.navAll,"/search"],[c.navHelp,"/info/help"]] as const;
 
 /** Cart shortcut appears only while approved offers are active and this market's cart has selections. */
 function OfferCartLink({market}:{market:MarketCode}){
@@ -68,6 +75,15 @@ export function StoreHeader({market}:{market:MarketCode}){
   document.addEventListener("keydown",esc);return()=>document.removeEventListener("keydown",esc);
  },[menu]); // eslint-disable-line react-hooks/exhaustive-deps
  const sections=useListedSections(market);
+ // The desktop panel of sections: closed by Escape (focus back on its button), by a click outside, and by leaving it with Tab.
+ const [panel,setPanel]=useState(false),panelBox=useRef<HTMLDivElement>(null);
+ useEffect(()=>{
+  if(!panel)return;
+  const out=(e:Event)=>{if(panelBox.current&&!panelBox.current.contains(e.target as Node))setPanel(false);};
+  const esc=(e:KeyboardEvent)=>{if(e.key==="Escape"){setPanel(false);panelBox.current?.querySelector("button")?.focus();}};
+  document.addEventListener("pointerdown",out);document.addEventListener("focusin",out);document.addEventListener("keydown",esc);
+  return()=>{document.removeEventListener("pointerdown",out);document.removeEventListener("focusin",out);document.removeEventListener("keydown",esc);};
+ },[panel]);
  useEffect(()=>{const handler=()=>setSearchOpen(true);document.addEventListener("yawmiyati:open-search",handler);return()=>document.removeEventListener("yawmiyati:open-search",handler);},[]);
  useEffect(()=>{
   const closeOutside=(event:PointerEvent)=>{
@@ -94,80 +110,69 @@ export function StoreHeader({market}:{market:MarketCode}){
  return <><header data-store-header="" data-scrolled={scrolled?"":undefined} className={"sticky top-0 z-50 border-b bg-background transition-shadow duration-200 "+(scrolled?"border-transparent shadow-soft":"border-border/70")}>
   <div className="mx-auto flex min-h-[60px] max-w-7xl items-center gap-2 px-4 max-[359px]:gap-1 max-[359px]:px-3 sm:min-h-[76px] sm:gap-5 sm:px-6 lg:px-8">
    <a href={path} className="ym-wordmark inline-flex min-h-11 shrink-0 items-center" aria-label={copy.homeOf(identity.name)} data-wordmark=""><BrandLogo slot="wide" narrow="symbol" name={copy.brand}/></a>
-   <nav aria-label={copy.mainNav} className="ms-5 hidden items-center gap-7 text-sm font-bold lg:flex">{navLinks(copy).map(([title,hash])=><a href={path+(hash.startsWith("/")?hash:hash)} key={hash} className="inline-flex min-h-11 items-center transition-colors hover:text-primary">{title}</a>)}</nav>
+   <nav aria-label={copy.mainNav} className="ms-5 hidden items-center gap-7 text-sm font-bold lg:flex">
+    {sections.length>0?<div ref={panelBox} className="relative"><button type="button" aria-expanded={panel} aria-controls="desk-sections" onClick={()=>setPanel(v=>!v)} data-nav-sections="" className="inline-flex min-h-11 items-center gap-1 transition-colors hover:text-primary">{copy.navSections}<ChevronDown className={"h-4 w-4 transition-transform duration-200 "+(panel?"rotate-180":"")} aria-hidden="true"/></button>
+     {panel&&<div id="desk-sections" data-sections-panel="" className="absolute start-0 top-full z-[60] mt-2 w-[44rem] max-w-[calc(100vw-4rem)] rounded-card border border-border bg-card p-4 shadow-lift"><SectionGrid path={path} sections={sections} className="grid-cols-6"/></div>}</div>
+    :<a href={path+"#discover"} className="inline-flex min-h-11 items-center transition-colors hover:text-primary">{copy.navSections}</a>}
+    {navLinks(copy).map(([title,to])=><a href={path+to} key={to} className="inline-flex min-h-11 items-center transition-colors hover:text-primary">{title}</a>)}
+   </nav>
    <div className="ms-auto flex min-w-0 items-center gap-1.5 max-[359px]:gap-1 sm:gap-2">
     <details ref={countrySelector} className="group relative">
      <summary aria-controls="yawmiyati-market-options" data-country-switch="" className="flex min-h-11 cursor-pointer list-none items-center gap-1.5 rounded-full border border-border/90 bg-card px-2.5 py-1.5 sm:gap-2 text-xs font-bold text-foreground shadow-soft transition-colors hover:border-primary/40 hover:bg-primary-soft focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:px-3.5">
       <span className="sr-only">{copy.countryCurrency(identity.fullName,identity.currencyLong)}</span>
       <Flag code={market} size={20} className="ms-0.5"/>
       <span className="whitespace-nowrap">{identity.name}</span>
-      {/* The currency sits in the chip from 480 px up; on a phone the menu itself lists country and currency. */}
-      <span className="hidden h-4 w-px bg-border min-[480px]:block"/>
-      <span className="hidden whitespace-nowrap text-2xs font-extrabold text-primary min-[480px]:inline" dir="rtl">{identity.currencyLabel}</span>
       <ChevronDown className="h-3.5 w-3.5 text-muted-foreground transition-transform group-open:rotate-180 max-[359px]:hidden" aria-hidden="true"/>
      </summary>
      <div id="yawmiyati-market-options" className="fixed inset-x-3 top-[calc(env(safe-area-inset-top)+6.75rem)] z-[70] mx-auto max-h-[min(70dvh,560px)] w-auto max-w-sm overflow-y-auto overscroll-contain rounded-card border border-border bg-card p-2 shadow-lift [scrollbar-gutter:stable] sm:absolute sm:inset-x-auto sm:end-0 sm:top-full sm:mt-2 sm:mx-0 sm:max-h-[min(70vh,560px)] sm:w-[290px] sm:max-w-[calc(100vw-32px)] sm:shadow-lift">
       <div className="sticky top-0 z-10 rounded-t-card bg-card px-3 py-2 text-xs font-bold text-muted-foreground">{copy.chooseCountry}</div>
       {countryCodes.map(code=><a key={code} href={"/"+code} onClick={()=>{if(countrySelector.current)countrySelector.current.open=false;}} aria-current={code===market?"page":undefined} className="ym-menu-row">
-       <Flag code={code} size={24}/><span className="flex-1">{marketIdentity[code].name}</span><span className="text-xs text-muted-foreground" dir="rtl">{marketIdentity[code].currencyLong}</span>
+       <Flag code={code} size={24}/><span className="flex-1">{marketIdentity[code].name}</span><span className="text-xs text-muted-foreground" dir="rtl">{marketIdentity[code].currencyLong}</span>{code===market&&<Check className="h-4 w-4 text-primary" aria-hidden="true"/>}
       </a>)}
       <p className="border-t px-3 py-2 text-2xs leading-5 text-muted-foreground">{copy.countryNote}</p>
      </div>
     </details>
     <OfferCartLink market={market}/><ShopCartLink market={market}/>
-    <button type="button" onClick={()=>setSearchOpen(true)} aria-label={copy.openSearch} aria-haspopup="dialog" className="btn-icon hidden min-[480px]:grid border border-border bg-card hover:border-primary/40 hover:text-primary"><Search className="h-[19px] w-[19px]" aria-hidden="true"/></button>
-    <button ref={menuButton} type="button" className="btn-icon border border-border bg-card hover:border-primary/40 lg:hidden" onClick={()=>{if(menu)closeMenu(false);else{menuOpener.current=null;setMenu(true);}}} aria-label={menu?copy.closeMenu:copy.openMenu} aria-expanded={menu} aria-controls="mobile-yawmiyati-menu">{menu?<X className="h-5 w-5" aria-hidden="true"/>:<Menu className="h-5 w-5" aria-hidden="true"/>}</button>
+    <button type="button" onClick={()=>setSearchOpen(true)} aria-label={copy.openSearch} aria-haspopup="dialog" data-header-search="" className="btn-icon border border-border bg-card hover:border-primary/40 hover:text-primary"><Search className="h-[19px] w-[19px]" aria-hidden="true"/></button>
+    <button ref={menuButton} type="button" className={"btn-icon border border-border bg-card hover:border-primary/40 lg:hidden "+(menu?"":"max-md:hidden")} onClick={()=>{if(menu)closeMenu(false);else{menuOpener.current=null;setMenu(true);}}} aria-label={menu?copy.closeMenu:copy.openMenu} aria-expanded={menu} aria-controls="mobile-yawmiyati-menu">{menu?<X className="h-5 w-5" aria-hidden="true"/>:<Menu className="h-5 w-5" aria-hidden="true"/>}</button>
    </div>
   </div>
   {menu&&<nav ref={menuNav} id="mobile-yawmiyati-menu" aria-label={copy.mobileMenu} className="max-h-[calc(100dvh-9rem)] overflow-y-auto overscroll-contain border-t bg-card px-5 py-3 text-sm font-bold lg:hidden">
    {sections.length>0&&<div data-menu-sections=""><p className="pb-2 text-xs font-bold text-muted-foreground">{copy.navSections}</p>
-    <ul className="grid grid-cols-2 gap-2">{sections.map(c=><li key={c.slug}><a href={path+"/c/"+c.slug} onClick={()=>setMenu(false)} className="flex min-h-12 items-center rounded-card border border-border/70 bg-background px-3 py-2 leading-5 hover:border-primary/40">{c.name}</a></li>)}</ul></div>}
+    <SectionGrid path={path} sections={sections} className="grid-cols-4 sm:grid-cols-6" onPick={()=>setMenu(false)}/></div>}
    <div className="mt-2 grid gap-0">{[[copy.navAll,"/search"],[copy.navOffers,"/offers"],[copy.footerShipping,"/info/shipping-returns"],[copy.footerHelp,"/info/help"]].map(([title,to])=><a key={to} href={path+to} onClick={()=>setMenu(false)} className="flex min-h-12 items-center border-b border-border/50 py-3 last:border-0">{title}</a>)}</div>
   </nav>}
  </header><StoreSearchOverlay market={market} open={searchOpen} onClose={()=>setSearchOpen(false)}/></>;
 }
-/** A footer link group. On phones a native accordion, closed until she opens it; from 640 px a plain, always-open column
-    (`.ym-foot-group` in styles.css shows the links there; the effect does the same for browsers without `::details-content`
-    and takes the heading out of the tab order, where it has nothing to open). Every link is in the HTML either way. */
-function FooterGroup({title,children}:{title:string;children:ReactNode}){
- const ref=useRef<HTMLDetailsElement>(null);
- const [wide,setWide]=useState(false);
- useEffect(()=>{
-  const mq=typeof window.matchMedia==="function"?window.matchMedia("(min-width: 640px)"):null;
-  if(!mq)return;
-  const sync=()=>{setWide(mq.matches);if(mq.matches&&ref.current)ref.current.open=true;};
-  sync();mq.addEventListener?.("change",sync);
-  return()=>mq.removeEventListener?.("change",sync);
- },[]);
- return <details ref={ref} data-footer-group="" className="ym-foot-group group border-t border-foreground/10 sm:border-0">
-  <summary tabIndex={wide?-1:undefined} onClick={e=>{if(wide)e.preventDefault();}} className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 marker:hidden sm:pointer-events-none sm:min-h-0 sm:cursor-default"><h2 className="font-bold">{title}</h2><ChevronDown className="h-5 w-5 shrink-0 text-primary transition-transform group-open:rotate-180 sm:hidden" aria-hidden="true"/></summary>
-  <div className="grid grid-cols-2 gap-x-4 pb-2 text-sm text-muted-foreground sm:mt-4 sm:grid-cols-1 sm:gap-3 sm:pb-0 [&>a]:flex [&>a]:min-h-11 [&>a]:items-center sm:[&>a]:block sm:[&>a]:min-h-0">{children}</div>
- </details>;
-}
 /** `here`: which tab of the phone tab bar is the page she is on (7 Dec 2026: «الرئيسية» was lit on every page). */
-export type StoreTab="home"|"sections"|"cart";
+export type StoreTab="home"|"sections"|"offers"|"cart";
 /** `followed`: the footer leaves the social accounts out, because the page shows them itself (About, thank-you) or because nothing may lead away from the order (cart, order form). */
 export function StoreFooter({market,here=null,followed=false}:{market:MarketCode;here?:StoreTab|null;followed?:boolean}){
  const path="/"+market,identity=marketIdentity[market],copy=chromeCopy(market);
  const [menuOpen,setMenuOpen]=useState(false);
  useEffect(()=>{const on=(e:Event)=>setMenuOpen(!!(e as CustomEvent<{open?:boolean}>).detail?.open);document.addEventListener("yawmiyati:menu-state",on);return()=>document.removeEventListener("yawmiyati:menu-state",on);},[]);
+ const link="flex min-h-11 items-center hover:text-primary sm:min-h-9";
+ const column=(title:string,links:readonly (readonly [string,string])[])=><nav aria-label={title} data-footer-column=""><h2 className="text-sm font-bold text-heading">{title}</h2><ul className="mt-1 text-sm text-muted-foreground sm:mt-2">{links.map(([name,to])=><li key={to}><a href={path+to} className={link}>{name}</a></li>)}</ul></nav>;
  return <><footer className="border-t border-border bg-blush pb-16 text-foreground md:pb-0">
-  {/* Phones (25 Dec 2026: the footer was 705 px of a 844 px screen): the name and the country on one row, the two link
-      groups as closed accordions, the five stores on one row. From 640 px the columns are as before. */}
-  <div className="mx-auto grid max-w-7xl px-4 pb-1 pt-5 sm:grid-cols-[1.3fr_1fr_1fr] sm:gap-6 sm:px-6 sm:py-9 lg:grid-cols-[1.4fr_1fr_1fr] lg:px-8">
-   <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 pb-3 sm:block sm:pb-0"><a href={path} className="ym-wordmark inline-flex min-h-11 items-center sm:inline"><BrandLogo slot="wide" name={copy.brand}/></a><p className="order-last basis-full text-sm leading-6 text-muted-foreground sm:mt-4 sm:max-w-xs sm:leading-8">{marketExperience[market].footerDescription}</p><p className="inline-flex items-center gap-2 rounded-full border border-foreground/15 px-3 py-2 text-xs text-muted-foreground sm:mt-4">{identity.fullName} <span className="text-border" aria-hidden="true">|</span> {identity.currencyLabel}</p></div>
-   <nav aria-label={copy.footerLinks}><FooterGroup title={copy.footerDiscover}><a href={path+"#discover"} className="hover:text-primary">{copy.footerBySection}</a><a href={path+"/search"} className="hover:text-primary">{copy.navAll}</a><a href={path+"/offers"} className="hover:text-primary">{copy.footerOffers}</a><a href={path+"/info/help"} className="hover:text-primary">{copy.footerHelp}</a></FooterGroup></nav>
-   <nav aria-label={copy.footerPolicies}><FooterGroup title={copy.footerInfo}><a href={path+"/info/about"} className="hover:text-primary">{copy.footerAbout}</a><a href={path+"/info/shipping-returns"} className="hover:text-primary">{copy.footerShipping}</a><a href={path+"/info/privacy"} className="hover:text-primary">{copy.footerPrivacy}</a><a href={path+"/info/terms"} className="hover:text-primary">{copy.footerTerms}</a></FooterGroup><div data-footer-stores="" className="flex flex-wrap items-center justify-between gap-x-2 gap-y-0 border-t border-foreground/10 min-[400px]:justify-start min-[400px]:gap-x-4 sm:mt-5 sm:border-0">{countryCodes.map(code=><a key={code} href={"/"+code} aria-label={copy.storeOf(marketIdentity[code].fullName)} aria-current={market===code?"page":undefined} className={"inline-flex min-h-11 min-w-11 items-center justify-center text-sm transition-colors hover:text-primary focus-visible:outline-offset-2 sm:min-w-0 "+(market===code?"font-bold text-primary underline underline-offset-8":"text-muted-foreground")}>{marketIdentity[code].name}</a>)}</div></nav>
+  {/* Four short columns (1 Jan 2027): shop, help, about, follow. On a phone they are an open list, two beside two: nothing to open. */}
+  <div className="mx-auto max-w-7xl px-4 pt-6 sm:px-6 sm:pt-9 lg:px-8">
+   <div className="grid grid-cols-2 gap-x-4 gap-y-5 sm:grid-cols-4 lg:grid-cols-[1.4fr_1fr_1fr_1fr_1.2fr] lg:gap-x-8">
+    <div className="col-span-2 sm:col-span-4 lg:col-span-1"><a href={path} className="ym-wordmark inline-flex min-h-11 items-center"><BrandLogo slot="wide" name={copy.brand}/></a><p className="mt-1 max-w-sm text-sm leading-7 text-muted-foreground">{marketExperience[market].footerDescription}</p></div>
+    {column(copy.footShop,[[copy.footerBySection,"#discover"],[copy.navAll,"/search"],[copy.footerOffers,"/offers"]])}
+    {column(copy.footHelp,[[copy.footerHelp,"/info/help"],[copy.footerShipping,"/info/shipping-returns"]])}
+    {column(copy.footAbout,[[copy.footerAbout,"/info/about"],[copy.footerPrivacy,"/info/privacy"],[copy.footerTerms,"/info/terms"]])}
+    <div data-footer-follow="" className="min-w-0"><h2 className="text-sm font-bold text-heading">{copy.footFollow}</h2>{!followed&&<SocialButtons market={market} plain className="mt-3" data-footer-social=""/>}<StoreEmail market={market} className="mt-3 text-sm text-muted-foreground"/></div>
+   </div>
+   {/* The five stores: a flag and the short name each, one row (it scrolls on the narrowest phones). */}
+   <nav aria-label={copy.chooserStoresLabel} data-footer-stores="" className="ym-scroller ym-chip-row -mx-4 mt-5 border-t border-foreground/10 px-4 pt-4 sm:mx-0 sm:px-0">{countryCodes.map(code=><a key={code} href={"/"+code} aria-label={copy.storeOf(marketIdentity[code].fullName)} aria-current={market===code?"page":undefined} className={"ym-option text-xs "+(market===code?"ym-option-on":"bg-transparent")}><Flag code={code} size={18}/>{marketIdentity[code].name}</a>)}</nav>
   </div>
-  {/* The store's accounts and its address (brand.ts). The thank-you, About and country pages show the accounts themselves. */}
-  <div className="flex flex-col items-center gap-1 border-t border-foreground/10 px-4 pb-1 pt-4">{!followed&&<SocialButtons market={market} data-footer-social=""/>}<StoreEmail market={market} className="justify-center text-sm text-muted-foreground"/></div>
-  <div className="border-t border-foreground/10 px-4 py-3 text-center text-xs text-muted-foreground sm:py-5"><SellerLine className="mb-1 leading-6"/>{copy.rights}</div>
+  <div className="mt-4 border-t border-foreground/10 px-4 py-3 text-center text-xs text-muted-foreground sm:py-5"><SellerLine className="mb-1 leading-6"/>{copy.rights}</div>
  </footer><nav aria-label={copy.quickNav} data-tab-bar="" className="store-mobile-nav fixed inset-x-0 bottom-0 z-[55] grid grid-cols-5 border-t border-border bg-background pb-[env(safe-area-inset-bottom)] shadow-bar md:hidden">
   <a href={path} aria-current={here==="home"?"page":undefined} className={tab+(here==="home"?" text-primary":" text-muted-foreground hover:text-primary")}><Home className="h-5 w-5" aria-hidden="true"/>{copy.tabHome}</a>
   <a href={path+"#discover"} onClick={e=>{e.preventDefault();document.dispatchEvent(new CustomEvent("yawmiyati:open-menu"));}} data-tab-sections="" aria-expanded={menuOpen} aria-controls="mobile-yawmiyati-menu" aria-current={here==="sections"?"page":undefined} className={tab+(here==="sections"?" text-primary":" text-muted-foreground hover:text-primary")}><LayoutGrid className="h-5 w-5" aria-hidden="true"/>{copy.tabSections}</a>
-  <button type="button" onClick={()=>document.dispatchEvent(new CustomEvent("yawmiyati:open-search"))} className={tab+" text-muted-foreground hover:text-primary"}><Search className="h-5 w-5" aria-hidden="true"/>{copy.tabSearch}</button>
   {/* On phones the assistant has no floating bubble: it opens from here as a full-screen sheet. */}
   <button type="button" onClick={()=>openAssistant()} className={tab+" text-muted-foreground hover:text-primary"} data-tab-ask=""><PlacePicture id="help-button" sizes="32px" className="-mb-0.5 -mt-2.5 h-8 w-8 rounded-full bg-blush object-cover object-top ring-1 ring-border"><MessageCircle className="h-5 w-5" aria-hidden="true"/></PlacePicture>{copy.tabAsk}</button>
+  <a href={path+"/offers"} aria-current={here==="offers"?"page":undefined} data-tab-offers="" className={tab+(here==="offers"?" text-primary":" text-muted-foreground hover:text-primary")}><Tag className="h-5 w-5" aria-hidden="true"/>{copy.navOffers}</a>
   <MobileCart market={market} here={here==="cart"}/>
  </nav>
  {/* One assistant per page, wherever the tab bar is (its «اسأل» opens it). The order page has neither. */}

@@ -14,3 +14,17 @@ export function tileColumns(n:number):{phone:number;tablet:number;wide:number}{
 }
 /** The three numbers as the custom properties `.ym-section-tiles` reads (src/styles.css). */
 export const tileStyle=(n:number):CSSProperties=>{const c=tileColumns(n);return {"--tiles":c.phone,"--tiles-sm":c.tablet,"--tiles-lg":c.wide} as CSSProperties;};
+
+/**
+ * The home page's tiles with their two closing tiles (owner, 1 Jan 2027: never a hole). After the sections comes «العروض» in gold;
+ * where that still leaves a phone row short, «كل المنتجات» joins it, and the closing tiles widen to end the row. A phone always has four
+ * in a row here; a tablet one row up to six, else two rows; a computer one row up to twelve, else two.
+ * `phoneSpan` / `tabletSpan`: how many columns each closing tile takes ([offers, all products]).
+ */
+export function tilePlan(sections:number):{all:boolean;columns:{phone:number;tablet:number;wide:number};phoneSpan:[number,number];tabletSpan:[number,number]}{
+ const n=Math.max(0,Math.floor(sections)),first=(n+1)%4,all=first===1||first===2,total=n+1+(all?1:0),left=total%4;
+ const phoneSpan:[number,number]=left===2?[2,2]:left===3?(all?[1,2]:[2,1]):[1,1];
+ const rows=total>6,odd=rows&&total%2===1,tabletSpan:[number,number]=odd?(all?[1,2]:[2,1]):[1,1];
+ return {all,columns:{phone:4,tablet:rows?Math.ceil(total/2):Math.max(total,4),wide:total<=12?Math.max(total,7):Math.ceil(total/2)},phoneSpan,tabletSpan};
+}
+export const planStyle=(sections:number):CSSProperties=>{const c=tilePlan(sections).columns;return {"--tiles":c.phone,"--tiles-sm":c.tablet,"--tiles-lg":c.wide} as CSSProperties;};

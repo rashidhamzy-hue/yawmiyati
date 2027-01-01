@@ -90,11 +90,14 @@ export function nextContext(prev:AssistantContext,_question:string,answer:Assist
  * The questions offered before the first message: one gift, the two-in-one about paying and delivery, then a need for
  * each of the store's first listed sections that has one, so every store starts with questions it can answer.
  */
-export function startingQuestions(market:MarketCode,listedSlugs:readonly string[]):string[]{
+export function startingQuestions(market:MarketCode,listedSlugs:readonly string[],here?:string|null):string[]{
  const copy=assistantCopy(market),bySection=copy.sectionSuggestions as Readonly<Record<string,string>>;
- const needs=listedSlugs.map(s=>bySection[s]).filter((s):s is string=>!!s).slice(0,2);
+ // At most four, so the window opens without an empty half (1 Jan 2027). On the page of a section whose question is one of the store's two,
+ // that question leads. A section outside those two does not lead: nothing proves the store has an answer for its question.
+ const needs=listedSlugs.map(s=>bySection[s]).filter((s):s is string=>!!s).slice(0,2),own=here?bySection[here]:undefined;
  const [gift,pay,...rest]=copy.suggestions;
- return [...new Set([gift!,...needs,pay!,...rest])].slice(0,5);
+ const all=own&&needs.includes(own)?[own,gift!,...needs,pay!,...rest]:[gift!,...needs,pay!,...rest];
+ return [...new Set(all)].slice(0,4);
 }
 /** Received broken, wrong or incomplete: said about an order that arrived, never a search for «غراء للزجاج المكسور». */
 const ARRIVED=/وصل|استلم|جاني|جاءني|جتني|received|arrived/u,ORDERED=/المنتج|الطلب|طلبي|الاوردر|القطعه/u,BROKEN=/مكسور|مكسر|متكسر|تالف|معيب|خاطئ|غير الذي طلب|غير اللي طلب|(?:مو|مش) اللي طلب|broken|damaged|wrong/u;

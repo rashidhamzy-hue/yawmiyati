@@ -16,7 +16,11 @@ describe("shopping-first homepage interactions",()=>{
   render(<MarketPreview market={market}/>);
   const currentPath=window.location.pathname;
   await waitFor(()=>expect(fetchPublicCatalog).toHaveBeenCalledWith("https://example.invalid","public-test-key",market));
-  fireEvent.click(screen.getByRole("button",{name:marketExperience[market].searchCta}));
+  // The hero's search button begins with the store's search words; examples follow them (1 Jan 2027).
+  const heroSearch=document.querySelector<HTMLElement>("#store-hero button[data-hero-search]")!;
+  expect(heroSearch.textContent!.startsWith(marketExperience[market].searchCta)).toBe(true);
+  expect(screen.getByRole("button",{name:(name:string)=>name.startsWith(marketExperience[market].searchCta)})).toBe(heroSearch);
+  fireEvent.click(heroSearch);
   const dialog=screen.getByRole("dialog",{name:"البحث في سوق هنا"});
   const input=within(dialog).getByRole("searchbox",{name:"ابحث في منتجات سوق هنا"});
   fireEvent.change(input,{target:{value:"قهوة"}});

@@ -77,7 +77,7 @@ export function phoneFromOtherMarket(store:MarketCode,raw:string):MarketCode|nul
  */
 export const COUNTRY_SLOT_CLASS="ym-country-slot";
 export const COUNTRY_SLOT_OFF_STYLE="."+COUNTRY_SLOT_CLASS+"{min-height:0!important}";
-export const COUNTRY_SLOT_CSS="."+COUNTRY_SLOT_CLASS+"{min-height:7.5rem}@media (min-width:640px){."+COUNTRY_SLOT_CLASS+"{min-height:4.0625rem}}";
+export const COUNTRY_SLOT_CSS="."+COUNTRY_SLOT_CLASS+"{min-height:3.25rem}@media (min-width:640px){."+COUNTRY_SLOT_CLASS+"{min-height:4.0625rem}}";
 export function countrySlotCss(request:Request):string{
  if(request.method!=="GET")return "";
  const store=/^\/(sa|ae|om|eg|iq)(?:\/|$)/.exec(new URL(request.url).pathname)?.[1] as MarketCode|undefined;
