@@ -23,6 +23,9 @@ import {holdPurchaseContact,track} from "@/lib/analytics/analytics";
  * it, so there is one order path, one attempt id, one robot check and one set of answers. It was the order page's own
  * code until 28 Dec 2026; nothing in it was changed when it moved here.
  */
+/** Longer than the robot check (4 s) and the order request (45 s) together: whatever hangs on her phone, the button is hers again after this. */
+export const SEND_CEILING_MS=60_000;
+const inTime=<T,>(work:Promise<T>,late:T):Promise<T>=>new Promise((done,fail)=>{const t=setTimeout(()=>done(late),SEND_CEILING_MS);work.then(v=>{clearTimeout(t);done(v);},e=>{clearTimeout(t);fail(e);});});
 const destKey=(m:MarketCode)=>"yawmiyati.destination."+m;
 export type OrderQuote={subtotal_minor:number;delivery_minor:number;total_minor:number};
 export type SendOrder={lines:readonly CartLine[];
@@ -80,9 +83,11 @@ export function useOrderSend(market:MarketCode,{active,onPlaced,onClosed,unavail
   // Whatever fails on her phone on the way, the button comes back with "try again" (30 Dec 2026: an old phone stayed on "sending" for ever).
   let answer:OrderAnswer={status:"try_again"};
   try{
+  answer=await inTime((async():Promise<OrderAnswer>=>{
   const eventId=await orderAttempt(market,lines,form.phone,ownerTest);
   const robot=await robotToken("order").catch(()=>null);
-  answer=await submitCodOrder({robot,market,event_id:eventId,lines,form,destination:regions.length?destination||null:null,expected_total_minor:expected,consent:ownerTest?null:consent,ownerToken:ownerTest?ownerAccessToken():null});
+  return submitCodOrder({robot,market,event_id:eventId,lines,form,destination:regions.length?destination||null:null,expected_total_minor:expected,consent:ownerTest?null:consent,ownerToken:ownerTest?ownerAccessToken():null});
+  })(),{status:"try_again"});
   }catch{answer={status:"try_again"};}finally{setSending(false);}
   if(answer.status==="ok"||answer.status==="refused"||answer.status==="new_attempt")endOrderAttempt(market);
   if(answer.status==="ok"){

@@ -5,6 +5,8 @@
  * APPS=tiktok-android,snapchat-iphone walks only those; STORES=sa,om chooses the stores (one with the one-step form, one without).
  * CHROME=/path/to/an/old/chrome walks with that browser itself (docs/handoff/OLD-PHONES.md: 88, 91, 99; PLAIN_NAME=1 for 88, which takes the app's name only at its start); MODES=plain,blocked chooses the ways. The way "old" takes the
  * newer functions away from today's browser; in "plain" and "old" the phone throws the page away during the call.
+ * "robot": the robot check is on and its program never finishes. "older": the Worker's copy of the catalogue does not know the product yet, so the page calls
+ * it closed; the order server answers with the true total and she confirms it (1 Jan 2027: the button was dead there for ever).
  * BASE is a local shop with ordering on (scripts/local-shop/README, CHECKOUT_ON=1). Every order is answered here in the browser: nothing is ever sent.
  */
 const {chromium}=require("playwright");
@@ -19,7 +21,7 @@ const APPS={
 // The app's own bars take part of the screen: what is left for the page on a small and on an ordinary phone. The keyboard takes about 270 px more.
 const SIZES=[[360,560],[390,664]],KEYBOARD=270;
 const PHONE={sa:"0512345678",ae:"0501234567",om:"92123456",eg:"01012345678",iq:"07701234567"};
-const MODES=(process.env.MODES||"plain,slow,blocked,old").split(",");
+const MODES=(process.env.MODES||"plain,slow,blocked,old,robot,older").split(",");
 // Everything a page's code could ask for that came after iOS 14.5 and Android 88. Taken away before any code of the page runs.
 const TAKE_AWAY=()=>{const drop=(o,...names)=>{for(const n of names)try{if(o)delete o[n];}catch{/* not there */}};
  drop(Crypto.prototype,"randomUUID");drop(AbortSignal,"timeout","any");drop(Object,"hasOwn","groupBy");drop(Map,"groupBy");drop(window,"structuredClone","requestIdleCallback","cancelIdleCallback","reportError","CSSLayerBlockRule","BroadcastChannel","scheduler","CompressionStream","DecompressionStream");
@@ -29,6 +31,9 @@ const TAKE_AWAY=()=>{const drop=(o,...names)=>{for(const n of names)try{if(o)del
  const only=process.env.APPS?.split(",");
  const browser=await chromium.launch(process.env.CHROME?{executablePath:process.env.CHROME,args:["--no-sandbox",...(process.env.PLAIN_NAME?["--user-agent="+APPS[(process.env.APPS||"tiktok-android").split(",")[0]]]:[])]}:{}),jobs=[],bad=[];let steps=0;
  for(const app of Object.keys(APPS).filter(a=>!only||only.includes(a)))for(const [i,size] of SIZES.entries())for(const mode of MODES)jobs.push({app,size,mode,market:STORES[(i+MODES.indexOf(mode))%STORES.length]});
+ // EVERY=1: every app in every chosen store (one of the two sizes each, in turn), and a table at the end. PARALLEL: walks at the same time (4).
+ if(process.env.EVERY){jobs.length=0;let n=0;for(const app of Object.keys(APPS).filter(a=>!only||only.includes(a)))for(const market of STORES)for(const mode of MODES)jobs.push({app,size:SIZES[n++%2],mode,market});}
+ const all=[...jobs];
  const walk=async({app,size,mode,market})=>{
   const name=`${app} ${size[0]}x${size[1]} ${mode} ${market}`,fail=what=>bad.push(name+": "+what),ok=(yes,what)=>{steps++;if(!yes)fail(what);};
   const ctx=await browser.newContext({viewport:{width:size[0],height:size[1]},...(process.env.PLAIN_NAME?{}:{userAgent:APPS[app]}),isMobile:true,hasTouch:true,deviceScaleFactor:2,locale:"ar",ignoreHTTPSErrors:true});
@@ -37,8 +42,12 @@ const TAKE_AWAY=()=>{const drop=(o,...names)=>{for(const n of names)try{if(o)del
   const g=await ctx.newPage();let sent=[];
   g.on("pageerror",e=>{if(!/unloadhandler/i.test(e.message))fail("page error: "+e.message.slice(0,140));});
   await g.route("**/functions/v1/yawmiyati-order",async r=>{if(r.request().method()==="OPTIONS")return r.fulfill({status:200,headers:{"access-control-allow-origin":"*","access-control-allow-headers":"*, authorization, apikey, content-type"}});const b=r.request().postDataJSON();sent.push(b);await r.fulfill({status:200,headers:{"access-control-allow-origin":"*","access-control-allow-headers":"*"},contentType:"application/json",
-   body:JSON.stringify(sent.length===1&&mode==="slow"?{status:"try_again"}:{status:"ok",order_number:market.toUpperCase()+"-1000001",event_id:b.event_id,subtotal_minor:b.expected_total_minor,delivery_minor:0,total_minor:b.expected_total_minor,currency:"SAR",slugs:["case-video"],pieces:1,next:"call"})});});
+   body:JSON.stringify(sent.length===1&&mode==="slow"?{status:"try_again"}:sent.length===1&&mode==="older"&&b.expected_total_minor!==17600?{status:"price_changed",quote:{subtotal_minor:15000,delivery_minor:2600,total_minor:17600}}:{status:"ok",order_number:market.toUpperCase()+"-1000001",event_id:b.event_id,subtotal_minor:b.expected_total_minor,delivery_minor:0,total_minor:b.expected_total_minor,currency:"SAR",slugs:["case-video"],pieces:1,next:"call"})});});
+  await g.route("**/i/**",r=>r.abort()); // no visit of this walk in the store's own figures
   if(mode==="slow"){const c=await ctx.newCDPSession(g);await c.send("Network.emulateNetworkConditions",{offline:false,latency:300,downloadThroughput:1.6e6/8,uploadThroughput:75e4/8});}
+  if(mode==="robot"){await g.route("**/rest/v1/rpc/public_robot_check",r=>r.fulfill({status:200,headers:{"access-control-allow-origin":"*","access-control-allow-headers":"*, apikey, content-type"},contentType:"application/json",body:JSON.stringify({key:"0x4AAAAAAA",orders:true,messages:true})}));
+   await g.route("**/challenges.cloudflare.com/**",()=>{/* never answered */});}
+  if(mode==="older")await g.route("**/api/public/view/cart*",r=>r.fulfill({status:200,contentType:"application/json",body:'{"rows":[]}'}));
   const go=async p=>{await g.goto(BASE+p,{waitUntil:"load",timeout:45000});await g.waitForTimeout(mode==="slow"?1800:900);};
   const side=async where=>ok(await g.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),where+": sideways scroll");
   /** Is the middle of this element really what a finger touches? Says what lies over it. */
@@ -82,7 +91,8 @@ const TAKE_AWAY=()=>{const drop=(o,...names)=>{for(const n of names)try{if(o)del
    if(OUT)await g.screenshot({path:`${OUT}/walk-${name.replace(/\W+/g,"-")}-form.png`});
    await send.scrollIntoViewIfNeeded();{const f=await free(send);ok(!f,"send button: "+f);}
    await send.tap();
-   if(mode==="slow"){await g.locator("[data-order-notice]").waitFor({timeout:15000}).catch(()=>{});ok(await g.locator("#cod-name").inputValue()==="سارة أحمد","after a lost answer: the form is empty");await send.tap();}
+   if(mode==="older"&&sent.length+await g.locator("[data-order-notice]").waitFor({timeout:8000}).then(()=>1,()=>0)>1&&!/\/order\//.test(g.url())){ok(await g.locator("#cod-name").inputValue()==="سارة أحمد","after the new total: the form is empty");await send.tap();}
+  if(mode==="slow"){await g.locator("[data-order-notice]").waitFor({timeout:15000}).catch(()=>{});ok(await g.locator("#cod-name").inputValue()==="سارة أحمد","after a lost answer: the form is empty");await send.tap();}
    await g.waitForURL(/\/order\//,{timeout:20000}).catch(()=>{});ok(/\/order\//.test(g.url()),"the order did not reach its page");
    await g.waitForFunction(n=>document.querySelector("main")?.innerText.includes(n)||[...document.querySelectorAll("main input")].some(i=>i.value.includes(n)),market.toUpperCase()+"-1000001",{timeout:15000}).catch(()=>{});await side("thank-you");
    // Also where storage is refused: the thank-you itself, never "we did not find this order".
@@ -91,14 +101,20 @@ const TAKE_AWAY=()=>{const drop=(o,...names)=>{for(const n of names)try{if(o)del
    const shown=await g.locator("main").evaluate(m=>m.innerText+" "+[...m.querySelectorAll("input")].map(i=>i.value).join(" "));
    ok(shown.includes(market.toUpperCase()+"-1000001"),"thank-you: the order number is not shown");
    if(mode==="slow")ok(sent.length===2&&sent[0].event_id===sent[1].event_id,"sent again under another id: "+sent.length);
+   else if(mode==="older")ok(sent.length<=2&&sent.at(-1).expected_total_minor===17600,"the true total was not confirmed: "+sent.map(x=>x.expected_total_minor));
    else ok(sent.length===1,"sent "+sent.length+" times");
    if(OUT)await g.screenshot({path:`${OUT}/walk-${name.replace(/\W+/g,"-")}-thanks.png`});
-  }catch(e){fail("stopped: "+String(e.message).split("\n")[0].slice(0,160));}finally{await ctx.close().catch(()=>{});}
+  }catch(e){
+   // Why the send button did not answer is said here, or the next one has to guess (1 Jan 2027: session L could only say "disabled").
+   const why=await g.evaluate(()=>{const b=[...document.querySelectorAll("[data-submit-order]")].find(x=>x.offsetParent);return b?` [send button: disabled=${b.disabled} busy=${b.getAttribute("aria-busy")} ordering=${b.dataset.checkout??document.querySelector("[data-checkout]")?.dataset.checkout} closed=${!!document.querySelector("[data-closed-products]")}]`:"";}).catch(()=>"");
+   fail("stopped: "+String(e.message).split("\n")[0].slice(0,160)+why);}finally{await ctx.close().catch(()=>{});}
  };
- await Promise.all([1,2,3,4].map(async()=>{for(let j;(j=jobs.shift());)await walk(j);}));
+ await Promise.all(Array.from({length:Number(process.env.PARALLEL||4)},async()=>{for(let j;(j=jobs.shift());)await walk(j);}));
  await browser.close();
  console.log(`${steps} checks, ${bad.length} problems`);
  const by=new Map();for(const b of bad){const [who,...rest]=b.split(": ");const k=rest.join(": ");by.set(k,[...(by.get(k)??[]),who]);}
  for(const [k,who] of by)console.log(`  ${k}   (${who.length}: ${who.slice(0,3).join("; ")}${who.length>3?" …":""})`);
+ if(process.env.EVERY)for(const mode of MODES){console.log(`\n| ${mode} | ${STORES.join(" | ")} |\n|---|${STORES.map(()=>"---|").join("")}`);
+  for(const app of new Set(all.map(j=>j.app)))console.log(`| ${app} | ${STORES.map(m=>{const j=all.find(x=>x.app===app&&x.mode===mode&&x.market===m);return bad.some(b=>b.startsWith(`${app} ${j.size[0]}x${j.size[1]} ${mode} ${m}:`))?"PROBLEM":"ordered";}).join(" | ")} |`);}
  process.exitCode=bad.length?1:0;
 })();
