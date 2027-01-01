@@ -10,7 +10,8 @@ Finished. Nothing opened, no sync, no ads, nothing spent, the catalogue pause un
 | Storefront, all edge functions, `/admin` | on main and deployed (pull request 1011) |
 | Quantity prices that save too little | taken off: 3 in Saudi Arabia, 2 in the UAE (VERIFIED LIVE) |
 | Smart pricing | OFF in all five stores; the first alignment is armed in all five and waits for the end of the pause (DATABASE-TESTED on a copy of the real catalogue) |
-| The file of comparisons | private, with the owner. 0 similar-store prices in the database: nothing of it counts before the owner saves it in `/admin` |
+| The file of comparisons | private, never in the repository. Loaded on the owner's yes on 1 January 2027, 17:12 UTC, directly in the database by this session (the log says `session`, not the owner): 23 rows of real shops, 109 of similar stores (sa 58, iq 51); they count until 30 January. No price changed (VERIFIED LIVE) |
+| The too-dear rule, run for the first time on the real store by that load | marked `not_featured`, still on sale: sa 152, eg 17, ae 3, om 1, iq 1. Most come from checks the store already had, not from the file. The marks go by themselves once a price or a check passes |
 
 ## What was built
 
@@ -66,7 +67,7 @@ climbs. Found and corrected there: a wrong column name that would have stopped t
 
 ## The owner's steps
 
-1. `/admin` → Settings → "Prices and comparisons" → choose the private file, read the count, "Save these prices". Best before the pause ends: the alignment then knows the other shops.
+1. Done 1 January 2027: the private file is in the database. A newer file goes in at `/admin` → Settings → "Prices and comparisons". If the pause ends after 30 January, a new file is needed first: the alignment reads only comparisons of the last 30 days.
 2. Later: Taager sync, then "End the pause". The next night aligns each store by itself. Read the card the next morning.
 3. Comparisons count for 30 days. New ones come in through the same card.
 
