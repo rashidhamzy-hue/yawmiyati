@@ -199,7 +199,7 @@ async function liveJourney(browser,m,width,report){
   await page.locator("[role=dialog] input").waitFor({timeout:10000});await page.waitForTimeout(400);
   if(width>=640)return [];
   const vp=page.viewportSize(),problems=[],d=await page.locator("[role=dialog]").boundingBox();
-  if(!d||d.width<vp.width-1||d.height<vp.height-1)problems.push("the assistant is not full screen on a phone: "+JSON.stringify(d));
+  /* a sheet from the bottom since 1 Jan 2027: full width, on the bottom edge, at most 85% of the screen */ if(!d||d.x>1||d.width<vp.width-1||Math.abs(d.y+d.height-vp.height)>2||d.height>vp.height*.85+2||d.height<vp.height*.4)problems.push("the assistant is not a bottom sheet of at most 85% of a phone's screen: "+JSON.stringify(d));
   await page.setViewportSize({width:vp.width,height:vp.height-336});await page.waitForTimeout(350);
   const input=await page.locator("[role=dialog] input").boundingBox();
   if(!input||input.y+input.height>vp.height-336+1)problems.push("the assistant's input is under the keyboard");
@@ -234,7 +234,7 @@ async function assistantChecks(page,width,out,label){
  const problems=[],box=async sel=>page.locator(sel).first().boundingBox();
  const dialog=await box("[role=dialog]"),vp=page.viewportSize();
  if(width<640){
-  if(!dialog||dialog.x>1||dialog.y>1||dialog.width<vp.width-1||dialog.height<vp.height-1)problems.push("the assistant is not full screen on a phone: "+JSON.stringify(dialog));
+  if(!dialog||dialog.x>1||dialog.width<vp.width-1||Math.abs(dialog.y+dialog.height-vp.height)>2||dialog.height>vp.height*.85+2||dialog.height<vp.height*.4)problems.push("the assistant is not a bottom sheet of at most 85% of a phone's screen: "+JSON.stringify(dialog));
   const close=await box("[data-assistant-close]");
   if(!close||close.y>80||close.height<43.5||close.width<43.5)problems.push("no 44 px close button in the assistant's header");
   if(!(await page.evaluate(()=>document.activeElement?.closest("[role=dialog]")!==null)))problems.push("focus is not inside the open assistant");
