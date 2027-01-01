@@ -8,7 +8,8 @@ Ordering, the catalogue pause, sync, ads, pixels, the paid helper, indexing and 
 | A. Thank-you and order page | merged (pull request 1016) |
 | B. Product page | merged (pull request 1017) |
 | C. The shopper who comes back | merged (pull request 1018) |
-| D. Share picture, offers page, smaller things | pull request open |
+| D. Share picture, offers page, smaller things | merged (pull request 1020), live |
+| E. An ad blocker cannot stop the store; these notes | the last pull request of the session |
 
 ## Part A. Thank-you and order page
 
@@ -50,6 +51,47 @@ Looked at 65 real products (13 very different ones a store) on a phone before, a
 - On a phone the returning shopper's shelf takes the place of «لماذا سوق هنا؟» (about the same height): her home page stays at 5.99 screens.
 - **Helper's button** lay on the total at the door of a product page on a laptop: it waits until the order button has gone by.
 - **Search sheet**: the sections' drawings instead of the same photograph twice and three times. **404 of the chooser**: five stores without a hole.
+
+## Part E. An ad blocker could stop the whole store
+
+Found in the live walk: the store's own program is cut into files named after its modules, and the main one cannot start without `analytics-….js`, `ads-dispatch-….js` and `tiktok-settings-….js` (all three are in every page even while ads are off).
+A blocker that refuses one of those **names** left the page without its code: nothing remembered, no order button. These files now carry a name that says nothing (`BLOCKED_NAMES` in `vite.config.ts`); CI checks it (`scripts/blocker-check.cjs`).
+Proven on the built shop with every address holding "analytics", "ads", "tiktok", "track" or "pixel" refused: home page and cart work. How many shoppers it touched is not known. What is blocked from other companies' addresses stays blocked, and nothing waits for it.
+
+## What was tested
+
+| What | Result |
+|---|---|
+| Unit tests | 3,021 of 3,021 |
+| Pull request checks | 1016, 1017, 1018 and 1020 merged with all checks green |
+| In-app walk (six apps, built shop) | 1,472 checks, 0 problems |
+| Helper window walk | 216 checks, 0 problems |
+| Helper exam; unseen; support talks | 328 of 330; 87 of 125; 315 talks with 0 untrue; unsafe 0 in all three. Run on part C; the helper's answers did not change after it |
+| Lighthouse, branch against main (five page types, phone) | 98 to 99 on both; main picture 1.83 to 2.06 s (main 1.90 to 2.12 s) |
+| Layout shift on a slow line while scrolling, five widths | home at most 0.06 (was 1.21), empty cart 0.05 (was 0.69), offers 0.02 |
+| Live, `live-name-check` at 390 px, five stores | 91 of 91 pages, 0 problems |
+| Live walk of a returning shopper, Saudi Arabia 390, Egypt 1280, UAE 1920 px | shelf on the home page and in the cart, «مسح» empties it, no failed file, no sideways scroll |
+
+The exact number of live requests was not counted for every run: the last walk made 2,297; all together an estimated 7,000, under the limit of 8,000.
+
+## Honest score per page
+
+| Page | Before | Now | What is missing |
+|---|---|---|---|
+| Thank-you and order page | 6 | 9.5 | seen only with pretend orders: ordering is off |
+| Product page | 7.5 | 9.3 | some suppliers' photos are weak; the page cannot be better than they are |
+| Home page | 9 | 9.3 | for a returning shopper on a phone it is just under six screens: no room for another shelf |
+| Empty cart | 8 | 9.3 | |
+| Offers page | 7 | 9 | in Oman and Egypt most offers are quantity prices: fuller only with more offers from Taager |
+| Helper's window | 9 | 9.3 | the welcome knows sections, not the exact question |
+| Search sheet | 8 | 9 | |
+| Share picture | 6 | 9.5 | WhatsApp and Facebook keep the old one until they read a page again |
+
+## Open
+
+- The thank-you page and the order form with a real order (the owner's test orders).
+- A real iPhone and a real Android phone: everything above was seen in Chromium only.
+- WhatsApp, Facebook and others may show the old share picture for days; nothing to do.
 
 ## For a database session
 

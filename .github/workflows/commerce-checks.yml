@@ -57,6 +57,7 @@ jobs:
       - run: bun run build
       # Every phone we support can read what is shipped (docs/handoff/OLD-PHONES.md): no browser function newer than the line without another way.
       - run: node scripts/check-old-phones.mjs
+      - run: node scripts/blocker-check.cjs
       # The default build must ship no storefront offer fixtures.
       - run: node scripts/check-offer-fixture-isolation.mjs --build .output
       - run: bun run test
