@@ -1,4 +1,4 @@
-import type {OrderShort} from "./brain-client";
+import type {OrderAsk} from "./brain-client";
 import type {MarketCode} from "./markets";
 
 /** Why an order is held or refused, in the owner's words. No limit is named: the exact figures live in the database only. */
@@ -11,14 +11,20 @@ const WHY:Record<string,string>={
 };
 export const heldWhy=(reasons:readonly string[])=>reasons.map(r=>WHY[r]??r.replace(/_/g," ")).join("; ");
 
-type Decide=(m:MarketCode,id:string,decision:"released"|"cancelled",anyway?:boolean)=>Promise<{order_ref:string;short?:OrderShort}|null>;
+type Decide=(m:MarketCode,id:string,decision:"released"|"released_old"|"cancelled",anyway?:boolean)=>Promise<Partial<OrderAsk>|null>;
 /**
- * Send a waiting order on to Taager. A waiting order keeps no pieces from other customers, so they are looked for only now; when too few are left the
- * owner is asked once more, with the figures (docs/handoff/ORDER-NEVER-LOST.md, section 7). `false`: it keeps waiting.
+ * Send a waiting order on to Taager. Three things are looked at only now, and each is one question with its figures: are Taager's figures of its products
+ * too old (then the small sync first, docs/handoff/SYNC-RHYTHM.md), did Taager's price rise so far that the order earns too little, and are enough pieces
+ * left (a waiting order keeps none from other customers, docs/handoff/ORDER-NEVER-LOST.md, section 7). `false`: it keeps waiting.
  */
 export async function releaseOrder(decide:Decide,m:MarketCode,id:string,ask:(question:string)=>boolean=q=>window.confirm(q)):Promise<boolean>{
- const r=await decide(m,id,"released"),s=r?.short;
- if(!s)return true;
- if(!ask(`Only ${s.can} of ${s.asked} pieces are left for order ${r!.order_ref}: ${s.title}.\n\nTaager may not be able to send it all. Send it anyway?`))return false;
+ let r=await decide(m,id,"released");
+ if(r?.old){
+  if(!ask(`Taager's price and stock for order ${r.order_ref} were last read ${r.old.hours} hours ago.\n\nBetter first: press Cancel here, open Taager and press the bookmark "Taager sync" (about ${r.old.minutes} min), then send the order.\n\nPress OK only to send it with the old figures.`))return false;
+  r=await decide(m,id,"released_old");
+ }
+ if(r?.price){if(!ask(`Taager's price rose since order ${r.order_ref} was placed: ${r.price.title}.\n\nThe order now ${r.price.loses?"loses":"earns only"} about $${r.price.usd}.${r.short?` And only ${r.short.can} of ${r.short.asked} pieces are left: ${r.short.title}.`:""} Send it anyway?`))return false;}
+ else if(r?.short){if(!ask(`Only ${r.short.can} of ${r.short.asked} pieces are left for order ${r.order_ref}: ${r.short.title}.\n\nTaager may not be able to send it all. Send it anyway?`))return false;}
+ else return true;
  await decide(m,id,"released",true);return true;
 }

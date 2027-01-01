@@ -68,7 +68,7 @@ const STATES={
  "all-failed":{home:()=>null},
  "busy-day":{on:true,home:m=>home(m,{checkout:true}),desk:desk({cases_open:9,cases_late:1,cases:CASES},{sa:{ordering:true,orders_today:12,on_way_orders:20,on_way_usd:131.4,earned_usd:728.25,received_usd:640,expected_usd:88.25,received_30_usd:640,last_payout:"2026-12-22"},eg:{ordering:true,orders_today:9,on_way_orders:14,on_way_usd:52,earned_usd:1544.5,received_usd:310,expected_usd:1234.5,received_30_usd:310,last_payout:"2026-12-18",no_cost:1}}),
   orders:Object.fromEntries(STORES.map(m=>[m,report(m,totals(41,33,27,18,4,1,58.4))]))},
- "after-launch":{home:m=>home(m,{checkout:m==="eg"||m==="sa",...(m==="ae"?{order_site:{...home(m).order_site,ok:false,hooks:{ok:false,active:0,inactive:1,paused_now:[],detail:"no ACTIVE Taager order hook (1 switched off): link the store in Taager again"}}}:{})}),
+ "after-launch":{rhythm:true,home:m=>home(m,{checkout:m==="eg"||m==="sa",...(m==="ae"?{order_site:{...home(m).order_site,ok:false,hooks:{ok:false,active:0,inactive:1,paused_now:[],detail:"no ACTIVE Taager order hook (1 switched off): link the store in Taager again"}}}:{})}),
   desk:desk({},{eg:{ordering:true,orders_today:7,on_way_orders:9},sa:{ordering:true,orders_today:3,on_way_orders:3}}),
   orders:{eg:report("eg",totals(41,33,27,18,4,1,58.4)),sa:report("sa",totals(12,10,8,5,1,0,31))},
   names:[{raw_status:"taager-made-up",orders:2,status:null,guess:"shipped",basis:null,note:null}],
@@ -95,6 +95,9 @@ function answer(state,writes){
   if(url.pathname.endsWith("/yawmiyati-order-send"))return route.fulfill({json:{people:[{store:"sa",order:"SA-1000007",name:"اسم تجريبي",phone:"+966500000000"},{store:"eg",order:"EG-1000031",name:"اسم تجريبي ثانٍ",phone:"+201000000000"}]}});
   if(fn==="owner_stock_block")return route.fulfill({json:state.stock||settings(fn,!!state.on)});
   if(fn==="owner_sync_state")return route.fulfill({json:state.desk?STORES.map(x=>({store:x,at:iso(-2*H),ok:true,open:true,shown:shown[x],why:{},resting:{}})):null});
+  if(fn==="owner_sync_plan")return route.fulfill({json:syncPlan(!!state.rhythm)});
+  if(fn==="owner_sync_limits")return route.fulfill({json:{open_hours:48,opening_hours:12,order_minutes:999,full_days:21,calm_hours:24,daily_orders:999,four_orders:999,hourly_orders:999,daily_visits:999,hot_size:40,few_pieces:20}});
+  if(fn==="owner_sync_set"){writes.push("sync:"+m+":"+JSON.stringify(body.p_change));return route.fulfill({json:syncPlan(true)});}
   if(fn==="owner_desk")return state.home("sa")?route.fulfill({json:state.desk||desk()}):route.fulfill({status:500,json:{message:"timeout"}});
   if(fn==="owner_desk_more")return route.fulfill({json:MORE});
   if(fn==="owner_refusals")return route.fulfill({json:{store:m,days:60,judge_orders:20,refused_limit:30,false_limit:20,rows:m==="sa"?[{kind:"product",key:"a",title:"منتج تجريبي للمطبخ",placed:9,confirmed:8,delivered:5,refused:3,returned:0,no_answer:0,cancelled:0,false_orders:0,refused_share:null,false_share:null,stopped:false},{kind:"city",key:"b",title:"مدينة تجريبية",placed:9,confirmed:8,delivered:5,refused:2,returned:0,no_answer:0,cancelled:0,false_orders:0,refused_share:null,false_share:null,stopped:false}]:[]}});
@@ -112,6 +115,10 @@ function answer(state,writes){
 }
 // The stand-in for the owner's Taager tab: what tools/taager/sync.js does at the end of a run (same message, same
 // wait for the acknowledgement), with an invented three-product catalogue per country.
+// How often a sync is asked for (docs/handoff/SYNC-RHYTHM.md): all off, or one of each after the launch.
+const NAMED={sa:"Saudi Arabia",ae:"UAE",om:"Oman",eg:"Egypt",iq:"Iraq"};
+const syncPlan=on=>({at:iso(0),paused:false,stores:STORES.map(x=>({store:x,name:NAMED[x],rhythm:"off",now:"off",auto_why:null,open:false,what:"none",code:"",why:"The rhythm is off: nothing is asked of you.",last_at:iso(-12*H),whole_at:iso(-12*H),next_at:null,opening_at:null,hot:0,minutes:0,repeat_minutes:null,
+ ...(on?{sa:{open:true,rhythm:"auto",now:"daily",auto_why:"Ads are running.",what:"quick",why:"Once a day: the last whole sync is 24 hours old.",minutes:16},eg:{open:true,rhythm:"needed",now:"needed",what:"hot",why:"An order waits and the reading of its products is 9 hours old.",minutes:1},ae:{rhythm:"needed",now:"needed",why:"Nothing is due while the store takes no orders and no opening is planned.",opening_at:iso(90*H)}}[x]:{})}))});
 const syncFile=()=>({source:"taager-merchant-sync",version:6,created_at:new Date().toISOString(),countries:STORES.map((m,i)=>({market:m,country:COUNTRY[m],complete:true,started_at:iso(-H),finished_at:iso(0),
  listing:[1,2,3].map(n=>({productId:9000+i*10+n,variantId:90000+i*10+n,sku:"QA"+m.toUpperCase()+n,name:"منتج تجريبي "+n,type:"product",financials:{}})),details:{},errors:[]}))});
 const taagerPage=(admin,file)=>`<!doctype html><title>Taager (stand-in)</title><button id="go">sync</button><pre id="log"></pre><script>
@@ -272,7 +279,11 @@ document.getElementById('go').onclick=async()=>{admin=window.open(${JSON.stringi
      if(await page.locator("[data-gate=sa] [data-no-receiver],[data-gate=ae] [data-no-receiver]").count())bad(w,name,"Saudi Arabia or the UAE offers the no-receiver switch");
      if(!/Quiet opening is on/.test(await page.locator("[data-opening=ae]").innerText())||!/Quiet opening is off/.test(await page.locator("[data-opening=sa]").innerText()))bad(w,name,"the quiet opening is not shown as it is");
      await page.locator("[data-gate=om] [data-opening=om]").scrollIntoViewIfNeeded();await picture("quiet-opening");const before=writes.length;await page.locator("[data-quiet=sa]").click();await page.waitForTimeout(300);if(!writes.slice(before).includes("opening:sa:quiet:true"))bad(w,name,"quiet opening could not be switched on: "+writes.slice(before));writes.splice(before);
-     const over=await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth);if(over>1)bad(w,name,"the opened gate scrolls sideways by "+over+"px");await visit("orders","[data-owner-orders]");}
+     const over=await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth);if(over>1)bad(w,name,"the opened gate scrolls sideways by "+over+"px");await page.locator("[data-more-of=sync]").click();await page.locator("[data-rhythm-of=ae] summary").click();await page.locator("[data-limits=ae]").waitFor({timeout:8000}).catch(()=>bad(w,name,"the limits are not shown"));
+     {const t=await page.locator("#sync").innerText();for(const need of ["Due: Saudi Arabia (a quick sync, about 16 min), Egypt (the products that matter now, about 1 min).","Now: Once a day.","Ads are running.","Only when needed"])if(!t.includes(need))bad(w,name,'the sync card does not say "'+need+'"');}
+     const side2=await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth);if(side2>1)bad(w,name,"the sync rhythm scrolls sideways by "+side2+"px");await page.locator("#sync").scrollIntoViewIfNeeded();await picture("sync-rhythm");
+     const n0=writes.length;await page.locator("[data-rhythm-of=om] select").selectOption("auto");await page.getByText("Oman: Automatic.").waitFor({timeout:8000}).catch(()=>bad(w,name,"the new rhythm is not said"));if(writes.slice(n0).join()!=='sync:om:{"rhythm":"auto"}')bad(w,name,"the rhythm was not saved: "+writes.slice(n0));writes.length=n0;
+     await visit("orders","[data-owner-orders]");}
     if(said.replace(/\s+/g," ")!=="Egypt 41 18 18 4")bad(w,name,"the week's orders for Egypt are missing: "+said);
     await page.locator("[data-status-name]").waitFor({timeout:8000}).catch(()=>bad(w,name,"Taager's unknown word is not asked"));
     if(await page.locator("[data-held-order]").count()!==1)bad(w,name,"the held order is not listed");

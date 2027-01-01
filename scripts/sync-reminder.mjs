@@ -4,11 +4,13 @@
 // hidden) and takes no orders after 72 (its pages stay; owner, 28 Dec 2026). Every hour (.github/workflows/sync-reminder.yml) this
 // reads, READ-ONLY, when each shown store was last synced, and talks to the owner through one GitHub issue in this repo
 // (GitHub emails and pushes it; no extra account or key is needed):
-//   a store is late, or 24 h or less left → the issue opens, mentioning the owner, with the time it runs out in Beirut time;
+// Since 1 Jan 2027 (docs/handoff/SYNC-RHYTHM.md) Telegram asks for a sync when it is due; this is only the second way, when that was not enough, and only for
+// stores that take orders: a closed store asks for nothing here.
+//   16 h or less left  → the issue opens, mentioning the owner, with the time it runs out in Beirut time;
 //   6 h or less        → one more reminder on the issue;
 //   0 h                → "ordering is closed now";
 //   a fresh sync       → the issue says so and closes;
-//   the owner's pause  → nothing is asked, and an open issue closes (docs/handoff/CATALOGUE-PAUSE.md).
+//   no store open, or the owner's pause  → nothing is asked, and an open issue closes (docs/handoff/CATALOGUE-PAUSE.md).
 import brand from "./brand-value.cjs";
 import {execFileSync} from "node:child_process";
 
@@ -16,7 +18,7 @@ const STAGING="skhtunkknshvolturqlm", OWNER="rashidhamzy-hue", LABEL="taager-syn
 export const MARK={open:"<!-- ym-sync:open -->",urgent:"<!-- ym-sync:urgent -->",hidden:"<!-- ym-sync:hidden -->"};
 const NAMES={sa:"Saudi Arabia",ae:"UAE",om:"Oman",eg:"Egypt",iq:"Iraq"};
 export const SQL=`select t.market, public.catalogue_paused() as paused, max(t.synced_at) as last_sync, coalesce(max(b.stock_max_age_hours), 72) as max_age_hours
-  from public.taager_catalog t join public.stores s on s.code = t.market and s.catalog_release_enabled
+  from public.taager_catalog t join public.stores s on s.code = t.market and s.catalog_release_enabled and s.checkout_enabled
   left join public.brain_settings b on b.store_code = t.market group by t.market order by t.market`;
 /** Hours after the last sync at which ads pause (store_sync_late_hours in the database). */
 const lateAfter=(market)=>market==="iq"?24:48;
@@ -32,11 +34,11 @@ export function status(rows,now){
 export function plan(rows,issue,now){
  if(rows[0]?.paused===true)return issue?{kind:"close",body:"Catalogue work is paused. Closing."}:{kind:"none"};
  const {stores,first}=status(rows,now);
- if(!first)return {kind:"none"};
+ if(!first)return issue&&!rows.length?{kind:"close",body:"No store takes orders. Closing."}:{kind:"none"};
  const table=["| Store | Ordering stops (Beirut) | Hours left |","|---|---|---|",...stores.map((s)=>`| ${NAMES[s.market]??s.market} | ${beirut(s.ends)} | ${s.left<=0?"**closed now**":Math.floor(s.left)} |`)].join("\n");
- const steps="1. Open Taager in your Chrome and press your **Taager Sync** bookmark.\n2. Open "+brand.domain+"/admin, step 1 \"Update from Taager\", and choose the file it saved.\n\nOne run updates all five stores. This issue closes by itself once the sync is in.";
+ const steps="1. Open Taager in your Chrome and press your **Taager sync** bookmark.\n2. Sign in to the owner page it opens if it asks, and keep it open: only what is due is read and sent.\n\nThis issue closes by itself once the sync is in.";
  const seen=(m)=>!!issue&&(issue.body?.includes(m)||issue.comments?.some((c)=>c.body?.includes(m)));
- if(first.left>24&&!stores.some((s)=>s.late))return issue?{kind:"close",body:`The Taager sync is in (next deadline ${beirut(first.ends)}). Closing.`}:{kind:"none"};
+ if(first.left>16)return issue?{kind:"close",body:`The Taager sync is in (next deadline ${beirut(first.ends)}). Closing.`}:{kind:"none"};
  if(!issue)return {kind:"open",title:`Run the Taager sync before ${beirut(first.ends)} (Beirut)`,
   body:`${MARK.open}\n@${OWNER} ordering stops ${first.left<=0?"**now**":`in about **${Math.max(1,Math.floor(first.left))} hours**`} unless the Taager sync runs.${stores.some((s)=>s.late)?` Already late (ads paused, products that were nearly out hidden): ${stores.filter((s)=>s.late).map((s)=>NAMES[s.market]??s.market).join(", ")}.`:""}\n\n${steps}\n\n${table}`};
  if(first.left<=0&&!seen(MARK.hidden))return {kind:"comment",body:`${MARK.hidden}\n@${OWNER} **ordering is closed now**: stock and costs are too old. The pages stay open; only products that were nearly out are hidden from visitors now. Everything comes back as soon as the sync is in.\n\n${steps}\n\n${table}`};

@@ -85,13 +85,14 @@ export async function loadProductSeo(market:MarketCode,slug:string):Promise<Prod
  if(gone){
   // Not in the catalogue: for now, moved, gone for good, or never here (27 Dec 2026).
   const status=await missingProduct(market,slug);
-  if(status.state==="unavailable"){
+  if(status.state==="unavailable"||status.state==="gone"){
    const rows=await (ssrCatalogReader()?.(market)??fetchPublicCatalog(origin,key,market,request)).catch(()=>[]);
    // Loaded only here: the browser never picks these, and the product page's own code stays as small as it was.
    const {similarInStock}=await import("@/lib/store/similar-in-stock");
+   // Gone for good: products to choose instead, and nothing of the old page. The Worker turns this 404 into 410 (server.ts).
+   if(status.state==="gone")throw notFound({data:{gone:true,...similarInStock({listing_id:"",title:status.title??"",category:status.category as PublicProductPage["category"]},slug,rows,market)}});
    return {unavailable:true,slug,page:status.page,...similarInStock(status.page,slug,rows,market)};
   }
-  // Gone for good shows the same page as an address that never was; the Worker turns its 404 into 410 (server.ts).
   if(status.state!=="moved")throw notFound();
   moved=status.to;
  }

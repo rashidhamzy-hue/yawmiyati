@@ -79,4 +79,20 @@ describe("the owner's feed switches",()=>{
   expect((await get("/feeds/snapchat-sa.xml",{...OFF,feed_snapchat:true})).status).toBe(200);expect((await get("/feeds/tiktok-sa.xml",{...OFF,feed_snapchat:true})).status).toBe(404);
   expect((await get("/feeds/meta-sa.xml",OFF)).status).toBe(200);
  });
+ it("a product that ran out stays as out of stock with its id, one that is back is sent once, and an unreadable list changes nothing",async()=>{
+  const gone=(slug:string)=>({listing_id:"L30",slug,title:"منتج نفد",category:"home",price_minor:9900,image:IMG});
+  const asked=vi.fn(async(..._:unknown[])=>new Response(JSON.stringify([gone("ran-out-1"),gone("item-3-sa"),{slug:"broken"}])));
+  vi.stubGlobal("fetch",asked);
+  try{
+   const before=(xml:string)=>items(xml).map(i=>i.id);
+   for(const [p,words] of [["google","out_of_stock"],["meta","out of stock"],["snapchat","out of stock"],["tiktok","out of stock"]] as const){
+    const xml=await (await get(`/feeds/${p}-sa.xml`)).text(),mine=xml.split("<item>").filter(x=>x.includes("ran-out-1"));
+    expect(mine).toHaveLength(1);expect(mine[0]).toContain(`<g:availability>${words}</g:availability>`);
+    expect(before(xml).filter(x=>x==="item-3-sa")).toHaveLength(1);expect(xml.split(words+"</g:availability>")).toHaveLength(2);expect(xml).not.toContain("broken");
+   }
+   expect(String(asked.mock.calls[0]![0])).toContain("public_feed_absent");
+   asked.mockImplementation(async()=>new Response("no",{status:500}));
+   expect(before(await (await get("/feeds/google-sa.xml")).text())).toEqual(["item-3-sa","item-5-sa","item-9-sa","kitchen-set-sa"]);
+  }finally{vi.unstubAllGlobals();}
+ });
 });

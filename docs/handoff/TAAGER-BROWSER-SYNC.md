@@ -4,6 +4,8 @@ Status: **owner-tested tools + verified data map.** Add-all and the recorder wer
 Taager merchant site (Saudi). The full-sync button (`tools/taager/sync.js`) is tested against mocked responses
 only until its first real run. Nothing here places orders or contacts Taager.
 
+**Since 1 January 2027 (v15)** the button asks the owner page what is due and does only that: `SYNC-RHYTHM.md`.
+
 ## 1. What does NOT work (do not retry)
 | Route | Result | Evidence |
 |---|---|---|
@@ -70,7 +72,7 @@ ignores Woo prices and uses Taager financials. Matching key Woo ↔ Taager: **SK
 2. Import stores everything per market+SKU in `taager_catalog` (private; RPCs `taager_import_*`, owner membership checked). Quick imports never erase stored detail; listing-price changes set `price_changed_at`; SKUs missing from the latest full read are counted. **A read counts as full only when the server agrees (14 Dec 2026)**: its file reports no read errors and it holds at least 90% of the last full read's products; otherwise it is stored as partial whatever the "full read" tick says (a broken Saudi read imported as full hid 177 products as "missing from the catalogue"; migration `20261218108000_taager_partial_read_not_full.sql`).
 3. Brain run reads `taager_catalog` first (provider `taager_api`): exact cost / minimum / maximum, tiers, sale window, upsell discounts, declared bundles, success rate, media, text. WooCommerce stays the fallback source and is only needed for SKU presence.
 4. When products are missing on the order site, `/admin` → Home says so: **Copy block** (at most 50 a time; before 26 Dec 2026 "Copy pick list") (`ym:<country>:<taager product ids>`, approved only) → on Taager's all-products page for that country runs **Taager add all** (v3) and pastes it: only those products are added to WooCommerce (auto-scroll until all are found; the risky-title filter is skipped because the owner approved them).
-**Replacing the bookmark (once per sync version).** Copy the line in `tools/taager/sync.bookmarklet.txt` (built by `tools/taager/write-bookmarklets.sh`; a unit test keeps it equal to the source). In Chrome: show the bookmarks bar (Ctrl+Shift+B, Cmd+Shift+B on a Mac) → right-click the **Taager sync** bookmark → **Edit** → select everything in the URL box and delete it → paste the new line (it must start with `javascript:`) → **Save**. To check: open any Taager page and click it; the box's title says **Yawmiyati Taager sync v11**.
+**Replacing the bookmark (once per sync version).** Copy the line in `tools/taager/sync.bookmarklet.txt` (built by `tools/taager/write-bookmarklets.sh`; a unit test keeps it equal to the source). In Chrome: show the bookmarks bar (Ctrl+Shift+B, Cmd+Shift+B on a Mac) → right-click the **Taager sync** bookmark → **Edit** → select everything in the URL box and delete it → paste the new line (it must start with `javascript:`) → **Save**. To check: open any Taager page and click it; the box's title says **Yawmiyati Taager sync v15**.
 5. Ongoing: **quick** sync for all countries, by hand or the automatic repeat (e.g. every 6 hours with the tab open). The owner page renews its sign-in in memory (refresh token never stored), so it stays signed in while open; if renewal fails it says "sign in again" and the Taager tab keeps the data for Download.
 ## 5. Only a real test order can prove (G1)
 What Taager actually charges/credits for a 2–3 piece order placed through WooCommerce; final delivered profit; refusal handling.

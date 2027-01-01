@@ -11,11 +11,15 @@
    stored: the owner page answers that a part was not stored: the box is red, names the part, and never says "Everything is complete"; the file is
            sent once more at the end, and when everything is stored then, the box is green.
    stock:  the short mode: price and stock of the main list and nothing else, sent as its own kind of file, repeated by itself; a broken page is said.
+   plan:   the owner page says what is due and only that is read: nothing, the hot list, prices and stock, a quick sync that must be a full one, a
+           repeat that ends when the rhythm changes, an owner page that does not answer, and an answer with nonsense in it.
    test:   one small country completely, the others' categories and first pages, a file only.
    Run: node scripts/taager-sync-run-qa.cjs [part] */
 const {chromium}=require("playwright"),fs=require("node:fs"),path=require("node:path");
+// Runs without the owner page's plan: the old questions.
+const own=async p=>{const b=p.getByRole("button",{name:"Choose myself"});await p.waitForFunction(()=>/Choose myself|Getting ready|Reading|Country \d/.test(document.body.innerText),null,{timeout:60000});if(await b.count())await b.click();};
 const code=fs.readFileSync(path.join(__dirname,"../tools/taager/sync.bookmarklet.txt"),"utf8").replace(/^javascript:/,"");
-const PARTS=["login","signin","resume","cats","short","broken","stored","test","stock"],PART=process.argv[2];
+const PARTS=["login","signin","resume","cats","short","broken","stored","test","stock","plan"],PART=process.argv[2];
 if(!PART){Promise.all(PARTS.map(x=>new Promise(d=>require("node:child_process").spawn(process.execPath,[__filename,x],{stdio:"inherit"}).on("exit",d)))).then(c=>process.exit(c.some(Boolean)?1:0));return;}
 const bad=[],ok=(y,w,s)=>{if(!y)bad.push(w+(s===undefined?"":" "+JSON.stringify(s).slice(0,700)));};
 const C={SAU:"sa",ARE:"ae",OMN:"om",EGY:"eg",IRQ:"iq"},sku=(c,n)=>c.toUpperCase()+"P"+String(n).padStart(3,"0");
@@ -46,11 +50,11 @@ const html=p=>{const[,c,,,slug,id]=p.split("/"),lists=["best-seller","offers","d
  const get=u=>{const x=new XMLHttpRequest();x.open("GET","https://merchant.api.taager.com"+u);x.setRequestHeader("Authorization",${JSON.stringify(token())});x.setRequestHeader("taagerid","1");x.setRequestHeader("country","${Object.keys(C).find(k=>C[k]===c)}");x.send();};
  setInterval(()=>get("/api/ping"),300);setTimeout(()=>{get("/api/categories");${lists.includes(slug)?`get("/api/list?of=${slug}&page=1");`:""}},200);</script>`;};
 (async()=>{
- const owner={no:0},Q=25,browser=await chromium.launch(),ctx=await browser.newContext({acceptDownloads:true});
+ const owner={no:0,plan:null,files:[]},Q=25,browser=await chromium.launch(),ctx=await browser.newContext({acceptDownloads:true});
  await ctx.addInitScript(([q,signin])=>{const o=window.setTimeout;window.setTimeout=(f,t,...a)=>o(f,(t||0)/q,...a);const B=window.Blob;window.Blob=function(p,x){return new B((p||[]).map(s=>typeof s==="string"?s.replace("e.data[1])","e.data[1]/"+q+")"):s),x);};const D=Date.now;const d0=D();Date.now=()=>(signin?d0+(D()-d0)*5:D())+(Number(window.top.__shift)||0);},[Q,PART==="signin"]);
  await ctx.route("**/*",async r=>{const req=r.request(),u=new URL(req.url()),cors={"access-control-allow-origin":"*","access-control-allow-headers":"*"};
   if(req.method()==="OPTIONS")return r.fulfill({status:204,headers:cors});
-  if(u.hostname==="yawmiyati-storefront-staging.rashid-hamzy.workers.dev")return r.fulfill({contentType:"text/html; charset=utf-8",body:`<!doctype html><script>addEventListener("message",e=>{if(e.data&&e.data.type==="ym-taager-sync"){const k=Number(localStorage.sent||0);localStorage.sent=k+1;e.source.postMessage(k<${owner.no}?{type:"ym-taager-ack",ok:false,error:"the products are in, but this part was not stored: Saudi Arabia: quantity discounts (too long)"}:{type:"ym-taager-ack",ok:true,message:"stored"},"*");}});</script>`});
+  if(u.hostname==="yawmiyati-storefront-staging.rashid-hamzy.workers.dev"){if(u.pathname==="/plan")return owner.plan?r.fulfill({json:owner.plan}):r.abort();if(u.pathname==="/file"){owner.files.push(JSON.parse(req.postData()));return r.fulfill({json:{}});}return r.fulfill({contentType:"text/html; charset=utf-8",body:`<!doctype html><script>addEventListener("message",e=>{if(e.data&&e.data.type==="ym-taager-plan")fetch("/plan").then(x=>x.json()).then(p=>e.source.postMessage({type:"ym-taager-plan-ack",...p},"*")).catch(()=>{});if(e.data&&e.data.type==="ym-taager-sync"){fetch("/file",{method:"POST",body:JSON.stringify(e.data.file)});const k=Number(localStorage.sent||0);localStorage.sent=k+1;e.source.postMessage(k<${owner.no}?{type:"ym-taager-ack",ok:false,error:"the products are in, but this part was not stored: Saudi Arabia: quantity discounts (too long)"}:{type:"ym-taager-ack",ok:true,message:"stored"},"*");}});</script>`});}
   if(req.method()!=="GET")bad.push("something was sent to Taager: "+req.method()+" "+u.pathname);
   if(u.hostname==="taager.com"){if(renewOk){if(good>serial)serial=good;}return r.fulfill({contentType:"text/html; charset=utf-8",body:html(u.pathname)});}
   if(u.hostname!=="merchant.api.taager.com")return r.abort();
@@ -61,7 +65,7 @@ const html=p=>{const[,c,,,slug,id]=p.split("/"),lists=["best-seller","offers","d
   const a=api(u,req.headers()["country"]);return r.fulfill({status:a.status||200,json:a.json||{},headers:cors});});
  let minutes="0",mode="full",which="sa",cont=true,send=false;const asked=[];
  const newTab=async()=>{const p=await ctx.newPage();p.on("dialog",d=>{asked.push(d.message());return d.type()==="confirm"?((/did not finish/.test(d.message())&&cont)||(/^Send results/.test(d.message())&&send)?d.accept():d.dismiss()):d.type()==="alert"?(bad.push("alert: "+d.message()),d.dismiss()):d.accept(/^Which/.test(d.message())?which:/^Mode/.test(d.message())?mode:/minutes/.test(d.message())?minutes:"0");});p.on("pageerror",e=>bad.push("page error: "+e.message));return p;};
- const start=async p=>{await p.goto("https://taager.com/sa/explore/products");await p.evaluate(c=>{(0,eval)(c);},code);};
+ const start=async p=>{await p.goto("https://taager.com/sa/explore/products");await p.evaluate(c=>{(0,eval)(c);},code);await own(p);};
  const end=async(p,ms)=>{await p.locator("#ym-state").waitFor({timeout:ms||100000});const [d]=await Promise.all([p.waitForEvent("download"),p.getByRole("button",{name:"Download file"}).click()]);const text=fs.readFileSync(await d.path(),"utf8");ok(!/SECRET/.test(text),"no part of the login is in the file");return JSON.parse(text);};
  const head=(p,mk)=>p.locator(`#ym-result th[data-mk=${mk}]`),why=p=>p.locator("#ym-result ~ div").allInnerTexts();
  const p=await newTab();
@@ -111,7 +115,7 @@ const html=p=>{const[,c,,,slug,id]=p.split("/"),lists=["best-seller","offers","d
   ok(Object.values(f.sections.sa).every(x=>x.stop&&x.stop.reason),"every list says why it stopped");ok(f.fields.sa.detail["variants[].newFieldOfTaager"].n>0&&!JSON.stringify(f.fields).includes("SAP0"),"the names of Taager's fields are counted, no value");
   // The next day: a new category, a sale that started behind a second-product price, one price changed.
   await p.evaluate(()=>{window.__shift=25*3600000;});mode="quick";pages.length=0;T.cats[888]={name:"Ramadan",of:n=>n===20};T.behindSecond.add(8);
-  await p.goto("https://taager.com/sa/explore/products");await p.evaluate(()=>{window.__shift=25*3600000;});await p.evaluate(c=>{(0,eval)(c);},code);const g=await end(p),s2=g.countries[0];
+  await p.goto("https://taager.com/sa/explore/products");await p.evaluate(()=>{window.__shift=25*3600000;});await p.evaluate(c=>{(0,eval)(c);},code);await own(p);const g=await end(p),s2=g.countries[0];
   ok(g.categories.sa.list.some(x=>x.id===888&&x.name==="Ramadan"&&x.products===1),"a new category is found by itself");
   ok(s2.mode==="quick"&&["sa4","sa7","sa8"].every(x=>pages.includes(x))&&s2.details[1008].variants[0].financials.discounts.some(d=>d.type==="sale"),"a quick run opens every product with any discount, and finds the hidden sale",pages.slice(0,12));
   ok(s2.complete&&s2.listing.length===120&&g.categories.sa.list.length===6,"and reads the categories again",s2.errors);
@@ -142,6 +146,27 @@ const html=p=>{const[,c,,,slug,id]=p.split("/"),lists=["best-seller","offers","d
   hook=u=>u.searchParams.get("page")==="2"?{status:418}:null;await p.evaluate(()=>{window.__shift=16*60000;});await p.getByText("Not every list was read").waitFor({timeout:60000});
   ok(log.length>first&&await p.locator("#ym-stock [data-mk=sa]").getAttribute("data-ok")==="0"&&/page 2 was not read \(418\)/.test(await p.locator("#ym-stock").innerText()),"the next run comes by itself, and a page that was not read is said",await p.locator("#ym-stock").innerText());
   ok(asked.some(x=>/how many minutes/.test(x)),"it asks for minutes");
+ }else if(PART==="plan"){
+  const click=async p=>{await p.goto("https://taager.com/sa/explore/products");await p.evaluate(c=>{(0,eval)(c);},code);},text=p=>p.locator("body").innerText();
+  const S1=(store,what,x)=>({store,name:store,what,why:"Why "+store+".",minutes:2,full_minutes:40,repeat_minutes:null,next_at:null,...x}),none=c=>S1(c,"none"),plan=(...s)=>({ok:true,plan:{at:"",paused:false,stores:s}});
+  // Nothing due: nothing is asked of Taager.
+  owner.plan=plan(none("sa"),none("ae"));await click(p);await p.getByText("Nothing is due.").waitFor({timeout:30000});ok(log.length===0&&/Why sa\./.test(await text(p)),"nothing due, nothing read",log.length);await p.getByRole("button",{name:"Close"}).click();
+  // The hot list alone: two requests a product, one page is gone at Taager, and nonsense in the answer is left out.
+  hook=u=>/1009\/merchant-info$/.test(u.pathname)?{status:404}:null;
+  owner.plan=plan(S1("sa","hot",{list:[{sku:sku("sa",3),product_id:1003},{sku:sku("sa",4),product_id:1004},{sku:sku("sa",9),product_id:1009},{sku:"<b>x",product_id:7},{sku:sku("sa",5),product_id:"1;x"}]}),none("eg"),{store:"zz",what:"full"});
+  await click(p);await p.getByText("This is due").waitFor({timeout:30000});ok(/hot list, about 2 min/.test(await text(p)),"what and how long is said first");await p.getByRole("button",{name:"Start now"}).click();await p.locator("#ym-state").waitFor({timeout:60000});
+  let f=owner.files.pop(),c=f.countries[0];ok(owner.files.length===0&&f.source==="taager-stock"&&f.version===15&&c.market==="sa"&&c.stock.map(x=>x.sku).join()===[3,4].map(n=>sku("sa",n)).join()&&c.stock.every(x=>x.detail&&x.detail.variants[0].sku===x.sku&&x.financials&&x.stock.stockBucket),"two products with their own page",c);
+  ok(c.errors.length===1&&c.errors[0].productId===1009&&c.errors[0].status===404&&/Taager no longer has it/.test(await text(p)),"a page that is gone is told",c.errors);ok(log.length===5&&!log.some(x=>/alternatives/.test(x.path)),"few requests",log.map(x=>x.path));ok(!/Next look/.test(await text(p)),"and it stops");await p.getByRole("button",{name:"Close"}).click();
+  // Prices and stock with the hot list, repeated; then the rhythm changes and it ends.
+  hook=()=>null;log.length=0;owner.plan=plan(S1("ae","stock",{repeat_minutes:60,list:[{sku:sku("ae",2),product_id:1002}]}));await click(p);await p.locator("#ym-next").waitFor({timeout:90000});
+  f=owner.files.pop();c=f.countries[0];ok(c.stock.length===119&&c.stock.filter(x=>x.detail).length===1&&/Done: everything/.test(await text(p)),"the whole main list, one with its page",[c.stock.length,await text(p)]);
+  const n1=log.length;owner.plan=plan(S1("ae","none",{rhythm:"needed"}));await p.evaluate(()=>{window.__shift=61*60000;});await p.getByText("no longer asks to repeat").waitFor({timeout:60000});ok(log.length===n1&&!owner.files.length,"the new rhythm counts at once");await p.getByRole("button",{name:"Close"}).click();
+  // A quick sync in a browser that never read this store is a full one, and it says so before it starts. The next one is quick.
+  T.count=20;T.hiddenFromMain.clear();owner.plan=plan(S1("om","quick"));await p.evaluate(()=>{window.__shift=0;});await click(p);await p.getByText("This is due").waitFor({timeout:30000});ok(/every product page, about 40 min/.test(await text(p))&&/has not read this store yet/.test(await text(p)),"the true time of a first read",await text(p));
+  await p.locator("#ym-state").waitFor({timeout:110000});f=owner.files.pop();ok(f.source==="taager-merchant-sync"&&f.countries[0].mode==="full"&&f.countries[0].complete&&/Done: everything/.test(await text(p)),"read and sent",[f.countries[0].mode,await text(p)]);await p.getByRole("button",{name:"Close"}).click();
+  owner.plan=plan(S1("om","quick"));await click(p);await p.getByText("This is due").waitFor({timeout:30000});ok(/quick sync, about 2 min/.test(await text(p)),"then it is a quick one",await text(p));await p.getByRole("button",{name:"Stop"}).click();await p.waitForFunction(()=>!window.__ymSync);ok(!owner.files.length,"Stop before it starts reads nothing");
+  // The owner page refuses, or does not answer.
+  owner.plan={ok:false,error:"Access denied"};await click(p);await p.getByText("could not say what is due: Access denied").waitFor({timeout:30000});ok(await p.getByRole("button",{name:"Choose myself"}).count()===1,"the old way stays open");
  }else if(PART==="broken"){
   // Six categories in a row that only answer with a server error: written down, and the run goes on by itself. (Taager itself is well.)
   for(const i of range(901,906))T.cats[i]={name:"Broken "+i,of:()=>false};T.count=20;T.hiddenFromMain.clear();hook=u=>Number(u.searchParams.get("categoryId"))>900?{status:500}:null;const y=await start(p).then(()=>end(p));

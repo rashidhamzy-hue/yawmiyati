@@ -6,6 +6,8 @@
    that a list shows stays apart: the product's own price in the file is the price of one.
    Run: node scripts/taager-sync-qa.cjs */
 const {chromium}=require("playwright"),fs=require("node:fs"),path=require("node:path");
+// Runs without the owner page's plan: the old questions.
+const own=async p=>{const b=p.getByRole("button",{name:"Choose myself"});await p.waitForFunction(()=>/Choose myself|Getting ready|Reading|Country \d/.test(document.body.innerText),null,{timeout:60000});if(await b.count())await b.click();};
 const code=fs.readFileSync(path.join(__dirname,"../tools/taager/sync.bookmarklet.txt"),"utf8").replace(/^javascript:/,"");
 const SECRET="Bearer eyJhbGciOiJIUzI1NiJ9.SECRETSECRETSECRETSECRETSECRET.x",bad=[];const ok=(y,w,s)=>{if(!y)bad.push(w+(s===undefined?"":" "+JSON.stringify(s).slice(0,600)));};
 const skus=["SASALE1","SABOX01","SAFLAT1"];let saleOn=true,empty=false,many=false;const read=[],visited=new Set(),five={sa:"SAU",ae:"ARE",om:"OMN",eg:"EGY",iq:"IRQ"};
@@ -57,12 +59,12 @@ else (async()=>{
   if(u.hostname==="taager.com")return r.fulfill({contentType:"text/html; charset=utf-8",body:page(u.pathname,empty?'<a href="/sa/info">Info</a>':LINKS)});
   return r.abort();});
  const p=await ctx.newPage();let mode="quick";p.on("dialog",d=>d.type()==="confirm"?d.dismiss():d.type()==="alert"?(bad.push("alert: "+d.message()),d.dismiss()):d.accept(/^Which/.test(d.message())?(many?PART:"sa"):/^Mode/.test(d.message())?mode:"0"));
- const run=async()=>{read.length=0;await p.goto("https://taager.com/sa/explore/products");await p.evaluate(c=>{(0,eval)(c);},code);await p.getByText(/^.*Finished\./).first().waitFor({timeout:110000});
+ const run=async()=>{read.length=0;await p.goto("https://taager.com/sa/explore/products");await p.evaluate(c=>{(0,eval)(c);},code);await own(p);await p.getByText(/^.*Finished\./).first().waitFor({timeout:110000});
   const [d]=await Promise.all([p.waitForEvent("download"),p.getByRole("button",{name:"Download file"}).click()]);const text=fs.readFileSync(await d.path(),"utf8");ok(!/SECRET/.test(text),"no part of the login token is in the file");return JSON.parse(text);};
  if(PART==="empty"){empty=true;const c=await run();ok(Object.values(c.sections.sa).every((x)=>/best-seller|featured/.test(x.path)||!x.skus.length)&&!Object.keys(c.sections.sa).some((k)=>/weekend|recomm/.test(k))&&!c.places.sa.some(x=>/offer|deal|campaign/.test(x.path)),"nothing is invented where there is nothing",[Object.keys(c.sections.sa),c.places.sa]);
  }else if(PART==="store"){
  const a=await run(),paths=(a.places.sa||[]).map(x=>x.path).sort();
- ok(a.version===14&&a.countries[0].complete&&a.countries[0].counts.details===3,"run 1 reads everything",a.countries[0].counts);
+ ok(a.version===15&&a.countries[0].complete&&a.countries[0].counts.details===3,"run 1 reads everything",a.countries[0].counts);
  ok(JSON.stringify(paths)===JSON.stringify(["/sa/campaigns/ramadan","/sa/campaigns/white-friday","/sa/explore/products/best-seller","/sa/explore/products/old-deals","/sa/explore/products/weekend-offers","/sa/info","/sa/recommendations"].filter(x=>paths.includes(x)||!/best-seller/.test(x)).sort()),"the addresses, and no private one",paths);
  const w=a.places.sa.find(x=>/weekend/.test(x.path));ok(w&&w.kind==="offers"&&w.products===2&&w.name==="عروض نهاية الأسبوع","the offers list with its name",w);ok(a.places.sa.find(x=>/white-friday/.test(x.path)).name==="تخفيضات نهاية العام","a banner's name is its picture's text");
  const s=a.sections.sa;ok(JSON.stringify(s["list:weekend-offers"].skus)===JSON.stringify(["SAFLAT1","SASALE1"])&&!("list:old-deals" in s),"the offers list is read; one that is gone is not",Object.keys(s));ok(s.best_seller.skus[0]==="SASALE1"&&s.featured.skus[0]==="SABOX01","the two known lists still are",s);

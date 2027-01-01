@@ -2,6 +2,7 @@
 -- 72 h, and what the next sync brings back. Made-up products, videos and accounts only.
 begin;
 update public.catalogue_pause set since = null where one; -- as without the owner's pause (20270124090000)
+update public.sync_rhythm set rhythm = 'needed' where true; -- while it is off and every store is closed nothing is said (20270131090000)
 -- This test is about something else than the launch gate (docs/launch-gate-test.sql). Undone at the end, like everything here.
 alter table public.stores disable trigger zz_launch_gate_guard;
 do $$

@@ -61,6 +61,20 @@ describe("sending a waiting order on",()=>{
  });
 });
 
+describe("a waiting order whose Taager figures are old, or whose price rose",()=>{
+ const old={hours:9,products:2,minutes:1},price={loses:true,usd:4.2,title:"مصباح"},short={slug:"p",title:"مصباح",can:1,asked:3};
+ it("offers the small sync first; Cancel leaves the order waiting, OK sends it with the old figures",async()=>{
+  const decide=vi.fn(async(_m:string,_i:string,d:string)=>d==="released"?{order_ref:"SA-1",old}:{order_ref:"SA-1",status:"released"}),ask=vi.fn((_q:string)=>false);
+  expect(await releaseOrder(decide,"sa","q",ask)).toBe(false);expect(decide).toHaveBeenCalledTimes(1);expect(ask.mock.calls[0]![0]).toMatch(/last read 9 hours ago[\s\S]*press Cancel here[\s\S]*about 1 min/);
+  ask.mockReturnValue(true);expect(await releaseOrder(decide,"sa","q",ask)).toBe(true);expect(decide.mock.calls.map(c=>c[2])).toEqual(["released","released","released_old"]);
+ });
+ it("still asks about the price and the pieces after that, both in one question",async()=>{
+  const decide=vi.fn(async(_m:string,_i:string,d:string,anyway?:boolean)=>anyway?{order_ref:"SA-1"}:d==="released"?{order_ref:"SA-1",old}:{order_ref:"SA-1",price,short}),said:string[]=[];
+  expect(await releaseOrder(decide,"sa","q",q=>{said.push(q);return said.length<2;})).toBe(false);
+  expect(said).toHaveLength(2);expect(said[1]).toMatch(/now loses about \$4\.2\. And only 1 of 3 pieces are left/);expect(decide).toHaveBeenCalledTimes(2);
+ });
+});
+
 describe("sending a waiting order on, pressed twice at the same moment",()=>{
  it("never sends an order with too few pieces before its own question was answered with yes",async()=>{
   const short={slug:"p",title:"مصباح",can:1,asked:3},sent:unknown[]=[];

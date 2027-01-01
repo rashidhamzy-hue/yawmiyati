@@ -1,6 +1,7 @@
 // What the owner's pages Today, Analytics and Products ask the server for (docs/handoff/ADMIN-PAGES-2026-12-27.md), with the
 // signed-in owner's own token. Until the database update of 29 December 2026 some of these do not exist yet: that is the
 // answer "not_ready", never a failure. Types only are taken from the server's files, so no price rule reaches the browser.
+import type { SyncPlan, SyncRhythm } from "./taager-import";
 import type { RecallPerson } from "../../../supabase/functions/_shared/order/send-due";
 import type { Gate } from "../../../supabase/functions/_shared/watch/gate-words";
 import type { Analytics } from "../../../supabase/functions/_shared/owner/analytics";
@@ -177,6 +178,10 @@ export function ownerPagesClient(origin: string, publicKey: string, token: strin
     adsSettings: () => rpc<AdsSettings>("owner_ads_settings", {}),
     setAds: (what: string, key: string, value: string) => rpc<boolean>("owner_ads_set", { p_what: what, p_key: key, p_value: value }),
     adTables: (store: StoreChoice, days: 1 | 7 | 30) => rpc<AdTables>("owner_ads_tables", { p_store: store === "all" ? null : store, p_days: days }),
+    /** What is due in every store, and how often a sync is asked for (docs/handoff/SYNC-RHYTHM.md). */
+    syncPlan: () => rpc<SyncPlan>("owner_sync_plan", { p_lists: false }),
+    setSync: (store: MarketCode, change: { rhythm?: SyncRhythm; opening_at?: string | null; limits?: SyncLimits }) => rpc<SyncPlan>("owner_sync_set", { p_store: store, p_change: change }),
+    syncLimits: (store: MarketCode) => rpc<SyncLimits>("owner_sync_limits", { p_store: store }),
     rates: () => rpc<DollarRate[]>("owner_rates", {}),
     calendar: () => rpc<CalendarRow[]>("owner_calendar", {}),
     setCalendar: (key: string, starts: string, ends: string, expected: boolean) => rpc<boolean>("owner_calendar_set", { p_key: key, p_starts: starts, p_ends: ends, p_expected: expected }),
@@ -187,6 +192,7 @@ export function ownerPagesClient(origin: string, publicKey: string, token: strin
     setTarget: (store: MarketCode, usd: number) => rpc<number>("owner_ad_target_set", { p_store: store, p_usd: usd }),
   };
 }
+export type SyncLimits = Record<"open_hours" | "opening_hours" | "order_minutes" | "full_days" | "calm_hours" | "daily_orders" | "four_orders" | "hourly_orders" | "daily_visits" | "hot_size" | "few_pieces", number>;
 export type RecallChoice = { store: MarketCode; sku: string; title: string; image: string | null; itself: boolean; likely: boolean; recalled: boolean };
 /** What customers asked in the last two weeks: a question without an answer, or a product we do not have. No person is in it. */
 export type HelperAsked = { store: MarketCode; kind: "question" | "product"; words: string; times: number };

@@ -22,7 +22,7 @@ import {readStoreOffers,type StoreBundle} from "@/lib/store/store-offers";
 import {isFeatured} from "@/lib/store/featured";
 import {listedSections,sectionCounts} from "@/lib/store/sections";
 import {publicBrowserConfig} from "@/lib/store/staging-public-config";
-import {productFeedPicture,productMediaPath} from "@/lib/store/product-media";
+import {isProductMediaId,productFeedPicture,productMediaPath} from "@/lib/store/product-media";
 import {shopCopy} from "@/lib/store/shop-copy";
 import {GOOGLE_CATEGORY,commerceFacts} from "./commerce-facts";
 import {feedId} from "@/lib/analytics/feed-id";
@@ -205,6 +205,18 @@ export async function llmsTxt(read:CatalogReader=defaultCatalog):Promise<string>
 const LLMS_PRODUCTS=200;
 /** The four platforms that read a product list. Each has its own word for the same fact (their public rules, read 30 Dec 2026). */
 export type FeedPlatform="google"|"snapchat"|"tiktok"|"meta";
+/** Products that ran out in the last 7 days (public_feed_absent): they stay in the feeds as out of stock, then leave them. A platform that reads
+ *  "gone" forgets what it learned of a product; one that reads "out of stock" only stops showing it. */
+export type AbsentReader=(market:MarketCode)=>Promise<PublicListing[]>;
+const defaultAbsent:AbsentReader=async market=>{
+ const {origin,key}=publicBrowserConfig(import.meta.env["VITE_YAWMIYATI_SUPABASE_URL"],import.meta.env["VITE_YAWMIYATI_SUPABASE_PUBLISHABLE_KEY"]);
+ const r=await seoRequest()(new URL("/rest/v1/rpc/public_feed_absent",origin),{method:"POST",headers:{apikey:key,"content-type":"application/json"},body:JSON.stringify({p_store:market})});
+ if(!r.ok)throw Error("absent "+r.status);
+ return absentRows(await r.json(),market);
+};
+export const absentRows=(x:unknown,market:MarketCode):PublicListing[]=>(Array.isArray(x)?x as Record<string,unknown>[]:[]).flatMap(r=>typeof r["slug"]==="string"&&productSuffix(r["slug"])&&typeof r["title"]==="string"&&r["title"]&&isProductMediaId(r["image"])&&Number.isSafeInteger(r["price_minor"])&&(r["price_minor"] as number)>0
+ ?[{listing_id:String(r["listing_id"]),slug:r["slug"],title:r["title"],price_minor:String(r["price_minor"]),currency:markets[market].currency,image:r["image"],...(typeof r["category"]==="string"?{approved_category_slugs:[r["category"]]}:{})} as PublicListing]:[]);
+const OUT_OF_STOCK:Record<FeedPlatform,string>={google:"out_of_stock",meta:"out of stock",tiktok:"out of stock",snapchat:"out of stock"};
 const IN_STOCK:Record<FeedPlatform,string>={google:"in_stock",meta:"in stock",tiktok:"in stock",snapchat:"in stock"};
 /** Google and Snapchat read our pictures as they are; Meta and TikTok take only JPEG and PNG, and the supplier's files are WebP. */
 const feedPicture=(platform:FeedPlatform,id:string)=>SITE_ORIGIN+(platform==="meta"||platform==="tiktok"?productFeedPicture(id):productMediaPath(id));
@@ -221,7 +233,7 @@ const feedSection=(platform:FeedPlatform,section:string|undefined)=>platform==="
 /** A set's title is cut at a word: a stored one can end in «في» or «مع», and every platform asks for a title that ends. */
 const feedTitle=(title:string)=>clip(title.replace(/\s+/g," ").trim(),150);
 /** One feed item, or null when the product has no picture of its own yet (a feed never carries a placeholder). */
-function feedItem(platform:FeedPlatform,market:MarketCode,row:PublicListing,freeFrom:number|null):string|null{
+function feedItem(platform:FeedPlatform,market:MarketCode,row:PublicListing,freeFrom:number|null,out=false):string|null{
  if(!row.image)return null;
  const facts=commerceFacts[market],currency=markets[market].currency,digits=markets[market].minorDigits;
  const url=marketUrl(market,productSuffix(row.slug)!),on=deliveredOn(market),price=(minor:string)=>`${minorToDecimal(String(shownMinor(market,minor)),digits)} ${currency}`;
@@ -240,7 +252,7 @@ function feedItem(platform:FeedPlatform,market:MarketCode,row:PublicListing,free
  return `<item><g:id>${id}</g:id>${platform==="tiktok"?`<g:sku_id>${id}</g:sku_id>`:""}<title>${xmlEscape(title)}</title>`+
   `<description>${xmlEscape(sectionName?title+". القسم: "+sectionName+".":title)}</description><link>${xmlEscape(url)}</link>`+
   `<g:image_link>${xmlEscape(feedPicture(platform,row.image))}</g:image_link>`+sale+
-  `<g:availability>${IN_STOCK[platform]}</g:availability><g:condition>new</g:condition>${brand?`<g:brand>${xmlEscape(brand)}</g:brand>`:"<g:identifier_exists>no</g:identifier_exists>"}`+
+  `<g:availability>${(out?OUT_OF_STOCK:IN_STOCK)[platform]}</g:availability><g:condition>new</g:condition>${brand?`<g:brand>${xmlEscape(brand)}</g:brand>`:"<g:identifier_exists>no</g:identifier_exists>"}`+
   (sectionName?`<g:product_type>${xmlEscape(sectionName)}</g:product_type>`:"")+(section&&GOOGLE_CATEGORY[section]?`<g:google_product_category>${GOOGLE_CATEGORY[section]}</g:google_product_category>`:"")+
   (row.kind==="bundle"?`<g:is_bundle>yes</g:is_bundle>`:"")+shipping+`</item>`;
 }
@@ -263,12 +275,14 @@ function setItem(platform:FeedPlatform,market:MarketCode,set:StoreBundle,rows:re
  * exactly the content id every Pixel, server event and Google Analytics sends (`ads-event.ts`), so a platform can match an
  * event to a product. src/test/tracking-feeds.test.ts compares the two.
  */
-async function feedXml(platform:FeedPlatform,market:MarketCode,read:CatalogReader,readFree:FreeFromReader,readFeedSets:FeedSetReader):Promise<string>{
+async function feedXml(platform:FeedPlatform,market:MarketCode,read:CatalogReader,readFree:FreeFromReader,readFeedSets:FeedSetReader,readAbsent:AbsentReader=defaultAbsent):Promise<string>{
  const id=marketIdentity[market];
  // The store's live free-delivery amount. A failed read is a failed file (503): the feed never states a fee the cart does not charge.
  const failed=()=>{throw new CatalogUnavailable(market,"offers");};
- const [rows,freeFrom,sets]=await Promise.all([released(read,market),readFree(market).catch(failed),readFeedSets(market).catch(failed)]);
- const items=[...rows.map(row=>feedItem(platform,market,row,freeFrom)),...sets.map(set=>setItem(platform,market,set,rows,freeFrom))].filter(Boolean);
+ // The list of what ran out is an extra: when it cannot be read, the feed is as it was before, without them.
+ const [rows,freeFrom,sets,absent]=await Promise.all([released(read,market),readFree(market).catch(failed),readFeedSets(market).catch(failed),readAbsent(market).catch(()=>[])]);
+ const here=new Set(rows.map(r=>r.slug));
+ const items=[...rows.map(row=>feedItem(platform,market,row,freeFrom)),...absent.filter(r=>!here.has(r.slug)).map(row=>feedItem(platform,market,row,freeFrom,true)),...sets.map(set=>setItem(platform,market,set,rows,freeFrom))].filter(Boolean);
  return `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:g="http://base.google.com/ns/1.0"><channel>`+
   `<title>${xmlEscape(brandStore(id.name))}</title><link>${marketUrl(market)}</link>`+
   `<description>${xmlEscape(metaCopy(market).feedDescription)}</description>`+items.join("")+`</channel></rss>\n`;

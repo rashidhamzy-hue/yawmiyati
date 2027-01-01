@@ -1,5 +1,7 @@
 import "./lib/error-capture";
 
+import { AsyncLocalStorage } from "node:async_hooks";
+
 import * as Sentry from "@sentry/cloudflare";
 import { consumeLastCapturedError } from "./lib/error-capture";
 import { SENTRY_DSN, IGNORE_ERRORS, scrubEvent, sentryEnvironment } from "./lib/monitoring/sentry-config";
@@ -19,11 +21,14 @@ import { missingProduct } from "./lib/seo/route-head";
 import { countrySlotCss, handleVisitorCountry, rootRedirect } from "./lib/store/visitor-country";
 import { deferHydration } from "./lib/defer-hydration";
 import { mediaBucket, workerParts, type MediaContext } from "./lib/store/media-store";
+import { withRoom } from "./lib/store/media-room.server";
 import { inlineStylesheet } from "./lib/inline-css";
+import { noteVisit } from "./lib/store/visit-note.server";
 import { cssMark, handleOldPhone, oldPhoneScript } from "./lib/old-phones";
 import { edgeCatalog, edgeKept, edgePublicRequest, handlePublicRead, publicReadBroke } from "./lib/store/public-edge.server";
 import { publicBrowserConfig } from "./lib/store/staging-public-config";
 import { handleHealth } from "./lib/health.server";
+import type { MarketCode } from "./lib/store/markets";
 import { setSsrCatalogReader, setSsrPublicRequest, setSsrSeedRequest } from "./lib/store/ssr-public-request";
 // The built stylesheet as text, for the server only (it never reaches the browser bundle).
 import storefrontCss from "./styles.css?inline";
@@ -92,6 +97,15 @@ function withRobotsHeader(response: Response, value: string | null): Response {
   return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
 }
 
+/** The readers of the request in hand. Without one (nothing should ask then) the database is read, as a page outside the Worker would. */
+type Readers = { plain: typeof fetch; seed: typeof fetch; catalog: (market: MarketCode) => ReturnType<typeof edgeCatalog> };
+const mine = new AsyncLocalStorage<Readers>();
+function registerReaders() {
+  setSsrPublicRequest((input, init) => (mine.getStore()?.plain ?? edgePublicRequest(undefined))(input, init));
+  setSsrSeedRequest((input, init) => (mine.getStore()?.seed ?? edgePublicRequest(undefined, { quickMs: 200 }))(input, init));
+  setSsrCatalogReader((market) => mine.getStore()?.catalog(market) ?? edgeCatalog(market, edgePublicRequest(undefined)));
+}
+
 /**
  * Cloudflare's edge cache in front of the media routes: pictures are immutable, so a cached copy is served without
  * touching R2 or the source. Keyed by URL plus the negotiated format; range requests (video) are never cached here.
@@ -127,7 +141,7 @@ export function wwwRedirect(url: string): Response | null {
 }
 /**
  * A product taken off sale for good, with no close product to move to, answers 410 "gone" instead of 404 (27 Dec 2026).
- * The page is the same; only the status differs. The answer was read by the page's own loader a moment ago, so this one comes
+ * The page is the one of an unknown address, with products to choose instead. The answer was read by the page's own loader a moment ago, so this one comes
  * from the Worker's memory.
  */
 async function goneForGood(request: Request, response: Response): Promise<Response> {
@@ -139,7 +153,7 @@ async function goneForGood(request: Request, response: Response): Promise<Respon
 }
 const handler = {
   async fetch(request: Request, env: unknown, ctx: unknown) {
-    // For the public answers, the health address and the error count. Supplier pictures and the first HTML still run without them (docs/handoff/SESSION-K.md).
+    // Everything below uses these: the build tool hands `env` and `ctx` over empty (docs/handoff/SESSION-K.md, SESSION-M3.md).
     const own = workerParts(request, env, ctx);
     // One address: the www host sends visitors (and their path) to the bare domain.
     const www = wwwRedirect(request.url);
@@ -159,14 +173,13 @@ const handler = {
     }
     if (new URL(request.url).pathname.startsWith("/media/")) {
       // Our own copies live in R2 (binding MEDIA); the edge cache sits in front so repeat views cost nothing.
-      // Only the light pictures (/media/w/, made by us, under 100 MB in all) are kept there for now: pictures and videos of the
-      // supplier go on as they always did, until the owner wants them kept too (docs/handoff/SESSION-L.md).
-      const worker = workerParts(request, env, ctx), light = new URL(request.url).pathname.startsWith("/media/w/");
-      const store = { bucket: mediaBucket(light ? worker.env : env), ctx: worker.ctx, toJpeg: async (webp: ArrayBuffer) => (await import("./lib/store/feed-picture.server")).webpToJpeg(webp),
+      // Every picture is kept since 1 Jan 2027, up to 2 GB in all (media-room.server.ts). Videos are not: up to 64 MB each.
+      const videos = new URL(request.url).pathname.startsWith("/media/v/");
+      const store = { bucket: videos ? null : withRoom(mediaBucket(own.env), own.ctx), ctx: own.ctx, toJpeg: async (webp: ArrayBuffer) => (await import("./lib/store/feed-picture.server")).webpToJpeg(webp),
         toWebp: async (jpeg: ArrayBuffer, width: number) => (await import("./lib/store/light-picture.server")).jpegToWebp(jpeg, width) };
       const product = /^\/media\/[pvjw]\//.test(new URL(request.url).pathname);
       try {
-        return await edgeCached(request, worker.ctx, async () =>
+        return await edgeCached(request, own.ctx, async () =>
           (product ? await handleProductMedia(request, fetch, store) : await handleEditorialMedia(request, fetch, store))!);
       } catch { return new Response(null, { status: 502 }); }
     }
@@ -182,29 +195,33 @@ const handler = {
       // Server halves of the ad events (same event id as the browser Pixels). Off with the ads switch (ads-switch.ts);
       // on, a channel still sends nothing without the store's Pixel ID and its secret (SNAP_CAPI_TOKEN,
       // META_CAPI_TOKEN, TIKTOK_EVENTS_TOKEN). TikTok also needs the owner's own switch in Settings.
-      const snap = await handleSnapEvents(request, snapCapiSettings(env));
+      const snap = await handleSnapEvents(request, snapCapiSettings(own.env));
       if (snap) return snap;
-      const meta = await handleMetaEvents(request, capiSettings(env));
+      const meta = await handleMetaEvents(request, capiSettings(own.env));
       if (meta) return meta;
-      const tiktok = await handleTiktokEvents(request, tiktokSettings(env), async () => (await serverSwitches())?.tiktok ?? null);
+      const tiktok = await handleTiktokEvents(request, tiktokSettings(own.env), async () => (await serverSwitches())?.tiktok ?? null);
       if (tiktok) return tiktok;
       const tracking = await handleTrackingSettings(request);
       if (tracking) return tracking;
       // Server-rendered pages and the crawler files (sitemaps, llms.txt, feeds) read the public catalogue through this
       // Worker's own copy (see ssr-public-request.ts). Registered BEFORE the crawler files are answered: until
       // 13 Dec 2026 they were answered first, with a fetch the runtime refuses, and listed no product.
-      setSsrPublicRequest(edgePublicRequest(env));
-      const seo = await handleSeoRequest(request, undefined, undefined, undefined, () => serverSwitches());
-      if (seo) return withRobotsHeader(seo, robotsHeader);
+      // Each request reads with its own handle: `ctx` of one visitor must never serve another (shared-read.ts). The readers
+      // registered with the pages look up the request they are called from.
+      const plain = edgePublicRequest(own.env, { ctx: own.ctx });
       // Lists of products for the first HTML wait at most 200 ms for the database, then use the stored copy.
-      const seedRequest = edgePublicRequest(env, { ctx, quickMs: 200 });
-      setSsrSeedRequest(seedRequest);
+      const seed = edgePublicRequest(own.env, { ctx: own.ctx, quickMs: 200 });
       // The catalogue behind those lists is read and checked once and kept for a few seconds, not once per page.
-      setSsrCatalogReader((market) => edgeCatalog(market, seedRequest, Date.now, ctx, edgeKept(env, ctx)));
+      const catalog = (market: MarketCode) => edgeCatalog(market, seed, Date.now, own.ctx, edgeKept(own.env, own.ctx));
+      const readers = { plain, seed, catalog };
+      registerReaders();
+      const seo = await mine.run(readers, () => handleSeoRequest(request, undefined, undefined, undefined, () => serverSwitches()));
+      if (seo) return withRobotsHeader(seo, robotsHeader);
       const handler = await getServerEntry();
-      const response = await handler.fetch(request, env, ctx);
+      const response = await mine.run(readers, async () => handler.fetch(request, env, ctx));
       // Page code starts after the first paint (defer-hydration.ts); the stylesheet is written in after that step.
-      const page = await goneForGood(request, await normalizeCatastrophicSsrResponse(response, request, own.ctx));
+      noteVisit(request, response.status, publicBrowserConfig(import.meta.env.VITE_YAWMIYATI_SUPABASE_URL, import.meta.env.VITE_YAWMIYATI_SUPABASE_PUBLISHABLE_KEY), own.ctx);
+      const page = await mine.run(readers, async () => goneForGood(request, await normalizeCatastrophicSsrResponse(response, request, own.ctx)));
       return withRobotsHeader(inlineStylesheet(import.meta.env.DEV ? page : deferHydration(page), import.meta.env.DEV ? "" : storefrontCss + countrySlotCss(request), OLD_PHONES), robotsHeader);
     } catch (error) {
       console.error(error);

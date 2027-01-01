@@ -3,8 +3,9 @@ if(window.__ymSync){alert('Yawmiyati sync is already running in this tab.');retu
 window.__ymSync=1;
 /* v11 (28 Dec 2026, after the first real run of v9). What changed: the login is renewed by itself, everything read is kept in this browser so a stopped run continues, every category of every country is read and compared with the main listing, and a list says why it stopped. Only reads Taager: it never presses a request, order or add button. */
 /* v14 (30 Dec 2026): the short mode "stock" (docs/handoff/STOCK-CONTROL.md): price and stock from the main list only, all countries in a few minutes, repeated by itself. It is never a sync: nothing is added, removed or called missing. */
-const VERSION=14;
-const ADMIN='https://yawmiyati-storefront-staging.rashid-hamzy.workers.dev/admin#taager-link';
+/* v15 (1 Jan 2027): one click. The owner page says what is due (docs/handoff/SYNC-RHYTHM.md) and only that is read; "Choose myself" gives the old questions. The hot list: the products that matter now, each by its own page, for the exact number of pieces. */
+const VERSION=15;
+const ADMIN='https://yawmiyati-storefront-staging.rashid-hamzy.workers.dev/admin#taager-link',HOME=ADMIN.split('/admin')[0];
 /* A tab in the background gets slow timers; a worker's do not. Where Taager's page forbids one, the ordinary timer is used. */
 let clock=null;const waits={};let waitN=0;
 const slow=ms=>new Promise(r=>setTimeout(r,ms));
@@ -60,10 +61,32 @@ const load=async(s,mk)=>{if(idb)await tx([s],'readonly',t=>{const q=t.objectStor
 const JOB='ym_taager_job';
 const readJob=()=>{try{const j=JSON.parse(localStorage.getItem(JOB)||'null');return j&&j.list&&Date.now()-j.at<DAY?j:null;}catch(e){return null;}};
 const saveJob=j=>{try{if(j)localStorage.setItem(JOB,JSON.stringify(j));else localStorage.removeItem(JOB);}catch(e){}};
+/* ---- the owner page: opened at once (the click allows it), it answers what is due and takes what was read */
+let admin=null,lastAck=null,planAck=null;
+openBtn.onclick=()=>{admin=window.open(ADMIN,'ym-admin');if(admin)openBtn.style.display='none';};
+const openAdmin=()=>{admin=window.open(ADMIN,'ym-admin');openBtn.style.display=admin?'none':'inline-block';};
+window.addEventListener('message',e=>{try{if(!admin||e.source!==admin||!e.data)return;if(e.data.type==='ym-taager-ack')lastAck=e.data;if(e.data.type==='ym-taager-plan-ack')planAck=e.data;}catch(x){}});
+const DO={none:'nothing',hot:'hot list',stock:'prices and stock',quick:'quick sync',full:'every product page'};
+/* Only known words, codes and numbers are taken from the answer. */
+const askPlan=async until=>{planAck=null;for(let i=0;i<360&&!planAck&&!until();i++){if(!(i&1))try{if(admin&&!admin.closed)admin.postMessage({type:'ym-taager-plan',version:VERSION},HOME);}catch(e){}if(i===16)show('Asking the owner page what is due...<br>Sign in there once if it asks, and keep it open.');await S(500);}
+const a=planAck;if(!a)return null;if(!a.ok||!a.plan||!Array.isArray(a.plan.stores))return {error:String(a.error||'no answer').slice(0,200),stores:[]};
+return {paused:!!a.plan.paused,stores:a.plan.stores.filter(x=>x&&MK[x.store]).map(x=>({mk:x.store,what:DO[x.what]?x.what:'none',why:String(x.why||'').slice(0,300),next:Date.parse(x.next_at)||0,minutes:Math.max(0,Math.min(600,Number(x.minutes)||0)),full:Math.max(10,Math.min(600,Number(x.full_minutes)||60)),repeat:Math.max(0,Math.min(1440,Number(x.repeat_minutes)||0)),
+hot:(Array.isArray(x.list)?x.list:[]).filter(y=>y&&/^[A-Za-z0-9_-]{4,64}$/.test(y.sku)&&Number.isSafeInteger(y.product_id)&&y.product_id>0).slice(0,100)}))};};
+const RANK=['hot','stock','quick','full'];
+const dueOf=async plan=>{const due=plan.stores.filter(x=>x.what!=='none');for(const x of due)if(x.what==='quick'&&!Object.keys(await load('seen',x.mk)).length){x.what='full';x.first=true;x.minutes=x.full;}return due.sort((x,y)=>RANK.indexOf(x.what)-RANK.indexOf(y.what));};
+const planLines=plan=>'<div id="ym-plan">'+plan.stores.map(x=>'<div data-mk="'+x.mk+'" data-what="'+x.what+'" style="margin-top:4px"><b>'+NAME[x.mk]+':</b> '+(x.what==='none'?'':'<b style="color:#1f6f63">'+DO[x.what]+', about '+x.minutes+' min.</b> ')+esc(x.why)+(x.first?' This browser has not read this store yet, so every page is read.':'')+'</div>').join('')+'</div>';
 /* ---- the questions */
-let job=readJob(),list=null,mode='',every=0;
+let job=readJob(),list=null,mode='',every=0,plan=null,due=[],ansL=false;
 if(job){const left=job.list.filter(c=>!(job.done&&job.done[c]));if(!left.length||!confirm('The last full read did not finish. Left: '+left.map(c=>NAME[c]).join(', ')+'. OK = continue where it stopped. Cancel = start something else.')){job=null;}else{list=job.list;mode='full';}}
-if(!job){
+if(!job){openAdmin();let own=false,now=false;const me=mkBtn('Choose myself','#555'),start=mkBtn('Start now','#1f6f63',1);me.onclick=()=>{own=true;};start.onclick=()=>{now=true;};box.append(start,me);
+show('Asking the owner page what is due...');plan=await askPlan(()=>own||stopped);
+if(plan&&!own&&!stopped){if(plan.error){show('<b id="ym-state" style="color:#c0392b">The owner page could not say what is due: '+esc(plan.error)+'</b><br>Try again in a minute, or press Choose myself.');while(!own&&!stopped)await S(250);}
+else{due=await dueOf(plan);const total=due.reduce((t,x)=>t+x.minutes,0);
+if(!due.length){show('<b id="ym-state" style="color:#1f6f63">Nothing is due.</b>'+planLines(plan)+(plan.paused?'<div style="margin-top:6px">The catalogue work is paused on the owner page.</div>':''));stop.textContent='Close';while(!own&&!stopped)await S(250);stop.textContent='Stop';}
+else{start.style.display='inline-block';for(let n=10;n>0&&!own&&!now&&!stopped;n--){show('<b>This is due, about '+dur(total*60000)+' together:</b>'+planLines(plan)+'<div style="margin-top:6px">Starts by itself in '+n+' seconds.</div>');for(let j=0;j<4&&!own&&!now&&!stopped;j++)await S(250);}}}}
+else if(!own&&!stopped){show('<b id="ym-state" style="color:#c0392b">The owner page did not answer.</b> Sign in there and click Taager Sync again, or press Choose myself.');while(!own&&!stopped)await S(250);}
+me.remove();start.remove();if(stopped){end();return;}if(own){plan=null;due=[];}else ansL=true;}
+if(!job&&!plan){
 const ansM=prompt('Mode: type stock (only prices and stock, a few minutes, can repeat by itself), quick (all prices, stock and categories; product pages of what is new, changed or on offer), full (every product page, about 3 hours, continues after a stop), or test ('+NAME[SMALL]+' completely, first pages of the others, saved as a file only).','quick');
 if(ansM===null){end();return;}
 mode=/^\s*full\s*$/i.test(ansM)?'full':/^\s*stock\s*$/i.test(ansM)?'stock':/^\s*test\s*$/i.test(ansM)?'test':'quick';
@@ -77,11 +100,8 @@ if(ansA===null){end();return;}
 every=Math.max(0,Math.min(48,parseFloat(ansA)||0));
 if(mode==='stock'){every=Math.max(0,Math.min(1440,parseFloat(ansA)||0));every=every?Math.max(10,every)/60:0;}}
 if(mode==='full'){job={list,at:Date.now(),done:{}};saveJob(job);}}
-const ansL=mode!=='test'&&confirm('Send results straight to the Yawmiyati owner page? OK = yes (a window opens; sign in there once and leave it open). Cancel = download a file instead.');
-let admin=null,lastAck=null;
-openBtn.onclick=()=>{admin=window.open(ADMIN,'ym-admin');if(admin)openBtn.style.display='none';};
-if(ansL){admin=window.open(ADMIN,'ym-admin');if(!admin)openBtn.style.display='inline-block';}
-window.addEventListener('message',e=>{try{if(admin&&e.source===admin&&e.data&&e.data.type==='ym-taager-ack'){lastAck=e.data;}}catch(x){}});
+if(!plan)ansL=mode!=='test'&&confirm('Send results straight to the Yawmiyati owner page? OK = yes (a window opens; sign in there once and leave it open). Cancel = download a file instead.');
+if(ansL&&(!admin||admin.closed))openAdmin();if(!ansL)openBtn.style.display='none';
 const onList=location.pathname.indexOf(LIST)===0;
 show('Getting ready...'+(onList?'':'<br>Tip: this works best from taager.com'+LIST+' (Taager\u2019s products page).'));
 for(let i=0;i<4&&!H;i++){await S(500);}
@@ -330,34 +350,47 @@ const deliver=async file=>{
 if(!admin||admin.closed){openBtn.style.display='inline-block';show('Click Open owner page (your browser blocked or closed the window), sign in there, then wait.');for(let i=0;i<240&&(!admin||admin.closed)&&!stopped;i++)await S(500);}
 if(!admin||admin.closed)return {ok:false,text:'not sent: the owner page is closed'};
 lastAck=null;
-for(let i=0;i<30&&!lastAck&&!quit;i++){show('Sending to the owner page. Keep it open and signed in, with Live link on.');try{admin.postMessage({type:'ym-taager-sync',file},'https://yawmiyati-storefront-staging.rashid-hamzy.workers.dev');}catch(e){}for(let j=0;j<60&&!lastAck&&!quit;j++)await S(500);}
+for(let i=0;i<30&&!lastAck&&!quit;i++){show('Sending to the owner page. Keep it open and signed in, with Live link on.');try{admin.postMessage({type:'ym-taager-sync',file},HOME);}catch(e){}for(let j=0;j<60&&!lastAck&&!quit;j++)await S(500);}
 if(!lastAck)return {ok:false,text:'not sent: the owner page did not answer (signed in? Live link on?)'};
 return lastAck.ok?{ok:true,text:'yes',said:String(lastAck.message||'').slice(0,300)}:{ok:false,text:'not stored: '+String(lastAck.error||'unknown error').slice(0,600)};};
 /* ---- the short mode: the main list to its last page, nothing else. What it did not reach keeps its older count. */
+/* The hot list: each product's own page, and its row of the main list when that was not just read. A page Taager no longer has is written down. */
+const readHot=async(mk,hot,b)=>{const by=new Map(b.stock.map(x=>[x.sku,x])),lost=[];let n=0;
+for(const h of hot){if(stopped)break;show('Hot list: '+(++n)+' of '+hot.length);
+const d=await ask(MK[mk],'/api/products/'+h.product_id+'/merchant-info','ar',SHORT);
+if(!d||d.__status){const st=d&&d.__status;if(st==='stopped')break;b.errors.push({productId:h.product_id,status:st||'empty'});lost.push(h.sku+(st===404||st===410?' (Taager no longer has it)':' ('+(st||'empty')+')'));await S(300);continue;}
+let row=by.get(h.sku);if(!row){const L=await ask(MK[mk],VARIANTS+'1'+SORT+encodeURIComponent(h.sku),'en',SHORT),v=(Array.isArray(L)&&L.find(y=>y&&y.sku===h.sku&&y.financials))||(Array.isArray(d.variants)?d.variants:[]).find(y=>y&&y.sku===h.sku&&y.financials);if(v){row={sku:h.sku,stock:v.stockAvailability||null,financials:v.financials};by.set(h.sku,row);b.stock.push(row);}}
+if(row){row.detail=d;row.pages=1;}else lost.push(h.sku+' (not in its list)');await S(300+Math.random()*300);}
+return lost;};
 const runStock=async(mk,idx)=>{const country=MK[mk],T0=Date.now(),b={market:mk,country,started_at:new Date().toISOString(),stock:[],errors:[]},got=new Set();let ended=false,skips=0;
-head='Prices and stock '+(idx+1)+' of '+list.length+': <b>'+NAME[mk]+'</b><br>';
-for(let page=1;page<=1000&&!stopped;page++){const L=await ask(country,VARIANTS+page+SORT,'en');
+const job2=due.find(x=>x.mk===mk),hot=(job2&&job2.hot)||[],only=!!job2&&job2.what==='hot';
+head=(only?'Hot list ':'Prices and stock ')+(idx+1)+' of '+list.length+': <b>'+NAME[mk]+'</b><br>';if(only)ended=true;
+for(let page=1;page<=1000&&!stopped&&!only;page++){const L=await ask(country,VARIANTS+page+SORT,'en');
 if(!Array.isArray(L)){const st=L&&L.__status;if(st==='stopped')break;if(st===400&&page>1){ended=true;break;}b.errors.push({page,status:st||'not a list'});if((st==='network'||st>=500)&&skips<3){skips++;continue;}break;}
 if(!L.length){ended=true;break;}
 for(const v of L)if(v&&v.sku&&v.financials&&!got.has(v.sku)){got.add(v.sku);b.stock.push({sku:v.sku,stock:v.stockAvailability||null,financials:v.financials});}
 show(got.size+' products (page '+page+')');await S(300);}
+const broken=b.errors.length,lost=hot.length&&!stopped?await readHot(mk,hot,b):[];
 head='';b.finished_at=new Date().toISOString();
-return {b,row:{mk,n:b.stock.length,ok:ended&&!b.errors.length,why:stopped?'stopped':b.errors.length?'page '+b.errors[0].page+' was not read ('+b.errors[0].status+')':'',ms:Date.now()-T0,sent:''}};};
-while(mode==='stock'){
+return {b,row:{mk,n:b.stock.length,hot:hot.length-lost.length,only,ok:ended&&!broken&&!lost.length,why:stopped?'stopped':lost.length?'not read: '+lost.slice(0,5).join(', '):broken?'page '+b.errors[0].page+' was not read ('+b.errors[0].status+')':'',ms:Date.now()-T0,sent:''}};};
+const stockRound=async()=>{
 const out=[],files=[],began=Date.now();
 for(let i=0;i<list.length&&!stopped;i++){const r=await runStock(list[i],i);out.push(r.row);if(!r.b.stock.length)continue;
 const file={source:'taager-stock',version:VERSION,created_at:new Date().toISOString(),mode:'stock',countries:[r.b]};files.push(r.b);
 if(ansL){const d=await deliver(file);r.row.sent=d.ok?(d.said||'yes'):d.text;if(!d.ok)r.row.ok=false;}else r.row.sent='in the file';}
 if(!ansL&&files.length){const all=JSON.stringify({source:'taager-stock',version:VERSION,created_at:new Date().toISOString(),mode:'stock',countries:files});dl.style.display='inline-block';dl.onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([all],{type:'application/json'}));a.download='taager-stock-'+new Date().toISOString().slice(0,16).replace(/[:T]/g,'-')+'.json';document.body.appendChild(a);a.click();a.remove();};}
 const good2=!stopped&&out.length===list.length&&out.every(r=>r.ok);
-show('<b id="ym-state" style="color:'+(good2?'#1f6f63':'#c0392b')+'">'+(stopped?'Stopped. ':'Finished in '+dur(Date.now()-began)+'. ')+(good2?'Prices and stock are read.':'Not every list was read to its end; what was read counts.')+'</b><div id="ym-stock">'+out.map(r=>'<div data-mk="'+r.mk+'" data-ok="'+(r.ok?1:0)+'" style="margin-top:4px;color:'+(r.ok?'#111':'#c0392b')+'"><b>'+NAME[r.mk]+':</b> '+r.n+' products'+(r.why?', '+esc(r.why):'')+'. '+esc(r.sent)+'</div>').join('')+'</div>'+(ansL?'':'<div style="margin-top:6px">Press Download file, then upload it on the owner page.</div>')+'<div style="margin-top:6px;font-size:12px">This is not a full sync: run quick or full once a day as before.</div>');
+show('<b id="ym-state" style="color:'+(good2?'#1f6f63':'#c0392b')+'">'+(stopped?'Stopped. ':'Finished in '+dur(Date.now()-began)+'. ')+(good2?'Prices and stock are read.':'Not every list was read to its end; what was read counts.')+'</b><div id="ym-stock">'+out.map(r=>'<div data-mk="'+r.mk+'" data-ok="'+(r.ok?1:0)+'" style="margin-top:4px;color:'+(r.ok?'#111':'#c0392b')+'"><b>'+NAME[r.mk]+':</b> '+r.n+' products'+(r.hot?', '+(r.only?'':r.hot+' of them ')+'with the exact number of pieces':'')+(r.why?', '+esc(r.why):'')+'. '+esc(r.sent)+'</div>').join('')+'</div>'+(ansL?'':'<div style="margin-top:6px">Press Download file, then upload it on the owner page.</div>')+''+(plan?'':'<div style="margin-top:6px;font-size:12px">This is not a full sync: run quick or full once a day as before.</div>'));
+return good2;};
+while(mode==='stock'){
+const began=Date.now();await stockRound();
 if(stopped||!every)break;
 const nextAt=began+every*3600000;txt.insertAdjacentHTML('beforeend','<br>Next run at '+new Date(Math.max(nextAt,Date.now()+60000)).toLocaleTimeString()+'. Keep this tab open.');
 do{await S(15000);}while(!stopped&&Date.now()<nextAt);
 if(stopped)break;}
 let rows=[];
-if(mode!=='stock')do{
-stopped=false;master={source:'taager-merchant-sync',version:VERSION,created_at:new Date().toISOString(),mode,countries:[],sections:{},categories:{},places:{},pages:{},fields:{}};rows=[];const said=[],unsent=[];
+const wholeRound=async()=>{
+master={source:'taager-merchant-sync',version:VERSION,created_at:new Date().toISOString(),mode,countries:[],sections:{},categories:{},places:{},pages:{},fields:{}};rows=[];const said=[],unsent=[];
 for(let i=0;i<list.length&&!stopped;i++){const mk=list[i],was=job&&job.done&&job.done[mk];
 if(was&&ansL){rows.push(Object.assign({},was,{sent:'yes, '+new Date(was.at).toLocaleTimeString()}));continue;}
 const r=await runCountry(mk,i,mode==='quick'?'quick':'full',mode==='test'&&i>0);rows.push(r.row);
@@ -373,10 +406,29 @@ if(job&&!stopped&&list.every(c=>job.done[c])){saveJob(null);job=null;}
 master.result=rows;head='';closeFrame('read');box.style.maxWidth='96vw';
 const all=!stopped&&rows.length===list.length&&rows.every(good);
 show('<b id="ym-state" style="color:'+(all||mode==='test'?'#1f6f63':'#c0392b')+'">'+(stopped?'Stopped. ':'Finished. ')+(mode==='test'?'Test: press Download file and send it to Claude.':all?'Everything is complete.':'Not everything is complete: see the red columns.')+'</b>'+(stopped&&mode==='full'?' Click Taager Sync again: it continues where it stopped.':'')+(renewals?'<br>Taager login renewed '+renewals+' times.':'')+table(rows)+(said.length?'<div style="margin-top:6px;font-size:12px">Stored by the owner page: '+said.map(esc).join(' | ')+'</div>':ansL?'':'<div style="margin-top:6px">Press Download file'+(mode==='test'?'.':', then upload it on the owner page.')+'</div>'));
+return all;};
+if(mode&&mode!=='stock')do{
+stopped=false;await wholeRound();
 if(stopped||!every)break;
 const nextAt=Date.now()+every*3600000,tbl=txt.innerHTML;txt.insertAdjacentHTML('beforeend','<br>Automatic mode: next run at '+new Date(nextAt).toLocaleTimeString()+'. Keep this tab open.');
 while(!stopped&&Date.now()<nextAt)await S(30000);
 }while(!stopped);
+/* ---- what the owner page asked for: the quickest first. Repeated only while the rhythm says so, and asked again every time: a rhythm changed meanwhile counts at once. */
+const askedAt=()=>new Date().toLocaleTimeString();
+while(plan&&!stopped){const began=Date.now(),parts=[];let fine=true;
+for(const kind of ['stock','quick','full']){const part=due.filter(x=>kind==='stock'?x.what==='hot'||x.what==='stock':x.what===kind);if(!part.length||stopped)continue;
+list=part.map(x=>x.mk);mode=kind;job=null;if(kind==='full'){job={list,at:Date.now(),done:{}};saveJob(job);}
+const ok=await(kind==='stock'?stockRound():wholeRound());fine=fine&&ok;const d=document.createElement('div');d.innerHTML=txt.innerHTML;d.querySelectorAll('#ym-state').forEach(x=>x.removeAttribute('id'));parts.push(d.innerHTML.slice(d.innerHTML.indexOf('<br>')+4));}
+const said='<b id="ym-state" style="color:'+(fine&&!stopped?'#1f6f63':'#c0392b')+'">'+(stopped?'Stopped.':fine?'Done: everything that was due is read.':'Done, but not everything was read: see below.')+'</b><div style="margin-top:6px">'+parts.join('<hr>')+'</div>';show(said);
+const rep=plan.stores.map(x=>x.repeat).filter(Boolean);if(stopped||!rep.length)break;
+let nextAt=began+Math.min(...rep)*60000;
+for(;;){show(said+'<div id="ym-next" style="margin-top:6px">Next look at '+new Date(nextAt).toLocaleTimeString()+'. Keep this tab and the owner page open.</div>');
+do{await S(15000);}while(!stopped&&Date.now()<nextAt);if(stopped)break;
+const p2=await askPlan(()=>stopped);if(stopped)break;
+if(!p2||p2.error){nextAt=Date.now()+5*60000;continue;}
+plan=p2;due=await dueOf(plan);if(due.length)break;
+if(!plan.stores.some(x=>x.repeat)){show(said+'<div id="ym-next" style="margin-top:6px">The rhythm no longer asks to repeat. Looked at '+askedAt()+'.</div>');plan=null;break;}
+nextAt=Math.max(Date.now()+60000,Math.min(Date.now()+60*60000,...plan.stores.filter(x=>x.next).map(x=>x.next)));}}
 restore();
 stop.textContent='Close';stop.style.background='#1f6f63';stop.onclick=()=>box.remove();
 window.__ymSync=0;

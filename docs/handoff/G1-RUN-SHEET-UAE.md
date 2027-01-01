@@ -11,7 +11,7 @@ pull request. So change them here only, and copy them from here. The Saudi sheet
 ## 0. Everything the owner must click, in order
 
 **Two or three days before**
-1. Chrome, signed in to Taager's **UAE** account: run the bookmarklet **sync** (v14) until it says it has finished, then one **stock** run.
+1. Chrome, signed in to Taager's **UAE** account: run the bookmarklet **sync** (v15: when its box opens press **Choose myself**, then type `quick`; the same wherever this sheet says sync, and `stock` for a stock run) until it says it has finished, then one **stock** run.
 2. `/admin` → **End the pause** (only after the sync). The night after it must be green: until then the gate stays red.
 3. **Database backup: ask Rasheed.** He switched that workflow off, and the gate wants a full backup of the last 24 hours. He decides when it runs again; it must run on the day itself.
 
@@ -28,7 +28,7 @@ pull request. So change them here only, and copy them from here. The Saudi sheet
    Then tell Claude: **"Yes, open the UAE test window."** Or press it yourself: `/admin` → Settings → Stores and ordering → UAE → **Open a test window**.
    The database refuses while a line of the launch gate is red, and says which.
 9. Send the tester section 3 and the word "now".
-10. Telegram: an order waits, reason **first order**. Look at it, then press **Send to Taager** (there, or in `/admin` → Orders). It is on the order site within two minutes.
+10. Telegram: an order waits, reason **first order**. Look at it, then press **Send to Taager** (there, or in `/admin` → Orders). If it says that the reading of its products is old, run the small sync first (one click on the bookmark), then press again. It is on the order site within two minutes.
 11. When Claude says it is there, ordering is switched off again: nothing to click. Your tap in step 10 also works after the window has closed.
 12. Taager dashboard (UAE) → **Orders**: the order is there with the same products and pieces. Screenshot to Claude. **Reading 2**, right then.
 
