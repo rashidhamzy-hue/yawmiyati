@@ -17,6 +17,7 @@ import { MailCard } from "@/components/owner/OwnerMail";
 import { OwnerTelegram } from "@/components/owner/OwnerTelegram";
 import { OwnerAds, OwnerRates } from "@/components/owner/OwnerAds";
 import { OwnerHelperLearns } from "@/components/owner/OwnerHelperLearns";
+import { OwnerPrices } from "@/components/owner/OwnerPrices";
 import { OwnerCalendar } from "@/components/owner/OwnerCalendar";
 import { OwnerTracking } from "@/components/owner/OwnerTracking";
 import { OwnerOrderSafety } from "@/components/owner/OwnerOrderSafety";
@@ -61,6 +62,7 @@ export function OwnerSettings(signIn: OwnerPageProps) {
         </DangerZone>
         <OrderSiteLink brain={brain} />
       </SettingCard></Part>
+      <Part><OwnerPrices pages={pages} /></Part>
       <Part><OwnerStockSettings pages={pages} /></Part>
       <Part><OwnerOrderSafety pages={pages} /></Part>
       <Part><OwnerTelegram pages={pages} /></Part>

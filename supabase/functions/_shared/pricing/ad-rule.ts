@@ -2,7 +2,8 @@
 // when ALL of this holds: a delivered order earns at least the amount below, in real dollars (the reporting rate) at today's price and
 // full Taager cost; it is in stock with a margin; its main picture is approved; it is not at the lower profit level; the order checks do
 // not stop it; and a market check of the last 14 days passes. A check passes through a shop that does not sell Taager's products and is
-// at most 10% cheaper at the door, or through two close look-alikes of which none is clearly cheaper. "Nothing found" is not a pass.
+// at most 10% cheaper at the door, and only where the product also passes the owner's rule for real shops (1 Jan 2027: two look-alikes are no
+// pass any more). "Nothing found" is not a pass.
 // Pure; `scripts/ad-candidates.ts` reads the private export and prints verdicts, never a cost or a profit.
 import type { PriceMarket } from "./switch.ts";
 
@@ -32,8 +33,8 @@ export type AdFacts = {
   competitor_delivered_minor: number | null;
   /** Identical items are on file, but all were seen more than 14 days ago. */
   check_old?: boolean;
-  /** Close look-alikes at real shops of the last 14 days, with their delivery. */
-  similar_delivered_minor?: readonly number[];
+  /** The owner's rule for real shops says PASS (economics.ts, price_rules). */
+  passes?: boolean;
   /** Profit of one delivered order, after what refused orders cost, in US dollars at the reporting rate. */
   profit_usd: number;
   not_featured?: boolean;
@@ -46,10 +47,10 @@ export type AdFacts = {
   /** Fewer pieces left than 14 days of expected ad orders. */ stock_short?: boolean;
   /** When Taager was last read for this product; asked for only where AD_SYNC_HOURS says so. */ sync_hours?: number | null;
 };
-export type AdReason = "not_on_sale" | "not_featured" | "flexible_profit_level" | "market_not_checked" | "check_too_old" | "dearer_than_110" | "profit_too_low" | "stock_thin" | "stock_under_14_days" | "stock_unknown" | "pieces_unknown" | "sync_too_old" | "picture_not_approved" | "refused_orders";
+export type AdReason = "not_on_sale" | "not_featured" | "flexible_profit_level" | "market_not_checked" | "check_too_old" | "dearer_than_110" | "over_real_shop" | "profit_too_low" | "stock_thin" | "stock_under_14_days" | "stock_unknown" | "pieces_unknown" | "sync_too_old" | "picture_not_approved" | "refused_orders";
 const dearer = (ours: number, theirs: number) => ours * 10000 > theirs * AD_MAX_ABOVE_CHEAPEST_BPS;
 export function adProduct(f: AdFacts): { ok: boolean; reasons: AdReason[] } {
-  const reasons: AdReason[] = [], shop = f.competitor_delivered_minor, near = (f.similar_delivered_minor ?? []).filter((x) => x > 0);
+  const reasons: AdReason[] = [], shop = f.competitor_delivered_minor;
   if (!f.on_sale) reasons.push("not_on_sale");
   const hours = AD_SYNC_HOURS[f.market];
   if (f.pieces_unknown) reasons.push("pieces_unknown"); else if (f.stock === "thin") reasons.push("stock_thin"); else if (f.stock_short) reasons.push("stock_under_14_days"); else if (f.stock === "unknown" && hours === undefined) reasons.push("stock_unknown");
@@ -58,8 +59,7 @@ export function adProduct(f: AdFacts): { ok: boolean; reasons: AdReason[] } {
   if (f.not_featured) reasons.push("not_featured");
   if (f.flexible) reasons.push("flexible_profit_level");
   if (f.stopped) reasons.push("refused_orders");
-  if (shop !== null && shop > 0) { if (dearer(f.delivered_minor, shop)) reasons.push("dearer_than_110"); }
-  else if (near.length >= 2) { if (near.some((x) => dearer(f.delivered_minor, x))) reasons.push("dearer_than_110"); }
+  if (shop !== null && shop > 0) { if (dearer(f.delivered_minor, shop)) reasons.push("dearer_than_110"); if (f.passes === false) reasons.push("over_real_shop"); }
   else reasons.push(f.check_old ? "check_too_old" : "market_not_checked");
   if (!(f.profit_usd >= AD_MIN_PROFIT_USD[f.market])) reasons.push("profit_too_low");
   return { ok: !reasons.length, reasons };

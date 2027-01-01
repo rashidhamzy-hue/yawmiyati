@@ -2,7 +2,6 @@ import type {MarketCode} from "./markets";
 import type {SupportCopy,TalkCopy} from "./assistant-dialect";
 import type {CustomerServiceCopy} from "./customer-service-copy";
 import {BRAND} from "../brand";
-import {deliveredOn} from "../../../supabase/functions/_shared/pricing/switch";
 import {DELIVERY_FEE} from "../../../supabase/functions/_shared/pricing/offer-rules";
 import {formatMoney} from "./money";
 /**
@@ -31,7 +30,7 @@ export type SpokenService=Pick<CustomerServiceCopy,"payment"|"shipping"|"deliver
 export function englishService(market:MarketCode):SpokenService{
  const fee=amountInEnglish(formatMoney(BigInt(DELIVERY_FEE[market]),market),market);
  return {payment:PAYMENT,...FACTS[market],
-  shipping:deliveredOn(market)?`Our prices include delivery within ${COUNTRY[market]}. If you order more than one product, delivery counts once: we take off ${fee} for each product after the first.`:`Delivery anywhere in ${COUNTRY[market]} costs ${fee} for the whole order.`,
+  shipping:`Delivery anywhere in ${COUNTRY[market]} costs ${fee} for the whole order.`,
   tracking:"After you send an order you get a call to confirm it before it is shipped. Keep the order number you see after sending it, for any question about it.",
   preCheckoutNotice:"Ordering on the website is not open right now. You can browse the products and sections.",
   paused:"Ordering is paused for now while we update which products are available. What you chose stays in your basket."};

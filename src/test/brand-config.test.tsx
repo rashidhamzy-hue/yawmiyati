@@ -218,6 +218,8 @@ describe("the brand is written in one place only",()=>{
   const scan=(code:string)=>scanSource("src/components/store/New.tsx",code).map(f=>f.what);
   expect(scan('export const a="مرحبًا بك في يومياتي";')).toEqual(["the Arabic name"]);
   expect(scan('export const a="مرحبًا بك في نوارة";')).toEqual(["the Arabic name"]);
+  // Written with vowel marks it is the same name (1 Jan 2027: «يوميّاتي» stood in seven pages and no check saw it).
+  expect(scan('export const a="من متجر يوميّاتي";')).toEqual(["the Arabic name"]);
   expect(scan("export const A=()=><p>تسوّق من يومياتي</p>;")).toEqual(["the Arabic name"]);
   expect(scan("export const a=`Welcome to Yawmiyati ${1}`;")).toEqual(["the Latin name"]);
   expect(scan('export const a="Nawara store";')).toEqual(["the Latin name"]);

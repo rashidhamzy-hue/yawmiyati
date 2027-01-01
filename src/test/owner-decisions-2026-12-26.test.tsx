@@ -129,10 +129,10 @@ describe("B. delivery times: the 20 Nov 2026 supplier-policy file, confirmed by 
   const s=customerServiceCopy[market],box=render(<DoorFacts market={market}/>).container;
   const row=box.querySelector("[data-fact=delivery] [data-fact-short]")!;
   expect(row.textContent).toBe(s.deliveryShort||s.delivery);
-  const full=box.querySelector("[data-fact=delivery] [data-fact-full]")!;
-  if(s.deliveryShort)expect(full.querySelector("p")!.textContent).toBe(s.delivery);
+  const full=box.querySelector("[data-fact=delivery] [data-fact-full]");
+  if(s.deliveryShort)expect(full!.querySelector("p")!.textContent).toBe(s.delivery);
   // One sentence only (Oman, Iraq): it stays in the row, and what opens does not say it again.
-  else{expect(row.className).not.toContain("group-open:hidden");expect(full.textContent).not.toContain(s.delivery);}
+  else{expect(row.className).not.toContain("group-open:hidden");expect(full?.textContent??"").not.toContain(s.delivery);}
   // Every other place states the one full sentence: the questions, the policy page, the assistant, the machine-readable facts.
   const d=marketDictionary(market);
   expect(d.experience.questions.some(q=>q.answer.includes(s.delivery))).toBe(true);

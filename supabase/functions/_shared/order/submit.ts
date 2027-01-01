@@ -23,7 +23,7 @@ import { robotState, type checkRobot } from "./robot-check.ts";
 import { sealOrderCopy } from "./safe-copy.ts";
 import { keepCustomer } from "../customer/record.ts";
 import { ticksOf } from "../customer/consent-words.ts";
-import { basedCatalogue, closedLines, linesHolding, quoteOrder, requiredRegions, type CatalogRow, type OfferBundle, type OrderLineIn, type OrderOffers, type Quote } from "./price-order.ts";
+import { closedLines, linesHolding, quoteOrder, requiredRegions, type CatalogRow, type OfferBundle, type OrderLineIn, type OrderOffers, type Quote } from "./price-order.ts";
 import { whole } from "../whole.ts";
 import { handOver } from "./hand-over.ts";
 import type { Connector, OrderSource } from "./woo-order.ts";
@@ -164,7 +164,7 @@ export async function submitOrder(input: unknown, d: SubmitDeps): Promise<Submit
     rows = parseCatalog(live.catalog);
   } catch { return out(503, { status: "try_again", reason: "unavailable" }); }
 
-  const based = () => basedCatalogue(market, rows, offers), closed = () => { const b = based(); return closedLines(lines, b.rows, b.offers); };
+  const closed = () => closedLines(lines, rows, offers);
   const priced = quoteOrder(market, lines, rows, offers, destination);
   // Her own order may be what closed the product, before the order site took it: a second press finishes that very order
   // (its pieces are kept for her), at the total she confirmed. Nothing without stock control (docs/handoff/STOCK-CONTROL.md).
@@ -225,7 +225,7 @@ export async function submitOrder(input: unknown, d: SubmitDeps): Promise<Submit
     if (rec(r) && r.conflict === true) return await already(quote) ?? out(409, { status: "new_attempt" });
     // More pieces than Taager is expected to have left: nothing was kept. `can`: how many she can order now (0 = none).
     if (rec(r) && rec(r.short) && typeof r.short.slug === "string") {
-      const b = based(), can = Math.max(0, Math.floor(Number(r.short.can) || 0)), holding = linesHolding(r.short.slug, lines, b.rows, b.offers);
+      const can = Math.max(0, Math.floor(Number(r.short.can) || 0)), holding = linesHolding(r.short.slug, lines, rows, offers);
       // Some are left: a single product is ordered with fewer pieces, only a set around it has to go. None left: every line that holds it.
       return out(409, { status: "short", slug: r.short.slug, can, closed: can > 0 && holding.some((x) => x.line.startsWith("i:")) ? [] : holding });
     }

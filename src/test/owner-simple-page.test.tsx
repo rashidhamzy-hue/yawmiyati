@@ -120,12 +120,28 @@ describe("the owner's short page (/admin)", () => {
     confirm.mockRestore();
   });
 
-  it("Settings: ten cards, each with one status, one sentence and one main button; nothing else until it is opened (30 Dec 2026)", async () => {
-    const mock = (await import("../../scripts/owner-settings-mock.cjs")).default as (fn: string, on?: boolean) => unknown, answers = (on: boolean) => Object.fromEntries(["owner_order_safety", "owner_tracking_settings", "owner_channel_status", "owner_alert_status", "owner_ads_settings", "owner_rates", "owner_calendar", "owner_stock_block", "yawmiyati-mail"].map((fn) => [fn, () => mock(fn, on)]));
-    const ids = ["stores", "stock", "protection", "telegram", "mail", "ads", "tracking", "rates", "dates", "sync"], states = () => Object.fromEntries(ids.map((id) => [id, cardState(id)]));
+  it("Settings, prices: the comparison file is counted first and saved on the second tap; a refused file says which row (1 Jan 2027)", async () => {
+    const mock = (await import("../../scripts/owner-settings-mock.cjs")).default as (fn: string, on?: boolean) => Record<string, unknown>, confirm = vi.spyOn(window, "confirm").mockReturnValue(true);
+    const calls = stub((m) => home(m), { owner_price_rules: () => mock("owner_price_rules"), owner_comparisons_import: (b) => ({ ...mock("owner_comparisons_import"), saved: b.p_save }), owner_smart_pricing_set: () => true, owner_price_alignment_set: () => true }); await open("settings");
+    await waitFor(() => expect(cardState("prices")).toBe("Off")); const box = document.querySelector<HTMLElement>("[data-setting=prices]")!; fireEvent.click([...box.querySelectorAll("button")].at(-1)!);
+    expect(box.querySelector("[data-alignment=sa]")!.textContent).toContain("in the first night after you end the catalogue pause");
+    const input = box.querySelector<HTMLInputElement>("input[type=file]")!, file = new File(['{"real":[]}'], "c.json"); if (!file.text) Object.defineProperty(file, "text", { value: async () => '{"real":[]}' });
+    fireEvent.change(input, { target: { files: [file] } });
+    await screen.findByText("3 from real shops and 5 from similar stores. Left out: 2 not surely the same product, 1 without a stated delivery fee.");
+    expect(calls.filter((c) => c.fn === "owner_comparisons_import").map((c) => c.body.p_save)).toEqual([false]);
+    fireEvent.click(screen.getByText("Save these prices")); await screen.findByText(/^Saved: 3 from real shops/);
+    expect(calls.filter((c) => c.fn === "owner_comparisons_import").map((c) => c.body.p_save)).toEqual([false, true]);
+    const bad = new File(["no"], "c.json"); if (!bad.text) Object.defineProperty(bad, "text", { value: async () => "no" }); fireEvent.change(input, { target: { files: [bad] } }); await screen.findByText("This file cannot be used. Nothing was saved.");
+    fireEvent.click(box.querySelector("[data-smart=sa]")!); await screen.findByText("Smart pricing is on in Saudi Arabia."); expect(calls.find((c) => c.fn === "owner_smart_pricing_set")!.body).toEqual({ p_store: "sa", p_on: true });
+    confirm.mockRestore();
+  });
+
+  it("Settings: eleven cards, each with one status, one sentence and one main button; nothing else until it is opened (30 Dec 2026)", async () => {
+    const mock = (await import("../../scripts/owner-settings-mock.cjs")).default as (fn: string, on?: boolean) => unknown, answers = (on: boolean) => Object.fromEntries(["owner_order_safety", "owner_tracking_settings", "owner_channel_status", "owner_alert_status", "owner_ads_settings", "owner_rates", "owner_calendar", "owner_price_rules", "owner_stock_block", "yawmiyati-mail"].map((fn) => [fn, () => mock(fn, on)]));
+    const ids = ["stores", "prices", "stock", "protection", "telegram", "mail", "ads", "tracking", "rates", "dates", "sync"], states = () => Object.fromEntries(ids.map((id) => [id, cardState(id)]));
     stub((m) => home(m), answers(false)); await open("settings");
-    await waitFor(() => expect(states()).toEqual({ stores: "Off", stock: "Off", protection: "On", telegram: "Off", mail: "Off", ads: "Off", tracking: "Off", rates: "On", dates: "On", sync: "On" }));
-    expect(screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent)).toEqual(["Stores and ordering", "Stock control", "Order protection", "Telegram and messages", "E-mails to the store", "Ads", "Tracking", "Dollar rates", "Dates", "Taager sync"]);
+    await waitFor(() => expect(states()).toEqual({ stores: "Off", prices: "Off", stock: "Off", protection: "On", telegram: "Off", mail: "Off", ads: "Off", tracking: "Off", rates: "On", dates: "On", sync: "On" }));
+    expect(screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent)).toEqual(["Stores and ordering", "Prices and comparisons", "Stock control", "Order protection", "Telegram and messages", "E-mails to the store", "Ads", "Tracking", "Dollar rates", "Dates", "Taager sync"]);
     for (const id of ids) {
       const box = document.querySelector(`[data-setting=${id}]`)!, seen = [...box.querySelectorAll("button, a, input, select")].filter((e) => !e.closest("[hidden]"));
       expect(seen.length, id).toBeLessThanOrEqual(2); expect(box.querySelectorAll(".btn-primary, .btn-outline").length - box.querySelectorAll("[hidden] :is(.btn-primary, .btn-outline)").length, id).toBe(1);
@@ -134,7 +150,7 @@ describe("the owner's short page (/admin)", () => {
     expect(document.querySelector("[data-ordering],[data-ads-switch],[data-stock-switch]")).toBeNull();
     cleanup(); vi.unstubAllGlobals(); window.sessionStorage.clear();
     stub((m) => home(m, m === "sa" ? { checkout: true } : m === "iq" ? { sync: { last_sync_at: null, max_age_hours: 72, hours_left: null, products: 0 } } : {}), answers(true)); await open("settings");
-    await waitFor(() => expect(states()).toEqual({ stores: "On", stock: "On", protection: "On", telegram: "On", mail: "On", ads: "On", tracking: "On", rates: "On", dates: "On", sync: "Needs you" }));
+    await waitFor(() => expect(states()).toEqual({ stores: "On", prices: "On", stock: "On", protection: "On", telegram: "On", mail: "On", ads: "On", tracking: "On", rates: "On", dates: "On", sync: "Needs you" }));
     expect(document.querySelector("[data-setting=stores] [data-says]")!.textContent).toBe("Customers can order in Saudi Arabia.");
     cleanup(); vi.unstubAllGlobals(); window.sessionStorage.clear();
     stub(() => null); await open("settings");

@@ -3,6 +3,7 @@ import type {ColourKey} from "./public-catalog";
 import {marketLocal} from "./market-local";
 import {counted,NOUNS} from "../../../supabase/functions/_shared/arabic";
 import {BRAND,BRAND_ASSISTANT} from "../brand";
+import {priceWords} from "./price-copy";
 /** The brand word, written into each phrase below: `${B}` is the name (src/lib/brand.ts). */
 const B=BRAND.nameAr;
 /**
@@ -41,7 +42,7 @@ const build=(market:MarketCode)=>{
  clearAll:"مسح الكل",showResults:"عرض النتائج",closeSheet:"إغلاق",removeChoice:(name:string)=>"إزالة "+name,
  priceFrom:"من",priceTo:"إلى",priceRangeError:"تحقّق من نطاق السعر.",
  // One quiet, true line under a card's price (session M4): only what the listing itself says.
- tileQuantity:"×2 بسعر خاص",tileFreeDelivery:"التوصيل مجاني",
+ tileFreeDelivery:"التوصيل مجاني",
  productsCount:(n:number)=>counted(n,NOUNS.product),
  completeSet:"أكمل الطقم",completeSetHint:"قطع تناسب اختيارك",addOne:"أضف",addedOne:"تمت الإضافة",
  // A product that cannot be bought now. «غير متوفر حاليًا» are the owner's own words (27 Dec 2026): the one place the store says «متوفر».
@@ -51,16 +52,14 @@ const build=(market:MarketCode)=>{
  picksTitle:"مختارات لك",picksHint:"بناءً على ما شاهدته في هذا المتصفح.",picksForget:"نسيان مختاراتي",
  cartTitle:"سلتك",cartEmptyTitle:"سلتك فارغة",cartEmptyBody:"تجوّل في الأقسام واختر على مهلك. لا تدفع شيئًا قبل أن يصلك طلبك.",startShopping:"تسوّق الآن",
  remove:"حذف",increase:"زيادة الكمية",decrease:"تقليل الكمية",unavailable:"غير متاح الآن",
- addSecond:(amount:string)=>"أضف قطعة ثانية ووفّر "+amount,youSave:"وفّرت",subtotal:"المنتجات",delivery:"التوصيل",deliveryFree:"مجاني",
+ youSave:"وفّرت",subtotal:"المنتجات",delivery:"التوصيل",deliveryFree:"مجاني",
  // Under a price (owner, 26 Dec 2026): what delivery adds, or that this order already ships free.
- deliveryLine:(fee:string,from:string|null)=>"التوصيل "+fee+(from?" · مجاني للطلبات من "+from:""),plusDeliveryShort:(amount:string)=>"+ التوصيل "+amount,barWithDelivery:(amount:string)=>"مع التوصيل "+amount,deliveryFreeNow:"التوصيل مجاني لهذا الطلب",
+ 
  // Product page, while ordering is not open: one calm line under the buttons (the cart says the same in full).
- orderingSoonShort:"الطلب يُفتح قريبًا، واختياراتك تبقى في سلتك.",totalAtDoor:"المجموع عند الاستلام",
- freeDeliveryLeft:(amount:string)=>"باقي "+amount+" للتوصيل المجاني",freeDeliveryReached:"طلبك مؤهّل للتوصيل المجاني",freeDeliveryProgress:"التقدّم نحو التوصيل المجاني",
- freeDeliveryWithChoice:"مع هذا الاختيار يصبح طلبك مؤهّلًا للتوصيل المجاني",freeDeliveryLeftWithChoice:(amount:string)=>"مع هذا الاختيار باقي "+amount+" للتوصيل المجاني",
+ orderingSoonShort:"الطلب يُفتح قريبًا، واختياراتك تبقى في سلتك.",totalAtDoor:priceWords.totalAtDoor,
+ freeDeliveryProgress:"التقدّم نحو التوصيل المجاني",
  addToCartNamed:(title:string)=>"أضف "+title+" إلى سلتك",reachesFreeDelivery:"يكمل التوصيل المجاني",
  // Stores whose prices include delivery (pricing/switch.ts; owner, 26 Dec 2026). «مرة واحدة»: the fee of every product after the first comes off.
- withDelivery:"شامل التوصيل",deliveryInPrice:"ضمن السعر",deliveryOnce:"التوصيل مرة واحدة",
  newChip:"جديد",firstPick:"نقترحه عليك",searchExamples:"مثل: قلاية، مكنسة",newShelfTitle:"أُضيف حديثًا",trendingShelfTitle:"جولة في السوق",setPieces:(n:number)=>counted(n,NOUNS.piece)+" معًا",
  // While the owner has not opened ordering in this store: one calm line at the top of the cart, and no order button.
  // Ordering stopped because the last sync of the stock is too old (docs/handoff/SAFETY-NET.md).
@@ -80,7 +79,7 @@ const build=(market:MarketCode)=>{
  // The home page's three promise cards (6 Dec 2026): one short line under each title.
   setChip:"منتجان معًا",setContains:"يشمل هذا العرض",addSet:"أضف المنتجين",
  // "Add this for X" (owner, 28 Dec 2026): the second product's price when it is ordered with the one on screen.
- pairTitle:"أضفه مع هذا المنتج بسعر أقل",pairCartTitle:"أضفه إلى طلبك بسعر أقل",addFor:(amount:string)=>"أضفه مقابل "+amount,pairAdd:"أضف المنتجين",pairAddNamed:(main:string,second:string)=>"أضف المنتجين إلى السلة: "+main+"، "+second,withProduct:(title:string)=>"مع "+title,
+ pairTitle:"أضفه مع هذا المنتج بسعر أقل",pairCartTitle:"أضفه إلى طلبك بسعر أقل",pairAdd:"أضف المنتجين",pairAddNamed:(main:string,second:string)=>"أضف المنتجين إلى السلة: "+main+"، "+second,withProduct:(title:string)=>"مع "+title,
  // Daily offers: the section is named after the day. No countdown and no end time (owner, 26 Dec 2026).
  dailyTitle:(day:string)=>"عروض "+day,dailyNav:"عروض اليوم",dailyIntro:"أسعار أقل اليوم على منتجات مختارة.",
  dailySeeAll:"كل عروض اليوم",priceToday:"سعر اليوم",
@@ -91,13 +90,13 @@ const build=(market:MarketCode)=>{
  offersEmptyTitle:"لا توجد عروض الآن",offersEmptyBody:"تصفّح كل المنتجات، وستظهر العروض في هذه الصفحة عند إضافتها.",
  setNotFoundTitle:"هذا العرض غير متاح الآن",insteadOf:(amount:string)=>"بدل "+amount,
  orderNow:"اطلب الآن",addToCart:"أضف إلى السلة",addedToCart:"تمت الإضافة إلى السلة",viewCart:"عرض السلة",cart:"السلة",
- chooseQuantity:"اختر الكمية",onePiece:"قطعة واحدة",twoPieces:"قطعتان",pieces:(n:number)=>counted(n,NOUNS.piece),
+ chooseQuantity:"اختر الكمية",
  fewLeft:"بقيت قطع قليلة من هذا المنتج",save:(amount:string)=>"وفّر "+amount,setSave:(amount:string)=>"وفّر "+amount+" مقارنةً بشراء كل منتج وحده",
  // The quantity ladder: «2 بـ 199 ر.س بدل 218 ر.س», against the same pieces bought one by one in one order.
  bestValue:"أقل سعر للقطعة",
  enlargePhoto:"تكبير الصورة",closePhoto:"إغلاق الصورة",benefitsTitle:"أبرز المزايا",serviceFacts:"الدفع والتوصيل والاسترجاع",
  // Facts box of a selling page: what opens under «التوصيل», after the time (the amount itself stands under the price).
- deliveryOnceNote:"تُحسب رسوم التوصيل مرة واحدة للطلب كله، مهما كان عدد القطع.",
+
  gallery:"صور المنتج",photo:(i:number,n:number)=>"الصورة "+i+" من "+n,video:"فيديو المنتج",watchVideo:"شاهد الفيديو",
  // Order form answers from the order-quality filter (the same rule for every customer; never names a reason or a person).
  
@@ -148,7 +147,7 @@ const build=(market:MarketCode)=>{
  mineDelete:"احذف بياناتي",mineDeleteAsk:"تُحذف بياناتك من سجلّ العملاء وتُسحب موافقاتك، ولا يمكن التراجع عن ذلك.",mineDeleteYes:"نعم، احذفها",mineDeleteNo:"إلغاء",
  mineDeleted:"حذفنا بياناتك من سجلّ العملاء اليوم وسحبنا موافقاتك. تبقى أرقام الطلبات دون اسم أو عنوان، ويبقى رمز مشفّر لرقمك مدة محدودة إن كان لديك طلب لم يُستلم. وقد تبقى نسخة من بيانات الطلب نفسه في نظام الطلبات ولدى شركة التوصيل، ومدة قصيرة في نسخنا الاحتياطية.",
  mineWaiting:"سحبنا موافقاتك من اليوم. لديك طلب لم يكتمل، لذلك تبقى بيانات التوصيل حتى ينتهي الطلب، ثم تُحذف تلقائيًا.",
- orderPriceChanged:"تغيّر مجموع الطلب. راجع المجموع الجديد ثم أرسل الطلب.",orderTryAgain:"لم نتمكن من إرسال الطلب الآن. حاول مرة أخرى بعد قليل.",
+ orderTryAgain:"لم نتمكن من إرسال الطلب الآن. حاول مرة أخرى بعد قليل.",
  orderItemUnavailable:"أحد منتجات طلبك لم يعد متاحًا. عدّل السلة ثم أكمل الطلب.",
  // A basket with closed products names them and offers to go on without them (docs/handoff/ORDER-NEVER-LOST.md, section 5).
  orderClosed:(titles:readonly string[])=>titles.length===1?"«"+titles[0]+"» غير متاح حاليًا، ولم يُرسَل الطلب.":"هذه المنتجات غير متاحة حاليًا، ولم يُرسَل الطلب: "+titles.map(t=>"«"+t+"»").join("، ")+".",
@@ -168,7 +167,7 @@ const build=(market:MarketCode)=>{
  sectionNames:{kids:"الأطفال والرضّع",home:"المنزل والديكور",kitchen:"المطبخ والقهوة",beauty:"الجمال والعناية",wellness:"الراحة والاسترخاء",organize:"التنظيم الذكي",cleaning:"التنظيف والغسيل",appliances:"الأجهزة المنزلية",grooming:"عناية الرجل",tools:"أدوات المنزل",car:"إكسسوارات السيارة"} as Record<string,string>,
  aboutProduct:"عن المنتج",readMore:"اقرأ المزيد",readLess:"عرض أقل",specs:"المواصفات",productFaq:"أسئلة شائعة",
  bundleContents:"محتويات الطقم",inThisSet:(n:number)=>counted(n,NOUNS.piece)+" في طقم واحد",
- reassureCall:"اتصال لتأكيد طلبك قبل الشحن",unitEach:(amount:string)=>amount+" للقطعة",about:"نحو",
+ reassureCall:"اتصال لتأكيد طلبك قبل الشحن",
  };
 };
 export type ShopCopy=ReturnType<typeof build>;

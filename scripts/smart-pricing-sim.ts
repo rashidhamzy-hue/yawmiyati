@@ -4,8 +4,9 @@
 // first night that moves prices, half when every price has arrived. Each is judged twice: Taager charges what it lists, and Taager charges its single price for
 // every piece. None may lose either way.
 //
-//   bun scripts/smart-pricing-sim.ts [--baskets 200000] [--seed 7] [--store sa] [--input <private.json>]       exit code 1 when any basket loses
+//   bun scripts/smart-pricing-sim.ts [--baskets 200000] [--seed 7] [--store sa] [--align] [--input <private.json>]       exit code 1 when any basket loses
 //
+// --align: the first night is the store's one first alignment (owner, 1 Jan 2027): every price goes the whole way at once.
 // --input: the answer of scripts/smart-pricing-export.sql (JSON, or the CSV of the SQL editor), kept outside the repository. It holds supplier
 // figures; what is printed holds none: only counts and percentages, never a product, a cost, a minimum or an amount of money.
 import { readFileSync } from "node:fs";
@@ -13,7 +14,7 @@ import { MARKETS, orderRate, type Market, type MarketFacts } from "../supabase/f
 import { floorMinor, netPerDelivered, reprice, smartInput, undeliveredCostPerDelivered, usableEvidence, type DatedEvidence } from "../supabase/functions/_shared/brain/economics.ts";
 import { proposeDailyOffers, type DailyFacts } from "../supabase/functions/_shared/brain/daily-offers.ts";
 import { proposeOffers } from "../supabase/functions/_shared/brain/offers.ts";
-import { styleFrom } from "../supabase/functions/_shared/pricing/delivered.ts";
+import { styleFrom } from "../supabase/functions/_shared/pricing/price-style.ts";
 import { DELIVERY_FEE, FREE_DELIVERY_FROM, ORDER_MIN_MARGIN_BPS } from "../supabase/functions/_shared/pricing/offer-rules.ts";
 import { SMART_OUT, SMART_ROLES, allowed, safeNow, savedRole, type SmartOut, type SmartRole } from "../supabase/functions/_shared/pricing/smart.ts";
 import { MAX_LINE_QUANTITY, quoteOrder, requiredRegions, type OrderLineIn } from "../supabase/functions/_shared/order/price-order.ts";
@@ -21,9 +22,11 @@ import { MAX_LINE_QUANTITY, quoteOrder, requiredRegions, type OrderLineIn } from
 type Money = { price: number; cost: number };
 type Shop = { retailer: string; url: string; price: number; delivery?: number | null; match: "exact" | "similar"; confidence: number | string; credible?: boolean | null; source?: string | null; seen_at?: string | null };
 type Row = Money & { title: string; category: string; floor: number | null; max?: number | null; tiers?: (Money & { quantity: number })[]; second?: Money | null; sale?: Money | null; shops?: Shop[];
-  not_featured?: boolean; owner_price?: boolean; is_bundle?: boolean; role?: string | null; delivery_rate_bps?: number | null };
+  not_featured?: boolean; owner_price?: boolean; is_bundle?: boolean; role?: string | null; delivery_rate_bps?: number | null;
+  /** The cheapest similar store with its delivery, where the store follows them. */ similar?: number | null };
 const arg = (n: string) => { const i = process.argv.indexOf("--" + n); return i < 0 ? null : process.argv[i + 1] ?? ""; };
 const TOTAL = Number(arg("baskets") ?? 200_000), SEED = Number(arg("seed") ?? 7), INPUT = arg("input"), ONLY = arg("store");
+const ALIGN = process.argv.includes("--align");
 const CODES = (["sa", "ae", "om", "eg", "iq"] as Market[]).filter((c) => !ONLY || c === ONLY);
 
 /** The export as JSON, as the one cell of a CSV, or wrapped in a row. A broken file is named, its text never printed. */
@@ -67,10 +70,13 @@ let losing = 0, baskets = 0, faults = 0;
 
 for (const code of CODES) {
   const rows = real ? real[code] ?? [] : madeUp(code, MARKETS[code], rng(SEED * 97 + code.charCodeAt(0) * 31 + code.charCodeAt(1))), rand = rng(SEED + code.charCodeAt(0) * 31 + code.charCodeAt(1));
-  const m: MarketFacts = { ...MARKETS[code], smart: true };
+  // The store's own percentages stand in the database (price_rules); an invented one is used here, unless the private export brings them.
+  const rules = (rows[0] as { rules?: MarketFacts["rules"] } | undefined)?.rules ?? { real_above_bps: 1500, similar_above_bps: code === "sa" ? 1000 : null, days: 30 };
+  if (!real && rules.similar_above_bps !== null) for (const r of rows) if (rand() < 0.3) r.similar = Math.round((r.price + DELIVERY_FEE[code]) * (0.75 + rand() * 0.5));
+  const m: MarketFacts = { ...MARKETS[code], smart: true, rules };
   console.log(`\n== ${code}: ${rows.length} ${real ? "" : "made-up "}products on sale today · dollars counted at ${orderRate(m)}`);
   if (!rows.length) { console.log("   nothing to judge"); continue; }
-  const ask = (r: Row, price: number, role: SmartRole | null) => ({ inputs: { cost_minor: r.cost, floor_minor: r.floor, suggested_minor: null, max_minor: r.max ?? null }, m, deliveryRateBps: r.delivery_rate_bps ?? null, current_price_minor: price, not_featured: r.not_featured === true, owner_price: r.owner_price === true, role_before: role,
+  const ask = (r: Row, price: number, role: SmartRole | null, align = false) => ({ align, similar_door_minor: r.similar ?? null, inputs: { cost_minor: r.cost, floor_minor: r.floor, suggested_minor: null, max_minor: r.max ?? null }, m, deliveryRateBps: r.delivery_rate_bps ?? null, current_price_minor: price, not_featured: r.not_featured === true, owner_price: r.owner_price === true, role_before: role,
     competitors: usableEvidence((r.shops ?? []).map((s) => ({ retailer: s.retailer, url: s.url, price_minor: s.price, delivery_minor: s.delivery ?? null, match: s.match, confidence: Number(s.confidence), source: s.source ?? null, seen_at: s.seen_at ?? null, ...(s.credible === false ? { credible: false } : {}) }) as DatedEvidence), Date.now()) });
 
   // ---- the nights, one at a time, until the price stays
@@ -78,10 +84,10 @@ for (const code of CODES) {
     const before = savedRole({ smart: { role: row.role } }), p: Product = { row, id: `${code}-${String(i).padStart(5, "0")}`, before: before ?? "normal", role: "normal", first: row.price, end: row.price, nights: 0, restsFirst: false };
     let price = row.price, role: SmartRole | null = before;
     for (let night = 1; night <= 80; night++) {
-      const a = ask(row, price, role), r = reprice(a);
+      const a = ask(row, price, role, ALIGN && night === 1), r = reprice(a);
       if (r.action === "pause" || !r.decision.smart) { p.out = r.decision.blocked_reason === "missing_taager_cost" ? "no_cost" : (r.decision.blocked_reason as SmartOut); p.first = p.end = null; return p; }
       const roleNow = r.decision.smart.role, moved = r.action === "change" ? r.new_price_minor! : price;
-      if (Math.abs(moved - price) * 20 > price) faults++;
+      if (!(ALIGN && night === 1) && Math.abs(moved - price) * 20 > price) faults++;
       if (r.action === "keep" && role !== roleNow) { role = roleNow; continue; } // tonight only the role changed
       role ??= before ?? "normal";
       if (r.action === "keep") { const s = smartInput(a); if (!allowed(s, price)) p.kept = "owner"; break; }

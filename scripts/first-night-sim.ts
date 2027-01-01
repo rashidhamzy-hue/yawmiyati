@@ -20,7 +20,7 @@ await sim.call("owner_catalogue_resume", {}, owner);
 await sql("analyze");
 
 // ---- the function's small database client, over the practice copy
-const ident = (x: string): string => { const path = /^([a-z_]+)->>([a-z_]+)$/.exec(x); if (path) return `${path[1]}->>'${path[2]}'`; if (!/^[a-z_]+$/.test(x)) throw Error("name " + x); return x; };
+const ident = (x: string): string => { const path = /^([a-z_]+)(->>?)([a-z_]+)$/.exec(x); if (path) return `${path[1]}${path[2]}'${path[3]}'`; if (!/^[a-z_]+$/.test(x)) throw Error("name " + x); return x; };
 const types = new Map((await sql("select c.relname || '.' || a.attname as k, format_type(a.atttypid, null) as t from pg_attribute a join pg_class c on c.oid = a.attrelid where c.relnamespace = 'public'::regnamespace and a.attnum > 0")).map((r) => [r["k"], r["t"]]));
 const SIGN: Record<string, string> = { eq: "=", neq: "<>", gte: ">=", lte: "<=", gt: ">", lt: "<" };
 function where(table: string, query: string) {
@@ -34,7 +34,7 @@ function where(table: string, query: string) {
     v.push(val); return `${no}${ident(c)} ${SIGN[op]} $${v.length}::text::${c.includes("->>") ? "text" : types.get(table + "." + c)}`;
   };
   for (const [k, x] of new URLSearchParams(query)) {
-    if (k === "select") cols = x;
+    if (k === "select") cols = x.replace(/([a-z_]+):([a-z_]+)->([a-z_]+)/g, "$2->'$3' as $1");
     else if (k === "order") order = " order by " + x.split(",").map((o) => { const [c, ...d] = o.split("."); return ident(c!) + (d.includes("desc") ? " desc" : "") + (d.includes("nullslast") ? " nulls last" : ""); }).join(", ");
     else if (k === "limit" || k === "offset") tail += ` ${k} ${Number(x)}`;
     else if (k === "or") w.push("(" + x.slice(1, -1).split(/,(?![^(]*\))/).map((p) => one(p.slice(0, p.indexOf(".")), p.slice(p.indexOf(".") + 1))).join(" or ") + ")");
@@ -88,6 +88,7 @@ const secondTry = async () => {
 const good = await night(null);
 console.log(`a whole night: ${good.ok ? "green" : "red"} in ${good.took} ms, ${good.names.length} lines ${JSON.stringify(good.red)} ${good.stopped}`);
 ok(good.ok === true && !good.stopped, "the first night after the pause is good", good.red.concat(good.stopped));
+ok((await sql("select done_at is not null as v from public.price_alignment where store_code = $1", [S]))[0]!["v"] === true, "and the store's prices were aligned in it, once (1 Jan 2027)");
 ok(!(await gateSays())["night"], "and the gate's line about the night is green", await gateSays());
 ok(!await secondTry(), "a good night is not run again");
 const lost = await night(null, false);

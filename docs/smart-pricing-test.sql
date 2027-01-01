@@ -1,8 +1,8 @@
 -- Rollback-only test for 20270104090000_smart_pricing.sql: smart pricing, one switch per store. Every figure is made up.
--- Proves: off by default, and off changes nothing (floors, hidden products, the night's price step); on, a product alone only has to
--- keep 12.5% and never lose; a night moves a price by at most 5%, once, and walks up to its limits; roles are saved only while on;
--- an add-on never leads a pair and may have Taager's price for several; an order's floor counts dollars at the reporting rate, or at
--- the proven payout rate; only the owner may switch.
+-- Proves: off by default, and off changes nothing (floors, hidden products, the night's price step); on, one piece
+-- alone is an order too and earns the order's floor (1 Jan 2027); a night moves a price by at most 5%, once, and walks up to its limits; roles are saved only while on;
+-- an add-on never leads a pair and may have Taager's price for several; an order's floor is today's until
+-- the payout rate is proven; only the owner may switch.
 begin;
 do $$
 declare u uuid; r uuid; res jsonb; a uuid; b uuid; x jsonb; n bigint; i integer; old_floor bigint;
@@ -40,14 +40,13 @@ begin
  update public.brain_listings set price_minor = 4900 where listing_id = b; update public.listing_variants set price_minor = 4900 where listing_id = b;
  if (select hidden_reason from public.brain_listing_state('ae') where listing_id = b) is distinct from 'margin_below_floor' then raise exception 'under the floor, off'; end if;
 
- -- Only an owner switches; on, the same product is sold, because an order is what earns.
+ -- Only an owner switches; on, the same product stays hidden: ordered alone it would earn less than an order has to (owner, 1 Jan 2027).
  perform public.owner_smart_pricing_set('ae', true);
  if not public.smart_pricing_on('ae') or public.smart_pricing_on('sa') then raise exception 'one store'; end if;
- if (select hidden_reason from public.brain_listing_state('ae') where listing_id = b) is not null then raise exception 'on: %', (select hidden_reason from public.brain_listing_state('ae') where listing_id = b); end if;
+ if (select hidden_reason from public.brain_listing_state('ae') where listing_id = b) is distinct from 'margin_below_floor' then raise exception 'on: %', (select hidden_reason from public.brain_listing_state('ae') where listing_id = b); end if;
  -- Under 12.5% it is hidden all the same.
- update public.brain_listings set price_minor = 4500 where listing_id = b; update public.listing_variants set price_minor = 4500 where listing_id = b;
- if (select hidden_reason from public.brain_listing_state('ae') where listing_id = b) is distinct from null then raise exception '6 of 45 is 13.3 percent: sold'; end if;
- update public.taager_catalog set financials = '{"price":45,"originalPrice":40,"profit":5}' where market = 'ae' and sku = 'SPB';
+ update public.brain_listings set price_minor = 20000 where listing_id = b; update public.listing_variants set price_minor = 20000 where listing_id = b;
+ update public.taager_catalog set financials = '{"price":200,"originalPrice":180,"profit":20}' where market = 'ae' and sku = 'SPB';
  if (select hidden_reason from public.brain_listing_state('ae') where listing_id = b) is distinct from 'margin_below_share' then raise exception 'under 12.5 percent'; end if;
 
  -- The night: 5% at most, once a store day, never down to a price that breaks a limit.
@@ -84,10 +83,10 @@ begin
  perform public.owner_smart_pricing_set('ae', false);
  if (select problem from public.store_offer_state('ae') where slug = 'sp-pair') is not null then raise exception 'off again: as before'; end if;
 
- -- Dollars: three of them at the reporting rate, then at the proven payout rate, which the reports use too.
+ -- Dollars: today's floor until a payout is proven, then three dollars at the proven rate, which the reports use too.
  perform public.owner_smart_pricing_set('eg', true);
  select margin_floor_minor into old_floor from public.store_commerce_facts where store_code = 'eg';
- if public.store_order_floor('eg', old_floor) <> round(3 * public.reporting_per_usd('eg') * 100) or public.store_order_floor('eg', old_floor) <= old_floor then raise exception 'the reporting rate'; end if;
+ if public.store_order_floor('eg', old_floor) <> old_floor then raise exception 'until a payout is proven the floor stays'; end if;
  perform public.owner_payout_rate_proven('eg', 56, current_date);
  if public.store_order_floor('eg', old_floor) <> 16800 or public.reporting_per_usd('eg') <> 56 or (public.brain_daily_offer_inputs_day('eg', public.store_day('eg') + 1)->'facts'->>'margin_floor_minor')::bigint <> 16800 then raise exception 'the proven rate'; end if;
  perform public.owner_payout_rate_proven('eg', null, current_date);

@@ -53,16 +53,17 @@ describe("the price audit",()=>{
     L("BOUND",13900,10000,13000),                                 // 167 at the door, the shop is at Taager's minimum: nothing lower is allowed
     L("STALE",16900,10000,13000),
     L("NOCOST",9900,null as never,null as never)],
-   evidence:[E("DEAR",19900),E("BOUND",13000),E("STALE",20900,{seen_at:new Date(NOW-20*day).toISOString()}),E("OVER",23900),E("UNDER",15900),E("THIN",15900),E("FAT",33900)]}),sa,NOW);
+   evidence:[E("DEAR",19900),E("BOUND",13000),E("STALE",20900,{seen_at:new Date(NOW-31*day).toISOString()}),E("OVER",23900),E("UNDER",15900),E("THIN",15900),E("FAT",33900)]}),sa,NOW);
   expect(flagsOf(r,"THIN")).toEqual(expect.arrayContaining(["margin_below_band","profit_under_floor"]));
   expect(flagsOf(r,"FAT")).toContain("margin_above_band");expect(flagsOf(r,"FATOK")).not.toContain("margin_above_band");
   expect(flagsOf(r,"UNDER")).toContain("under_taager_minimum");
   expect(flagsOf(r,"OVER")).toContain("above_taager_maximum");
   expect(flagsOf(r,"DEAR")).toEqual(["dearer_than_cheapest"]);
   expect(flagsOf(r,"BOUND")).toEqual([]);expect(r.rows.find(x=>x.sku==="BOUND")!.dearer_because).toMatch(/Taager's minimum/);expect(r.dearer_at_lowest_allowed).toBe(1);
-  expect(flagsOf(r,"STALE")).toContain("stale_evidence");
+  // A comparison older than 30 days counts no more: the row has no shop to compare with.
+  expect(r.rows.find(x=>x.sku==="STALE")!.cheapest).toBeNull();
   expect(flagsOf(r,"NOCOST")).toEqual(["no_supplier_cost"]);
-  expect(r.counts.dearer_than_cheapest).toBe(1);expect(r.flagged).toBe(7);
+  expect(r.counts.dearer_than_cheapest).toBe(1);expect(r.flagged).toBe(6);
  });
  it("checks every live deal: cheaper than singles and smaller deals, not under Taager's price for that many, earning one single sale, an honest crossed-out price",()=>{
   const tiers=[{quantity:2,price_minor:24000,cost_minor:19000},{quantity:3,price_minor:35000,cost_minor:26000}];

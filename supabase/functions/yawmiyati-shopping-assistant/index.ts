@@ -14,8 +14,6 @@ import { ASSISTANT_MODELS, buildPrompt, candidatesFor, costMicroUsd, detectInten
   parseModelReply, rateLimiter, type AssistantMarket, type AssistantProduct, type AssistantTurn, type StoreFacts } from "../_shared/assistant/core.ts";
 import { checkedReply, REPLY_VOICES, type ReplyVoice, withoutPerson } from "../_shared/assistant/reply-check.ts";
 import { callerAddress, connectionOf } from "../_shared/order/caller.ts";
-import { shownPrice } from "../_shared/pricing/delivered.ts";
-import { deliveredOn } from "../_shared/pricing/switch.ts";
 import { thinkingFor } from "../_shared/brain/anthropic.ts";
 import { ARABIC_VOICE, languageFindings } from "../_shared/brain/language-rules.ts";
 /** A paid reply with dialect, banned wording or a spelling fault is thrown away (the shopper gets the free answer). */
@@ -57,7 +55,7 @@ function parseProducts(rows: unknown, market: AssistantMarket): AssistantProduct
   return rows.filter(rec).filter((r) => str(r.slug, 200) && str(r.title, 500) && typeof r.price_minor === "string" && /^\d+$/.test(r.price_minor))
     .sort((a, b) => (Number(a.rank) || 9999) - (Number(b.rank) || 9999)).map((r) => {
       const sale = Number.isSafeInteger(r.sale_price_minor) && (r.sale_price_minor as number) > 0 && typeof r.sale_ends_at === "string" && Date.parse(r.sale_ends_at) > now;
-      return { slug: r.slug as string, title: r.title as string, price_minor: shownPrice(market, sale ? r.sale_price_minor as number : Number(r.price_minor)),
+      return { slug: r.slug as string, title: r.title as string, price_minor: sale ? r.sale_price_minor as number : Number(r.price_minor),
         category: Array.isArray(r.approved_category_slugs) && typeof r.approved_category_slugs[0] === "string" ? r.approved_category_slugs[0] : null,
         offer: r.offer === true, is_bundle: r.kind === "bundle", is_new: r.is_new === true, ...(r.not_featured === true ? { not_featured: true } : {}) };
     });
@@ -118,7 +116,7 @@ Deno.serve(async (req) => {
         return parseProducts(all, market as AssistantMarket);
       });
       const offers = await cached("offers:" + market + ":" + version, 120_000, () => rpc("public_store_offers", { p_store: market }).catch(() => null));
-      if (!deliveredOn(market as AssistantMarket) && rec(offers) && rec(offers.free_delivery) && Number.isSafeInteger(offers.free_delivery.threshold_minor)) facts = { ...facts, free_delivery: { threshold_minor: offers.free_delivery.threshold_minor as number } };
+      if (rec(offers) && rec(offers.free_delivery) && Number.isSafeInteger(offers.free_delivery.threshold_minor)) facts = { ...facts, free_delivery: { threshold_minor: offers.free_delivery.threshold_minor as number } };
     }
     if (isEval && rec(data.eval_facts) && rec(data.eval_facts.free_delivery) && Number.isSafeInteger(data.eval_facts.free_delivery.threshold_minor)) facts = { ...facts, free_delivery: { threshold_minor: data.eval_facts.free_delivery.threshold_minor as number } };
   } catch { await rpc("error_note", { p_place: "helper", p_store: market }).catch(() => null); return output({ fallback: true, reason: "facts_unavailable" }, 503, cors); }

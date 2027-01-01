@@ -1,3 +1,4 @@
+import {priceWords} from "@/lib/store/price-copy";
 import {useEffect,useRef,useState,type FocusEvent,type ReactNode} from "react";
 import {Lock,ShieldCheck} from "lucide-react";
 import {FACT_ICON} from "./PageParts";
@@ -71,10 +72,10 @@ export function CodCheckoutForm({market,onValidityChange,onChange,onConsent,serv
  const described=(f:CodField)=>show(f)?{"aria-invalid":true,"aria-describedby":"cod-"+f+"-error"}:{};
  return <form noValidate onSubmit={e=>e.preventDefault()} aria-labelledby="cod-form-title" className="space-y-4" data-private {...(oneStep?{onFocusCapture:(e:FocusEvent<HTMLFormElement>)=>{if(e.target.matches("input,select,textarea"))start();}}:{})}>
   <h2 id="cod-form-title" className="ym-h3" {...(oneStep?{tabIndex:-1}:{})}>{copy.formTitle}</h2>
-  {oneStep&&<p className="text-xs leading-6 text-muted-foreground" data-form-facts="">{copy.formNoCard}{customerServiceCopy[market].orderNote&&<span className="block font-bold text-foreground" data-order-note="">{customerServiceCopy[market].orderNote}</span>}</p>}
+  {oneStep&&<p className="text-xs leading-6 text-muted-foreground" data-form-facts="">{priceWords.payLater}{customerServiceCopy[market].orderNote&&<span className="block font-bold text-foreground" data-order-note="">{customerServiceCopy[market].orderNote}</span>}</p>}
   {/* How she pays and what happens next, said once on this page: one quiet box of three lines (it was three stacked pills). */}
   {!oneStep&&<><ul className="space-y-1.5 rounded-card bg-emerald-soft px-3.5 py-3 text-xs font-semibold leading-5 text-foreground sm:flex sm:flex-wrap sm:gap-x-5 sm:gap-y-1.5 sm:space-y-0" data-form-facts="">
-   <li className="flex items-center gap-2"><FACT_ICON.payment className="h-4 w-4 shrink-0 text-success" aria-hidden="true"/>{copy.formCod}</li>
+   <li className="flex items-center gap-2"><FACT_ICON.payment className="h-4 w-4 shrink-0 text-success" aria-hidden="true"/>{priceWords.payLater}</li>
    <li className="flex items-center gap-2"><FACT_ICON.call className="h-4 w-4 shrink-0 text-success" aria-hidden="true"/>{copy.formCall}</li>
    <li className="flex items-center gap-2"><ShieldCheck className="h-4 w-4 shrink-0 text-success" aria-hidden="true"/>{copy.formNoCard}</li>
   </ul>

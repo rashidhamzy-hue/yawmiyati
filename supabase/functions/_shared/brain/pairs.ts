@@ -11,8 +11,8 @@ import { normalizeTitle } from "./catalog-analysis.ts";
 import { productHead } from "./bundles.ts";
 import { floorMinor, profitDelivered, undeliveredCostPerDelivered } from "./economics.ts";
 import { titleOverlap } from "./taager-economics.ts";
-import { DELIVERY_FEE, FREE_DELIVERY_FROM, MAX_SAVING_BPS, ORDER_MIN_MARGIN_BPS, hasFreeDelivery } from "../pricing/offer-rules.ts";
-import { styleBelow } from "../pricing/delivered.ts";
+import { DELIVERY_FEE, FREE_DELIVERY_FROM, MAX_SAVING_BPS, ORDER_MIN_MARGIN_BPS } from "../pricing/offer-rules.ts";
+import { styleBelow } from "../pricing/price-style.ts";
 import type { SmartRole } from "../pricing/smart.ts";
 import type { MarketFacts } from "./markets.ts";
 
@@ -115,7 +115,7 @@ export function pairSums(a: PairListing, b: PairListing, price: number, m: Marke
   const cost = Math.max(a.cost_minor + c, other?.cost ?? 0), least = Math.max((a.floor_minor ?? 0) + s, other?.least ?? 0);
   const undelivered = undeliveredCostPerDelivered(m.defaultDeliveryRateBps, m), fee = DELIVERY_FEE[m.code];
   const net = (p: number, unit: number, floor: number | null) => profitDelivered(p, { cost_minor: unit, floor_minor: floor }, m) - undelivered;
-  const ships = (p: number) => (hasFreeDelivery(m.code) && p >= FREE_DELIVERY_FROM[m.code] ? fee : 0);
+  const ships = (p: number) => (p >= FREE_DELIVERY_FROM[m.code] ? fee : 0);
   const pair = net(price, cost, null);
   return { profit_minor: pair - ships(price), profit_full_minor: net(price, a.cost_minor + b.cost_minor, null), split_minor: pair - fee, least_minor: least,
     main_alone_minor: net(a.price_minor, a.cost_minor, a.floor_minor) - ships(a.price_minor) };
@@ -123,12 +123,12 @@ export function pairSums(a: PairListing, b: PairListing, price: number, m: Marke
 /** What this much of an order must be able to pay of a free delivery even if Taager charges every piece singly (SQL: offer_delivery_part). */
 export function deliveryPart(price: number, m: MarketFacts): number {
   const fee = DELIVERY_FEE[m.code];
-  return hasFreeDelivery(m.code) ? Math.min(fee, Math.ceil((fee * price) / FREE_DELIVERY_FROM[m.code])) : 1;
+  return Math.min(fee, Math.ceil((fee * price) / FREE_DELIVERY_FROM[m.code]));
 }
 /** Every money rule of a pair at this price. */
 export function pairPriceOk(a: PairListing, b: PairListing, price: number, m: MarketFacts): boolean {
   const s = pairSums(a, b, price, m);
-  return !!s && price >= s.least_minor && price > a.price_minor && s.profit_minor >= floorMinor(m) && (!hasFreeDelivery(m.code) || s.profit_minor * 10000 >= ORDER_MIN_MARGIN_BPS * price)
+  return !!s && price >= s.least_minor && price > a.price_minor && s.profit_minor >= floorMinor(m) && s.profit_minor * 10000 >= ORDER_MIN_MARGIN_BPS * price
     && s.profit_minor > s.main_alone_minor && s.split_minor > 0 && s.profit_full_minor >= deliveryPart(price, m);
 }
 

@@ -28,11 +28,11 @@ describe("free delivery in the cart: one amount, every product counts (owner, 26
  it("the bar shows the amount left, then the reached state, and reports it once",()=>{
   const left=freeDeliveryState([item("a",25000n,row("a","25000"))],offers());
   const {rerender,container}=render(<FreeDeliveryBar market="sa" state={left} where="cart"/>);
-  expect(screen.getByText(/^باقي 150.*للتوصيل المجاني$/)).toBeTruthy();
+  expect(screen.getByText(/^بقي 150.*ليصبح التوصيل مجانيًا$/)).toBeTruthy();
   expect(container.querySelector("[role=progressbar]")!.getAttribute("aria-valuenow")).toBe("62");
   const done=freeDeliveryState([item("a",45000n,row("a","45000"))],offers());
   rerender(<FreeDeliveryBar market="sa" state={done} where="cart"/>);rerender(<FreeDeliveryBar market="sa" state={done} where="cart"/>);
-  expect(screen.getByText("طلبك مؤهّل للتوصيل المجاني")).toBeTruthy();
+  expect(screen.getByText("التوصيل مجاني لهذا الطلب.")).toBeTruthy();
   expect(vi.mocked(track).mock.calls.filter(c=>c[0]==="free_delivery_reached")).toHaveLength(1);
   const off=render(<FreeDeliveryBar market="eg" state={freeDeliveryState([],offers({free_delivery:null}))} where="product"/>);
   expect(off.container.innerHTML).toBe("");
@@ -105,12 +105,12 @@ describe("session 8: the product page speaks about her choice, the card can add 
   vi.mocked(track).mockClear();
   const left=freeDeliveryState([item("a",25000n,row("a","25000"))],offers());
   const {unmount}=render(<FreeDeliveryBar market="sa" state={left} where="product" preview/>);
-  expect(screen.getByText(/^مع هذا الاختيار باقي 150.*للتوصيل المجاني$/)).toBeTruthy();
+  expect(screen.getByText(/^مع هذا المنتج بقي 150.*ليصبح التوصيل مجانيًا$/)).toBeTruthy();
   expect(document.querySelector("[data-free-delivery]")?.getAttribute("data-left-minor")).toBe("15000");
   unmount();
   const reached=freeDeliveryState([item("a",45000n,row("a","45000"))],offers());
   render(<FreeDeliveryBar market="sa" state={reached} where="product" preview/>);
-  expect(screen.getByText("مع هذا الاختيار يصبح طلبك مؤهّلًا للتوصيل المجاني")).toBeTruthy();
+  expect(screen.getByText("مع هذا المنتج يصبح التوصيل مجانيًا")).toBeTruthy();
   expect(vi.mocked(track).mock.calls.some(c=>c[0]==="free_delivery_reached")).toBe(false);
  });
  it("a product card adds one piece to the cart without leaving the page",()=>{

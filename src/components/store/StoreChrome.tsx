@@ -140,7 +140,7 @@ export function StoreHeader({market}:{market:MarketCode}){
   {menu&&<nav ref={menuNav} id="mobile-yawmiyati-menu" aria-label={copy.mobileMenu} className="max-h-[calc(100dvh-9rem)] overflow-y-auto overscroll-contain border-t bg-card px-5 py-3 text-sm font-bold lg:hidden">
    {sections.length>0&&<div data-menu-sections=""><p className="pb-2 text-xs font-bold text-muted-foreground">{copy.navSections}</p>
     <SectionGrid path={path} sections={sections} className="grid-cols-4 sm:grid-cols-6" onPick={()=>setMenu(false)}/></div>}
-   <div className="mt-2 grid gap-0">{[[copy.navAll,"/search"],[copy.navOffers,"/offers"],[copy.footerShipping,"/info/shipping-returns"],[copy.footerHelp,"/info/help"]].map(([title,to])=><a key={to} href={path+to} onClick={()=>setMenu(false)} className="flex min-h-12 items-center border-b border-border/50 py-3 last:border-0">{title}</a>)}</div>
+   <div className="mt-2 grid gap-0">{[[copy.navAll,"/search"],[copy.navNew,"/search?sort=newest"],[copy.navOffers,"/offers"],[copy.footerShipping,"/info/shipping-returns"],[copy.footerHelp,"/info/help"]].map(([title,to])=><a key={to} href={path+to} onClick={()=>setMenu(false)} className="flex min-h-12 items-center border-b border-border/50 py-3 last:border-0">{title}</a>)}</div>
   </nav>}
  </header><StoreSearchOverlay market={market} open={searchOpen} onClose={()=>setSearchOpen(false)}/></>;
 }
@@ -158,7 +158,7 @@ export function StoreFooter({market,here=null,followed=false}:{market:MarketCode
   <div className="mx-auto max-w-7xl px-4 pt-6 sm:px-6 sm:pt-9 lg:px-8">
    <div className="grid grid-cols-2 gap-x-4 gap-y-5 sm:grid-cols-4 lg:grid-cols-[1.4fr_1fr_1fr_1fr_1.2fr] lg:gap-x-8">
     <div className="col-span-2 sm:col-span-4 lg:col-span-1"><a href={path} className="ym-wordmark inline-flex min-h-11 items-center"><BrandLogo slot="wide" name={copy.brand}/></a><p className="mt-1 max-w-sm text-sm leading-7 text-muted-foreground">{marketExperience[market].footerDescription}</p></div>
-    {column(copy.footShop,[[copy.footerBySection,"#discover"],[copy.navAll,"/search"],[copy.footerOffers,"/offers"]])}
+    {column(copy.footShop,[[copy.footerBySection,"#discover"],[copy.navAll,"/search"],[copy.navNew,"/search?sort=newest"],[copy.footerOffers,"/offers"]])}
     {column(copy.footHelp,[[copy.footerHelp,"/info/help"],[copy.footerShipping,"/info/shipping-returns"]])}
     {column(copy.footAbout,[[copy.footerAbout,"/info/about"],[copy.footerPrivacy,"/info/privacy"],[copy.footerTerms,"/info/terms"]])}
     <div data-footer-follow="" className="min-w-0"><h2 className="text-sm font-bold text-heading">{copy.footFollow}</h2>{!followed&&<SocialButtons market={market} plain className="mt-3" data-footer-social=""/>}<StoreEmail market={market} className="mt-3 text-sm text-muted-foreground"/></div>

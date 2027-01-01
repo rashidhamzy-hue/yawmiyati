@@ -6,7 +6,6 @@ import {snapEventFor} from "@/lib/analytics/snap-events";
 import {metaEventFor} from "@/lib/analytics/meta-events";
 import {tiktokEventFor,tiktokProperties} from "@/lib/analytics/tiktok-events";
 import {adsEventFor} from "@/lib/analytics/ads-event";
-import {listingShown,shownMinor} from "@/lib/store/delivered-prices";
 import {markets,type MarketCode} from "@/lib/store/markets";
 import type {PublicListing} from "@/lib/store/public-catalog";
 import type {StoreBundle} from "@/lib/store/store-offers";
@@ -39,7 +38,7 @@ describe("the product feeds and the events speak of the same products",()=>{
   const shown=(minor:string|number|bigint)=>Number(minor)/10**markets[m].minorDigits,rows=rowsOf(m);
   for(const p of PLATFORMS)for(const i of items(await (await get(`/feeds/${p}-${m}.xml`)).text())){
    const r=rows.find(x=>x.slug===i.id),[amount,currency]=(i.sale??i.price).split(" ");
-   expect(Number(amount)).toBe(r?shown(listingShown(r)):shown(shownMinor(m,set(m).price_minor)));expect(currency).toBe(markets[m].currency);expect(i.stock.replace("_"," ")).toBe("in stock");
+   expect(Number(amount)).toBe(r?shown(BigInt(r.price_minor)):shown(BigInt(set(m).price_minor)));expect(currency).toBe(markets[m].currency);expect(i.stock.replace("_"," ")).toBe("in stock");
    expect(i.link).toBe(`https://souqhana.com/${m}/${r?"p":"set"}/${i.id}`);
   }
  });

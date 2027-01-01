@@ -53,9 +53,9 @@ begin
  -- The order as a whole: every pair that stands earns more than its main product alone, after the free delivery it brings.
  if exists (select 1 from public.store_offer_state('ae') o where o.kind = 'bundle' and o.problem is null and o.profit_minor <= (select public.store_profit(14900, 6000, 10000, f.vat_added_profit_bps) - f.undelivered_cost_minor from public.store_commerce_facts f where f.store_code = 'ae')) then raise exception 'earns less than the main product alone'; end if;
  -- A thin product that is dear, or thin with no reason on file, may not join either.
- insert into public.store_market_verdicts(store_code, product_id, verdict, match, checked_on, dear) values ('ae', 950003, 'too_dear', 'none', current_date, true);
+ insert into public.product_standing(store_code, listing_id, last) values ('ae', c, true);
  if (select problem from public.store_offer_state('ae') where slug = 'p-ac') is distinct from 'piece_not_featured' then raise exception 'a dear second product'; end if;
- delete from public.store_market_verdicts where store_code = 'ae';
+ delete from public.product_standing where store_code = 'ae';
  -- Out of stock: the pair goes at once.
  update public.taager_catalog set detail = jsonb_set(detail, '{variant,availability}', '"not_available"') where market = 'ae' and sku = 'TOB';
  if (select problem from public.store_offer_state('ae') where slug = 'p-ab') is distinct from 'piece_not_shown' then raise exception 'a pair with a missing piece'; end if;

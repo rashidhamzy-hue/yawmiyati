@@ -19,7 +19,7 @@ begin
  for f in select x.*, y.planned, y.fee from public.store_commerce_facts x join (values
      ('sa', 23900::bigint, 2800::bigint), ('ae', 15900, 1900), ('om', 24900, 3000), ('eg', 99900, 10500), ('iq', 59000000, 7000000)) y(store, planned, fee) on y.store = x.store_code loop
    if (select price_minor from public.store_offers where store_code = f.store_code and kind = 'free_delivery' and status = 'approved') is distinct from f.planned then raise exception 'amount in %', f.store_code; end if;
-   if f.delivery_fee_minor <> f.fee or f.delivery_in_prices then raise exception 'fee or switch in %: %', f.store_code, to_jsonb(f); end if;
+   if f.delivery_fee_minor <> f.fee then raise exception 'fee in %: %', f.store_code, to_jsonb(f); end if;
    if public.store_offer_share_bps(f.store_code) <> 1250 or f.margin_min_bps <> 1250 then raise exception 'share in %', f.store_code; end if;
    if floor(f.planned * 1250 / 10000.0) - f.fee - f.undelivered_cost_minor < 0 then raise exception '% can lose', f.store_code; end if;
    if public.store_price_style(f.store_code, f.planned) <> f.planned then raise exception 'price style in %', f.store_code; end if;
@@ -100,10 +100,9 @@ begin
  update public.taager_catalog set financials = fin_b where market = 'sa' and sku = 'OSYB';
  if public.public_store_offers('sa')->'free_delivery' <> '{"threshold_minor": 23900}'::jsonb then raise exception 'free delivery did not come back: %', public.public_store_offers('sa'); end if;
 
- -- 5. The delivery in the prices: no free delivery at all, and none can come back while it is so.
- update public.store_commerce_facts set delivery_in_prices = true where store_code = 'sa';
- if public.public_store_offers('sa')->'free_delivery' <> 'null'::jsonb then raise exception 'free delivery beside delivered prices'; end if;
- update public.store_commerce_facts set delivery_in_prices = false where store_code = 'sa';
+ -- 5. "Delivery inside the prices" is gone (1 Jan 2027): no column and no function knows it.
+ if exists (select 1 from information_schema.columns where table_schema = 'public' and column_name = 'delivery_in_prices')
+    or exists (select 1 from pg_proc where pronamespace = 'public'::regnamespace and prokind = 'f' and prosrc like '%delivery_in_prices%') then raise exception 'the old switch is back'; end if;
 
  -- 6. What visitors read holds no removed field.
  pg := public.public_product_page('sa', (select slug from public.country_listings where id = la));

@@ -31,9 +31,9 @@ begin
  update public.taager_catalog set financials = financials || '{"pricingRange":{"min":90000,"max":100000}}' where market = 'iq' and sku = 'T950016';
  b := public.owner_price_check('iq', '[{"product_id":950016,"price_minor":107500000}]')->'prices'->0->'broken'; if b <> '["not_over_taagers_highest"]' then raise exception 'over the highest price: %', b; end if;
  update public.taager_catalog set financials = financials - 'pricingRange' where market = 'iq' and sku = 'T950016';
- insert into public.store_market_verdicts(store_code, product_id, verdict, match, shop_price_minor, shop_delivery_minor, checked_on) values ('iq', 950016, 'fair', 'exact', 80000000, 0, current_date);
+ insert into public.market_price_evidence(store_code, sku, url, retailer, price_minor, delivery_minor, match, confidence, credible, source) values ('iq', 'T950016', 'https://shop.example/a', 'Shop', 80000000, 0, 'exact', 0.9, true, 'owner');
  b := public.owner_price_check('iq', '[{"product_id":950016,"price_minor":107500000}]')->'prices'->0->'broken'; if b <> '["not_dearer_than_the_same_item"]' then raise exception 'dearer than the same item: %', b; end if;
- update public.store_market_verdicts set shop_price_minor = 100000000 where store_code = 'iq' and product_id = 950016;
+ update public.market_price_evidence set price_minor = 100000000 where store_code = 'iq' and sku = 'T950016';
  if has_function_privilege('anon', 'public.owner_price_check(text,jsonb)', 'execute') or has_function_privilege('authenticated', 'public.owner_price_check(text,jsonb)', 'execute') then raise exception 'closed to visitors'; end if;
 end $$;
 rollback;

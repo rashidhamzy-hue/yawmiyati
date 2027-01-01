@@ -1,9 +1,8 @@
+import {priceWords} from "@/lib/store/price-copy";
 import {readFileSync} from "node:fs";
 import {afterEach,describe,expect,it,vi} from "vitest";
 import {cleanup,render,waitFor} from "@testing-library/react";
-import {DELIVERED_PRICING} from "../../supabase/functions/_shared/pricing/switch";
 import {DELIVERY_FEE,FREE_DELIVERY_FROM,ORDER_MIN_MARGIN_BPS,deliveryCharge} from "../../supabase/functions/_shared/pricing/offer-rules";
-import {basePrice,deliveredPrice} from "../../supabase/functions/_shared/pricing/delivered";
 import {MARKETS as BRAIN} from "../../supabase/functions/_shared/brain/markets";
 import {freeDeliveryNeed,freeDeliveryPlan} from "../../supabase/functions/_shared/brain/offers";
 import {quoteOrder,requiredRegions,type CatalogRow,type OrderLineIn} from "../../supabase/functions/_shared/order/price-order";
@@ -20,7 +19,7 @@ import {verdicts} from "../../scripts/ad-candidates";
 /**
  * The one offer system (owner, 26 Dec 2026, docs/handoff/OFFERS-SYSTEM.md): the same numbers in the strip, on the product,
  * the set, the cart, the checkout, the order sent to Taager, the feeds, the Pixel and the ad tool. One basket per store,
- * with the switch off and on, below and above the store's free-delivery amount. Every price here is made up.
+ * below and above the store's free-delivery amount. Every price here is made up.
  */
 const MARKETS=["sa","ae","om","eg","iq"] as const;
 type M=typeof MARKETS[number];
@@ -44,23 +43,21 @@ const {BuyBox}=await import("@/components/store/BuyBox");
 const {PriceDelivery}=await import("@/components/store/FreeDeliveryBar");
 const {TopStrip}=await import("@/components/store/StoreChrome");
 
-const committed={...DELIVERED_PRICING};
-function setUp(m:M,on:boolean){
- DELIVERED_PRICING[m]=on;const p=PRICE[m];
+function setUp(m:M){
+ const p=PRICE[m];
  const row=(id:string,slug:string,price:number)=>({listing_id:id,slug,title:"منتج "+slug,price_minor:String(price),currency:CURRENCY[m],image:PIC,approved_category_slugs:["kitchen"],category_release:"owner_approved",sale_price_minor:null,sale_ends_at:null});
- // Through the store's own parsers, as the pages read them: with the switch on they turn each price into its base.
- const base=(n:number)=>basePrice(m,n,on),raw={market:m,release:"owner_approved",free_delivery:on?null:{threshold_minor:FREE_DELIVERY_FROM[m]},bundles:[{id:SET,slug:"set-a-b",title:"طقم",price_minor:p.set,items:[{listing_id:A,quantity:1},{listing_id:B,quantity:1}]}]};
+ // Through the store's own parsers, as the pages read them.
+ const raw={market:m,release:"owner_approved",free_delivery:{threshold_minor:FREE_DELIVERY_FROM[m]},bundles:[{id:SET,slug:"set-a-b",title:"طقم",price_minor:p.set,items:[{listing_id:A,quantity:1},{listing_id:B,quantity:1}]}]};
  const offers=parseStoreOffers(raw,m);
- state.rows=parsePublicListings([row(A,"item-a",p.a),row(B,"item-b",p.b)],m);state.deals=[{quantity:2,price_minor:base(p.two)}];state.calls=[];
+ state.rows=parsePublicListings([row(A,"item-a",p.a),row(B,"item-b",p.b)],m);state.deals=[{quantity:2,price_minor:p.two}];state.calls=[];
  state.offers=offers as unknown as Record<string,unknown>;
  const catalogue:CatalogRow[]=[{listing_id:A,slug:"item-a",sku:"SKU-A",list_price_minor:p.a,sale_price_minor:null,quantity_offers:[{quantity:2,price_minor:p.two}]},{listing_id:B,slug:"item-b",sku:"SKU-B",list_price_minor:p.b,sale_price_minor:null,quantity_offers:[]}];
  const quote=(lines:OrderLineIn[])=>{const q=quoteOrder(m,lines,catalogue,raw,requiredRegions(m)[0]!);if(!q.ok)throw Error(q.problem);return q.quote;};
- return {p,base,rows:state.rows as PublicListing[],offers,quote,money:(n:number|bigint)=>formatPrice(BigInt(n),m)};
+ return {p,rows:state.rows as PublicListing[],offers,quote,money:(n:number|bigint)=>formatPrice(BigInt(n),m)};
 }
-afterEach(()=>{Object.assign(DELIVERED_PRICING,committed);cleanup();window.localStorage.clear();});
+afterEach(()=>{cleanup();window.localStorage.clear();});
 const text=(c:Element,s:string)=>(c.querySelector(s)?.textContent??"").trim();
-const BOTH=MARKETS.flatMap(m=>[[m,false],[m,true]] as const);
-/** The three baskets: under the amount, over it, and a set; the last figure says whether the order ships free (switch off). */
+/** The three baskets: under the amount, over it, and a set; the last figure says whether the order ships free. */
 const baskets:{lines:OrderLineIn[];free:boolean}[]=[
  {lines:[{kind:"item",listing_id:A,quantity:1},{kind:"item",listing_id:B,quantity:1}],free:false},
  {lines:[{kind:"item",listing_id:A,quantity:2},{kind:"item",listing_id:B,quantity:1}],free:true},
@@ -87,41 +84,38 @@ describe("each store's figures are written once",()=>{
  });
 });
 
-describe.each(BOTH)("the same numbers everywhere: %s, delivery in the prices: %s",(m,on)=>{
+describe.each(MARKETS)("the same numbers everywhere: %s",m=>{
  it("the strip and the product's box state the fee and the amount the order server uses",()=>{
-  const {p,base,rows,offers,quote,money}=setUp(m,on);
-  // Switch on: the strip's words are chosen when the shop starts; "the words" below reads them that way.
-  if(!on)expect(text(render(<TopStrip market={m}/>).container,"[data-top-strip]")).toBe("الدفع نقدًا عند الاستلام · توصيل مجاني من "+formatMoney(BigInt(FREE_DELIVERY_FROM[m]),m));
+  const {p,rows,offers,quote,money}=setUp(m);
+  expect(text(render(<TopStrip market={m}/>).container,"[data-top-strip]")).toBe("الدفع نقدًا عند الاستلام · توصيل مجاني من "+formatMoney(BigInt(FREE_DELIVERY_FROM[m]),m));
   cleanup();
   const one=quote([{kind:"item",listing_id:A,quantity:1}]),two=quote([{kind:"item",listing_id:A,quantity:2}]);
-  expect(one.delivery_minor).toBe(DELIVERY_FEE[m]);expect(two.subtotal_minor).toBe(base(p.two));
+  expect(one.delivery_minor).toBe(DELIVERY_FEE[m]);expect(two.subtotal_minor).toBe(p.two);
   const box=render(<BuyBox market={m} target={{listing_id:A,slug:"item-a",title:"منتج",image:null,price_minor:rows[0]!.price_minor}} offers={state.deals}/>).container;
-  expect(box.querySelector("[data-quantity-option='2']")!.textContent).toContain(money(on?deliveredPrice(m,p.two):p.two));
+  expect(box.querySelector("[data-quantity-option='2']")!.textContent).toContain(money(p.two));
   expect(text(box,"[data-quantity-option='1']")+text(box,"[data-door-total]")).toContain(money(one.total_minor));
-  if(!on){expect(box.querySelector("[data-door-fee]")!.getAttribute("data-door-fee")).toBe(String(DELIVERY_FEE[m]));expect(text(box,"[data-buy-bar]")).toContain(money(DELIVERY_FEE[m]));expect(text(box,"[data-door-sum]")).toContain(money(one.total_minor));}
-  expect(offers.free_delivery===null).toBe(on);
+  {expect(box.querySelector("[data-door-fee]")!.getAttribute("data-door-fee")).toBe(String(DELIVERY_FEE[m]));expect(text(box,"[data-buy-bar]")).toContain(money(DELIVERY_FEE[m]));expect(text(box,"[data-door-sum]")).toContain(money(one.total_minor));}
  });
  it("the set: page, structured data and order agree, and its saving is against the pieces bought singly",async()=>{
-  const {p,base,rows,offers,quote,money}=setUp(m,on),q=quote([{kind:"bundle",bundle_id:SET,quantity:1}]);
+  const {p,rows,offers,quote,money}=setUp(m),q=quote([{kind:"bundle",bundle_id:SET,quantity:1}]);
   const c=render(<StoreSetPage market={m} slug="set-a-b"/>).container;
   await waitFor(()=>expect(c.querySelector("[data-set-page]")).not.toBeNull());
-  const shown=on?deliveredPrice(m,p.set):p.set;
+  const shown=p.set;
   expect(text(c,"[data-price]")).toContain(money(shown));// Saudi Arabia says no word for a saving (owner, 30 Dec 2026): the set's price stands alone there.
-  if(m==="sa")expect(c.textContent).not.toMatch(/وفّر|بدل /);else expect(c.textContent).toContain("وفّر "+money(base(p.a)+base(p.b)-base(p.set))+" مقارنةً بشراء كل منتج وحده");
-  expect(on?shown:shown+q.delivery_minor).toBe(q.total_minor);
-  const node=bundleNode(m,{slug:"set-a-b",title:"طقم",price_minor:base(p.set)},rows.map(r=>({title:r.title,slug:r.slug,quantity:1})),offers.free_delivery?.threshold_minor??null)!;
+  if(m==="sa")expect(c.textContent).not.toMatch(/وفّر|بدل /);else expect(c.textContent).toContain("وفّر "+money(p.a+p.b-p.set)+" مقارنةً بشراء كل منتج وحده");
+  expect(shown+q.delivery_minor).toBe(q.total_minor);
+  const node=bundleNode(m,{slug:"set-a-b",title:"طقم",price_minor:p.set},rows.map(r=>({title:r.title,slug:r.slug,quantity:1})),offers.free_delivery?.threshold_minor??null)!;
   const rate=(node.offers.shippingDetails as unknown as {shippingRate:{value:string}}).shippingRate.value;
   expect(Number(node.offers.price)+Number(rate)).toBeCloseTo(q.total_minor/10**DIGITS[m],3);
  });
  it.each(baskets.map((b,i)=>[i,b] as const))("basket %i: the cart, the checkout, the order sent to Taager and the Pixel have one total",async(_i,{lines,free})=>{
-  const {quote,money}=setUp(m,on),q=quote(lines);
-  expect(q.free_delivery).toBe(free&&!on?"threshold":"");expect(q.delivery_minor).toBe(free&&!on?0:DELIVERY_FEE[m]);
+  const {quote,money}=setUp(m),q=quote(lines);
+  expect(q.free_delivery).toBe(free?"threshold":"");expect(q.delivery_minor).toBe(free?0:DELIVERY_FEE[m]);
   for(const type of ["cart","checkout"] as const){
    window.localStorage.setItem("yawmiyati.cart.v1."+m,JSON.stringify({lines:lines.map(stored)}));
    const c=render(<ShopCartPage market={m} type={type}/>).container;
    await waitFor(()=>expect(text(c,"[data-cart-total]")).toBe(money(q.total_minor)));
-   if(type==="cart"&&!on)expect(c.textContent).toContain(free?"طلبك مؤهّل للتوصيل المجاني":"باقي "+money(FREE_DELIVERY_FROM[m]-q.subtotal_minor)+" للتوصيل المجاني");
-   if(on)expect(c.textContent).not.toMatch(/للتوصيل المجاني|توصيل مجاني/);
+   if(type==="cart")expect(c.textContent).toContain(free?priceWords.free:priceWords.left(money(FREE_DELIVERY_FROM[m]-q.subtotal_minor)));
    cleanup();window.localStorage.clear();
   }
   // What reaches the store's back office: its lines and its delivery line add up to the same total.
@@ -132,10 +126,10 @@ describe.each(BOTH)("the same numbers everywhere: %s, delivery in the prices: %s
   expect(metaEventFor("order_submitted",{market:m,event_id:"00000000-0000-4000-8000-000000000001",order_number:m.toUpperCase()+"-1000001",value_minor:String(q.total_minor),slugs:q.slugs},"00000000-0000-4000-8000-000000000001")!.params.value).toBeCloseTo(q.total_minor/10**DIGITS[m],3);
  });
  it("feeds, structured data, the Pixel and the ad tool carry the product's own price and what its delivery costs",async()=>{
-  const {p,base,rows,offers,quote}=setUp(m,on),free=offers.free_delivery?.threshold_minor??null,unit=10**DIGITS[m];
+  const {p,rows,offers,quote}=setUp(m),free=offers.free_delivery?.threshold_minor??null,unit=10**DIGITS[m];
   // The same product twice: at its price, and at a price that alone reaches the store's amount.
-  for(const price of on?[base(p.a)]:[p.a,FREE_DELIVERY_FROM[m]]){
-   const row={...rows[0]!,price_minor:String(price)},charge=deliveryCharge(m,price,free),pay=price+(on?DELIVERY_FEE[m]:charge.fee_minor);
+  for(const price of [p.a,FREE_DELIVERY_FROM[m]]){
+   const row={...rows[0]!,price_minor:String(price)},charge=deliveryCharge(m,price,free),pay=price+charge.fee_minor;
    const node=productNode(m,row,null,free)!,rate=Number((node.offers.shippingDetails as unknown as {shippingRate:{value:string}}).shippingRate.value);
    expect(Number(node.offers.price)+rate).toBeCloseTo(pay/unit,3);
    for(const feed of [merchantFeedXml,metaFeedXml]){
@@ -147,28 +141,18 @@ describe.each(BOTH)("the same numbers everywhere: %s, delivery in the prices: %s
    const [ad]=verdicts([{store:m,per_usd:0.01,full_sync_at:null,visible:true,free_from:free,rows:[{id:"1",slug:"s",sku:"S",title:"t",price_minor:price,shops:[]} as never]}]);
    expect(Number(ad!.delivered)/100).toBeCloseTo(pay/unit,3);
   }
-  expect(quote([{kind:"item",listing_id:A,quantity:1}]).subtotal_minor).toBe(base(p.a));
+  expect(quote([{kind:"item",listing_id:A,quantity:1}]).subtotal_minor).toBe(p.a);
   // "Add to cart" on the product page: the price on the page, never a figure of its own.
   state.calls=[];const c=render(<BuyBox market={m} target={{listing_id:A,slug:"item-a",title:"منتج",image:null,price_minor:rows[0]!.price_minor}} offers={[]}/>).container;
   c.querySelector<HTMLButtonElement>("[data-add-to-cart]")!.click();
-  expect(state.calls.find(x=>x[0]==="add_to_cart")![1]["value_minor"]).toBe(String(on?deliveredPrice(m,p.a):p.a));
- });
-});
-
-describe("the strip's words with delivery in the prices",()=>{
- it("say so in every store, whatever amount is on file",async()=>{
-  vi.resetModules();
-  const sw=await import("../../supabase/functions/_shared/pricing/switch");for(const m of MARKETS)sw.DELIVERED_PRICING[m]=true;
-  const {topStrip}=await import("@/lib/store/customer-service-copy");
-  for(const m of MARKETS)expect(topStrip(m,FREE_DELIVERY_FROM[m])).toBe("الأسعار شاملة التوصيل · الدفع نقدًا عند الاستلام");
-  vi.resetModules();
+  expect(state.calls.find(x=>x[0]==="add_to_cart")![1]["value_minor"]).toBe(String(p.a));
  });
 });
 
 describe("only the owner's offer types exist",()=>{
  const src=(f:string)=>readFileSync(f,"utf8");
  it("no customer word speaks of a free-delivery day, eligible products, a timer, scarcity or a coupon",()=>{
-  for(const f of ["shop-copy","page-copy","chrome-copy","customer-service-copy","assistant-copy","meta-copy"])
+  for(const f of ["shop-copy","page-copy","chrome-copy","customer-service-copy","price-copy","assistant-copy","meta-copy"])
    expect(src("src/lib/store/"+f+".ts").replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm,""),f).not.toMatch(/للمنتجات المؤهّلة|يوم التوصيل المجاني|توصيل مجاني اليوم|ينتهي العرض|ينتهي بعد|كمية محدودة|الكمية محدودة|كوبون|قسيمة|كود خصم/);
  });
  it("the migration lets the database hold no other kind",()=>{
@@ -180,12 +164,12 @@ describe("only the owner's offer types exist",()=>{
 
 describe("the line under the price and the order bar",()=>{
  it.each(MARKETS)("%s: say the same when the cart already has free delivery, and when it has not",m=>{
-  setUp(m,false);
+  setUp(m);
   for(const free of [false,true]){
-   const line=render(<PriceDelivery market={m} minor={PRICE[m].a} cartFree={free}/>).container;
+   const line=render(<PriceDelivery market={m} minor={PRICE[m].a} cart={free?"free":"empty"}/>).container;
    const box=render(<BuyBox market={m} target={{listing_id:A,slug:"item-a",title:"منتج",image:null,price_minor:String(PRICE[m].a)}} offers={[]} deliveryFree={free}/>).container;
    const fee=formatPrice(DELIVERY_FEE[m],m);
-   if(free){const words=shopCopy(m).delivery+" "+shopCopy(m).deliveryFree;expect(text(line,"[data-price-delivery]")).not.toContain(fee);expect(text(line,"[data-price-delivery]")).toContain(words);expect(text(box,"[data-buy-bar]")).toContain(words);expect(text(box,"[data-buy-bar]")).not.toContain(fee);}
+   if(free){const words=shopCopy(m).delivery+" "+shopCopy(m).deliveryFree;expect(text(line,"[data-price-delivery]")).not.toContain(fee);expect(text(line,"[data-price-delivery]")).toBe(priceWords.free);expect(text(box,"[data-buy-bar]")).toContain(words);expect(text(box,"[data-buy-bar]")).not.toContain(fee);}
    else{expect(text(line,"[data-price-delivery]")).toContain(fee);expect(text(box,"[data-buy-bar]")).toContain(fee);}
    cleanup();
   }

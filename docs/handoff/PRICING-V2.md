@@ -1,5 +1,7 @@
 # Pricing and delivery, version 2 (owner's decision of 26 December 2026)
 
+> **History since 1 January 2027.** Delivery inside prices was removed completely (`SESSION-M2.md`, point 10). What stays of this file: how Taager may charge delivery (`TAAGER_DELIVERY`) and the G1 questions.
+
 Everything here is built behind **one switch per store, off in all five**. Until a store is switched on, no shopper sees
 any difference.
 

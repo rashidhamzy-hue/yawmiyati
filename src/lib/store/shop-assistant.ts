@@ -1,11 +1,10 @@
-import {formatShown,listingShown} from "./delivered-prices";
 import {featuredOnly} from "./featured";
 import {asksAboutThisProduct,pageAnswer,type AssistantPageFacts} from "./assistant-page";
 import {asksAboutPayment} from "../../../supabase/functions/_shared/payment-policy";
 import {asksForHealthAdvice} from "../../../supabase/functions/_shared/assistant/core";
 import type {MarketCode} from "./markets";
 import type {MessageTopic} from "./customer-message";
-import type {PublicListing} from "./public-catalog";
+import {formatPrice,type PublicListing} from "./public-catalog";
 import {customerServiceCopy} from "./customer-service-copy";
 import {spokenAmount,spokenCountry,spokenHoliday,spokenLinks,spokenSections,spokenService} from "./assistant-facts";
 import type {Voice} from "./assistant-voice";
@@ -110,7 +109,7 @@ function personTopic(q:string,topics:readonly Topic[]):MessageTopic|null{
  return topics.includes("cancel")?"cancel":topics.includes("returns")?"return":null;
 }
 export function toAssistantProducts(rows:readonly PublicListing[]):AssistantProduct[]{
- return rows.map(r=>({slug:r.slug,title:r.title,price_minor:Number(listingShown(r)),category:r.approved_category_slugs?.[0]??null,offer:r.offer===true,is_bundle:r.kind==="bundle",
+ return rows.map(r=>({slug:r.slug,title:r.title,price_minor:Number(r.price_minor),category:r.approved_category_slugs?.[0]??null,offer:r.offer===true,is_bundle:r.kind==="bundle",
   is_new:r.is_new===true,...(r.not_featured===true?{not_featured:true}:{})}));
 }
 /** Ends the question the browser sends for «غيرها؟»: the store then answers with the next products, not the first ones. */
@@ -175,7 +174,7 @@ const plainAmount=(minor:number,digits:number)=>(minor/10**digits).toFixed(digit
 export function effectiveQuestion(question:string,market:MarketCode,ctx:AssistantContext):string{
  const q=question.trim(),f=followUp(q,ctx);
  if(f&&ctx?.query){
-  if(f.kind==="cheaper"){const least=Math.min(...ctx.shown.map(r=>Number(listingShown(r))));return "أقل من "+plainAmount(least-1,markets[market].minorDigits)+" "+ctx.query;}
+  if(f.kind==="cheaper"){const least=Math.min(...ctx.shown.map(r=>Number(r.price_minor)));return "أقل من "+plainAmount(least-1,markets[market].minorDigits)+" "+ctx.query;}
   if(f.kind==="colour"&&f.colour)return ctx.query+" "+f.colour;
   if(f.kind==="more")return ctx.query+MORE_MARK;
  }
@@ -262,7 +261,7 @@ function answer(question:string,market:MarketCode,rows:readonly PublicListing[],
   return done(about&&about.kind!=="unknown"?"page":"products",about&&about.kind!=="unknown"?about.text:copy.aboutThisProduct,own?[own]:[],[],{searched:true});}
  const amount=(minor:number,f:Parameters<typeof formatMoney>[1])=>spokenAmount(formatMoney(minor,f),market,voice);
  const facts={currency:markets[market].currency,minor_digits:markets[market].minorDigits};
- const money=(row:PublicListing)=>spokenAmount(formatShown(row.price_minor,market),market,voice);
+ const money=(row:PublicListing)=>spokenAmount(formatPrice(row.price_minor,market),market,voice);
  // What the store's published facts say about one topic. `about`: the card the shopper is asking about, if any.
  const fact=(topic:Topic,about:PublicListing|null):string=>{switch(topic){
   case "payment":return service.payment;case "returns":return service.returns;case "order_status":return service.tracking;
@@ -296,8 +295,8 @@ function answer(question:string,market:MarketCode,rows:readonly PublicListing[],
   if(follow.kind==="compare"){const pair=ctx.shown.slice(0,2);return done("products",copy.compareLead+"\n"+copy.compareNote,pair,[],{compare:pair});}
   if(follow.kind==="colour"){const again=follow.colour&&ctx.query?find(effectiveQuestion(q,market,ctx),market,rows,picks).products:[];
    return done("products",copy.colourAnswer,again.length?again:[...ctx.shown],[],{searched:!!follow.colour&&!!ctx.query});}
-  if(follow.kind==="cheaper"){const found=find(effectiveQuestion(q,market,ctx),market,rows,picks);found.products=[...found.products].sort((x,y)=>Number(listingShown(x))-Number(listingShown(y)));
-   return found.products.length?done("products",copy.cheaperLead,found.products,[],{searched:true}):done("products",copy.noCheaper+"\n"+copy.leastShown,[[...ctx.shown].sort((x,y)=>Number(listingShown(x))-Number(listingShown(y)))[0]!],[all],{searched:true});}
+  if(follow.kind==="cheaper"){const found=find(effectiveQuestion(q,market,ctx),market,rows,picks);found.products=[...found.products].sort((x,y)=>Number(x.price_minor)-Number(y.price_minor));
+   return found.products.length?done("products",copy.cheaperLead,found.products,[],{searched:true}):done("products",copy.noCheaper+"\n"+copy.leastShown,[[...ctx.shown].sort((x,y)=>Number(x.price_minor)-Number(y.price_minor))[0]!],[all],{searched:true});}
   if(follow.kind==="more"){
    // From the store's own rows the list is whole; a browser holds only what the store sent for this follow-up.
    const seen=new Set(ctx.shown.map(r=>r.slug)),found=find(ctx.query!,market,rows,POOL).products,head=terms(ctx.query!)[0];
@@ -342,7 +341,7 @@ function answer(question:string,market:MarketCode,rows:readonly PublicListing[],
  if(found.products.length){
   const gift=found.how==="gift";
   // A gift with no budget said: two round amounts from these very products, to narrow with a tap.
-  const steps=gift&&budget===undefined?budgetSteps(found.products.map(r=>Number(listingShown(r))),facts.minor_digits):[];
+  const steps=gift&&budget===undefined?budgetSteps(found.products.map(r=>Number(r.price_minor)),facts.minor_digits):[];
   const text=budget!==undefined?copy.foundInBudget(amount(budget,facts)):gift?copy.giftLead:found.cheapestFirst?copy.cheapestLead:IN_STOCK.test(fold(q))?copy.inStock:copy.found(found.products.length);
   return done("products",text,found.products,[],{searched:true,query:pq,...(steps.length?{options:steps.map(a=>({label:copy.budgetOption(amount(a,facts)),question:pq+" أقل من "+plainAmount(a,facts.minor_digits)}))}:{})});
  }

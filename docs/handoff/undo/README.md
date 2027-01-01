@@ -8,4 +8,6 @@
 
 6. The three of 1 January 2027 (`one-sender-undo.sql`, `quiet-opening-undo.sql`, `test-orders-whole-undo.sql`) go back in that order. Before `quiet-opening-undo.sql` decide every order that waits with the reason "first order" in `/admin`, or it is sent by itself.
 
+7. The four of session M2 (`pages-of-session-m2`, `public-row-facts`, `smart-finished`, `two-comparisons`) go back in that order. `smart-finished-undo.sql` switches smart pricing off everywhere; prices that moved stay. `two-comparisons-undo.sql` drops the imported prices of similar stores: keep the owner's file.
+
 Proof: `scripts/local-db/undo-test.sh` (CI): all of them back, newest first, and in again.

@@ -296,6 +296,13 @@ async function smartSwitch(db: Reader, market: Market): Promise<Pick<MarketFacts
   const r = rows?.[0], paid = Number(r?.payout_per_usd);
   return r?.enabled === true ? { smart: true, ...(r.payout_proven === true && paid > 0 ? { payoutPerUsd: paid } : {}) } : {};
 }
+/** The store's comparison rules (table price_rules). Without the table: the 15% of economics.ts and no similar-store rule. */
+async function priceRules(db: Reader, market: Market): Promise<Pick<MarketFacts, "rules">> {
+  const rows = await db.select<{ real_shop_above_bps?: number; similar_store_above_bps?: number | null; compare_days?: number }>("price_rules", `select=real_shop_above_bps,similar_store_above_bps,compare_days&store_code=eq.${market}`)
+    .catch((e) => { if (/_404\b|PGRST205|42P01/.test(String(e))) return []; throw e; });
+  const r = rows?.[0], real = Number(r?.real_shop_above_bps), similar = r?.similar_store_above_bps;
+  return r && Number.isFinite(real) && real >= 0 ? { rules: { real_above_bps: real, similar_above_bps: similar === null || similar === undefined ? null : Number(similar), days: Number(r.compare_days) || 30 } } : {};
+}
 export async function loadMarket(db: Reader, market: Market, rateFailed?: (e: unknown) => void): Promise<{ m: MarketFacts & { factsNotes: string[] }; stored: StoredFact[] }> {
   try {
     const rows = await db.select<{ fact_key: string; value: Record<string, unknown>; decision: FactDecision; summary: string; source_path: string; source_read_at: string | null; changed_at: string | null; previous_value: Record<string, unknown> | null }>(
@@ -305,7 +312,7 @@ export async function loadMarket(db: Reader, market: Market, rateFailed?: (e: un
     // Only what the owner reads: a rate that cannot be read leaves the figures at the price rate, and stops nothing.
     const rate = Number(await db.select<{ per_usd: number }>("reporting_rates", `select=per_usd&store_code=eq.${market}`).then((r) => r[0]?.per_usd, (e) => { rateFailed?.(e); return 0; }));
     const m = marketFromGuards(MARKETS[market], stored, guards);
-    const smart = await smartSwitch(db, market);
+    const smart = { ...(await smartSwitch(db, market)), ...(await priceRules(db, market)) };
     return { m: { ...m, ...(rate > 0 ? { reportPerUsd: rate } : {}), ...smart }, stored };
   } catch (e) {
     // Session 8: this used to fall back without a word. The built-in figures are the same ones the store was planned

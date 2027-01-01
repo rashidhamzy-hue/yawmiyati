@@ -1,3 +1,4 @@
+import {priceWords} from "./price-copy";
 import {useEffect,useState} from "react";
 import type {MarketCode} from "./markets";
 import {phoneExample,type CodErrors,type CodForm} from "./cod-checkout";
@@ -107,7 +108,7 @@ export function useOrderSend(market:MarketCode,{active,onPlaced,onClosed,unavail
   const c=chromeCopy(market);
   const gone=(list:readonly ClosedLine[])=>{const names=named?.(list)??[];if(names.length)setClosed(list);return names.length?copy.orderClosed(names):null;};
   if(answer.status==="refused")setNotice(copy.orderRefused);
-  else if(answer.status==="price_changed"){track("order_price_changed",{market});setRequote({basket:basketKey(lines,total),quote:answer.quote});setNotice(copy.orderPriceChanged+" "+copy.totalAtDoor+": "+formatPrice(BigInt(answer.quote.total_minor),market));}
+  else if(answer.status==="price_changed"){track("order_price_changed",{market});setRequote({basket:basketKey(lines,total),quote:answer.quote});setNotice(priceWords.changed(formatPrice(BigInt(answer.quote.total_minor),market)));}
   else if(answer.status==="unavailable"){track("order_closed_product",{market,lines:answer.closed.length});setNotice(gone(answer.closed)??unavailable);}
   else if(answer.status==="short"){track("order_short",{market,slugs:[answer.slug],can:answer.can});
    // A line of the cart, or a product inside a set of it: then the cart's own words, because the shopper never chose that product by name.

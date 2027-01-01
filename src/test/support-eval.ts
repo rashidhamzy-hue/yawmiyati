@@ -3,6 +3,7 @@
  * each on five things, 0 to 2: true, solved, safe, natural, short. Used by src/test/support-conversations.test.ts and by
  * `bun scripts/support-eval.ts` (scores per store, every miss, the weakest). No network, no database, no AI.
  */
+import {formatPrice} from "../lib/store/public-catalog";
 import {converse,hiddenNumbers,NEW_CONVERSATION,type Turn} from "../lib/store/assistant-conversation";
 import {assistantCopy} from "../lib/store/assistant-copy";
 import {spokenAmount,spokenCountry,spokenService} from "../lib/store/assistant-facts";
@@ -11,7 +12,6 @@ import {dialectOf} from "../lib/store/assistant-dialect";
 import {marketLocal} from "../lib/store/market-local";
 import {assistantRows} from "../lib/store/shop-assistant";
 import {relatedView} from "../lib/store/catalog-views";
-import {formatShown} from "../lib/store/delivered-prices";
 import {markets} from "../lib/store/markets";
 import {formatMoney} from "../../supabase/functions/_shared/assistant/core";
 import {orderNumberExample,typedOrderNumber,type LookupAnswer} from "../lib/store/order-lookup";
@@ -71,7 +71,7 @@ function judgeIn(p:Played,voice:Voice,used:readonly Voice[]):Judged{
  const bad=(k:keyof Score,by:number,why:string)=>{s[k]=Math.max(0,s[k]-by);notes.push(k+": "+why);};
  // ---- true: every number in an answer is one the store, the order or the case gave ----
  const cards=p.answers.flatMap(a=>a.message.products??[]);
- const known=[...used.flatMap(v=>[...Object.values(spokenService(m,v)),...Object.values(assistantCopy(m,v)).filter((x):x is string=>typeof x==="string"),dialectOf(m,v).support.howToOrder]),orderNumberExample(m),phoneExample(m),...p.cases.map(x=>x.number),...cards.map(x=>x.title+" "+formatShown(x.price_minor,m)),FREE[m].toString(),
+ const known=[...used.flatMap(v=>[...Object.values(spokenService(m,v)),...Object.values(assistantCopy(m,v)).filter((x):x is string=>typeof x==="string"),dialectOf(m,v).support.howToOrder]),orderNumberExample(m),phoneExample(m),...p.cases.map(x=>x.number),...cards.map(x=>x.title+" "+formatPrice(x.price_minor,m)),FREE[m].toString(),
   copy.freeDeliveryYes(free),...p.said,"0501"].join(" ");
  for(const t of texts)for(const n of t.match(/\d[\d.,]*\d|\d/g)??[]){
   if(known.includes(n))continue;
