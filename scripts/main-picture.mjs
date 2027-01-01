@@ -62,7 +62,7 @@ async function main(){
  const root=createRequire(import.meta.url)("./brand-value.cjs").origin;
  const base=(arg("base",root)||root).replace(/\/$/,""),store=arg("store","sa"),runs=Number(arg("runs","5")),limit=Number(arg("limit","2.5"))*1000,out=arg("out","lh");
  const own=arg("pages","");
- let pages=own?own.split(",").map(s=>{const [name,path,app]=s.trim().split("=");return {name,path,app};}).filter(p=>p.path.split(/[/?]/)[0]===store):await pageTypes(base,store);
+ let pages=own?own.split(",").map(s=>{const [name,...rest]=s.trim().split("="),app=Object.hasOwn(APPS,rest.at(-1))&&rest.length>1?rest.pop():undefined,path=rest.join("=");return {name,path,app};}).filter(p=>p.path.split(/[/?]/)[0]===store):await pageTypes(base,store);
  const [part,of]=arg("part","1/1").split("/").map(Number);pages=pages.filter((_,i)=>i%of===part-1);
  mkdirSync(out,{recursive:true});
  const got=pages.map(()=>[]);
