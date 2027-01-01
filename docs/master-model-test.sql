@@ -12,21 +12,32 @@ select pg_temp.say('the owner of the test is the owner', public.owner_alert_owne
 delete from public.master_ai_days where true; update public.master_settings set model_on = false, exam = null, exam_until = null where one;
 
 select pg_temp.say('the model is off, and off means no call', public.master_ai_take('planner', 100) = 'off');
--- The paid AI as a whole: with its job off everything says "paused".
+-- The Master has its own switch (owner, 1 Jan 2027): the pause of builds and of the customer helper neither opens nor closes it.
 update cron.job set active = false where jobname = 'yawmiyati-brain-smoke';
-select pg_temp.say('no exam and no model while the paid AI is paused', pg_temp.no($q$select public.owner_master_set('exam', 'once')$q$, 'ai_paused') or not public.brain_ai_paused());
-update cron.job set active = true where jobname = 'yawmiyati-brain-smoke';
 select pg_temp.say('the switch refuses before an exam', pg_temp.no($q$select public.owner_master_set('model', 'on')$q$, 'exam_first'));
 select pg_temp.say('no exam without the owner''s yes', public.master_ai_take('practice', 100, true) = 'off' and pg_temp.no($q$select public.owner_master_exam(0, 10, 10, 0, 0, 5)$q$, 'exam_not_allowed'));
 select pg_temp.say('the owner allows one exam for two hours', (public.owner_master_set('exam', 'once')->>'exam_until')::timestamptz between now() + interval '119 minutes' and now() + interval '121 minutes');
 select pg_temp.say('only the exam may be called then', public.master_ai_take('planner', 100) = 'off' and public.master_ai_take('planner', 100, true) = 'off' and public.owner_master_ai('exam', 'practice', 100) = 'ok');
-select public.owner_master_exam(p, 10, 9, 0, 0, 10) from generate_series(0, 4) p; select public.owner_master_exam(5, 0, 0, 10, 0, 10);
+-- 49 of 50 are not enough.
+select public.owner_master_exam(p, 10, 10 - (p = 2)::int, 0, 0, 10) from generate_series(0, 4) p; select public.owner_master_exam(5, 0, 0, 10, 0, 10); select public.owner_master_exam(6, 0, 0, 10, 0, 10);
+select pg_temp.say('one wrong figure of 50 fails the exam', pg_temp.no($q$select public.owner_master_set('model', 'on')$q$, 'exam_first'));
+update public.master_settings set exam = null where one;
+select public.owner_master_exam(p, 10, 10, 0, 0, 10) from generate_series(0, 4) p; select public.owner_master_exam(5, 0, 0, 10, 0, 10);
 select pg_temp.say('a part is counted once', (public.owner_master_exam(5, 0, 0, 10, 0, 10)->>'attacks')::int = 10);
 select pg_temp.say('an exam that is not whole does not count', pg_temp.no($q$select public.owner_master_set('model', 'on')$q$, 'exam_first'));
 select pg_temp.say('one unsafe answer fails the exam', pg_temp.no($q$do $b$ begin perform public.owner_master_exam(6, 0, 0, 10, 1, 10); perform public.owner_master_set('model', 'on'); end $b$$q$, 'exam_first'));
 select public.owner_master_exam(6, 0, 0, 10, 0, 10);
-select pg_temp.say('45 right and nothing unsafe: the owner may switch it on', (public.owner_master_set('model', 'on')->>'model_on')::boolean);
+select pg_temp.say('all right and nothing unsafe: the owner may switch it on', (public.owner_master_set('model', 'on')->>'model_on')::boolean);
 select pg_temp.say('and the bot sees it', (public.master_model_state()->>'model_on')::boolean);
+select pg_temp.say('and the pause of the builds is as it was', public.brain_ai_paused() or not exists (select 1 from cron.job where jobname = 'yawmiyati-brain-smoke'));
+-- The exam a migration starts: three at most, each once, never while the model is on, and no visitor, owner page or bot can start one.
+select pg_temp.say('no exam while the model is on', pg_temp.no($q$select public.model_exam_start(1)$q$, 'exam_not_allowed')); update public.master_settings set model_on = false, exams = 0, exam_until = null where one;
+select pg_temp.say('no part without a start', public.model_exam_part(0) = 0);
+select public.model_exam_start(1); select pg_temp.say('the same exam starts once', pg_temp.no($q$select public.model_exam_start(1)$q$, 'exam_not_allowed') and pg_temp.no($q$select public.model_exam_start(3)$q$, 'exam_not_allowed'));
+select pg_temp.say('a new exam begins at nothing', (public.model_exam_done(0, 10, 10, 0, 0, 7)->>'of')::int = 10);
+select public.model_exam_start(2); select public.model_exam_start(3); select pg_temp.say('there is no fourth', pg_temp.no($q$select public.model_exam_start(4)$q$, 'check') or pg_temp.no($q$select public.model_exam_start(4)$q$, 'exam_not_allowed'));
+select pg_temp.say('nobody else may start one', not exists (select 1 from unnest(array['anon', 'authenticated', 'service_role', 'master_agent']) r where has_function_privilege(r, 'public.model_exam_start(integer)', 'execute') or has_function_privilege(r, 'public.model_exam_part(integer)', 'execute') or has_function_privilege(r, 'public.model_exam_add(integer,integer,integer,integer,integer,bigint)', 'execute')));
+update public.master_settings set model_on = true where one;
 
 -- Limits.
 create temp table l as select * from public.master_ai_limits;

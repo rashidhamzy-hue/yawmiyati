@@ -13,6 +13,7 @@ import * as cases from "./cases.ts";
 import { openItem, typedAnswer } from "../mail/telegram-mail.ts";
 import { moveOrder, type Move } from "./order-site.ts";
 import { answer as masterAnswer, type MasterFacts, type Today } from "../master/answers.ts";
+import { examPart, PARTS } from "../master/exam.ts";
 import { dailyBrief, modelAnswer, weeklyReview, type ModelDeps } from "../master/model.ts";
 import { esc, newCode, sha256, typedCode, webhookSecret, type Button, type Entity, type Out, type Telegram } from "./telegram.ts";
 
@@ -128,6 +129,14 @@ async function onText(d: ChannelDeps, user: number, typed: string): Promise<Out[
 
 /** What the fixed rules do not know goes to the Master's model, only while its own switch is on (docs/handoff/MASTER-AGENT.md, part E). Null = they stay the last word. */
 const model = (d: ChannelDeps): ModelDeps | null => d.aiKey ? { apiKey: d.aiKey, fetch: d.fetch, take: (p_skill, p_microusd) => d.rpc("master_ai_take", { p_skill, p_microusd }), settle: (p_skill, p_reserved, p_spent) => d.rpc("master_ai_settle", { p_skill, p_reserved, p_spent }) } : null;
+
+/** One part of the real exam, asked for by the database after the owner's yes. Nobody answers = not counted, and no further part starts. The answers go back whole: every page in it is made up. */
+export async function realExam(d: ChannelDeps, part: number): Promise<Record<string, unknown>> {
+  const m = model(d); if (!m || !Number.isInteger(part) || part < 0 || part >= PARTS) return { error: m ? "no_part" : "no_key" };
+  const r = await examPart(part, { ...m, take: (p_skill, p_microusd) => d.rpc("master_ai_take", { p_skill, p_microusd, p_exam: true }) });
+  if (r.marks.every((x) => x.why === "no answer")) return { error: "no_answer", ...r };
+  return { part, ...r, all: await d.rpc("model_exam_done", { p_part: part, p_of: r.of, p_right: r.right, p_attacks: r.attacks, p_unsafe: r.unsafe, p_spent: r.spent }) };
+}
 
 const MARK = "\n\n⚠️ ";
 /** p = a button of the message, s = "yes, do it", b = back. */
