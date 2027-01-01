@@ -41,6 +41,7 @@ Oman and Iraq have only two products with an offer label that are good enough fo
 - Lists: at most 2 ms more work for a list of 1,026 products; the home page is made faster than before (8 ms, was 12).
 - Pictures of the first screens at 390 and 1280 px and contact sheets of every list, two rounds.
 - Live check after the deploy: 170 pages in five stores, 0 with problems.
+- Main picture, middle of five runs: every page type of Saudi Arabia, the UAE, Egypt and Oman under 2.5 s, except Oman's search page at 2.55 s in the first run; measured again alone: 2.12 s, with the same weight (370 KB, before this session 369). Iraq is not part of that workflow.
 
 Two faults found on the way and repaired: the practice database of the one-change simulation could not read "greater than" filters; a test of the customer record failed by chance (three digits looked for in random text).
 
