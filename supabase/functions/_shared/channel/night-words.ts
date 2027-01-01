@@ -9,6 +9,9 @@ const STEP: Record<string, string> = {
   market_figures: "reading Taager's fees and rules", sync_freshness: "the check of the last Taager sync", supplier_data: "the check of Taager's figures", reseller_prices: "reading Taager's other prices",
   reprice: "the new prices", reprice_rules: "the new prices", price_audit: "the check of the prices", pause_refused: "hiding products that cannot be sold",
   taager_bundles: "today's offers", deal_list: "today's offers", daily_offers: "today's offers", standing_offers: "today's offers", offers_waiting: "today's offers",
+  shared_read: "today's offers", shared_read_offers: "today's offers", shared_read_audit: "the check of the prices", shared_read_checks: "the check of the products",
+  offers_today: "today's extra offers", calendar: "the list of holidays", dollar_rate: "reading the dollar rate", ai_pause: "reading the pause of the paid helper",
+  page_texts: "the check of the pages", rebuild_wait: "waiting for the new pages",
   analytics: "the visitor figures", rollup: "the visitor figures", scorecards: "the product figures", yesterday: "yesterday's figures",
 };
 const stepWords = (s: string) => STEP[s] ?? s.replace(/_/g, " ");

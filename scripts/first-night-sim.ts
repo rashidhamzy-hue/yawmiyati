@@ -94,15 +94,13 @@ const lost = await night(null, false);
 ok(lost.ok === false && lost.red.some((x) => /checks/.test(x)), "the second half never comes back: the night is red", lost.red);
 ok(await secondTry(), "and is tried again");
 const rows: string[] = [];
-// Meant to be quiet, or too small to call a night bad: another way to the same answer (rate, AI pause, the shared read), and today's extra offers, the calendar and
-// the page read, which leave yesterday's state (listed in SESSION-K.md).
-const QUIET = ["select public_snapshot_changes", "select reporting_rates", "brain_ai_paused", "store_read_once", "select store_daily_offers", "brain_daily_offer_inputs_day", "brain_daily_offers_topup", "select calendar_dates", "store_page_integrity_rows"];
+// Until 1 Jan 2027 nine of these stayed green when they alone failed; each has its own red line now (session M1).
 for (const step of [...good.called].filter((_, i) => !PART || i % 3 === PART - 1)) {
   const r = await night(step), bad = r.ok !== true, missing = good.names.filter((n) => !r.names.includes(n));
   rows.push(`${step.padEnd(34)} ${r.stopped ? "stopped: " + r.stopped : r.ok ? "GREEN" : "red  " + r.red.map((x) => x.split(":")[0]!.replace("nightly ", "")).join(", ")}${missing.length && !r.stopped ? "   lines missing: " + missing.join(", ") : ""}`);
   // Work that is done in the first night is not asked for again in the next.
   if (!r.called.has(step)) { rows[rows.length - 1] += "   (not needed this time)"; continue; }
-  ok(bad || QUIET.includes(step), `${step} fails: the night is not called good`);
+  ok(bad, `${step} fails: the night is not called good`);
   if (bad) { ok((await gateSays())["night"], `${step} fails: the gate sees it`); ok(await secondTry(), `${step} fails: it is tried again`); }
 }
 console.log(rows.join("\n"));

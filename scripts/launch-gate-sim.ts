@@ -70,6 +70,11 @@ if (PART === "window") {
   await sql("select public.launch_tick(now() + interval '5 minutes')"); await sql("select public.owner_channel_checks(now() + interval '10 minutes')"); ok((await outbox("window_closed")) === 1 && (await outbox("ordering_down")) === 0, "nothing more, and no alarm that ordering went off");
   await sim.call("launch_window_open", { p_store: S, p_minutes: 60 }, owner); await sim.call("brain_set_checkout", { p_store: S, p_enabled: false }, owner);
   ok(!(await one("select exists (select 1 from public.launch_windows where closed_at is null) as v")), "stopping by hand ends the window too");
+  // The window's row is deleted by hand while the store is open: nothing says any more when it ends.
+  await sim.call("launch_window_open", { p_store: S, p_minutes: 60 }, owner); await sql("delete from public.launch_windows where closed_at is null"); ok((await isOpen()) === "false" && (await order().then(() => false, () => true)), "the window's row deleted by hand: from that second no order passes");
+  await sql("select public.launch_tick()"); ok((await one(`select checkout_enabled as v from public.stores where code = '${S}'`)) === false && (await outbox("closed_unproven")) === 1, "and the clock closes the store and says so once");
+  await sql("alter table public.stores disable trigger zz_launch_gate_guard"); await sql(`update public.stores set checkout_enabled = true where code = '${S}'`); await sql("alter table public.stores enable trigger zz_launch_gate_guard"); await sql("select public.launch_tick()");
+  ok((await one(`select checkout_enabled as v from public.stores where code = '${S}'`)) === false, "opened past the lock while a line is red: closed within a minute");
   await many(`update public.watch_state set ok = false, why = 'price' where kind = 'dry_order' and store_code = '${S}'`); ok(await sim.call("launch_window_open", { p_store: S, p_minutes: 60 }, owner).then(() => false, (e: Error) => e.message.includes("dry_order")) && !(await one("select exists (select 1 from public.launch_windows where closed_at is null) as v")), "a red line stops a window as well, and leaves none behind");
 }
 if (PART === "cap") {

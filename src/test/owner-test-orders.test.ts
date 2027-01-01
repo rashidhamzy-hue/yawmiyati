@@ -73,12 +73,14 @@ describe("owner test orders",()=>{
   expect((await submitOrder(body({lines:[{kind:"item",listing_id:"99999999-9999-4999-8999-999999999999",quantity:1}]}),w.deps)).body).toEqual({status:"unavailable",closed:[{line:"i:99999999-9999-4999-8999-999999999999",parts:["99999999-9999-4999-8999-999999999999"]}]});
   expect(w.tests).toHaveLength(0);
  });
- it("stores no name, phone, address or phone hash: items, totals and what a real order would have done next",async()=>{
+ it("stores no name, phone or address: items, totals, what a real order would have done next, and the one-way mark of the phone the look-up asks for",async()=>{
   const w=world({owner:OWNER,gate:"hold"});
   const r=await submitOrder(body(),w.deps);
   expect(r.body).toMatchObject({status:"ok",test:true,next:"review"});
   const kept=JSON.stringify(w.tests[0].args);
-  expect(kept).not.toMatch(/سارة|512345678|النخيل|اتصل|phone_hash|browser_hash/);
+  expect(kept).not.toMatch(/سارة|512345678|النخيل|اتصل|browser_hash/);
+  // Since 1 Jan 2027 (session M1): without it the order look-up could not find the test order. Kept 7 days with the row, like the one a real order has.
+  expect(w.tests[0].args.p_phone_hash).toMatch(/^[0-9a-f]{64}$/);
   expect(w.tests[0].args).toMatchObject({p_store:"sa",p_owner:OWNER,p_gate:{action:"hold",reasons:["invalid_name"]},p_quote:{total_minor:18800,items:[{sku:"TG-A",slug:"glass-jar-set",quantity:2,total_minor:16000}]}});
  });
  it("a blacklisted phone is refused as a shopper would be, read only",async()=>{

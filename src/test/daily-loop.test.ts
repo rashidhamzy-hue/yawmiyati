@@ -59,6 +59,7 @@ function fakeDb(state:{listings:ReturnType<typeof listing>[];windows:ReturnType<
    if(fn==="brain_bundle_queue_save")return {ready:0,look:0,left_out:0};
    if(fn==="brain_offers_retire"){(saved as {retired?:string[]}).retired=args.p_ids;return args.p_ids.length;}
    if(fn==="brain_offers_apply_rules")return {enabled:true,via:"rules",approved:2,refused:1,waiting_on_product:0,taken_off:1};
+   if(fn==="store_read_once")return {}; // answers, and leaves each read to its own call
    if(fn==="store_check_core")return {products_on_store:3,products:[{sku:"x",problems:["weak_main_picture"]}],counts:{weak_main_picture:1},sections:[{category:"home",visible:2,thin:true}]};
    if(fn==="brain_daily_save"){saved.brief=args.p_brief;saved.proposals=args.p_proposals;return {proposals:args.p_proposals.length};}
    throw Error("unexpected rpc "+fn);},

@@ -52,7 +52,7 @@ Counted in the shop's own server (`public_read_incidents`): failed reads, reads 
 |---|---|---|
 | Supabase database | 500 MB | exact |
 | Supabase picture storage | 1 GB | exact |
-| Supabase traffic | 5 GB a month, from the 29th | estimate from the last 24 hours of the log, added up day by day, plus 230 MB for each backup |
+| Supabase traffic | 5 GB a month, from the 29th | estimate from the last 24 hours of the log, added up day by day (an answer without a stated size counts as 16 KB), plus the real size of each backup file, 42 MB today. Corrected 1 January 2027: the guess before was several times Supabase's own page |
 | Supabase function calls | 500,000 a month | counted from the log, day by day |
 | Cloudflare requests | 100,000 a day, for **all** sites of the account together | no figure without a key. Estimate: page views × 25. Exact when `CLOUDFLARE_FIGURES_KEY` (a key that may only read figures) is a function secret |
 | Cloudflare backup space | 10 GB, shared by the account | exact for this shop's bucket only |
