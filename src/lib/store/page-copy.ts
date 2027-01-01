@@ -22,7 +22,7 @@ const shared={
  crumbs:"مسار الصفحة",skip:"الانتقال إلى المحتوى",brand:B,allProducts:"كل المنتجات",switchSections:"تغيير القسم",otherSections:"أقسام أخرى",sectionProducts:"منتجات القسم",
  productsOf:(name:string)=>"منتجات قسم "+name,
  previewOnly:"هذه المنتجات للمعاينة فقط، ولا يمكن إرسال طلب فعلي.",sectionNotFound:"القسم غير موجود",backToStore:`العودة إلى ${B}`,
- cartEyebrow:`سلة ${B}`,cartAlt:"أفكار منزلية دافئة",checkoutEyebrow:"إتمام الطلب",checkoutAlt:"تفاصيل ركن القهوة",orderEyebrow:"متابعة الطلب",orderAlt:"مساحة منزلية مرتّبة",
+ cartEyebrow:`سلة ${B}`,cartAlt:"أفكار منزلية دافئة",checkoutEyebrow:"إتمام الطلب",checkoutAlt:"تفاصيل ركن القهوة",orderEyebrow:"متابعة الطلب",
  policiesLink:"تفاصيل الدفع والتوصيل والاسترجاع",fullPolicyLink:"سياسة المتجر كاملة",
  searchDialog:`البحث في ${B}`,searchClose:"إغلاق البحث",searchInput:`ابحث في منتجات ${B}`,searchClear:"مسح البحث",searchClearShort:"مسح",searchResultsLabel:"نتائج البحث عن المنتجات",
  searchResultsTitle:"المنتجات",searchShown:(n:number)=>"عدد النتائج المعروضة: "+n,suggestedSections:"أقسام مقترحة",allSections:"كل الأقسام",storeOf:(name:string)=>brandStore(name),

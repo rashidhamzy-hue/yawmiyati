@@ -7,6 +7,6 @@ import {SocialButtons} from "./SocialButtons";
  * out (StoreFooter `followed`), so each link stands once on the page.
  */
 export const hasFollowLinks=()=>BRAND.social.length>0;
-export function FollowLinks({market}:{market:MarketCode}){
- return <SocialButtons market={market} title={chromeCopy(market).footerSocialThanks} className="mt-4 rounded-card border border-border bg-surface p-4" data-follow-links=""/>;
+export function FollowLinks({market,className=""}:{market:MarketCode;className?:string}){
+ return <SocialButtons market={market} title={chromeCopy(market).footerSocialThanks} className={className} data-follow-links=""/>;
 }
