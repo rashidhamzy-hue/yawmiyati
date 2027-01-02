@@ -24,7 +24,7 @@ there is rebuilt by the mail build, see part A). Ordering, the catalogue pause, 
 - New card `QuantityCard` (`src/components/store/QuantityCard.tsx`), used on the offers page: label «قطعتان» in words, the photograph
   shown twice (three times for three), the big figure is the total for those pieces, under it the price per piece, then small
   «القطعة الواحدة …». Its button («أضف القطعتين») puts exactly those pieces in the cart and then becomes «في السلة · عرض السلة».
-  A tap on the card opens the product with those pieces chosen (`?q=2`) and the same total.
+  A tap on the card opens the product with those pieces chosen (`#q=2`, after the hash, so the product keeps one address) and the same total.
 - The ordinary card (`ProductTile`) in sections, all products and search keeps the price of one piece. No «×2» on the photograph any more;
   one quiet line «قطعتان بـ 179 ر.س». Never two labels: the only label left on a photograph is «اليوم» on a day's offer. Names are the
   short name on two lines; the full title stays in the link's spoken name. In a grid the add button is a full-width button with words;

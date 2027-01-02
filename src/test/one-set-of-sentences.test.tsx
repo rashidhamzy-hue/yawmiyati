@@ -78,7 +78,7 @@ describe.each(CASES)("the same basket, every place (%s, %s)",(size,m)=>{
   expect(text(render(<ProductTile item={row} market={m}/>).container,"[data-tile-line='quantity']")).toBe(priceWords.piecesFor(2,money(two)));cleanup();
   const offer=render(<QuantityCard item={row as never} market={m}/>).container,each=text(offer,"[data-pieces-each]");
   expect(text(offer,"[data-pieces-total]")).toBe(money(two));expect(text(offer,"[data-pieces-single]")).toBe(priceWords.single(money(one)));expect(offer.querySelector("[data-offer-label]")!.textContent).toContain(priceWords.pieces(2));
-  expect(offer.querySelector("a")!.getAttribute("href")).toBe("/"+m+"/p/item-a?q=2");cleanup();
+  expect(offer.querySelector("a")!.getAttribute("href")).toBe("/"+m+"/p/item-a#q=2");cleanup();
   const card=severalPieces(two,2,m);expect(card).toBe(priceWords.piecesFor(2,money(two))+" ("+each+")");
   const box=render(<BuyBox market={m} target={{listing_id:A,slug:"item-a",title:"منتج",image:null,price_minor:row.price_minor}} offers={state.deals}/>).container.querySelector("[data-quantity-option='2']")!;
   expect(box.textContent).toContain(money(two));expect("("+card.split("(")[1]!).toBe(text(box,"[data-step-each]"));cleanup();

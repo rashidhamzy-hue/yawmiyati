@@ -53,10 +53,10 @@ export function BuyBox({market,target,offers,onQuantity,perUnit=1,deliveryFree=f
  useEffect(()=>{let live=true;void Promise.all([fetchCheckoutState(market),fetchOwnerTestMode(market)]).then(([on,owner])=>{if(live){canOrder.current=on||owner;setClosed(!(on||owner));setOpen(on?"on":owner?"owner":"off");onTakesOrders?.(on||owner);}});return()=>{live=false;};},[market]);
  // «يُفتح قريبًا» leaves a page that stayed open, as soon as the store takes orders.
  useEffect(()=>closed?whenItOpens(market,()=>{canOrder.current=true;setClosed(false);setOpen("on");onTakesOrders?.(true);}):undefined,[market,closed]); // eslint-disable-line react-hooks/exhaustive-deps
- // A card of the offers page opens the product with its pieces already chosen (`?q=2`), at the same total. The page is the judge
+ // A card of the offers page opens the product with its pieces already chosen (`#q=2`: after the hash, so the product keeps its one address for a search engine), at the same total. The page is the judge
  // (card-offer.ts): a number it holds no price for is one piece, and one calm sentence says that the offer changed.
  const [gone,setGone]=useState(false);
- useEffect(()=>{const asked=askedPieces(window.location.search);if(asked===null)return;const q=chosenPieces(asked,offers,unit);if(q>1)setQuantity(q);else setGone(true);},[target.listing_id]); // eslint-disable-line react-hooks/exhaustive-deps
+ useEffect(()=>{const asked=askedPieces(window.location.hash);if(asked===null)return;const q=chosenPieces(asked,offers,unit);if(q>1)setQuantity(q);else setGone(true);},[target.listing_id]); // eslint-disable-line react-hooks/exhaustive-deps
  const chosen=options.find(o=>o.quantity===quantity)??options[0]!;
  // "Best value" is the choice with the lowest price per piece (cross-multiplied, no rounding); a tie goes to the smaller pack.
  const best=options.reduce((m,o)=>o.total*BigInt(m.quantity)<m.total*BigInt(o.quantity)?o:m,options[0]!);

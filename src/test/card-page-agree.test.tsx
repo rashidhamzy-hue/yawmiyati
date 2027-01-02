@@ -47,7 +47,7 @@ describe("a card states an offer only from what its own row carries",()=>{
 describe("the product page is the judge of a card's link",()=>{
  const offers=[{quantity:2,price_minor:17900},{quantity:3,price_minor:24900}];
  it("reads the pieces a card asks for, and nothing else",()=>{
-  expect(askedPieces("?q=2")).toBe(2);expect(askedPieces("?q=1")).toBeNull();expect(askedPieces("?q=99")).toBeNull();expect(askedPieces("?q=2x")).toBeNull();expect(askedPieces("")).toBeNull();
+  expect(askedPieces("#q=2")).toBe(2);expect(askedPieces("#q=1")).toBeNull();expect(askedPieces("#q=99")).toBeNull();expect(askedPieces("#q=2x")).toBeNull();expect(askedPieces("")).toBeNull();
   expect(chosenPieces(2,offers,9900n)).toBe(2);expect(chosenPieces(4,offers,9900n)).toBe(1);expect(chosenPieces(2,[],9900n)).toBe(1);
   expect(offerGone(2,[],9900n)).toBe(true);expect(offerGone(2,offers,9900n)).toBe(false);expect(offerGone(null,[],9900n)).toBe(false);
   expect(pageHolds({from:{quantity:2,price_minor:"17900"}},offers)).toBe(true);expect(pageHolds({from:{quantity:2,price_minor:"17900"}},[])).toBe(false);expect(pageHolds({},[])).toBe(true);
@@ -55,14 +55,14 @@ describe("the product page is the judge of a card's link",()=>{
  const box=(o:typeof offers)=>{vi.stubGlobal("IntersectionObserver",class{observe(){}disconnect(){}unobserve(){}});vi.stubGlobal("fetch",vi.fn(()=>new Promise(()=>{})));
   return render(<BuyBox market="sa" target={{listing_id:"11111111-1111-4111-8111-111111111111",slug:"serum",title:"سيروم",image:null,price_minor:"9900"}} offers={o}/>).container;};
  it("the card's link opens the page with its pieces chosen, at the card's total",async()=>{
-  window.history.replaceState(null,"","/sa/p/serum?q=2");
+  window.history.replaceState(null,"","/sa/p/serum#q=2");
   const c=box(offers);
   await waitFor(()=>expect((c.querySelector("[data-quantity-option='2'] input") as HTMLInputElement).checked).toBe(true));
   expect(c.querySelector("[data-quantity-option='2'] [data-step-price]")!.textContent).toMatch(/^179/);expect(priceForQuantity(9900n,offers,2).total).toBe(17900n);
   expect(c.querySelector("[data-offer-gone]")).toBeNull();
  });
  it("2 January 2027 again: the card promised two pieces, the page holds no such price: one piece, and one calm sentence",async()=>{
-  window.history.replaceState(null,"","/sa/p/serum?q=2");
+  window.history.replaceState(null,"","/sa/p/serum#q=2");
   const c=box([]);
   await waitFor(()=>expect(c.querySelector("[data-offer-gone]")).not.toBeNull());
   expect(c.querySelector("[data-quantity-option]")).toBeNull();expect(c.querySelector("[data-door-sum]")!.textContent).not.toMatch(/179/);

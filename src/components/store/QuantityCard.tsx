@@ -14,7 +14,7 @@ import {OfferLabel} from "./OfferLabel";
 import {listingImage} from "./ProductTile";
 
 /** The product's address with that many pieces already chosen (the product page reads `q`; a number its page does not hold is one piece). */
-export const piecesHref=(market:MarketCode,slug:string,quantity:number)=>`/${market}/p/${encodeURIComponent(slug)}?q=${quantity}`;
+export const piecesHref=(market:MarketCode,slug:string,quantity:number)=>`/${market}/p/${encodeURIComponent(slug)}#q=${quantity}`;
 /**
  * A price for several pieces of one product, as an offer (owner, 2 Jan 2027). THE IRON RULE: the big price on a card is the price of
  * what its label says. The label says the pieces in words («قطعتان»), the picture shows that many, the big figure is their price

@@ -7,7 +7,7 @@ import type {QuantityOffer} from "./shop-cart";
  * database is slow). The stored answers themselves agreed in all five stores.
  *
  * So a card states a price for several pieces only from its own row's `from` (never from the bare yes/no `offer`), the link carries
- * the number of pieces (`?q=2`), and the product page, which is the newer of the two, is the judge: `chosenPieces` answers what that
+ * the number of pieces (`#q=2`), and the product page, which is the newer of the two, is the judge: `chosenPieces` answers what that
  * link may choose on this page, and `offerGone` that the card's offer is no longer held: the page then says so once, in one calm
  * sentence, and shows one piece at the price that holds now.
  */
@@ -17,9 +17,9 @@ export const isQuantityOffer=(row:PublicListing):row is QuantityRow=>row.kind!==
 export function pageHolds(row:Pick<PublicListing,"from">,offers:readonly QuantityOffer[]):boolean{
  return !row.from||offers.some(o=>o.quantity===row.from!.quantity&&String(o.price_minor)===String(row.from!.price_minor));
 }
-/** `?q=N` of a card's link: the number of pieces it asks for, or null when the address carries none (or nonsense). */
-export function askedPieces(search:string):number|null{
- const q=new URLSearchParams(search).get("q"),n=q&&/^\d{1,2}$/.test(q)?Number(q):null;
+/** `#q=N` of a card's link (after the hash: the product page keeps one address, and a search engine never meets a second one): the number of pieces it asks for, or null when the address carries none (or nonsense). */
+export function askedPieces(hash:string):number|null{
+ const q=new URLSearchParams(hash.replace(/^[#?]/,"")).get("q"),n=q&&/^\d{1,2}$/.test(q)?Number(q):null;
  return n&&n>=2&&n<=10?n:null;
 }
 /** What the link may choose on this page: the asked number when the page holds a price for it, else one piece. */
