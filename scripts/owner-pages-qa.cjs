@@ -51,7 +51,7 @@ const STATES=[["products-0","products",0,"before"],["products-1","products",1,"b
     await ads.screenshot({path:path.join(out,`${name}-ads-${w}.png`)});if(when==="launched")await rates.screenshot({path:path.join(out,`${name}-rates-${w}.png`)});
     if(asked.some(x=>/^(owner_ads_set:|owner_rate_set|brain_set)/.test(x)))bad("the page wrote without being asked");return;
    }
-   if(count===null){await p.getByText("Available after Tuesday's update.").waitFor({timeout:20000});await wide("page");await shot(name);return;}
+   if(count===null){await p.getByText("Available after the next update.").waitFor({timeout:20000});await wide("page");await shot(name);return;}
    if(page==="products"){
     await p.locator("[data-total]").filter({hasText:/^[\d,]+ products?/}).waitFor({timeout:30000});
     const rows=p.locator(w>=640?"[data-product]":"[data-product-card]"),n=await rows.count();

@@ -1,22 +1,26 @@
-// The owner's Home (/admin, 26 Dec 2026; one of six pages since 30 Dec): what needs me now, today's orders, one line per store. No
-// approval queue, no builds, no budgets: the owner never approves products, prices or offers, and a technical problem is one line for
+// The owner's Today (/admin, 26 Dec 2026; new in session M8): a question to the Master, ONE list of what to do today, four numbers, what is wrong, one line
+// per store and the big stop. The list joins what the stores say with the Master's tasks by the clock (owner-day.ts), so the two never contradict. No approval queue, no builds, no budgets: the owner never approves products, prices or offers, and a technical problem is one line for
 // Claude. Stores are read one after another (useStoreReads.ts), and a figure that could not be read says "not available".
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { brainClient } from "@/lib/store/brain-client";
 import type { MarketCode } from "@/lib/store/markets";
-import { NOT_READY, ownerPagesClient, type StockStore } from "@/lib/store/owner-pages-client";
+import { ownerPagesClient, type MasterState, type MasterToday, type StockStore } from "@/lib/store/owner-pages-client";
 import { card, copyText, heading, muted, Part, useAct } from "@/components/owner/owner-parts";
 import { useDesk } from "@/components/owner/OwnerDesk";
 import { OwnerHeld } from "@/components/owner/OwnerHeld";
 import { OwnerOldRate } from "@/components/owner/OwnerOldRate";
 import { OwnerPause } from "@/components/owner/OwnerPause";
-import { OwnerToday } from "@/components/owner/OwnerMaster";
+import { ChatStart } from "@/components/owner/OwnerChat";
+import { DayClock } from "@/components/owner/DayClock";
+import { Numbers } from "@/components/owner/Numbers";
+import { dayLine, dayOf, keepTicks, ownTask, readTicks } from "@/lib/store/owner-day";
 import { OwnerStop } from "@/components/owner/OwnerStop";
 import { OwnerProblems } from "@/components/owner/OwnerProblems";
 import { OwnerNotSent } from "@/components/owner/OwnerNotSent";
 import { TaagerImport } from "@/components/owner/TaagerImport";
+import { PageLink } from "@/components/owner/page-link";
 import { useStoreReads } from "@/components/owner/useStoreReads";
-import { addAllBlocks, buildTasks, caseTask, cataloguePaused, claudeMessage, claudeProblems, deskTotals, homeLine, NOT_AVAILABLE, STORE_NAME, STORE_ORDER, taagerUrl, type StoreRead, type Task } from "@/lib/store/owner-simple";
+import { addAllBlocks, buildTasks, caseTask, cataloguePaused, claudeMessage, claudeProblems, homeLine, NOT_AVAILABLE, STORE_NAME, STORE_ORDER, taagerUrl, type StoreRead, type Task } from "@/lib/store/owner-simple";
 
 type Props = { origin: string; publicKey: string; token: string };
 
@@ -28,13 +32,28 @@ export function OwnerSimple({ origin, publicKey, token }: Props) {
   const { busy, setBusy, note, setNote } = useAct(load);
 
   const stores = STORE_ORDER.map((m) => reads[m]).filter((r): r is StoreRead => !!r);
-  const ready = desk !== null && typeof desk === "object" ? desk : null, today = ready ? deskTotals(ready) : null;
+  const ready = desk !== null && typeof desk === "object" ? desk : null;
   // Orders Taager cannot fill and what sells too fast: one read for all stores, after the stores themselves.
   const [stock, setStock] = useState<StockStore[] | null>(null);
   useEffect(() => { if (loading) return; let alive = true; pages.stock().then((s) => { if (alive) setStock(Array.isArray(s) ? s : null); }).catch(() => { if (alive) setStock(null); }); return () => { alive = false; }; }, [pages, loading]);
   const [notSent, setNotSent] = useState(0); // orders that did not reach the order site; their block is under this one
   const [held, setHeld] = useState(0); // Taager files and prices that wait for a yes or no; their block is under this one too
-  const refresh = () => { void load(); void readDesk(); };
+  const [wrong, setWrong] = useState(0); // problems of the watcher; their block is under this one too
+  // The Master's kept page and its list of the day: both are ready answers, so they stand there long before the five stores have been read.
+  const [state, setState] = useState<MasterState | null>(null), [plan, setPlan] = useState<MasterToday | null>(null), [done, setDone] = useState<ReadonlySet<string>>(new Set()), [planRead, setPlanRead] = useState(false);
+  const readMaster = useCallback(async () => {
+    const [s, t] = await Promise.all([pages.master<MasterState>("state").catch(() => null), pages.master<MasterToday>("today").catch(() => null)]);
+    setState(s && typeof s === "object" && s.stores ? s : null); const list = t && Array.isArray(t.tasks) ? t : null; setPlan(list); setPlanRead(true); if (list) setDone(readTicks(list.day));
+  }, [pages]);
+  useEffect(() => { void readMaster(); }, [readMaster]);
+  const refresh = () => { void load(); void readDesk(); void readMaster(); };
+  // A tick: on the Master's own list the database keeps it; a task by the clock is ticked on this device for today.
+  async function tick(ref: string) {
+    const on = !done.has(ref), own = ownTask(ref), next = new Set(done); if (on) next.add(ref); else next.delete(ref);
+    setDone(next); setNote("");
+    if (own !== null) try { await pages.masterTask(own, on ? "done" : "open"); } catch { setDone(done); setNote("The tick was not saved. Try again in a minute."); return; }
+    if (plan) keepTicks(plan.day, next);
+  }
   const { tasks, more } = useMemo(() => buildTasks(stores, ready ? caseTask(ready) : null, { stock, checks }), [reads, desk, stock, checks]); // eslint-disable-line react-hooks/exhaustive-deps
   const problems = useMemo(() => claudeProblems(stores, checks), [reads, checks]); // eslint-disable-line react-hooks/exhaustive-deps
   const nothingRead = !loading && stores.length === STORE_ORDER.length && stores.every((s) => !s.home);
@@ -65,45 +84,48 @@ export function OwnerSimple({ origin, publicKey, token }: Props) {
 
   const taskButton = (t: Task) => t.kind === "missing" && t.market
     ? <button type="button" data-copy-block={t.market} disabled={!!busy} onClick={() => void copyBlock(t.market!)} className="btn-primary btn-compact shrink-0">{busy === "copy:" + t.market ? "Checking…" : blockLabel(t.market)}</button>
-    : t.kind === "order" ? <a href={t.href ?? "/admin/orders"} className="btn-primary btn-compact shrink-0">{t.button}</a>
+    : t.kind === "order" ? <PageLink href={t.href ?? "/admin/orders"} className="btn-primary btn-compact shrink-0">{t.button}</PageLink>
     : <a href={t.href ?? "#"} target="_blank" rel="noreferrer" className="btn-primary btn-compact shrink-0">{t.button}</a>;
 
-  return <div className="space-y-2.5" data-owner-simple="">
-    <Part><section aria-labelledby="do-now" className={card + (tasks.length || nothingRead ? " border-gold/60 bg-gold-soft" : "")}>
-      <h2 id="do-now" className={tasks.length || nothingRead ? heading : "sr-only"}>Do this now</h2>
+  const day = dayOf(tasks, more, plan, done), reading = !planRead || (loading && !tasks.length), urgent = tasks.length > 0 || nothingRead;
+  const date = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Beirut", weekday: "long", day: "numeric", month: "long" }).format(new Date(now));
+  return <div className="grid gap-3 md:grid-cols-2" data-owner-simple="">
+    <div className="flex items-center justify-between gap-3 md:col-span-2"><h1 className="text-xl font-extrabold">Today <span className={"text-sm font-normal " + muted}>{date}</span></h1>
+      <button type="button" onClick={refresh} disabled={loading} className="min-h-11 px-2 text-sm font-semibold text-primary underline disabled:opacity-50">{loading ? "Reading…" : "Refresh"}</button></div>
+    <div className="md:col-span-2 xl:hidden"><ChatStart /></div>
+
+    <Part><section aria-labelledby="do-now" className={card + " md:col-span-2" + (urgent ? " border-gold/60 bg-gold-soft" : "")} data-day="" data-open={day.open}>
+      <h2 id="do-now" className={heading}>Your day</h2>
       {nothingRead ? <div role="alert" className="mt-1 flex flex-wrap items-center gap-3 text-sm"><p className="min-w-0 flex-1 basis-60">Your stores could not be read. Check your internet connection, then try again. The Taager sync still works.</p>
           <button type="button" onClick={refresh} className="btn-primary btn-compact shrink-0">Try again</button></div>
-        : loading && !tasks.length ? <p role="status" className="mt-1 text-sm text-muted-foreground">Checking your five stores…</p>
-        : tasks.length === 0 ? (unread.length ? <p className="mt-1 text-sm" data-unread="">Nothing needs you in the stores that could be read. {unread.join(" and ")} could not be read: press Refresh in a minute.</p> : notSent + held > 0 ? <p className="mt-1 text-sm" data-only-below="">Only what stands below needs you.</p> : <p className="mt-1 text-sm" data-nothing-to-do=""><b>Nothing needs you right now.</b> Enjoy your day.</p>)
-        : <ol className="mt-1 divide-y divide-gold/40">{tasks.map((t, i) => <li key={t.key} data-task={t.kind} className="flex flex-wrap items-center gap-x-4 gap-y-2 py-2 text-sm">
-            <p className="min-w-0 flex-1 basis-60"><span className="mr-2 font-extrabold">{i + 1}.</span>{t.text}{t.kind === "missing" && t.market ? <> <a href={taagerUrl(t.market)} target="_blank" rel="noreferrer" className="font-semibold underline">taager.com/{t.market}</a>.</> : null}{t.next ? " " + t.next : null}</p>
+        : reading && !day.open ? <p role="status" className="mt-1 text-sm text-muted-foreground">Checking your five stores…</p>
+        : <p className="mt-1 text-sm font-semibold" data-day-line="" {...(day.open || unread.length ? {} : notSent + held + wrong ? { "data-only-below": "" } : { "data-nothing-to-do": "" })}>{dayLine(day, { below: notSent + held, wrong, unread })}</p>}
+      {plan && !nothingRead && <p className={"text-sm " + muted}>{plan.words}</p>}
+      {tasks.length > 0 && <ol className="mt-1 divide-y divide-gold/40">{tasks.map((t) => <li key={t.key} data-task={t.kind} className="flex flex-wrap items-center gap-x-4 gap-y-2 py-2 text-sm">
+            <p className="min-w-0 flex-1 basis-60"><b>Now.</b> {t.text}{t.kind === "missing" && t.market ? <> <a href={taagerUrl(t.market)} target="_blank" rel="noreferrer" className="font-semibold underline">taager.com/{t.market}</a>.</> : null}{t.next ? " " + t.next : null}</p>
             {taskButton(t)}
           </li>)}</ol>}
       {more > 0 && <p className="text-xs text-gold-foreground">{more} more after these.</p>}
+      {day.clock.length > 0 && <DayClock tasks={day.clock} done={done} tick={(ref) => void tick(ref)} now={now} />}
+      {plan && plan.later > 0 && <p className={"text-xs " + muted}>{plan.later} more can wait until tomorrow.</p>}
       {problems.length > 0 && <p className="mt-2 flex flex-wrap items-center gap-3 border-t border-border pt-2 text-sm" data-for-claude="">
-        <span className="min-w-0 flex-1 basis-60">Claude has something to fix. You do not need to do anything else.</span>
+        <span className="min-w-0 flex-1 basis-60">Claude has something to fix. You only copy it into your chat with Claude.</span>
         <button type="button" onClick={() => void copyText(claudeMessage(problems, Date.now())).then((ok) => setNote(ok ? "Copied. Paste it into your chat with Claude." : ""))} className="btn-outline btn-compact shrink-0">Copy for Claude</button>
       </p>}
       {note && <p role="status" className="mt-1 text-sm font-semibold">{note}</p>}
     </section></Part>
 
-    <Part><OwnerToday pages={pages} /></Part>
-    <Part><OwnerPause pages={pages} paused={cataloguePaused(stores)} after={load} /></Part>
-    <Part><OwnerProblems pages={pages} /></Part>
-    <Part><OwnerNotSent pages={pages} onRows={setNotSent} /></Part>
-    <Part><OwnerHeld pages={pages} onRows={setHeld} /></Part>
-    <Part><OwnerOldRate pages={pages} /></Part>
+    <Part><Numbers state={state} desk={desk} /></Part>
+    <div className="space-y-3 empty:hidden md:col-span-2">
+      <Part><OwnerProblems pages={pages} onRows={setWrong} /></Part>
+      <Part><OwnerNotSent pages={pages} onRows={setNotSent} /></Part>
+      <Part><OwnerHeld pages={pages} onRows={setHeld} /></Part>
+      <Part><OwnerPause pages={pages} paused={cataloguePaused(stores)} after={load} /></Part>
+      <Part><OwnerOldRate pages={pages} /></Part>
+    </div>
 
-    <Part><section aria-labelledby="today-h" className={card} data-today="">
-      <h2 id="today-h" className={heading}>Today's orders</h2>
-      {!today ? <p className={"mt-1 text-sm " + muted} data-desk-off="">{desk === null ? "Reading…" : desk === "not_ready" ? NOT_READY + "." : "Today's orders could not be read. Press Refresh in a minute."}</p>
-        : !today.taking && !today.orders && !today.onWay ? <p className="mt-1 text-sm" data-figure="orders">Ordering is off in every store.</p>
-        : <p className="mt-1 flex items-baseline gap-3" data-figure="orders"><span className="text-3xl font-extrabold leading-10 text-primary">{today.orders.toLocaleString("en-US")}</span><span className={"text-sm " + muted}>{today.onWay.toLocaleString("en-US")} on the way to customers</span></p>}
-    </section></Part>
-
-    <Part><section aria-labelledby="your-stores" className={card}>
-      <div className="flex items-center justify-between gap-3"><h2 id="your-stores" className={heading}>Your stores</h2>
-        <button type="button" onClick={refresh} disabled={loading} className="min-h-11 px-2 text-sm font-semibold text-primary underline disabled:opacity-50">{loading ? "Reading…" : "Refresh"}</button></div>
+    <Part><section aria-labelledby="your-stores" className={card + " md:col-span-2"}>
+      <h2 id="your-stores" className={heading}>Your stores</h2>
       <table className="w-full table-fixed text-left text-sm tabular-nums">
         <thead className={"text-xs " + muted}><tr><th className="w-[34%] py-1 font-semibold">Store</th><th className="w-[30%] font-semibold">Now</th><th className="text-right font-semibold">Products</th><th className="text-right font-semibold">Today</th></tr></thead>
         <tbody>{STORE_ORDER.map((m) => { const s = reads[m], line = s ? homeLine(s, ready?.stores.find((x) => x.store === m)?.orders_today ?? null) : null;
@@ -126,7 +148,7 @@ function LiveLink(signIn: Props) {
     look(); window.addEventListener("hashchange", look); window.addEventListener("message", heard);
     return () => { window.removeEventListener("hashchange", look); window.removeEventListener("message", heard); };
   }, []);
-  return <Part><section id="taager-link" aria-labelledby="taager-sync" hidden={!seen} className={card}>
+  return <Part><section id="taager-link" aria-labelledby="taager-sync" hidden={!seen} className={card + " md:col-span-2"}>
     <h2 id="taager-sync" className={heading}>Taager sync</h2>
     <TaagerImport variant="link" market="sa" {...signIn} />
   </section></Part>;

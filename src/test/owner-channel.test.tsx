@@ -109,7 +109,7 @@ describe("the form's calls",()=>{
 describe("Telegram in the owner's Settings",()=>{
  const base:ChannelStatus={linked:false,name:null,bot:null,linked_at:null,form:false,questions:false,email:false,waiting:0,messages:0,log:[]};
  const pages=(over:Partial<Record<keyof OwnerPages,unknown>>)=>({channelStatus:async()=>base,channelReady:async()=>({bot:true,email:false,questions:false}),...over}) as unknown as OwnerPages;
- it("before the update says when it works",async()=>{render(<OwnerTelegram pages={pages({channelStatus:async()=>{throw new OwnerPageError("not_ready","x");}})}/>);await screen.findByText("Available after Tuesday's update.");});
+ it("before the update says when it works",async()=>{render(<OwnerTelegram pages={pages({channelStatus:async()=>{throw new OwnerPageError("not_ready","x");}})}/>);await screen.findByText("Available after the next update.");});
  it("shows the code, the link and until when; says plainly when the bot has no token",async()=>{
   const connect=vi.fn(async()=>({code:"AB12CD34",until:new Date(Date.now()+6e5).toISOString(),bot:"TestBot",link:"https://t.me/TestBot?start=AB12CD34"}));
   render(<OwnerTelegram pages={pages({channelConnect:connect})}/>);fireEvent.click(await screen.findByRole("button",{name:"Connect Telegram"}));
