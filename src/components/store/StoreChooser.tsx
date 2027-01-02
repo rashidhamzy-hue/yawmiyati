@@ -46,8 +46,8 @@ export function StoreChooser(){
      <span className="hidden lg:contents"><GuideTag/></span>
     </span>
     <div className="ym-bubble min-w-0 flex-1 lg:mb-auto lg:mt-6 lg:max-w-md lg:flex-none lg:px-5 lg:py-4">
-     <p className="text-[.8125rem] font-semibold leading-relaxed lg:text-base">{copy.chooserHello}</p>
-     <h2 className="mt-0.5 font-display text-lg font-bold leading-snug lg:mt-1.5 lg:text-[1.75rem]">{copy.chooserTitle}</h2>
+     <p className="text-sm font-semibold leading-relaxed lg:text-base">{copy.chooserHello}</p>
+     <h2 className="ym-h3 mt-0.5 lg:ym-h2 lg:mt-1.5">{copy.chooserTitle}</h2>
     </div>
    </div>
    <ul className="mt-3 grid grid-cols-1 gap-2 lg:col-start-2 lg:row-span-4 lg:row-start-1 lg:mt-0 lg:gap-2.5" aria-label={copy.chooserStoresLabel} data-store-list="">{storesInOrder(CHOOSER_ORDER,last).map(m=>{
