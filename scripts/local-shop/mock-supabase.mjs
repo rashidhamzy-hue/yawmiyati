@@ -34,7 +34,25 @@ const flag=row=>notFeatured.has(row.slug)?{...row,not_featured:true}:row;
 const md5=s=>createHash("md5").update(s).digest("hex");
 const localId=id=>{const h=md5(String(id));return `studio-${h.slice(0,8)}-${h.slice(8,12)}-${h.slice(12,16)}-${h.slice(16,20)}-${h.slice(20,32)}.jpg`;};
 const pic=id=>localPictures&&typeof id==="string"&&!id.startsWith("studio-")?localId(id):id;
-const row=r=>flag({...r,...(r.sale_ends_at?{sale_ends_at:soon()}:{}),...(r.image?{image:pic(r.image)}:{})});
+// The public row's own facts of an offer (2 Jan 2027): from how many pieces and at what price (`from_quantity`, `from_price_minor`), and how many
+// pieces a ready set holds. Fixtures read before those fields existed carry only `offer: true`: the row then gets the first step of its
+// own page (the page file, else the derived page's figures), so a card and its page always agree here as they do in the database.
+// The old fixtures mark most products as offers; OFFER_EVERY=4 (default) keeps every fourth of those without a page file, 1 keeps all.
+const offerEvery=Math.max(1,Number(process.env.OFFER_EVERY||4));
+const hash=t=>{let h=0;for(const c of String(t))h=(h*31+c.charCodeAt(0))>>>0;return h;};
+const derivedSteps=price=>{const step=price>=1e6?500_000:price>=5_000?1000:500,round=v=>Math.max(step,Math.round(v/step)*step);return [{quantity:2,price_minor:round(price*1.8)},{quantity:3,price_minor:round(price*2.5)}];};
+function stepsOf(store,r){
+ const page=store?read(`public_product_page.${store}.${r.slug}.json`):undefined;
+ if(page)return Array.isArray(page.quantity_offers)?page.quantity_offers:[];
+ return r.offer&&r.kind!=="bundle"&&hash(r.slug)%offerEvery===0?derivedSteps(Number(r.sale_price_minor??r.price_minor)):[];
+}
+const facts=(r,store)=>{
+ if(r.from_quantity!==undefined||!store)return r;
+ const first=stepsOf(store,r)[0],one=Number(r.sale_price_minor??r.price_minor);
+ const from=first&&first.price_minor<first.quantity*one?{from_quantity:first.quantity,from_price_minor:first.price_minor}:{};
+ return {...r,offer:!!from.from_quantity,...from,...(r.kind==="bundle"&&!r.pieces?{pieces:2+hash(r.slug)%3}:{})};
+};
+const row=(r,store)=>flag(facts({...r,...(r.sale_ends_at?{sale_ends_at:soon()}:{}),...(r.image?{image:pic(r.image)}:{})},store));
 // A whole catalogue in one file (a generated folder): read once, kept in the real function's order (slug, listing id).
 const whole=new Map();
 function wholeCatalog(store){
@@ -81,7 +99,7 @@ function derivedPage(store,slug){
  return {...t,listing_id:r.listing_id,category:r.approved_category_slugs?.[0]??null,videos:[],colours:null,bundle:[],
   images:!wholeCatalog(store)&&r.image?[{id:r.image,alt:r.title}]:[0,1,2].map(i=>({id:localId(r.slug+":"+i),alt:r.title})),
   sale:r.sale_price_minor?{price_minor:r.sale_price_minor,ends_at:soon(),was_price_minor:r.was_price_minor??null}:null,
-  quantity_offers:r.offer?[{quantity:2,price_minor:round(price*1.8)},{quantity:3,price_minor:round(price*2.5)}]:[],
+  quantity_offers:stepsOf(store,r),
   page:{...t.page,title:r.title,seo:{...t.page.seo,title:r.title.slice(0,60),description:`${r.title}: ${t.page.seo.description}`.slice(0,150)}}};
 }
 function derivedDetail(store,slug){
@@ -93,8 +111,8 @@ const pagePictures=p=>p&&localPictures&&Array.isArray(p.images)?{...p,images:p.i
 const answers={
  public_catalog:b=>{
   const big=wholeCatalog(b.p_store);
-  if(big){const offset=clamp(b.p_offset,0,10_000,0);return big.rows.slice(offset,offset+clamp(b.p_limit,1,100,50)).map(row);}
-  return (read(`public_catalog.${b.p_store}.${b.p_offset??0}.json`)??[]).map(row);
+  if(big){const offset=clamp(b.p_offset,0,10_000,0);return big.rows.slice(offset,offset+clamp(b.p_limit,1,100,50)).map(r=>row(r,b.p_store));}
+  return (read(`public_catalog.${b.p_store}.${b.p_offset??0}.json`)??[]).map(r=>row(r,b.p_store));
  },
  public_store_offers:b=>read(`public_store_offers.${b.p_store}.json`)??null,
  public_market_facts:b=>read(`public_market_facts.${b.p_store}.json`)??null,

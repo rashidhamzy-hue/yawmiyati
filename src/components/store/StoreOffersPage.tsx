@@ -5,9 +5,8 @@ import {storeOrder} from "@/lib/store/store-order";
 import {CatalogUnavailable} from "./CatalogUnavailable";
 import {useEffect,useMemo,useRef,useState,type ReactNode} from "react";
 import {sayOnce} from "@/lib/store/say-once";
-import {closingRoom} from "@/lib/store/tile-columns";
 import {marketExperience} from "@/lib/store/market-experience";
-import {Check,ChevronLeft,LayoutGrid,Layers,ShoppingBag,Truck} from "lucide-react";
+import {Check,ChevronLeft,ShoppingBag,Truck} from "lucide-react";
 import {breadcrumbNode,bundleNode,graph,serializeJsonLd} from "@/lib/seo/structured-data";
 import {SITE_ORIGIN} from "@/lib/seo/site";
 import type {MarketCode} from "@/lib/store/markets";
@@ -29,7 +28,9 @@ import {StoreFrame} from "./StoreChrome";
 import {GridSkeleton,ProductTile,gridClass,productHref} from "./ProductTile";
 import {customerServiceCopy} from "@/lib/store/customer-service-copy";
 import {PriceDelivery,useFeeAnswer} from "./FreeDeliveryBar";
-import {OfferLabel,offerLine,type OfferKind} from "./OfferLabel";
+import {OfferLabel,type OfferKind} from "./OfferLabel";
+import {QuantityCard} from "./QuantityCard";
+import {isQuantityOffer} from "@/lib/store/card-offer";
 import {shortName} from "@/lib/store/short-name";
 import {DAILY_HOME_MIN,DailyOffersSection} from "./DailyOffers";
 import {Crumbs,DoorFacts,EmptyState,PageHeader,QuestionList} from "./PageParts";
@@ -75,13 +76,6 @@ function SetCard({market,set,first=false}:{market:MarketCode;set:Resolved;first?
    <div className="mt-auto pt-1"><AddSet market={market} set={set} wide compact quiet/></div>
   </div>
  </article>;
-}
-/** The last card of a list of offers: the way to every product of the store, in the room the last row leaves (`closingRoom`). */
-function ClosingCard({market,after}:{market:MarketCode;after:number}){
- const room=closingRoom(after);if(!room.phone&&!room.tablet&&!room.wide)return null;
- return <a href={"/"+market+"/search"} data-closing-card="" className={"group min-h-32 flex-col items-center justify-center gap-3 rounded-card bg-blush p-4 text-center text-sm font-bold text-foreground hover:text-primary "
-  +(room.phone?"flex ":"hidden ")+(room.tablet?"sm:flex ":"sm:hidden ")+(room.tablet===2?"sm:col-span-2 ":"sm:col-span-1 ")+(room.wide?"lg:flex ":"lg:hidden ")+(room.wide===3?"lg:col-span-3":room.wide===2?"lg:col-span-2":"lg:col-span-1")}>
-  <span className="grid h-12 w-12 place-items-center rounded-full bg-card text-primary shadow-soft"><LayoutGrid className="h-5 w-5" aria-hidden="true"/></span><span className="group-hover:underline">{shopCopy(market).allProducts}</span></a>;
 }
 /**
  * A store with few offers (1 Jan 2027): under them the store's own products in the store's order, under the home page's own name for them and
@@ -141,44 +135,54 @@ function SetNames({market,sets,onMore,label}:{market:MarketCode;sets:readonly Re
  return <details className="mt-6 text-center" data-set-names=""><summary className="btn-outline inline-flex cursor-pointer list-none [&::-webkit-details-marker]:hidden" data-more-sets="" onClick={e=>{if(onMore){e.preventDefault();onMore();}}}>{label??shopCopy(market).loadMore}</summary>
   <ul className={namesClass+" text-start"}>{sets.map(s=><SetName key={s.bundle.id} market={market} set={s}/>)}</ul></details>;
 }
-/** Landing page for everything that raises order value: two products together, Taager's ready-made sets, quantity prices. */
+/** One section of the offers page: a heading understood without an explanation, one sentence, its cards. */
+function OfferSection({id,kind,market,title,line,children}:{id:string;kind:OfferKind;market:MarketCode;title:string;line:string;children:ReactNode}){
+ return <section id={id} aria-labelledby={id+"-title"} className="mt-10 scroll-mt-24 md:scroll-mt-32" data-offer-section={kind}>
+  <div className="mb-4"><h2 id={id+"-title"} className="ym-h2">{title}</h2><p className="mt-1 text-sm leading-6 text-muted-foreground" data-offer-line={kind}>{line}</p></div>
+  {children}
+ </section>;
+}
+/**
+ * The offers page (owner, 2 Jan 2027): two kinds of offer as two clear sections on one page, never tabs full of our own words.
+ * «عروض اليوم» stands first, only on a day that has them; then several pieces of one product (`QuantityCard`: the big price is the price
+ * of the pieces its label names); then two different products together (two photos, two short names, one total, one button).
+ * A ready set is an ordinary product in one box: it is not an offer and stands in its section and in search. Small chips on top jump
+ * to a section. Every offer's link is in the first HTML.
+ */
 export function StoreOffersPage({market}:{market:MarketCode}){
- // The page reads the products it shows (the sets' pieces, the first ready-made sets, the first deals), not the catalogue.
+ // The page reads the products it shows (the sets' pieces, the first deals), not the catalogue.
  const copy=shopCopy(market),catalog=useCatalogRows(market,"offers",{}),offers=useStoreOffers(market);
  const rows=catalog.state==="ready"?catalog.rows:[];
- // A product marked "not featured" is not promoted here either: no deal card, no ready set, no offer of two products built around it.
+ // A product marked "not featured" is not promoted here either: no deal card and no offer of two products built around it.
  const promoted=featuredOnly(rows);
- const every=promotedSets(resolveSets(offers.bundles,rows)),sets=withReason(every),rest=every.filter(s=>!sets.includes(s)),ready=storeOrder(promoted.filter(r=>r.kind==="bundle")),deals=storeOrder(promoted.filter(r=>r.offer&&r.kind!=="bundle"));
- const [shownSets,setShownSets]=useState(SETS_PAGE),[tab,setTab]=useState<OfferKind|null>(null);
- const nothing=catalog.state==="ready"&&!sets.length&&!rest.length&&!ready.length&&!deals.length&&!offers.free_delivery;
+ // Only a row that says from how many pieces and at what price is an offer card: a card never shows an offer it cannot state.
+ const every=promotedSets(resolveSets(offers.bundles,rows)),sets=withReason(every),rest=every.filter(s=>!sets.includes(s)),deals=storeOrder(promoted).filter(isQuantityOffer);
+ const [shownSets,setShownSets]=useState(SETS_PAGE);
+ const nothing=catalog.state==="ready"&&!sets.length&&!rest.length&&!deals.length&&!offers.free_delivery;
  const today=useDailyOffers(market),daily=!!today.data&&today.data.offers.length>=DAILY_HOME_MIN;
- // One tab per kind of offer the store has now; a kind without an offer has no tab (owner, 1 Jan 2027). The first one is open.
- // Every panel stays in the page (the closed ones hidden), so each offer's link is there for a reader without JavaScript.
- const kinds:OfferKind[]=[...(daily?["today" as const]:[]),...(deals.length?["quantity" as const]:[]),...(sets.length?["pair" as const]:[]),...(ready.length?["set" as const]:[])];
- const open=tab&&kinds.includes(tab)?tab:kinds[0]??null;
- const fee=useFeeAnswer(market),total=deals.length+sets.length+ready.length+(today.data?.offers.length??0),few=catalog.state==="ready"&&!nothing&&total<FEW_OFFERS;
- const shown=useMemo(()=>new Set([...deals,...ready].map(r=>r.listing_id)),[catalog]); // eslint-disable-line react-hooks/exhaustive-deps
- const tabName=(k:OfferKind)=>k==="today"?copy.tabToday:k==="quantity"?copy.tabQuantity:k==="pair"?copy.tabPair:copy.tabSet;
- const panel=(k:OfferKind)=>({...(kinds.length>1?{role:"tabpanel" as const,"aria-labelledby":"offers-tab-"+k}:{}),id:"offers-"+k,hidden:open!==k,"data-offer-panel":k});
+ const kinds:OfferKind[]=[...(daily?["today" as const]:[]),...(deals.length?["quantity" as const]:[]),...(sets.length?["pair" as const]:[])];
+ const fee=useFeeAnswer(market),total=deals.length+sets.length+(today.data?.offers.length??0),few=catalog.state==="ready"&&!nothing&&total<FEW_OFFERS;
+ const shown=useMemo(()=>new Set(deals.map(r=>r.listing_id)),[catalog]); // eslint-disable-line react-hooks/exhaustive-deps
+ const chipName=(k:OfferKind)=>k==="today"?copy.chipToday:k==="quantity"?copy.chipQuantity:copy.chipPair;
  return <StoreFrame market={market} here="offers">
   <div className="mx-auto max-w-7xl px-4 pb-16 pt-3 sm:px-6 lg:px-8" data-offers-page="">
    <PageHeader market={market} crumbs={[{label:copy.offersNav}]} title={copy.offersTitle} {...(kinds.length?{lead:copy.offersLead}:{})}/>
    {/* The free-delivery amount is in the strip right above; what delivery costs is said in full at the end of the page. */}
-   {/* One kind of offer is no choice: its name and its line stand there, without a row of one button (1 Jan 2027). */}
-   {kinds.length>0&&<div className="mt-4" data-offer-tabs="">
-    {kinds.length>1&&<div role="tablist" aria-label={copy.offerTabs} className="ym-scroller ym-chip-row -mx-4 px-4 sm:mx-0 sm:flex-wrap sm:px-0">{kinds.map(k=><button key={k} type="button" role="tab" id={"offers-tab-"+k} aria-selected={open===k} aria-controls={"offers-"+k} onClick={()=>setTab(k)} className={"ym-option shrink-0 gap-2 ps-1.5 "+(open===k?"ym-option-on":"")} data-offer-tab={k}><OfferLabel market={market} kind={k} className="shadow-none"/>{tabName(k)}</button>)}</div>}
-    {open&&<p className={(kinds.length>1?"mt-3 ":"flex items-center gap-2 ")+" text-sm leading-6 text-muted-foreground"} data-offer-line={open}>{kinds.length===1&&<OfferLabel market={market} kind={open} className="shadow-none"/>}<span>{offerLine(market,open)}</span></p>}
-   </div>}
+   {/* Chips jump to a section; one kind of offer is no choice and has no row of one chip. */}
+   {kinds.length>1&&<nav aria-label={copy.offerTabs} className="ym-scroller ym-chip-row -mx-4 mt-4 px-4 sm:mx-0 sm:flex-wrap sm:px-0" data-offer-chips="">{kinds.map(k=><a key={k} href={"#offers-"+k} className="ym-option shrink-0" data-offer-chip={k}>{chipName(k)}</a>)}</nav>}
    {catalog.state==="loading"&&<div className="mt-8"><GridSkeleton count={8}/></div>}
    {catalog.state==="error"&&<CatalogUnavailable market={market} onRetry={catalog.retry}/>}
    {nothing&&<EmptyState className="mt-8" title={copy.offersEmptyTitle} body={copy.offersEmptyBody} data-offers-empty=""><a href={"/"+market+"/search"} className="btn-primary">{copy.allProducts}</a><a href={"/"+market+"#discover"} className="btn-outline">{pageCopy(market).browseSections}</a></EmptyState>}
-   {daily&&<div {...panel("today")} className="-mx-4 sm:-mx-6 lg:-mx-8"><DailyOffersSection market={market} lead plain/></div>}
-   {deals.length>0&&<section {...panel("quantity")} className="mt-6"><h2 className="sr-only">{copy.tabQuantity}</h2><div className={gridClass}>{deals.slice(0,24).map((item,i)=><ProductTile key={item.listing_id} item={item} market={market} lead={open==="quantity"&&kinds[0]==="quantity"&&i<2}/>)}<ClosingCard market={market} after={Math.min(deals.length,24)}/></div></section>}
-   {sets.length>0&&<section {...panel("pair")} className="mt-6"><h2 className="sr-only">{copy.tabPair}</h2><div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">{sets.slice(0,shownSets).map((s,i)=><SetCard key={s.bundle.id} market={market} set={s} first={kinds[0]==="pair"&&i<2}/>)}</div>
-    <SetNames market={market} sets={[...sets.slice(shownSets),...rest]} {...(sets.length>shownSets?{onMore:()=>setShownSets(n=>n+SETS_PAGE)}:{})}/></section>}
-   {ready.length>0&&<section {...panel("set")} className="mt-6"><h2 className="sr-only">{copy.tabSet}</h2><div className={gridClass}>{ready.slice(0,24).map((item,i)=><ProductTile key={item.listing_id} item={item} market={market} lead={kinds[0]==="set"&&i<2}/>)}<ClosingCard market={market} after={Math.min(ready.length,24)}/></div></section>}
-   {sets.length===0&&rest.length>0&&<nav aria-label={offerHeads(market).ourSetsTitle} className="mt-8"><SetNames market={market} sets={rest} label={offerHeads(market).ourSetsTitle}/></nav>}
+   {daily&&<div id="offers-today" className="-mx-4 scroll-mt-24 sm:-mx-6 md:scroll-mt-32 lg:-mx-8" data-offer-section="today"><DailyOffersSection market={market} lead plain/></div>}
+   {deals.length>0&&<OfferSection id="offers-quantity" kind="quantity" market={market} title={copy.headQuantity} line={copy.lineQuantity}>
+    <div className={gridClass}>{deals.slice(0,24).map((item,i)=><QuantityCard key={item.listing_id} item={item} market={market} lead={kinds[0]==="quantity"&&i<2}/>)}</div></OfferSection>}
+   {sets.length>0&&<OfferSection id="offers-pair" kind="pair" market={market} title={copy.headPair} line={copy.linePair}>
+    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">{sets.slice(0,shownSets).map((s,i)=><SetCard key={s.bundle.id} market={market} set={s} first={kinds[0]==="pair"&&i<2}/>)}</div>
+    <SetNames market={market} sets={[...sets.slice(shownSets),...rest]} {...(sets.length>shownSets?{onMore:()=>setShownSets(n=>n+SETS_PAGE)}:{})}/></OfferSection>}
+   {sets.length===0&&rest.length>0&&<nav aria-label={copy.headPair} className="mt-8"><SetNames market={market} sets={rest} label={copy.headPair}/></nav>}
    {few&&<MoreFromStore market={market} shown={shown}/>}
+   {/* The way on is one quiet line, never a block that fills the room a last row leaves. */}
+   {!nothing&&!few&&catalog.state==="ready"&&<p className="mt-10 text-center"><a href={"/"+market+"/search"} className="btn-outline" data-offers-on="">{copy.allProducts}</a></p>}
    <p className="mt-10 flex max-w-2xl items-start gap-3 rounded-card bg-emerald-soft p-4 text-sm leading-7" data-offers-delivery=""><Truck className="mt-1 h-5 w-5 shrink-0 text-success" aria-hidden="true"/><span>{fee(customerServiceCopy[market].shipping)}</span></p>
   </div>
  </StoreFrame>;

@@ -19,9 +19,13 @@ const build=(market:MarketCode)=>{
  seeAll:"عرض الكل",allProducts:"كل المنتجات",loadMore:"عرض المزيد",previousPage:"الصفحة السابقة",sectionPages:"صفحات القسم",
  // How far the shopper is in a list, in words: bare numbers («17 - 32 / 40») are drawn in the opposite order in a right-to-left line.
  shownOf:(to:number,total:number,from=1)=>from>1?`${from} إلى ${to} من ${total}`:`${to} من ${total}`,retry:"إعادة المحاولة",
- labelQuantity:(pieces:number)=>"×"+pieces,labelPair:"+",labelSet:"طقم",labelToday:"اليوم",
- lineQuantity:"أكثر من قطعة من المنتج نفسه، بسعر خاص",linePair:"منتج ومعه ما يكمّله، بسعر واحد",lineSet:"عدة قطع تُباع معًا في عبوة واحدة",lineToday:"سعر هذا اليوم، حتى منتصف الليل",
- tabQuantity:"أكثر من قطعة",tabPair:"منتجان معًا",tabSet:"أطقم جاهزة",tabToday:"عروض اليوم",offerTabs:"أنواع العروض",priceTogether:"السعر معًا",
+ // The label of a quantity price says in words how many pieces the big price beside it buys (owner, 2 Jan 2027: «×2» beside the price of one piece misled).
+ labelQuantity:(pieces:number)=>priceWords.pieces(pieces),labelPair:"+",labelSet:"طقم",labelToday:"اليوم",
+ lineQuantity:"السعر المكتوب على البطاقة هو سعر القطع كلها معًا.",linePair:"منتج ومعه ما يكمّله، والسعر المكتوب للاثنين معًا.",lineSet:"عدة قطع تُباع معًا في عبوة واحدة",lineToday:"سعر هذا اليوم، حتى منتصف الليل",
+ // The offers page (2 Jan 2027): two kinds as sections, each heading understood without an explanation; the chips above jump to them.
+ headQuantity:"قطعتان أو أكثر من المنتج نفسه",headPair:"منتجان مختلفان بسعر واحد",chipQuantity:"من المنتج نفسه",chipPair:"منتجان مختلفان",chipToday:"عروض اليوم",offerTabs:"أنواع العروض",priceTogether:"السعر معًا",
+ addPieces:(n:number)=>n===2?"أضف القطعتين":"أضف "+priceWords.pieces(n),addPiecesNamed:(n:number,title:string)=>"أضف "+(n===2?"قطعتين":priceWords.pieces(n))+" من "+title+" إلى سلتك",inCart:"في السلة",
+ quantityGone:"تغيّر عرض الكمية لهذا المنتج. السعر أمامك هو الساري الآن.",tileNew:"أُضيف حديثًا",withPieces:(title:string,n:number)=>title+" ("+priceWords.pieces(n)+")",
 
  loadError:"تعذّر تحميل المنتجات الآن.",loadErrorHint:"أعد المحاولة بعد لحظات، أو تصفّح أحد الأقسام.",noResults:"لا توجد نتائج مطابقة.",
  sectionEmptyTitle:"لا توجد منتجات في هذا القسم الآن",sectionEmptyBody:"تصفّح بقية الأقسام أو كل المنتجات.",
@@ -60,7 +64,7 @@ const build=(market:MarketCode)=>{
  freeDeliveryProgress:"التقدّم نحو التوصيل المجاني",
  addToCartNamed:(title:string)=>"أضف "+title+" إلى سلتك",reachesFreeDelivery:"يكمل التوصيل المجاني",
  // Stores whose prices include delivery (pricing/switch.ts; owner, 26 Dec 2026). «مرة واحدة»: the fee of every product after the first comes off.
- newChip:"جديد",firstPick:"نقترحه عليك",searchExamples:"مثل: قلاية، مكنسة",newShelfTitle:"أُضيف حديثًا",trendingShelfTitle:"جولة في السوق",setPieces:(n:number)=>counted(n,NOUNS.piece)+" معًا",
+ firstPick:"نقترحه عليك",searchExamples:"مثل: قلاية، مكنسة",newShelfTitle:"أُضيف حديثًا",trendingShelfTitle:"جولة في السوق",setPieces:(n:number)=>counted(n,NOUNS.piece)+" معًا",
  // While the owner has not opened ordering in this store: one calm line at the top of the cart, and no order button.
  // Ordering stopped because the last sync of the stock is too old (docs/handoff/SAFETY-NET.md).
  orderingPaused:"توقّف استقبال الطلبات مؤقتًا إلى أن نحدّث توفّر المنتجات. اختياراتك تبقى في سلتك، ويمكنك تصفّح المتجر والعودة إلى الطلب لاحقًا.",

@@ -40,11 +40,11 @@ describe("the pairs of the offers page",()=>{
  });
 });
 describe("a store with few offers (1 Jan 2027)",()=>{
- const deal=(i:number)=>({...listing(`d${i}`,`منتج رقم ${i}`),offer:true} as unknown as PublicListing);
- it("one kind of offer: no row of one tab, its own line instead; the last row ends with the way to all products",()=>{
+ const deal=(i:number)=>({...listing(`d${i}`,`منتج رقم ${i}`),offer:true,from:{quantity:2,price_minor:"9000"}} as unknown as PublicListing);
+ it("one kind of offer: no row of one chip, its heading and line instead; the last row never ends in a block that fills the empty room",()=>{
   const s={...seed(0),rows:Array.from({length:9},(_,i)=>deal(i))},{container}=render(page(s));
-  expect(container.querySelector("[role=tablist]")).toBeNull();expect(container.querySelector("[data-offer-line=quantity]")).not.toBeNull();
-  const last=container.querySelector("[data-closing-card]")!;expect(last.getAttribute("href")).toBe("/sa/search");expect(last.className).toMatch(/lg:col-span-3/);expect(last.className).toMatch(/sm:hidden/);
+  expect(container.querySelector("[role=tablist],[data-offer-chips]")).toBeNull();expect(container.querySelector("[data-offer-line=quantity]")).not.toBeNull();
+  expect(container.querySelectorAll("[data-quantity-card]")).toHaveLength(9);expect(container.querySelector("[data-closing-card]")).toBeNull();
  });
  it("the store's own products under few offers are called no offer; a store with many offers has no such shelf",()=>{
   const few=render(page({...seed(0),rows:[deal(1),deal(2)]}));expect(few.container.querySelector("[data-offers-more] h2")!.textContent).not.toMatch(/عرض|خصم|وفّر/);cleanup();

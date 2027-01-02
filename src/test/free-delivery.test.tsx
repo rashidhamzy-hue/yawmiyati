@@ -79,10 +79,13 @@ describe("approved offers arrive fail-closed",()=>{
   rerender(<ProductTile market="ae" item={row("a","12900",{sale:{ends_at:"2026-12-28T19:59:59Z",list_price_minor:"14900",was_price_minor:"14900"}})}/>);
   expect(container.querySelector("s")!.textContent).toMatch(/149/);
   expect(container.querySelector("[data-tile-saving]")!.textContent).toMatch(/وفّر 20/);
-  // One badge at most.
-  rerender(<ProductTile market="sa" item={row("a","12900",{kind:"bundle",is_new:true} as never)}/>);
-  expect(container.querySelectorAll(".ym-chip")).toHaveLength(1);expect(container.querySelector("[data-offer-label]")!.getAttribute("data-offer-label")).toBe("set");expect(container.querySelector("[data-tile-badge]")).toBeNull();
-  // A set on today's price with a quantity price still carries one label: what it is.
+  // A ready set is an ordinary product in one box (2 Jan 2027): no label, its name says how many pieces it holds; "new" is one quiet line.
+  rerender(<ProductTile market="sa" item={row("a","12900",{kind:"bundle",pieces:3,is_new:true} as never)}/>);
+  expect(container.querySelectorAll(".ym-chip")).toHaveLength(0);expect(container.querySelector("[data-tile-name]")!.textContent).toContain("3 قطع");expect(container.querySelector("[data-tile-line]")!.getAttribute("data-tile-line")).toBe("new");
+  // A price for two is never a label on the picture beside the price of one piece: one quiet line with its figure.
+  rerender(<ProductTile market="sa" item={row("a","12900",{offer:true,from:{quantity:2,price_minor:"22900"}} as never)}/>);
+  expect(container.querySelector("[data-offer-label]")).toBeNull();expect(container.querySelector("[data-tile-line=quantity]")!.textContent).toMatch(/^قطعتان بـ 229/);
+  // Today's price is the one label a card may carry: it is what the big price itself is.
   rerender(<ProductTile market="sa" item={row("a","12900",{kind:"bundle",offer:true,sale:{ends_at:"2099-12-28T19:59:59Z",list_price_minor:"14900"}} as never)}/>);
   expect(container.querySelectorAll("[data-offer-label]")).toHaveLength(1);
  });
@@ -118,7 +121,9 @@ describe("session 8: the product page speaks about her choice, the card can add 
   render(<ProductTile item={row("tile-a","12900")} market="sa"/>);
   const button=document.querySelector<HTMLButtonElement>("[data-tile-add]")!;
   expect(button.closest("a")).toBeNull();
-  fireEvent.click(button);fireEvent.click(button);
-  expect(JSON.parse(window.localStorage.getItem("yawmiyati.cart.v1.sa")!).lines).toEqual([expect.objectContaining({listing_id:"tile-a",quantity:2})]);
+  fireEvent.click(button);
+  expect(JSON.parse(window.localStorage.getItem("yawmiyati.cart.v1.sa")!).lines).toEqual([expect.objectContaining({listing_id:"tile-a",quantity:1})]);
+  // What happened stands where the button was: it is in the cart, and the way there.
+  expect(document.querySelector("[data-tile-add]")).toBeNull();expect(document.querySelector("[data-tile-added]")!.getAttribute("href")).toBe("/sa/cart");
  });
 });

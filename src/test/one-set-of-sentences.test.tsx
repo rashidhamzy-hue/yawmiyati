@@ -5,7 +5,8 @@ import {DELIVERY_FEE,FREE_DELIVERY_FROM} from "../../supabase/functions/_shared/
 import {quoteOrder,requiredRegions,type CatalogRow} from "../../supabase/functions/_shared/order/price-order";
 import {parseStoreOffers} from "@/lib/store/store-offers";
 import {formatPrice,parsePublicListings,type PublicListing} from "@/lib/store/public-catalog";
-import {priceWords} from "@/lib/store/price-copy";
+import {priceWords,severalPieces} from "@/lib/store/price-copy";
+import {QuantityCard} from "@/components/store/QuantityCard";
 import {customerServiceCopy} from "@/lib/store/customer-service-copy";
 import {assistantAnswer} from "@/lib/store/shop-assistant";
 
@@ -73,8 +74,12 @@ describe.each(CASES)("the same basket, every place (%s, %s)",(size,m)=>{
  });
  it("two pieces: the card, the choice on the page, the cart's one suggestion, the cart and the order say one price",async()=>{
   const {row,quote,money}=setUp(m,one,two),q=quote(2);expect(q.subtotal_minor).toBe(two);
-  const card=text(render(<ProductTile item={row} market={m}/>).container,"[data-tile-line='quantity']");cleanup();
-  expect(card.startsWith(priceWords.piecesFor(2,money(two)))).toBe(true);
+  // An ordinary card keeps the price of one piece and says the price for two in one quiet line; the offer card's big price IS the price for two.
+  expect(text(render(<ProductTile item={row} market={m}/>).container,"[data-tile-line='quantity']")).toBe(priceWords.piecesFor(2,money(two)));cleanup();
+  const offer=render(<QuantityCard item={row as never} market={m}/>).container,each=text(offer,"[data-pieces-each]");
+  expect(text(offer,"[data-pieces-total]")).toBe(money(two));expect(text(offer,"[data-pieces-single]")).toBe(priceWords.single(money(one)));expect(offer.querySelector("[data-offer-label]")!.textContent).toContain(priceWords.pieces(2));
+  expect(offer.querySelector("a")!.getAttribute("href")).toBe("/"+m+"/p/item-a?q=2");cleanup();
+  const card=severalPieces(two,2,m);expect(card).toBe(priceWords.piecesFor(2,money(two))+" ("+each+")");
   const box=render(<BuyBox market={m} target={{listing_id:A,slug:"item-a",title:"منتج",image:null,price_minor:row.price_minor}} offers={state.deals}/>).container.querySelector("[data-quantity-option='2']")!;
   expect(box.textContent).toContain(money(two));expect("("+card.split("(")[1]!).toBe(text(box,"[data-step-each]"));cleanup();
   const suggested=await cart(m,1,"cart");expect(text(suggested,"[data-quantity-nudge]")).toBe(card);
