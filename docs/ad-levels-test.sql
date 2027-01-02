@@ -48,6 +48,8 @@ begin
  if (select subject from public.owner_channel_log where what = 'Price comparisons' order by at desc limit 1) <> '2 real shops, 0 similar stores, 2 looked for' then raise exception 'log'; end if;
  perform pg_temp.want('ADL1', 'A'); perform pg_temp.want('ADL2', 'fails_real_shop,never_passes,not_featured'); perform pg_temp.want('ADL3', 'B'); perform pg_temp.want('ADL4', 'unsure_and_cheaper,not_featured');
  if not (select d.last from public.product_standing d where d.store_code = 'sa' and d.listing_id = pg_temp.l('ADL4')) then raise exception 'weaker proof of a much lower price keeps it off the first places'; end if;
+ -- Once our own price comes down to it, the weaker proof speaks against nothing any more.
+ update public.market_looks set closest_minor = 21000 where sku = 'ADL4'; perform public.store_market_apply('sa'); perform pg_temp.want('ADL4', 'B'); if (select d.last from public.product_standing d where d.store_code = 'sa' and d.listing_id = pg_temp.l('ADL4')) then raise exception 'still last'; end if;
  if not public.market_never_passes('sa', 'ADL2') or public.market_never_passes('sa', 'ADL1') then raise exception 'never passes'; end if;
 
  -- B: half the price, a similar store, too long ago.
@@ -69,7 +71,7 @@ begin
  -- Countries: Saudi Arabia by its own figures; the others only after three delivered orders marked right and five products.
  perform pg_temp.want('ADL1', 'A');
  if not (select may from public.ad_countries() where store_code = 'sa') or (select count(*) from public.ad_countries() where may) <> 1 or (select why from public.ad_countries() where store_code = 'ae') <> 'orders_not_proven' then raise exception 'countries'; end if;
- if (select (level_a, level_b)::text from public.ad_countries() where store_code = 'sa') <> '(1,1)' then raise exception 'counted'; end if;
+ if (select (level_a, level_b)::text from public.ad_countries() where store_code = 'sa') <> '(1,2)' then raise exception 'counted'; end if;
  update public.ad_store_gates set state = 'stopped' where store_code = 'ae'; if (select why from public.ad_countries() where store_code = 'ae') <> 'order_wrong' then raise exception 'a wrong order'; end if;
 
  -- Money: a verdict needs both answers; B never on own money; A only after its own delivered orders paid for themselves.

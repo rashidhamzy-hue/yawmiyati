@@ -93,10 +93,10 @@ begin
     select e.*, case when e.shop is not null and e.door * 10000 > e.shop * (10000 + e.real_shop_above_bps) then 'fails_real_shop'
                      when e.shop is not null and e.seen_at > p_now - make_interval(days => e.check_days) then 'A'
                      when e.shop is not null then 'check_too_old'
-                     when e.result = 'weak_fail' and e.looked_on > (p_now - make_interval(days => e.compare_days))::date then 'unsure_and_cheaper'
-                     when e.result in ('none', 'weak_pass') and e.looked and e.similar_door is not null and e.door * 10000 > e.similar_door * (10000 + e.similar_above_bps) then 'over_similar_store'
-                     when e.result in ('none', 'weak_pass') and e.looked and e.closest is not null and e.closest * 10000 < e.door * e.cheaper_similar_bps then 'much_cheaper_similar'
-                     when e.result in ('none', 'weak_pass') and e.looked then 'B'
+                     when e.result = 'weak_fail' and e.looked_on > (p_now - make_interval(days => e.compare_days))::date and not coalesce(e.door * 10000 <= e.closest * (10000 + e.real_shop_above_bps), false) then 'unsure_and_cheaper'
+                     when e.result in ('none', 'weak_pass', 'weak_fail') and e.looked and e.similar_door is not null and e.door * 10000 > e.similar_door * (10000 + e.similar_above_bps) then 'over_similar_store'
+                     when e.result in ('none', 'weak_pass', 'weak_fail') and e.looked and e.closest is not null and e.closest * 10000 < e.door * e.cheaper_similar_bps then 'much_cheaper_similar'
+                     when e.result in ('none', 'weak_pass', 'weak_fail') and e.looked then 'B'
                      when e.looked_on is not null then 'check_too_old' else 'market_not_checked' end as mark from e),
   w as (
     select m.listing_id, case when m.mark in ('A', 'B') then m.mark end as grade, round(m.net / (power(10::numeric, m.digits) * m.per_usd), 2) as usd, m.min_earning_usd,
@@ -197,7 +197,8 @@ begin
   return public.comparisons_import(p_file, p_save, auth.uid(), 'admin');
 end $$;
 -- Weaker proof that the same thing is sold much cheaper: it judges nothing, but the product greets nobody.
-select pg_temp.swap('public.store_market_apply(text)', ') as look_alike,', $b$ or exists (select 1 from public.market_looks k where (k.store_code, k.sku) = (p_store, b.sku) and k.result = 'weak_fail' and k.looked_on > (now() - make_interval(days => f.compare_days))::date)) as look_alike,$b$);
+select pg_temp.swap('public.store_market_apply(text)', ') as look_alike,', $b$ or exists (select 1 from public.market_looks k where (k.store_code, k.sku) = (p_store, b.sku) and k.result = 'weak_fail' and k.looked_on > (now() - make_interval(days => f.compare_days))::date
+             and not coalesce(g.door * 10000 <= (k.closest_minor + coalesce(k.closest_delivery_minor, 0)) * (10000 + f.real_shop_above_bps), false))) as look_alike,$b$);
 
 -- The research prompt never asks again about a product that cannot pass.
 create function public.market_never_passes(p_store text, p_sku text) returns boolean language sql stable security definer set search_path to '' as $$
