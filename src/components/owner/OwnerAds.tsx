@@ -46,7 +46,7 @@ export function OwnerAds({ pages }: { pages: OwnerPages }) {
     says={wrong.length ? wrong.join(" ") : `${s.live ? `Ads are on${s.used?.total ? `: ${usd(s.used.total.day)} kept for today` : ""}.` : "Ads are off and cost nothing."} Free posts are ${s.posting ? "on" : "off"}.`}><div data-ads-settings="">
     {!s.telegram && <p className={muted}>Connect Telegram first: every ad and every post waits for your yes there.</p>}
     <ul className="mt-1 divide-y">
-      {row("posting", "Free posts", s.posting, "One reel a day and stories from the daily offers. I ask before each one.")}
+      {row("posting", "Free posts", s.posting, "Each week four Reels, two picture posts and a story a day. I ask before each day's posts.")}
     </ul>
     <h3 className="mt-3 font-extrabold">The most ads may cost</h3>
     <p className={muted}>Empty means no spending. An ad needs an amount for its platform and for all together. Platforms may take more than a budget on one day, so I set budgets lower than your amount.</p>

@@ -2,9 +2,10 @@
 // closed to a store of our size, so those two always go to the owner's Telegram. Instagram reads the file from its address.
 import { graph } from "./meta.ts";
 import type { Network } from "./links.ts";
+import { PlatformError } from "./platform.ts";
 
 export type PostEnv = { token: string; page: string; instagram: string | null };
-export type Send = { network: "instagram" | "facebook"; kind: "reel" | "story"; file: string; text: string; ref: string | null };
+export type Send = { network: "instagram" | "facebook"; kind: "reel" | "story" | "picture"; file: string; text: string; ref: string | null };
 const image = (file: string) => /\.(jpe?g|png|webp)(\?|$)/i.test(file);
 /** `ref` kept from an earlier try goes on where that one stopped, so nothing is posted twice. */
 export function poster(e: PostEnv, f: typeof fetch = fetch, wait: (ms: number) => Promise<void> = (ms) => new Promise((r) => setTimeout(r, ms))) {
@@ -13,7 +14,7 @@ export function poster(e: PostEnv, f: typeof fetch = fetch, wait: (ms: number) =
   async function instagram(s: Send, keep: (ref: string) => Promise<unknown>): Promise<string> {
     if (!e.instagram) throw Error("instagram_not_connected");
     let box = s.ref?.startsWith("box:") ? s.ref.slice(4) : "";
-    if (!box) { box = (await user<{ id: string }>("POST", `/${e.instagram}/media`, { media_type: s.kind === "reel" ? "REELS" : "STORIES", ...(image(s.file) ? { image_url: s.file } : { video_url: s.file }), ...(s.kind === "reel" ? { caption: s.text } : {}) })).id; await keep("box:" + box); }
+    if (!box) { box = (await user<{ id: string }>("POST", `/${e.instagram}/media`, { ...(s.kind === "picture" ? {} : { media_type: s.kind === "reel" ? "REELS" : "STORIES" }), ...(image(s.file) ? { image_url: s.file } : { video_url: s.file }), ...(s.kind === "story" ? {} : { caption: s.text }) })).id; await keep("box:" + box); }
     for (let i = 0; ; i++) {
       const state = (await user<{ status_code?: string }>("GET", `/${box}`, { fields: "status_code" })).status_code;
       if (state === "FINISHED") return (await user<{ id: string }>("POST", `/${e.instagram}/media_publish`, { creation_id: box })).id;
@@ -27,6 +28,8 @@ export function poster(e: PostEnv, f: typeof fetch = fetch, wait: (ms: number) =
     const call = await asPage(), edge = s.kind === "reel" ? "video_reels" : "video_stories";
     if (image(s.file)) {
       if (s.ref?.startsWith("sent:")) return s.ref.slice(5);
+      // A picture post is out with one call. The mark kept first means: a lost answer is never sent a second time; the owner then looks.
+      if (s.kind === "picture") { await keep("sent:"); const p = await call<{ id: string; post_id?: string }>("POST", `/${e.page}/photos`, { url: s.file, message: s.text, published: true }).catch(async (x) => { if (x instanceof PlatformError && !["not_reached", "down"].includes(x.code)) await keep(""); throw x; }); return p.post_id ?? p.id; }
       const photo = (await call<{ id: string }>("POST", `/${e.page}/photos`, { url: s.file, published: false })).id; await keep("sent:" + photo);
       return (await call<{ post_id?: string }>("POST", `/${e.page}/photo_stories`, { photo_id: photo })).post_id ?? photo;
     }

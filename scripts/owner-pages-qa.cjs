@@ -27,6 +27,8 @@ const STATES=[["products-0","products",0,"before"],["products-1","products",1,"b
     const call=u.pathname.split("/").pop(),old=[{recall:"r1",at:new Date(Date.now()-7200000).toISOString(),reason:"The plug gets hot",ended_at:null,items:[{store:"sa",sku:"QA1",title:"سخان ماء كهربائي صغير"},{store:"eg",sku:"QA2",title:"سخان ماء"}],orders:2}];
     if(call==="owner_recalls")return route.fulfill({json:count===2000?old:[]});
     if(call==="owner_recall_find")return route.fulfill({json:["sa","ae","eg"].map((store,i)=>({store,sku:"QA"+i,title:"سخان ماء كهربائي صغير قابل للحمل",image:null,itself:!i,likely:i<2,recalled:false}))});
+    // The campaign cards: a plan, and a week of posts (made up, in the shape owner_campaign answers).
+    if(call==="owner_campaign"){const what=JSON.parse(route.request().postData()||"{}").p_what,w=["Mon 18 Jan, 21:00: Picture post","Mon 18 Jan, 21:00: Story","Tue 19 Jan, 21:00: Reel","Tue 19 Jan, 21:00: Story"];return route.fulfill({json:what==="calendar"?{says:"A draft of the next seven days. Posting is off: nothing is asked and nothing goes out.",rows:w.map((t,i)=>({title:t+", Saudi Arabia",says:t.endsWith("Reel")?"An open place. It needs a finished video.":"كيف أختار السعة المناسبة لعائلتي حين أشتري قدرًا كهربائيًا جديدًا؟",state:i===2?"Open":"Draft"}))}:what==="plan"?{says:"No credit yet. Write to the bot, for example: Snapchat coupon, $500, valid 30 days from 20 January."}:{}});}
     if(call==="owner_recall")return route.fulfill({json:{recall:"r2",stopped:2}});
     if(call==="yawmiyati-order-send")return route.fulfill({json:{people:[{store:"sa",order:"SA-1000001",at:new Date().toISOString(),state:"shipped",pieces:2,name:"سارة",phone:"+966500000000",why:null},{store:"eg",order:"EG-1000002",at:new Date().toISOString(),state:"sent",pieces:1,name:null,phone:null,why:"site"}]}});
     if(call==="owner_product_place")return route.fulfill({json:"done"});
@@ -52,6 +54,7 @@ const STATES=[["products-0","products",0,"before"],["products-1","products",1,"b
    }
    if(count===null){await p.getByText("Available after the next update.").first().waitFor({timeout:20000});await wide("page");await shot(name);return;}
    if(page==="marketing"){
+    await p.locator("[data-campaign=plan]").waitFor({timeout:20000}).catch(()=>bad("the campaign card is missing"));
     await p.locator("[data-more-of=ads]").click({timeout:20000});const ads=p.locator("[data-ads-settings]");await ads.waitFor({timeout:20000});await p.locator("[data-ad-costs]").waitFor({state:"attached",timeout:20000});
     if(when==="before"&&await ads.locator("[data-ads-limit] input").evaluateAll(all=>all.some(i=>i.value)))bad("an amount is filled in before the owner gave one");
     await ads.screenshot({path:path.join(out,`${name}-ads-${w}.png`)});

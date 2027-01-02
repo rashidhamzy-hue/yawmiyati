@@ -91,7 +91,7 @@ begin
  if (select public.ads_video_fault(x) from public.ad_videos x where x.id = w) is distinct from 'offer_ended' then raise exception 'an offer nobody gives'; end if;
 
  -- The four cards, for the owner only.
- if public.owner_campaign('plan')->>'says' !~ 'In use' or jsonb_array_length(public.owner_campaign('coupons')->'rows') <> 2 or public.owner_campaign('practice') <> '{}' or public.owner_campaign('calendar') <> '{}' then raise exception 'cards'; end if;
+ if public.owner_campaign('plan')->>'says' !~ 'In use' or jsonb_array_length(public.owner_campaign('coupons')->'rows') <> 2 or public.owner_campaign('practice') <> '{}' or jsonb_array_length(public.owner_campaign('calendar')->'rows') <> 13 then raise exception 'cards'; end if;
  perform set_config('request.jwt.claims', '{}', true); perform set_config('request.jwt.claim.sub', '', true);
  begin perform public.owner_campaign('plan'); raise exception 'a stranger reads the plan'; exception when insufficient_privilege then null; end;
  if exists (select 1 from public.master_timetable m where array_to_string(m.clicks, ' ') ~ '/admin → (Ads|Home|Settings → Stores)') then raise exception 'an old page name'; end if;

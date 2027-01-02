@@ -113,7 +113,8 @@ switches that cannot be read = 503 and "try again", never an empty list.
   WebP: those two get `/media/j/<id>.jpg`, the same picture converted once and kept in R2.
 - **Would still be refused, and is not a repair for the code**: TikTok requires a brand and Snapchat a brand, GTIN or MPN on every product, and no product has a confirmed one (`brand_verified`): the owner decides.
   Google needs a page where the order can be placed: keep its feed off until ordering and indexing are on. Google has no Iraq, TikTok names no Iraqi dinar. From 31 January 2027 Google wants 500 px on each side.
-- **Needs the database**: a description that is not the title (the catalogue's answer has no page text), more pictures per product, `brand_verified`.
+- **Since 2 January 2027** the page's own short text and up to four pictures come from `public_feed_words` (`SESSION-M11.md`, section 8); still open: `brand_verified`.
+- **Eighth switch, "Results sent back to the ad"** (`sales_back`, off): confirmed, delivered and refused orders (`SESSION-M11.md`, section 6).
 - **Changed**: Google's id was `sa-<slug>`. No product had been submitted there, so nothing is lost. The Meta feed now also holds the sets.
 - The stores are `noindex` until launch. Google may refuse products on such pages until indexing is on.
 

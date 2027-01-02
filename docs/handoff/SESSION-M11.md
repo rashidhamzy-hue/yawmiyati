@@ -7,9 +7,9 @@ Status words: VERIFIED LIVE, DATABASE-TESTED, CI-PASSED, SOURCE-ONLY. No ad acco
 | Part | What | State |
 |---|---|---|
 | A | The two market checks (loaded privately), levels A and B, country by figures, own money, three corrected pages | merged ([1041](https://github.com/rashidhamzy-hue/yawmiyati/pull/1041)), applied, deployed: DATABASE-TESTED and read on the real database |
-| B | Coupon sentence, campaign plan, platform rules, owner's list, `owner_campaign`, page names, "Taager calls" | migration `20270206110000_ad_plan.sql` |
-| C | Practice months, sales sent back | migration `20270206120000_sales_back.sql`, same pull request as B |
-| D | Social calendar, feeds | open |
+| B | Coupon sentence, campaign plan, platform rules, owner's list, `owner_campaign`, page names, "Taager calls" | merged ([1042](https://github.com/rashidhamzy-hue/yawmiyati/pull/1042)), applied, deployed: DATABASE-TESTED |
+| C | Practice months, sales sent back | merged with B, applied, deployed: DATABASE-TESTED, off |
+| D | Social calendar, feeds | migrations `20270206130000_social_week.sql` and `20270206140000_feed_words.sql` |
 
 ## 1. Which products may be advertised
 
@@ -35,7 +35,7 @@ Status words: VERIFIED LIVE, DATABASE-TESTED, CI-PASSED, SOURCE-ONLY. No ad acco
 
 ## 3. Saudi Arabia's first answer (2 January 2027)
 
-- Level A: none. Level B: 4 products (12818, 15015, 21862, 22929); 21862 waits for warm weather once part B is applied. Every other store: none, because no delivered order has been marked right there.
+- Level A: none. Level B: 3 products (12818 hoverboard, 15015 thermal printer, 22929 neck massager). 21862, the cooled car seat, waits for warm weather. Every other store: none, because no delivered order has been marked right there.
 - The first 24 places of Saudi Arabia's lists hold no product that fails at a real shop.
 - 22348 passes at a real shop and misses level A only by what it earns; a price of 225 SAR would bring it to A and still pass the shop. That is the owner's choice.
 - Price cuts for the first alignment: it brings 18562, 19911 and 18864 down by itself, to 160, 319 and 148 SAR. No separate tap is needed. They pass the shop then, but earn too little for an ad.
@@ -72,3 +72,22 @@ Each month has a winner, a loser, a false winner whose parcels are refused, stoc
 - It carries the ad's click number, the order number and the amount. No name, phone or address. The click number is wiped once sent, and after a week in any case.
 - It runs once a day with the daily check and needs "Where each order came from". Secrets: `SNAP_PIXEL` and `SNAP_CAPI_TOKEN`, `META_PIXEL` and `META_CAPI_TOKEN`, `TIKTOK_PIXEL` and `TIKTOK_EVENTS_TOKEN`.
 - Not proven: what the real platforms answer. Send one test event to each before the first ad.
+
+## 7. Free posts (part D, off)
+
+- A week has 13 places: four Reels (Sunday, Tuesday, Thursday, Saturday), two picture posts (Monday, Friday), one story a day (`social_week`). A Reel place stays open without a finished video.
+- Drafts come only from approved words and pictures: a question and answer of the section guides beside a product it really speaks of (`SHOWN`: a lunch box does not stand beside advice on pot sizes), or a product's own title and benefit line (`social-week.ts`). Nothing is generated.
+- A price stands only in a story, with its date; the database refuses it in a picture post. No old price in Saudi Arabia. At most one post in three sells, counted over 30 days.
+- Posts go out in each country's evening, later in Ramadan, a price story at 12:30 (`social_hours`). These hours are a starting value, not a measured fact.
+- Ramadan 2027 is expected from 8 February to 8 March; it depends on the moon. Ramadan things lead from 18 January. Corrected in `/admin`, the calendar moves with it.
+- Each day's posts ask for a tap. Meta's interface posts Reels and picture posts on Instagram and Facebook at the hour. Snapchat, TikTok and every story come as a ready pack in Telegram (picture, text, link): a story sent by interface would be a bare picture without its words, date or link.
+- The claims check runs when a draft is made and again just before it goes out (`social_claims`, `social_fault`): health, slimming, eyesight, whitening, copied brands, prices, guarantees, a changed first picture, an open question about the page.
+- New drafts are made in the first hour of the owner's morning, only while "Free posts" is on. Before that the calendar shows the drafts this session wrote.
+- Not proven: what Instagram and Facebook answer. No account exists.
+
+## 8. Product lists (part D, off)
+
+- All 1,689 main pictures on sale were measured on 2 January 2027: 20 are under 500 px on one side (11 Saudi Arabia, 1 UAE, 6 Egypt, 2 Iraq, none in Oman). They are long, narrow pictures. Google refuses them from 31 January 2027.
+- Six of them have a better approved picture, and the lists use it (`feed_pictures`; the product page is unchanged). The other 14 have none yet. Nothing was cropped or drawn.
+- A product now says its page's own short text, up to 500 characters, and shows up to four approved pictures (`public_feed_words`). Text with a price, a discount, free delivery or a guarantee is replaced by the name and the section.
+- No brand is stated where none is confirmed: "no identifier" stays.

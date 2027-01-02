@@ -16,7 +16,7 @@ The earning levels, the target per order and every other figure of the ad rule a
 | Decisions | Once a day by `LAUNCH-PLAN.md`. Stops are automatic; a new test or a higher budget waits for a tap on Telegram | `decide.ts` |
 | Judging | Our own orders: placed, confirmed, then what delivered orders leave after the ads. "Too early" until there is enough | `ads_table_rows` |
 | Videos | One list; the price or offer in each is compared with the page every day, and at every tick while its ad runs | `ad_videos` |
-| Posts | One reel a day, stories from the daily offers, at most one post in three selling, each after a tap. Instagram and Facebook by the system, Snapchat and TikTok by hand from Telegram | `social.ts`, `posting.ts` |
+| Posts | Since 2 Jan 2027: four Reels, two picture posts and one story a day each week (`SESSION-M11.md`, section 7); before: one reel a day, stories from the daily offers, at most one post in three selling, each after a tap. Instagram and Facebook by the system, Snapchat and TikTok by hand from Telegram | `social.ts`, `posting.ts` |
 | Links | `utm_source`, `utm_medium`, `utm_campaign`, `utm_content` as `order_ad_stops` expects | `links.ts` |
 | Taager sale or new deal | The story and its text are asked the same day, and the ad test too when its video exists; otherwise the message says that a video is needed. When it ends, the ad stops and the posts are taken down (Facebook) or named for deleting (the others) | `run.ts`, `social_watch` |
 | What the owner sees | The morning message; in Analytics one table per product and one per video | `OwnerAdTables.tsx` |
