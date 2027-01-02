@@ -103,7 +103,7 @@ from brain_cost_ledger where created_at > now() - interval '7 days' group by 1, 
 
 ## The Master Agent (1 Jan 2027, prepared and OFF)
 
-**Measured on 1 Jan 2027** (tokens counted by the API x the price list): three real exams of 70 calls, $0.0679, $0.0628 and $0.0630, together $0.194; one question about $0.0009.
+**Measured on 1 Jan 2027** (tokens counted by the API x the price list): three real exams of 70 calls, $0.0679, $0.0628 and $0.0630, together $0.194; three more on 2 Jan, $0.0637, $0.0636 and $0.0638, together $0.191 (all six: $0.385); one question about $0.0009.
 
 Prices read again on the makers' page on 1 Jan 2027: Haiku 5.5 unchanged; Sonnet 5.6 $2 in / $10 out per million tokens, cache write $2.50 (5 min), cache read $0.10. The Master uses Haiku 5.5 for
 free questions and the daily brief, Sonnet 5.6 for the weekly review. Computed from the size of the made-up page (18,000 characters), not measured on a paid call:
