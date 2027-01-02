@@ -84,7 +84,7 @@ describe("the page", () => {
     expect(container.querySelector("[data-customer-refused='2']")!.textContent).toContain("Two in 90 days");
     expect(container.querySelectorAll("[data-customer-order]")).toHaveLength(2); expect(container.querySelector("[data-customer-order='SA-8100002']")!.textContent).toContain("158.00 SAR");
     expect(container.querySelector("[data-customer-case='SA-C000001']")).toBeTruthy();
-    expect(container.querySelector("[data-customer-tick=offers]")!.textContent).toContain("she took it back");
+    expect(container.querySelector("[data-customer-tick=offers]")!.textContent).toContain("taken back by the customer");
     expect((container.querySelector("[data-customer-note]") as HTMLTextAreaElement).value).toBe("call after five");
     // What was typed is gone from the field, and nothing is kept in the browser. No link, button or file offers more than this one customer.
     expect((container.querySelector("[data-customer-typed]") as HTMLInputElement).value).toBe("");
@@ -98,7 +98,7 @@ describe("the page", () => {
     const { container } = render(<OwnerCustomer {...props} pages={pages(page({ details: null, details_why: "emptied", emptied_at: "2027-08-01T00:00:00+00:00", delete_asked_at: "2027-08-01T00:00:00+00:00", note: null }))} />);
     find("0512345678");
     await waitFor(() => expect(container.querySelector("[data-customer-details=emptied]")).toBeTruthy());
-    expect(container.querySelector("[data-customer-details]")!.textContent).toContain("emptied on 2027-08-01 (she asked for deletion)");
+    expect(container.querySelector("[data-customer-details]")!.textContent).toContain("emptied on 2027-08-01 (the customer asked for deletion)");
     expect(container.querySelector("[data-customer-note]")).toBeNull(); expect(container.querySelectorAll("[data-customer-order]")).toHaveLength(2);
   });
   it("finds by order number in the chosen store, and says plainly when there is nobody or when a look is refused", async () => {

@@ -9,7 +9,7 @@ const MINUTES: Record<Task["kind"], number> = { order: 5, sync: 20, link: 5, mis
 /** A task of the Master whose subject already stands in the list with a live figure. */
 function saidAlready(d: DayTask, live: readonly Task[]): boolean {
   const has = (test: (t: Task) => boolean) => live.some(test), kind = d.ref.split(":")[0];
-  return (kind === "held" && has((t) => t.key.startsWith("order:"))) || (kind === "cases" && has((t) => t.key === "cases"))
+  return (kind === "held" && has((t) => t.key.startsWith("order:"))) || (kind === "cases" && has((t) => t.key === "cases")) || (kind === "not_sent" && has((t) => t.key === "unsent"))
     || (d.ref === "plan:sync" && has((t) => t.kind === "sync")) || (d.ref === "plan:add_all" && has((t) => t.kind === "missing"));
 }
 export type Day = { live: Task[]; clock: DayTask[]; open: number; minutes: number };

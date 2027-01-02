@@ -29,7 +29,7 @@ function stub(homes: (m: string) => unknown | null, extra: Record<string, (b: Re
   }));
   return calls;
 }
-const PAGES = { home: () => import("../routes/admin"), orders: () => import("../routes/admin_.orders"), money: () => import("../routes/admin_.money"), settings: () => import("../routes/admin_.settings") };
+const PAGES = { home: () => import("../routes/admin"), orders: () => import("../routes/admin_.orders"), money: () => import("../routes/admin_.money"), settings: () => import("../routes/admin_.settings"), customers: () => import("../routes/admin_.customers") };
 async function open(page: keyof typeof PAGES = "home") {
   const { Route } = await PAGES[page]();
   const Page = Route.options.component as () => JSX.Element;
@@ -54,12 +54,14 @@ describe("the owner's short page (/admin)", () => {
     expect(screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent!.replace(/ ·.*/, ""))).toEqual(["Ask the Master", "Your day", "Your stores"]);
     expect(screen.getByText("Nothing needs you today. Enjoy your day.")).toBeInTheDocument();
     expect(document.querySelector("[data-figure=orders]")!.textContent).toContain("Ordering is off");
+    // The kept page could not be read here: a number says so, it never stays on "Reading…".
+    await waitFor(() => expect(document.querySelector("[data-numbers]")!.textContent).not.toContain("Reading")); expect(document.querySelector("[data-figure=delivered]")!.textContent).toContain("Could not be read");
     expect(screen.queryByText(/Claude has something to fix/)).toBeNull();
     const table = screen.getByRole("table");
     expect(within(table).getAllByRole("row")).toHaveLength(6);
     expect(within(table).getAllByText("290")).toHaveLength(5);
     // Before launch only the store's status is read: one call per store, one store after another. The orders not sent yet are one read for all five.
-    await waitFor(() => expect(calls.filter((c) => c.fn !== "owner_master").map((c) => c.fn + (c.body.p_store ? ":" + c.body.p_store : ""))).toEqual(["owner_problems", "owner_orders_waiting", "owner_held_files", "owner_rates", "owner_desk", ...STORES.map((m) => "owner_home:" + m), "owner_sync_state", "owner_stock_block"]));
+    await waitFor(() => expect(calls.filter((c) => c.fn !== "owner_master" && c.fn !== "owner_orders_waiting").map((c) => c.fn + (c.body.p_store ? ":" + c.body.p_store : ""))).toEqual(["owner_problems", "owner_held_files", "owner_rates", "owner_desk", ...STORES.map((m) => "owner_home:" + m), "owner_sync_state", "owner_stock_block"])); expect(calls.filter((c) => c.fn === "owner_orders_waiting")).toHaveLength(1);
     // The Master's two kept answers do not wait for the stores: both are asked before the second store is read.
     expect(calls.filter((c) => c.fn === "owner_master").map((c) => c.body.p_what).sort()).toEqual(["state", "today"]); expect(calls.findLastIndex((c) => c.fn === "owner_master")).toBeLessThan(calls.findIndex((c) => c.body.p_store === "ae"));
     // Before the first comparison (or before the database update) the page claims nothing.
@@ -162,7 +164,7 @@ describe("the owner's short page (/admin)", () => {
   it("the Orders page: nothing waiting is one line, stores are read one after another, and what could not be read is never a zero", async () => {
     const calls = stub((m) => home(m), { brain_order_status_report: (b) => ({ days: 7, products: [], status_names: [], conflicts: [], last_error: null, totals: { placed: 0 }, store: b.p_store }), brain_order_quality: () => ({ queue: [], blacklist: [], rule: {} }) });
     await open("orders");
-    expect(await screen.findByText("No order and no customer is waiting for you.")).toBeInTheDocument();
+    expect(await screen.findByText("No order is waiting for you.")).toBeInTheDocument();
     await waitFor(() => expect(calls.filter((c) => c.fn === "brain_order_status_report").map((c) => [c.body.p_store, c.body.p_days])).toEqual([...STORES.map((m) => [m, 7]), ...STORES.map((m) => [m, 90])]));
     expect([...document.querySelectorAll("[data-orders-line]")].map((l) => l.textContent)).toEqual(STORES.map((m) => NAME[m] + "Ordering is off"));
     cleanup(); vi.unstubAllGlobals(); window.sessionStorage.clear();
@@ -183,14 +185,15 @@ describe("the owner's short page (/admin)", () => {
     const figure = (k: string) => document.querySelector(`[data-figure=${k}]`)!.textContent;
     expect(figure("orders")).toBe("Orders today73 on the way to customers"); expect([...document.querySelectorAll("[data-store-row=sa] td")].at(-1)!.textContent).toBe("7");
     expect(screen.getByText(/1 open case, 1 late: a customer or an order is waiting for you/)).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Show it" })).toHaveAttribute("href", "/admin/orders#cases");
-    cleanup(); window.sessionStorage.clear(); await open("orders");
+    expect(screen.getByRole("link", { name: "Show it" })).toHaveAttribute("href", "/admin/customers#cases");
+    cleanup(); window.sessionStorage.clear(); await open("customers"); await waitFor(() => expect(document.querySelector("[data-case]")).not.toBeNull());
     const box = document.querySelector("[data-case='SA-C123456']")!; expect(box.textContent).toContain("Money must go back"); expect(box.textContent).toContain("وين فلوسي؟");
     const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
     fireEvent.click(box.querySelector("[data-step=paid_all]")!); expect(confirm).toHaveBeenCalledWith("Does the customer have the money in hand?"); expect(calls.some((c) => c.fn === "owner_case_step")).toBe(false);
     confirm.mockReturnValue(true); fireEvent.click(box.querySelector("[data-step=paid_all]")!); await screen.findByText(/This order was not paid/);
     fireEvent.click(document.querySelector("[data-step=later]")!); await screen.findByText(/I write again tomorrow/);
     expect(calls.filter((c) => c.fn === "owner_case_step").map((c) => c.body)).toEqual([{ p_case: "SA-C123456", p_step: "paid_all", p_amount: null }, { p_case: "SA-C123456", p_step: "later", p_amount: null }]);
+    cleanup(); window.sessionStorage.clear(); await open("orders"); await waitFor(() => expect(document.querySelector("[data-cases-elsewhere]")!.textContent).toContain("1 customer case is open"));
     const lists = document.querySelector<HTMLDetailsElement>("[data-more-lists]")!; expect(calls.some((c) => c.fn === "owner_desk_more")).toBe(false);
     lists.open = true; fireEvent(lists, new Event("toggle"));
     await waitFor(() => { for (const line of ["2 × خلاط, Saudi Arabia: broken or faulty, 1 open, $40.00 paid back", "جدة, Saudi Arabia: 3 refused, 5 delivered", "مروحة, Egypt: 3 pieces left"]) expect(lists.textContent).toContain(line); });
@@ -225,8 +228,9 @@ describe("the owner's short page (/admin)", () => {
 
   it("Home never says that nothing needs the owner while an order has not reached the order site (30 Dec 2026)", async () => {
     stub((m) => home(m), { owner_orders_waiting: () => [{ store: "sa", order: "SA-1000007", at: new Date(Date.now() - 3 * 3600e3).toISOString(), ends_at: new Date(Date.now() + 100 * 3600e3).toISOString(), next_at: null, tries: 3, why: "connector_503", usd: 20, items: [], stopping: false }] });
-    await open(); expect(await screen.findByText(/Saudi Arabia, SA-1000007/)).toBeInTheDocument();
-    await waitFor(() => expect(document.querySelector("[data-only-below]")).not.toBeNull()); expect(document.querySelector("[data-nothing-to-do]")).toBeNull();
+    await open(); expect(await screen.findByText(/1 order is not at the order site yet/)).toBeInTheDocument(); expect(document.querySelector("[data-nothing-to-do]")).toBeNull();
+    expect(screen.getByRole("link", { name: "Show it" })).toHaveAttribute("href", "/admin/orders#not-sent");
+    cleanup(); window.sessionStorage.clear(); await open("orders"); expect(await screen.findByText(/Saudi Arabia, SA-1000007/)).toBeInTheDocument(); expect(document.querySelector("[data-nothing-waiting]")).toBeNull();
   });
 
   it("Orders, the tools: settle Taager's words, correct an order, unblock a customer, orders by product; Cancel writes nothing (30 Dec 2026)", async () => {
@@ -245,15 +249,15 @@ describe("the owner's short page (/admin)", () => {
     await screen.findByText(/"taager-odd" now means: Delivered and paid/); expect(wrote().at(-1)!.body).toEqual({ p_raw_status: "taager-odd", p_status: "delivered", p_note: null });
     const tool = (id: string) => document.querySelector<HTMLDetailsElement>(`[data-tool=${id}]`)!;
     await waitFor(() => expect(screen.getByRole("button", { name: "Refresh" })).toBeEnabled());
-    expect(tool("blocked").textContent).toContain("Egypt, customer c41f: 2 not received in 90 days, 1 received"); fireEvent.click(within(tool("blocked")).getByRole("button", { name: "Unblock", hidden: true }));
-    await waitFor(() => expect(wrote().at(-1)).toMatchObject({ fn: "brain_customer_unblock", body: { p_store: "eg", p_phone_hash: key } }));
-    await waitFor(() => expect(screen.getByRole("button", { name: "Refresh" })).toBeEnabled());
     const form = tool("correct").querySelector("form")!, set = (n: string, value: string) => fireEvent.change(form.querySelector(`[name=${n}]`)!, { target: { value } });
     set("store", "ae"); set("order", "AE-1000001"); set("status", "refused"); set("reason", "test order"); fireEvent.submit(form);
     await waitFor(() => expect(wrote().at(-1)!.body).toEqual({ p_store: "ae", p_order: "AE-1000001", p_status: "refused", p_reason: "test order" }));
     tool("products").open = true; fireEvent(tool("products"), new Event("toggle"));
     fireEvent.change(await waitFor(() => { const s = tool("products").querySelector("select"); if (!s) throw Error("closed"); return s; }), { target: { value: "ae" } });
-    await waitFor(() => expect(document.querySelector("[data-by-product=QA1]")!.textContent).toBe("منتج تجريبي3 placed · 1 delivered · 1 refused · $9.50 profit")); confirm.mockRestore();
+    await waitFor(() => expect(document.querySelector("[data-by-product=QA1]")!.textContent).toBe("منتج تجريبي3 placed · 1 delivered · 1 refused · $9.50 profit"));
+    cleanup(); window.sessionStorage.clear(); await open("customers"); await waitFor(() => expect(document.querySelector("[data-blocked]")).not.toBeNull());
+    expect(tool("blocked").textContent).toContain("Egypt, customer c41f: 2 not received in 90 days, 1 received"); fireEvent.click(within(tool("blocked")).getByRole("button", { name: "Unblock", hidden: true }));
+    await waitFor(() => expect(wrote().at(-1)).toMatchObject({ fn: "brain_customer_unblock", body: { p_store: "eg", p_phone_hash: key } })); confirm.mockRestore();
   });
 
   it("Settings, the tools per store: the order link, Taager discounts proven, Taager's rules; each asks first (30 Dec 2026)", async () => {

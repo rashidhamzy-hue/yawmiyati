@@ -1,11 +1,11 @@
-// The owner's customer page (31 Dec 2026, docs/handoff/CUSTOMER-DATA.md): one customer at a time, by her phone or an order number. Opened from "Orders".
+// The owner's Customers page: open cases, one customer at a time (docs/handoff/CUSTOMER-DATA.md), and who is on watch or blocked.
 import { createFileRoute } from "@tanstack/react-router";
 import { BRAND } from "@/lib/brand";
 import { pageRobots } from "@/lib/seo/indexing";
-import { OwnerCustomer } from "@/components/owner/OwnerCustomer";
+import { OwnerCustomers } from "@/components/owner/OwnerCustomers";
 import { OwnerShell } from "@/components/owner/OwnerShell";
 
 export const Route = createFileRoute("/admin_/customers")({
-  head: () => ({ meta: [{ title: BRAND.nameLatin + " | Owner, a customer" }, { name: "robots", content: pageRobots("/admin/customers") }] }),
-  component: () => <OwnerShell page="customers">{(p) => <OwnerCustomer {...p} />}</OwnerShell>,
+  head: () => ({ meta: [{ title: BRAND.nameLatin + " | Owner, customers" }, { name: "robots", content: pageRobots("/admin/customers") }] }),
+  component: () => <OwnerShell page="customers">{(p) => <OwnerCustomers {...p} />}</OwnerShell>,
 });

@@ -37,8 +37,21 @@ export function StatusNames({ reports, brain, act, busy }: Act & { reports: (Ord
   </section>;
 }
 
-/** Folded: correct one order, blocked customers, orders by product. */
-export function OrderTools({ brain, act, busy, blocked }: Act & { brain: Brain; blocked: { m: MarketCode; b: OrderQuality["blacklist"][number] }[] }) {
+export type Blocked = { m: MarketCode; b: OrderQuality["blacklist"][number] };
+/** Customers whose next order waits or is refused, each with the reason; on the Customers page. */
+export function BlockedCustomers({ brain, act, busy, blocked, note }: Act & { brain: Brain; blocked: Blocked[] | null; note?: string }) {
+  return <section id="blocked" aria-labelledby="blocked-h" className={card + " scroll-mt-4 text-sm"} data-tool="blocked">
+      <h2 id="blocked-h" className={heading}>On watch or blocked{blocked ? ` (${blocked.length})` : ""}</h2>
+      {note && <p role="status" className="mt-1 font-semibold">{note}</p>}
+      {blocked === null ? <p className={muted}>Reading…</p> : <>
+      <p className={"py-1 " + muted}>{blocked.length ? "They refused a parcel, sent a false order, or were not reached twice in a row. The next order waits for you, or is refused for 180 days." : "Nobody."}</p>
+      {blocked.length > 0 && <ul className="divide-y pb-2">{blocked.map(({ m, b }) => <li key={m + b.key} data-blocked={b.customer} className="flex flex-wrap items-center justify-between gap-2 py-2"><span>{STORE_NAME[m]}, customer {b.customer}: {b.standing?.reason ? heldWhy([b.standing.reason]) : `${b.undelivered_90d} not received in 90 days`}, {b.delivered_all_time} received. {b.standing?.until ? `Refused until ${new Date(b.standing.until).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}.` : "The next order waits for you."}</span>
+        <button type="button" disabled={!!busy} className="btn-outline btn-compact" onClick={() => void act("unblock:" + b.key, `Let customer ${b.customer} in ${STORE_NAME[m]} order again?`, () => brain.customerUnblock(m, b.key), `Customer ${b.customer} can order again.`)}>Unblock</button></li>)}</ul>}</>}
+  </section>;
+}
+
+/** Folded: correct one order, orders by product. */
+export function OrderTools({ brain, act, busy }: Act & { brain: Brain }) {
   function correct(e: FormEvent<HTMLFormElement>) {
     e.preventDefault(); const f = new FormData(e.currentTarget), m = String(f.get("store")) as MarketCode, order = String(f.get("order")).trim(), status = String(f.get("status")) as OrderStatusName;
     void act("correct", `Set order ${order} in ${STORE_NAME[m]} to: ${STATUS_WORDS[status]}?\n\nMoney and counts follow. Taager is not told.`, () => brain.orderStatusCorrect(m, order, status, String(f.get("reason"))), `Order ${order}: ${STATUS_WORDS[status]}.`);
@@ -54,10 +67,6 @@ export function OrderTools({ brain, act, busy, blocked }: Act & { brain: Brain; 
         <label className="font-semibold">Why<input name="reason" required minLength={5} className={field} /></label>
         <div><button type="submit" disabled={!!busy} className="btn-outline btn-compact">Correct</button></div>
       </form></details>
-    <details data-tool="blocked"><summary className={fold}>Customers on watch or blocked ({blocked.length})</summary>
-      <p className={"pb-2 " + muted}>{blocked.length ? "They refused a parcel, sent a false order, or were not reached twice in a row. The next order waits for you, or is refused for 180 days." : "Nobody."}</p>
-      {blocked.length > 0 && <ul className="divide-y pb-2">{blocked.map(({ m, b }) => <li key={m + b.key} data-blocked={b.customer} className="flex flex-wrap items-center justify-between gap-2 py-2"><span>{STORE_NAME[m]}, customer {b.customer}: {b.standing?.reason ? heldWhy([b.standing.reason]) : `${b.undelivered_90d} not received in 90 days`}, {b.delivered_all_time} received. {b.standing?.until ? `Refused until ${new Date(b.standing.until).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}.` : "The next order waits for you."}</span>
-        <button type="button" disabled={!!busy} className="btn-outline btn-compact" onClick={() => void act("unblock:" + b.key, `Let customer ${b.customer} in ${STORE_NAME[m]} order again?`, () => brain.customerUnblock(m, b.key), `Customer ${b.customer} can order again.`)}>Unblock</button></li>)}</ul>}</details>
     <details data-tool="products" onToggle={(e) => setProducts(e.currentTarget.open)}><summary className={fold}>Orders by product</summary>{products && <ByProduct brain={brain} />}</details>
   </section>;
 }

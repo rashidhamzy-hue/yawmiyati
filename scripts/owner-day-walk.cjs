@@ -43,6 +43,7 @@ const TECH=/\b(cron|migration|gate line|RPC|edge function|webhook|payload|null|u
    if(seen.wide>1)bad("scrolls sideways by "+seen.wide+"px");
    if(seen.small.length)bad("too small to tap: "+[...new Set(seen.small)].join(" | "));
    if(seen.tiny)bad(seen.tiny+" texts under 12 px");
+   if(/Reading(…|\.\.\.)/.test(seen.text))bad('"Reading…" never ends');
    const tech=TECH.exec(seen.text);if(tech)bad('a word of our technique: "'+seen.text.slice(Math.max(0,tech.index-40),tech.index+40).replace(/\n/g," ")+'"');
    if(w<1024&&seen.bar!=="Today,Orders,Chat,Money,More")bad("the bar is "+seen.bar);
    if(id==="today"){const open=Number(await p.locator("[data-day]").getAttribute("data-open")),line=await p.locator("[data-day-line]").innerText().catch(()=>"");if(open&&!line.startsWith(open+" thing")||!open&&/^\d+ thing/.test(line))bad("the headline does not fit the list: "+line);if(day.says&&!day.says.test(line))bad("the headline is: "+line);}
