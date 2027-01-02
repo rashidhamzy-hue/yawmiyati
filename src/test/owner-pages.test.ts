@@ -21,7 +21,7 @@ describe("Products: one row", () => {
     for (const s of ["sa", "ae", "om", "eg", "iq"] as Market[]) {
       const m = MARKETS[s], f = fact(s, 1, { price: 45, cost: 12, min: 20, shop: 50 }), r = productRow(s, f, null, { now: NOW }), net = netPerDelivered(f.price_minor, { cost_minor: f.cost_minor!, floor_minor: f.minimum_minor! }, m, m.defaultDeliveryRateBps, false);
       expect(r.profit).toBeCloseTo(minorToUsd(net, m), 1); expect(r.delivery).toBeCloseTo(minorToUsd(worstDeliveryFee(m), m), 1);
-      expect(r.ad_ok).toBe(adProduct({ market: s, delivered_minor: f.price_minor + worstDeliveryFee(m), competitor_delivered_minor: usdToMinor(50, m) + worstDeliveryFee(m), profit_usd: minorToUsd(net, m), on_sale: true }).ok);
+      expect(r.ad_ok).toBe(adProduct({ market: s, level: "A", profit_usd: minorToUsd(net, m), on_sale: true }).ok);
       if (s === "sa") expect(r.ad_ok).toBe(true);
     }
   });
@@ -32,10 +32,11 @@ describe("Products: one row", () => {
     const facts = (per_usd: number): StoreFacts => ({ store: "eg", full_sync_at: null, visible: true, free_from: null, per_usd, rows: [f] });
     expect(at48.profit!).toBeGreaterThan(10); expect(adLevels(facts((48 * at48.profit!) / 9.5))).toMatchObject({ shown: 1, level_usd: 10, under: 1, under_at_price_rate: 0 }); expect(adLevels(facts(48)).under).toBe(0);
   });
-  it("a shop price older than 14 days no longer passes, and look-alikes are never the cheapest shop", () => {
-    const f = fact("sa", 1, { price: 60, cost: 12, min: 20, shop: 70 }), old = { ...f, shops: f.shops!.map((x) => ({ ...x, seen_at: new Date(NOW - 15 * 86_400_000).toISOString() })) };
-    expect(productRow("sa", f, null, { now: NOW }).ad_ok).toBe(true); expect(productRow("sa", old, null, { now: NOW }).ad_reasons).toEqual(["check_too_old"]);
-    const alike = { ...f, shops: [1, 2].map((i) => ({ ...f.shops![0]!, url: "https://shop.example/" + i, match: "similar" as const })) }, r = productRow("sa", alike, null, { now: NOW }); expect(r.shop).toBeNull(); expect(r.ad_reasons).toEqual(["market_not_checked"]);
+  it("the database's level decides about ads, and look-alikes are never the cheapest shop", () => {
+    const f = fact("sa", 1, { price: 60, cost: 12, min: 20, shop: 70 });
+    expect(productRow("sa", f, null, { now: NOW })).toMatchObject({ ad_ok: true, ad_level: "A" }); expect(productRow("sa", { ...f, ad: { level: "B" } }, null, { now: NOW })).toMatchObject({ ad_ok: true, ad_level: "B" });
+    expect(productRow("sa", { ...f, ad: { why: ["check_too_old"] } }, null, { now: NOW })).toMatchObject({ ad_ok: false, ad_level: null, ad_reasons: ["check_too_old"], ad_why: ["Its last shop check is more than 14 days old."] });
+    const alike = { ...f, ad: undefined, shops: [1, 2].map((i) => ({ ...f.shops![0]!, url: "https://shop.example/" + i, match: "similar" as const })) }, r = productRow("sa", alike as never, null, { now: NOW }); expect(r.shop).toBeNull(); expect(r.ad_reasons).toEqual(["market_not_checked"]);
   });
   it("never calls Souq Waffar the cheapest shop: it is shown apart", () => {
     const only = productRow("sa", fact("sa", 1, { seller: 20 }), null), both = productRow("sa", fact("sa", 2, { shop: 50, seller: 20 }), null);

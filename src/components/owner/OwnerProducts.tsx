@@ -177,7 +177,7 @@ function Details({ pages, row, stock, onClose, onRecall, onPlace }: { pages: Own
         {line("Cheapest identical in a shop", r.shop ? shop(r.shop) : "none on file")}{line("Against that shop", against(r))}
         {r.taager_seller && line("Another Taager seller (not a shop price)", shop(r.taager_seller))}
         {line("Offers", r.offers.length ? <>{r.offers.map((o) => OFFER_WORDS[o]).join(", ")}{d?.quantity.map((q) => <span key={q.quantity} className="block text-xs font-normal text-muted-foreground">{q.quantity} for {usd(q.price)}</span>)}{d?.daily_price ? <span className="block text-xs font-normal text-muted-foreground">Today: {usd(d.daily_price)}</span> : null}</> : "none")}
-        {line("Ads", r.ad_ok ? "Ready" : <>Not ready<span className="block text-xs font-normal text-muted-foreground">{r.ad_why.join(" ")}</span></>)}
+        {line("Ads", r.ad_ok ? (r.ad_level === "B" ? "Ready for small tests with free credit: no shop sells the same item" : "Ready: it passes at a real shop") : <>Not ready<span className="block text-xs font-normal text-muted-foreground">{r.ad_why.join(" ")}</span></>)}
         {line("Last 30 days", `${r.views.toLocaleString("en-US")} ${r.views === 1 ? "view" : "views"}, ${r.orders} ${r.orders === 1 ? "order" : "orders"}`)}
       </dl>
       <RecallThis pages={pages} store={r.store} sku={r.sku} after={onRecall} />

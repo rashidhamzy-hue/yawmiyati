@@ -1,17 +1,16 @@
-// The one ad-product rule (owner, 26 Dec 2026, completed 28 Dec 2026, docs/handoff/ADS-SOCIAL-2026-12-28.md). A product is advertised only
-// when ALL of this holds: a delivered order earns at least the amount below, in real dollars (the reporting rate) at today's price and
-// full Taager cost; it is in stock with a margin; its main picture is approved; it is not at the lower profit level; the order checks do
-// not stop it; and a market check of the last 14 days passes. A check passes through a shop that does not sell Taager's products and is
-// at most 10% cheaper at the door, and only where the product also passes the owner's rule for real shops (1 Jan 2027: two look-alikes are no
-// pass any more). "Nothing found" is not a pass.
+// The one ad-product rule (owner, 26 Dec 2026, completed 28 Dec 2026; two levels since 2 Jan 2027, docs/handoff/SESSION-M11.md). A product is
+// advertised only when ALL of this holds: a delivered order earns at least the amount below, in real dollars (the reporting rate) at today's
+// price and full Taager cost; it is in stock with a margin; its main picture is approved; it is not at the lower profit level; the order
+// checks do not stop it; and the database gives it a level (table ad_levels, migration 20270206090000): A = it passes at a real shop, seen in
+// the last 14 days; B = looked for and no identical item found, credit money only. No level = no ad. What was found at other shops, the
+// season, the picture's score, open questions about the page and the words an ad may not use are judged there, in one place.
 // Pure; `scripts/ad-candidates.ts` reads the private export and prints verdicts, never a cost or a profit.
 import type { PriceMarket } from "./switch.ts";
 
-export const AD_MAX_ABOVE_CHEAPEST_BPS = 11000;
 export const AD_MIN_PROFIT_USD: Record<PriceMarket, number> = { sa: 12, ae: 10, om: 10, eg: 10, iq: 10 };
 export const AD_CHECK_DAYS = 14;
-/** The margin of safety: at least this many pieces at Taager, and at least a week at the speed they leave its stock. */
-export const AD_STOCK_PIECES = 20, AD_STOCK_DAYS = 7;
+/** The margin of safety: at least this many pieces at Taager, and at least two weeks at the speed they leave its stock (ad_rules says the same). */
+export const AD_STOCK_PIECES = 30, AD_STOCK_DAYS = 14;
 export const adStock = (low: number | null | undefined, perDay: number | null | undefined, nearlyOut?: boolean): "safe" | "thin" | "unknown" =>
   nearlyOut ? "thin" : typeof low !== "number" ? "unknown" : low < AD_STOCK_PIECES || low < (perDay ?? 0) * AD_STOCK_DAYS ? "thin" : "safe";
 /** The pieces left must also cover this many days of the orders the ads should bring (owner, 28 Dec 2026). */
@@ -27,14 +26,8 @@ export const AD_SYNC_HOURS: Partial<Record<PriceMarket, number>> = { iq: 24 };
 
 export type AdFacts = {
   market: PriceMarket;
-  /** What one piece costs the shopper at the door. */
-  delivered_minor: number;
-  /** The cheapest identical item at a real shop with its delivery, seen in the last 14 days; null when none is known. */
-  competitor_delivered_minor: number | null;
-  /** Identical items are on file, but all were seen more than 14 days ago. */
-  check_old?: boolean;
-  /** The owner's rule for real shops says PASS (economics.ts, price_rules). */
-  passes?: boolean;
+  /** The database's level of today and, without one, why not. Missing = nobody has looked: no ad. */
+  level?: AdLevel | null; level_why?: AdReason[];
   /** Profit of one delivered order, after what refused orders cost, in US dollars at the reporting rate. */
   profit_usd: number;
   not_featured?: boolean;
@@ -47,10 +40,13 @@ export type AdFacts = {
   /** Fewer pieces left than 14 days of expected ad orders. */ stock_short?: boolean;
   /** When Taager was last read for this product; asked for only where AD_SYNC_HOURS says so. */ sync_hours?: number | null;
 };
-export type AdReason = "not_on_sale" | "not_featured" | "flexible_profit_level" | "market_not_checked" | "check_too_old" | "dearer_than_110" | "over_real_shop" | "profit_too_low" | "stock_thin" | "stock_under_14_days" | "stock_unknown" | "pieces_unknown" | "sync_too_old" | "picture_not_approved" | "refused_orders";
-const dearer = (ours: number, theirs: number) => ours * 10000 > theirs * AD_MAX_ABOVE_CHEAPEST_BPS;
+export type AdLevel = "A" | "B";
+/** The reasons only the database can give. */
+export const LEVEL_REASONS = ["market_not_checked", "check_too_old", "fails_real_shop", "never_passes", "over_similar_store", "much_cheaper_similar", "unsure_and_cheaper", "check_has_warning", "page_not_settled", "out_of_season", "picture_too_weak",
+  "claim_health", "claim_slimming", "claim_eyesight", "claim_whitening", "hidden_camera", "copied_brand", "earning_not_set"] as const;
+export type AdReason = typeof LEVEL_REASONS[number] | "not_on_sale" | "not_featured" | "flexible_profit_level" | "profit_too_low" | "stock_thin" | "stock_under_14_days" | "stock_unknown" | "pieces_unknown" | "sync_too_old" | "picture_not_approved" | "refused_orders";
 export function adProduct(f: AdFacts): { ok: boolean; reasons: AdReason[] } {
-  const reasons: AdReason[] = [], shop = f.competitor_delivered_minor;
+  const reasons: AdReason[] = [];
   if (!f.on_sale) reasons.push("not_on_sale");
   const hours = AD_SYNC_HOURS[f.market];
   if (f.pieces_unknown) reasons.push("pieces_unknown"); else if (f.stock === "thin") reasons.push("stock_thin"); else if (f.stock_short) reasons.push("stock_under_14_days"); else if (f.stock === "unknown" && hours === undefined) reasons.push("stock_unknown");
@@ -59,8 +55,10 @@ export function adProduct(f: AdFacts): { ok: boolean; reasons: AdReason[] } {
   if (f.not_featured) reasons.push("not_featured");
   if (f.flexible) reasons.push("flexible_profit_level");
   if (f.stopped) reasons.push("refused_orders");
-  if (shop !== null && shop > 0) { if (dearer(f.delivered_minor, shop)) reasons.push("dearer_than_110"); if (f.passes === false) reasons.push("over_real_shop"); }
-  else reasons.push(f.check_old ? "check_too_old" : "market_not_checked");
   if (!(f.profit_usd >= AD_MIN_PROFIT_USD[f.market])) reasons.push("profit_too_low");
+  if (f.level !== "A" && f.level !== "B") {
+    const why = (f.level_why ?? []).filter((r) => !reasons.includes(r)); reasons.push(...why);
+    if (!reasons.length || f.level_why === undefined) reasons.push("market_not_checked");
+  }
   return { ok: !reasons.length, reasons };
 }

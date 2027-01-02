@@ -158,6 +158,11 @@ for (const p of LIST) {
   await sql("insert into public.brain_deals(store_code, listing_id, rank, score, made_at) values ($1, $2::uuid, $3::int, $4::numeric, $5::timestamptz)", [p.store, listing.get(p.key), p.taager, p.score, iso(START)]);
 }
 const reprice = (id: string, by: number) => db.begin(async (tx) => { await tx.unsafe("update public.listing_variants set price_minor = price_minor + $2::bigint where listing_id = $1::uuid", [id, by]); await tx.unsafe("update public.brain_listings set price_minor = price_minor + $2::bigint where listing_id = $1::uuid", [id, by]); });
+// The levels (docs/ad-levels-test.sql has their own test): every picture scores 5; invented amounts; Iraq counts as proven from the start, because its gate is what this month tries out.
+await sql("insert into public.picture_scores(picture, score, reason, ground) select b.media->0->>'id', 5, 'made up', 'white' from public.brain_listings b where b.sku like 'ADS%' on conflict (picture) do nothing");
+await sql("update public.ad_rules set min_earning_usd = case store_code when 'sa' then 12 else 10 end, min_products = 1, needs_proof = false, own_money_delivered = 1 where store_code in ('sa', 'iq')"); for (const s of ["sa", "iq"]) await sql("select public.ad_levels_rebuild($1, $2::timestamptz)", [s, iso()]);
+// Meta gives a credit too in this month: on own money a free reel's product without twenty delivered orders may not become an ad.
+await sql("update public.ad_platforms set money = 'credit', credit_usd = 3000, credit_from = $1::date, credit_ends = $2::date where channel = 'meta'", [riyadh(START), riyadh(START + 60 * DAY)]);
 for (const s of ["sa", "iq"]) await rpcAs(OWNER)("owner_ad_target_set", { p_store: s, p_usd: 7 });
 
 // ---- the videos: an ad for each product, reels for the calendar
@@ -225,7 +230,7 @@ let before = calls.length; ok(await clock() === 0, "while everything is off the 
 ok((await refused(() => set("mode", "tiktok", "clicks"))).includes("no_winner_yet"), "TikTok stays off until there is a first winner"); await set("live", "", "true"); await set("mode", "snapchat", "api"); await set("credit", "snapchat", "2000 " + riyadh(START + 23 * DAY)); creditEnds = START + 23 * DAY;
 now = START + 9 * HOUR; await onTick(ads); await sql("select public.owner_channel_collect($1::timestamptz)", [iso()]); ok(waiting(/Start a(n ad| test)/).length === 0, "empty limits: no ad is even proposed"); ok([...camps.values()].length === 0, "empty limits: nothing on the platform");
 const reasons = Object.fromEntries((await sql("select b.sku, d.ok, d.reasons, d.profit_usd from public.ad_verdicts d join public.brain_listings b using (listing_id)")).map((r) => [String(r.sku).slice(3), r]));
-ok(["winner", "loser", "false", "noon", "stock", "later"].every((k) => reasons[k]!.ok), "the good products pass the ad rule", reasons); ok(reasons.thin!.reasons.includes("profit_too_low") && reasons.rate!.reasons.includes("profit_too_low") && reasons.dear!.reasons.includes("dearer_than_110"), "too little profit, too little at the real rate, dearer than the shops", reasons);
+ok(["winner", "loser", "false", "noon", "stock", "later"].every((k) => reasons[k]!.ok), "the good products pass the ad rule", reasons); ok(reasons.thin!.reasons.includes("profit_too_low") && reasons.rate!.reasons.includes("profit_too_low") && reasons.dear!.reasons.includes("fails_real_shop"), "too little profit, too little at the real rate, dearer than the shops", reasons);
 
 // ======== 2. limits; two decisions at once with room for one
 const limits = async (l: typeof LIMIT) => { for (const [s, x] of Object.entries(l)) { await set("day", s, String(x.day)); await set("month", s, String(x.month)); } LIMIT = l; };
