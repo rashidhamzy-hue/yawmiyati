@@ -83,7 +83,7 @@ document.getElementById('go').onclick=async()=>{admin=window.open(${JSON.stringi
     await block.screenshot({path:path.join(out,`${name}-${w}.png`)});await ctx.close();continue;
    }
    const menu=await page.getByRole("navigation",{name:w<1024?"Main pages":"Owner pages"}).locator(w<1024?"a,button":"a").evaluateAll(a=>a.map(x=>{const b=x.getBoundingClientRect();return[x.textContent,b.width>=44&&b.height>=44&&b.left>=0&&b.right<=innerWidth];}));
-   if(menu.map(x=>x[0]).join()!==(w<1024?"Today,Orders,Chat,Money,More":"Today,Orders,Customers,Products,Money,Insights,Settings")||menu.some(x=>!x[1]))bad(w,name,"the menu is "+JSON.stringify(menu));
+   if(menu.map(x=>x[0]).join()!==(w<1024?"Today,Orders,Chat,Money,More":"Today,Orders,Customers,Products,Money,Marketing,Insights,Settings")||menu.some(x=>!x[1]))bad(w,name,"the menu is "+JSON.stringify(menu));
    const headings=await page.locator("[data-owner-simple] section:not([hidden]) > h2, [data-owner-simple] section:not([hidden]) > div > h2, [data-owner-simple] summary").evaluateAll(all=>all.filter(x=>x.offsetParent&&!x.closest("[data-master-today]")).map(x=>x.textContent));
    if(headings.filter(x=>!/Money must|, (Saudi|UAE|Oman|Egypt|Iraq)/.test(x)).map(x=>x.split("\n")[0].replace(/ ·.*/,"").trim()).join("|")!==[...(w<1280?["Ask the Master"]:[]),"Your day","Your stores"].join("|"))bad(w,name,"parts are "+headings.join("|"));
    for(const gone of ["Approve","Reject","AI budget","build","Store check","brain","Retire"])if(new RegExp("\\b"+gone+"\\b").test(text))bad(w,name,'the page says "'+gone+'"');
@@ -113,7 +113,7 @@ document.getElementById('go').onclick=async()=>{admin=window.open(${JSON.stringi
     if(await page.locator("[data-figure=orders]").innerText().then(x=>!/21\s+34 on the way/.test(x)))bad(w,name,"today's orders are wrong");
     await picture("");
     await visit("money","[data-owner-money]");await picture("money");
-    {const said=(await page.locator("[data-owner-money]").innerText()).replace(/\s+/g," ");for(const need of ["$2,273","$950","$1,323","Egypt $1,545 $310 $1,235","All stores 205 165 90 20","1 order is not counted"])if(!said.includes(need))bad(w,name,'Money does not say "'+need+'"');}
+    {const said=(await page.locator("[data-owner-money]").innerText()).replace(/\s+/g," ");for(const need of ["$2,273","$950","$1,323","All stores 205 165 90 20","1 order is not counted"])if(!said.includes(need))bad(w,name,'Money does not say "'+need+'"');if(!/Egypt \$1,545 [\d,]+ EGP \$310 [\d,]+ EGP \$1,235 [\d,]+ EGP/.test(said))bad(w,name,"Egypt does not stand in dollars with the local amount beside them");}
     await visit("settings","[data-settings]");await cards("On","On","On","On","On","On","On","Needs you","Needs you","On","Off","On");await picture("settings");
     // The Master's card: its research is copied from here, and only an answer whose form was checked can be filed.
     await page.locator("[data-more-of=master]").click();if(!await page.getByRole("button",{name:"File it"}).isDisabled())bad(w,name,"a research can be filed before it was checked");if(!await page.locator("[data-master-model]").getByRole("button",{name:"Switch on"}).isDisabled())bad(w,name,"the paid model can be switched on without an exam");
