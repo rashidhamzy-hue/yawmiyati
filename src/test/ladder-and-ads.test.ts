@@ -56,29 +56,27 @@ describe("the quantity ladder",()=>{
 });
 
 describe("the ad-product rule",()=>{
- const f={market:"sa" as PriceMarket,delivered_minor:11000,competitor_delivered_minor:10000,profit_usd:12,on_sale:true};
- it("asks for at most 1.10 times the cheapest competitor and the store's profit",()=>{
-  expect(adProduct(f).ok).toBe(true);
-  expect(adProduct({...f,delivered_minor:11001}).reasons).toEqual(["dearer_than_110"]);
+ const f={market:"sa" as PriceMarket,level:"A" as const,profit_usd:12,on_sale:true};
+ it("asks for the database's level and the store's profit",()=>{
+  expect(adProduct(f).ok).toBe(true);expect(adProduct({...f,level:"B"}).ok).toBe(true);
   expect(adProduct({...f,profit_usd:11.99}).reasons).toEqual(["profit_too_low"]);
   for(const m of ["ae","om","eg","iq"] as const){expect(adProduct({...f,market:m,profit_usd:10}).ok).toBe(true);expect(adProduct({...f,market:m,profit_usd:9.99}).ok).toBe(false);}
  });
- // "Nothing found" is no pass, and neither are look-alikes (owner, 1 Jan 2027): only the identical item at a real shop is.
- it("an unchecked market is not a pass; an ad needs the owner's PASS against real shops as well",()=>{
-  const none={...f,competitor_delivered_minor:null};
-  expect(adProduct(none).reasons).toEqual(["market_not_checked"]);
-  expect(adProduct({...none,check_old:true}).reasons).toEqual(["check_too_old"]);
-  expect(adProduct({...f,passes:false}).reasons).toEqual(["over_real_shop"]);expect(adProduct({...f,passes:true}).ok).toBe(true);
-  expect(adProduct({...f,not_featured:true}).reasons).toEqual(["not_featured"]);
+ // What counts as A and B is judged in the database and tested there (docs/ad-levels-test.sql).
+ it("without a level there is no ad, whatever else is good, and the database's reasons are the ones shown",()=>{
+  const none={...f,level:null};
+  expect(adProduct(none).reasons).toEqual(["market_not_checked"]);expect(adProduct({...none,level_why:[]}).reasons).toEqual(["market_not_checked"]);
+  expect(adProduct({...none,level_why:["never_passes","page_not_settled"]}).reasons).toEqual(["never_passes","page_not_settled"]);
+  expect(adProduct({...f,not_featured:true}).reasons).toEqual(["not_featured"]);expect(adProduct({...none,not_featured:true,level_why:["not_featured"]}).reasons).toEqual(["not_featured"]);
  });
  it("asks for stock with a margin, an approved picture and no refused orders",()=>{
-  expect(adStock(19,0)).toBe("thin");expect(adStock(20,0)).toBe("safe");expect(adStock(100,15)).toBe("thin");expect(adStock(500,2,true)).toBe("thin");expect(adStock(undefined,3)).toBe("unknown");
+  expect(adStock(29,0)).toBe("thin");expect(adStock(30,0)).toBe("safe");expect(adStock(100,8)).toBe("thin");expect(adStock(500,2,true)).toBe("thin");expect(adStock(undefined,3)).toBe("unknown");
   expect(adProduct({...f,stock:"thin",picture_ok:false,stopped:true}).reasons).toEqual(["stock_thin","picture_not_approved","refused_orders"]);
  });
  // Owner, 28 Dec 2026. The prices of three real Saudi products; every cost here is made up: the highest one that still earns the level.
  it("takes the delivery we pay out of the profit as soon as the piece alone reaches the free amount",()=>{
   const m=FACTS.sa,seen_at=new Date().toISOString(),most=(price:number,wePay:boolean)=>{let c=price;while(minorToUsd(netPerDelivered(price,{cost_minor:c,floor_minor:null},m,m.defaultDeliveryRateBps,wePay),m)<12)c--;return c;};
-  const row=(price_minor:number,cost_minor:number,more:object={},free:number|null=23900)=>productRow("sa",{id:"1",slug:"x",sku:"X",title:"t",price_minor,cost_minor,orderable:true,stock:"from_200_to_300",stock_low:200,pieces:200,picture_ok:true,synced_at:seen_at,
+  const row=(price_minor:number,cost_minor:number,more:object={},free:number|null=23900)=>productRow("sa",{id:"1",slug:"x",sku:"X",title:"t",price_minor,cost_minor,orderable:true,stock:"from_200_to_300",stock_low:200,pieces:200,picture_ok:true,ad:{level:"A"},synced_at:seen_at,
    shops:[{retailer:"Noon",url:"https://www.noon.com/x",price_minor:price_minor*2,delivery_minor:0,match:"exact",confidence:0.9,credible:true,seen_at}],...more},free);
   for(const [sku,price,wePay] of [["21986",29900,true],["19998",27900,true],["21985",22900,false]] as const){
    const edge=most(price,wePay);expect(row(price,edge).ad_reasons,sku).toEqual([]);expect(row(price,edge+1).ad_reasons,sku).toEqual(["profit_too_low"]);
@@ -90,10 +88,10 @@ describe("the ad-product rule",()=>{
   expect(row(22900,most(22900,false),{daily_minor:21900}).ad_reasons).toEqual(["profit_too_low"]);
  });
  it("asks for 14 days of expected ad orders in stock; Iraq states no quantity and needs a sync of the last 24 hours",()=>{
-  const now=Date.now(),row=(s:PriceMarket,more:object,ad_target:number|null=5)=>{const seen_at=new Date(now-3600000).toISOString();return productRow(s,{id:"1",slug:"x",sku:"X",title:"t",price_minor:usdToMinor(60,FACTS[s]),cost_minor:usdToMinor(10,FACTS[s]),orderable:true,picture_ok:true,synced_at:seen_at,
+  const now=Date.now(),row=(s:PriceMarket,more:object,ad_target:number|null=5)=>{const seen_at=new Date(now-3600000).toISOString();return productRow(s,{id:"1",slug:"x",sku:"X",title:"t",price_minor:usdToMinor(60,FACTS[s]),cost_minor:usdToMinor(10,FACTS[s]),orderable:true,picture_ok:true,ad:{level:"A"},synced_at:seen_at,
    shops:[{retailer:"Shop",url:"https://shop.example/x",price_minor:usdToMinor(90,FACTS[s]),delivery_minor:0,match:"exact",confidence:0.9,credible:true,seen_at}],...more},null,{now,ad_target});};
-  // 10 dollars a day at 5 an order = 2 a day = 28 pieces.
-  expect(row("sa",{pieces:28}).ad_ok).toBe(true);expect(row("sa",{pieces:27}).ad_reasons).toEqual(["stock_under_14_days"]);expect(row("sa",{pieces:19}).ad_reasons).toEqual(["stock_thin"]);
+  // 10 dollars a day at 4 an order = 2.5 a day = 35 pieces; never fewer than 30 whatever an order may cost.
+  expect(row("sa",{pieces:35},4).ad_ok).toBe(true);expect(row("sa",{pieces:34},4).ad_reasons).toEqual(["stock_under_14_days"]);expect(row("sa",{pieces:29}).ad_reasons).toEqual(["stock_thin"]);expect(row("sa",{pieces:30}).ad_ok).toBe(true);
   // What really sells counts when it is more.
   expect(row("sa",{pieces:60,sales_day:5}).ad_reasons).toEqual(["stock_under_14_days"]);expect(row("sa",{pieces:70,sales_day:5}).ad_ok).toBe(true);
   expect(row("sa",{}).ad_reasons).toEqual(["stock_unknown"]);
@@ -103,7 +101,7 @@ describe("the ad-product rule",()=>{
  });
  it("the tool compares delivered totals, ignores other Taager sellers and prints no supplier figure",()=>{
   const seen_at=new Date(Date.now()-86400000).toISOString(),shop={match:"exact" as const,confidence:0.9,credible:true,seen_at,delivery_minor:null};
-  const row={id:"1",slug:"x",sku:"X",title:"t",price_minor:20000,cost_minor:7777,minimum_minor:9955,orderable:true,stock:"from_50_to_100",stock_low:50,picture_ok:true,
+  const row={id:"1",slug:"x",sku:"X",title:"t",price_minor:20000,cost_minor:7777,minimum_minor:9955,orderable:true,stock:"from_50_to_100",stock_low:50,picture_ok:true,ad:{level:"A"},
    shops:[{...shop,retailer:"Noon",price_minor:19000,delivery_minor:2800,url:"https://www.noon.com/x"},{...shop,retailer:"Souq Waffar",price_minor:5000,delivery_minor:0,url:"https://souqwaffar.com/x"}]};
   const of=(r:object)=>verdicts([{store:"sa",full_sync_at:null,visible:true,free_from:null,rows:[r as never]}])[0]!;
   expect(of(row)).toMatchObject({ok:true,delivered:(22800/375).toFixed(2),cheapest:(21800/375).toFixed(2)});

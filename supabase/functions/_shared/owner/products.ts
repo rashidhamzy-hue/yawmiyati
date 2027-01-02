@@ -2,10 +2,10 @@
 // owner_product_facts (one row per product) into what the page shows, in US dollars and plain English, and filters, sorts
 // and pages them. Read-only. Every price rule comes from the shared pricing modules: profit from economics.ts, the ad
 // verdict from ad-rule.ts, delivery from markets.ts, "another Taager seller" from economics.ts. No rule is written here.
-import { AD_CHECK_DAYS, AD_FIRST_BUDGET_USD, AD_MIN_PROFIT_USD, adPiecesPerDay, adProduct, adStock, coversAds, type AdReason } from "../pricing/ad-rule.ts";
+import { AD_FIRST_BUDGET_USD, AD_MIN_PROFIT_USD, adPiecesPerDay, adProduct, adStock, coversAds, type AdLevel, type AdReason } from "../pricing/ad-rule.ts";
 import { FREE_DELIVERY_FROM } from "../pricing/offer-rules.ts";
 import { MARKETS, minorToDecimal, minorToUsd, reported, worstDeliveryFee, type Market } from "../brain/markets.ts";
-import { floorUsd, isTaagerSeller, marginBps, marketReference, netPerDelivered, REAL_SHOP_ABOVE_BPS, type DatedEvidence } from "../brain/economics.ts";
+import { floorUsd, isTaagerSeller, marginBps, marketReference, netPerDelivered, type DatedEvidence } from "../brain/economics.ts";
 import { mediaUrl } from "../brain/media-url.ts";
 import { BRAND_ORIGIN } from "../brand.ts";
 import { OFFER_WORDS, type OfferType } from "./labels.ts";
@@ -18,13 +18,14 @@ export type ProductFact = {
   shops?: DatedEvidence[]; quantity?: { quantity: number; price_minor: number }[]; in_set?: boolean;
   daily_minor?: number; sale_minor?: number; views?: number; added?: number; orders?: number;
   picture_ok?: boolean; stock_low?: number; /** The pieces left: Taager's own count where it gives one, else the lower end of its range. */ pieces?: number; /** Our own real sales, pieces a day. */ sales_day?: number; per_day?: number; nearly_out?: boolean; delivery_rate?: number; deal_score?: number; video?: boolean; ad_stop?: boolean;
+  /** May it be advertised: the database's level of today, or why not (ad_levels). */ ad?: { level?: AdLevel; why?: AdReason[] };
   /** Its place in the store's rank and the parts it was made of, each from 0 to 1 (product_rank). Absent before the first rebuild. */
   rank?: { place?: number; lead?: string; supplier?: number; earning?: number; season?: number; fresh?: number; own?: number; own_weight?: number; stock_ok?: boolean; price_ok?: boolean };
   /** The owner's "show first" or "never first". */ choice?: string; picture_score?: number; picture_why?: string; picture_by_owner?: boolean;
 };
 export type StoreFacts = { store: Market; full_sync_at: string | null; visible: boolean; free_from: number | null; /** The dollar rate the owner reads (reporting_rates); absent before its update = the price rate. */ per_usd?: number; ad_stop?: boolean; /** The most the owner pays for an order there, in dollars. */ ad_target?: number | null; rows: ProductFact[] };
 /** Which rate and which moment a row is worked out for. */
-export type RowContext = { per_usd?: number | null | undefined; now?: number; ad_stop?: boolean | undefined; ad_target?: number | null | undefined; /** The store's own share over a real shop (price_rules). */ real_above_bps?: number | undefined };
+export type RowContext = { per_usd?: number | null | undefined; now?: number; ad_stop?: boolean | undefined; ad_target?: number | null | undefined };
 
 export type StockState = "in" | "out" | "gone" | "unknown";
 export type ShopPrice = { name: string; url: string; delivered_usd: number; seen_at: string | null; delivery_stated: boolean };
@@ -45,7 +46,7 @@ export type ProductRow = {
   taager_seller: ShopPrice | null;
   offers: OfferType[];
   /** What one delivered order leaves for ads: at today's lowest price, after the delivery we pay. */ ad_profit: number | null;
-  ad_ok: boolean; ad_reasons: AdReason[]; ad_why: string[];
+  ad_ok: boolean; /** A: it passes at a real shop. B: nobody sells the same item; free credit only. */ ad_level: AdLevel | null; ad_reasons: AdReason[]; ad_why: string[];
   views: number; orders: number;
   shown: boolean; hidden_why: string | null;
   /** 1 = first in its store, counted over the products on sale. */ place: number | null; /** One plain sentence: why it stands there. */ place_why: string | null; /** Good enough for the first screen of a page. */ first_screen: boolean;
@@ -76,7 +77,11 @@ const AD_WHY: Record<string, string> = {
   not_on_sale: "It is not on sale.", not_featured: "It is kept out of the home page, so it is not advertised.", flexible_profit_level: "It is sold at our lower profit level.",
   market_not_checked: "No shop price to compare with yet.", check_too_old: "Its last shop check is more than 14 days old.", stock_thin: "Taager has too few left to advertise it.", stock_unknown: "Quantity unknown: Taager does not say how many are left.",
   stock_under_14_days: "The pieces left at Taager cover less than 14 days of the orders its ads should bring.", pieces_unknown: "One of the bundle's pieces is not in our list, so its stock cannot be checked.", sync_too_old: "Quantity unknown: Taager gives none for Iraq, so an ad starts only after a sync of the last 24 hours.",
-  picture_not_approved: "Its main picture is not approved.", refused_orders: "Too many of its orders were refused.", over_real_shop: "It does not pass the comparison with real shops.", dearer_than_110: "More than 10% dearer than the cheapest shop.", profit_too_low: "It earns too little per order to pay for ads.",
+  picture_not_approved: "Its main picture is not approved.", refused_orders: "Too many of its orders were refused.", profit_too_low: "It earns too little per order to pay for ads.",
+  fails_real_shop: "A real shop sells the same item for clearly less.", never_passes: "It can never pass: even Taager's lowest price with delivery is over the limit.", over_similar_store: "A store with the same supplier sells it for less.", much_cheaper_similar: "A similar item costs less than half our price.",
+  unsure_and_cheaper: "Something that looks the same is sold for much less.", check_has_warning: "The last shop check came with a warning.", page_not_settled: "A fact on its page is not settled yet.", out_of_season: "It is out of season.", picture_too_weak: "Its picture scores under 4 of 5.",
+  claim_health: "Its page speaks of health or pain: the ad platforms refuse that.", claim_slimming: "Its page speaks of slimming: the ad platforms refuse that.", claim_eyesight: "Its page speaks of eyesight: the ad platforms refuse that.", claim_whitening: "Its page speaks of whitening: the ad platforms refuse that.",
+  hidden_camera: "Hidden cameras are never advertised.", copied_brand: "Its page names a brand it may not use.", earning_not_set: "The least an order must earn is not set yet.",
 };
 export function stockWords(bucket: string | undefined): string {
   if (!bucket) return "Quantity unknown";
@@ -118,10 +123,8 @@ export function productRow(store: Market, f: ProductFact, freeFrom: number | nul
   const adFrom = freeFrom ?? FREE_DELIVERY_FROM[store], adNets = cost === null ? [] : [...new Set([own, f.price_minor, f.daily_minor ?? own])].map((x) => netPerDelivered(x, { cost_minor: cost, floor_minor: f.minimum_minor ?? null }, m, m.defaultDeliveryRateBps, x >= adFrom));
   const adNet = net === null ? 0 : Math.min(net, ...adNets);
   const shown = !f.hidden, sellable = shown && f.orderable !== false && !f.gone;
-  // For ads a shop price counts for 14 days only, and never another Taager seller's.
-  const now = ctx.now ?? Date.now(), fresh = (r: DatedEvidence) => !!r.seen_at && now - Date.parse(r.seen_at) <= AD_CHECK_DAYS * 86_400_000;
-  const adRef = marketReference(evidence.filter(fresh), cost, fee);
-  const ad = adProduct({ market: store, delivered_minor: door, competitor_delivered_minor: adRef.basis === "exact" ? adRef.cheapest_delivered_minor : null, check_old: !!shop, passes: adRef.basis === "exact" && door * 10000 <= (adRef.cheapest_minor ?? 0) * (10000 + (ctx.real_above_bps ?? REAL_SHOP_ABOVE_BPS)), profit_usd: minorToUsd(adNet, shownIn), not_featured: f.not_featured === true, flexible: f.flexible === true, on_sale: sellable,
+  const now = ctx.now ?? Date.now();
+  const ad = adProduct({ market: store, level: f.ad?.level ?? null, level_why: f.ad?.why, profit_usd: minorToUsd(adNet, shownIn), not_featured: f.not_featured === true, flexible: f.flexible === true, on_sale: sellable,
     stock: adStock(f.pieces ?? f.stock_low, f.per_day, f.nearly_out), stock_short: !coversAds(f.pieces ?? f.stock_low, adPiecesPerDay(AD_FIRST_BUDGET_USD, ctx.ad_target ?? AD_MIN_PROFIT_USD[store], f.sales_day)), pieces_unknown: f.pieces_unknown === true, sync_hours: f.synced_at ? (now - Date.parse(f.synced_at)) / 3_600_000 : null, picture_ok: f.picture_ok === true, stopped: f.ad_stop === true || ctx.ad_stop === true });
   const offers: OfferType[] = [...(f.quantity?.length ? ["quantity" as const] : []), ...(f.in_set ? ["set" as const] : []), ...(f.daily_minor !== undefined || f.sale_minor !== undefined ? ["daily" as const] : []), ...(free ? ["free_delivery" as const] : [])];
   return {
@@ -131,7 +134,7 @@ export function productRow(store: Market, f: ProductFact, freeFrom: number | nul
     cost: cost === null ? null : usd(cost), minimum: f.minimum_minor === undefined ? null : usd(f.minimum_minor), price: usd(price), price_local: `${minorToDecimal(price, m.minorDigits)} ${m.currency}`,
     delivery: usd(delivery), profit: net === null ? null : usd(net), profit_pct: net === null ? null : Math.round(marginBps(net, own) / 100),
     shop: shop ? asShop(shop) : null, gap_pct: shop && cheapest ? Math.round((door / cheapest - 1) * 100) : null, taager_seller: others[0] ? asShop(others[0]) : null,
-    offers, ad_profit: cost === null ? null : usd(adNet), ad_ok: ad.ok, ad_reasons: ad.reasons, ad_why: ad.reasons.map((r) => AD_WHY[r] ?? "It does not meet the ad rule."), views: f.views ?? 0, orders: f.orders ?? 0, shown, hidden_why: hiddenWhy(f),
+    offers, ad_profit: cost === null ? null : usd(adNet), ad_ok: ad.ok, ad_level: ad.ok ? f.ad?.level ?? null : null, ad_reasons: ad.reasons, ad_why: ad.reasons.map((r) => AD_WHY[r] ?? "It does not meet the ad rule."), views: f.views ?? 0, orders: f.orders ?? 0, shown, hidden_why: hiddenWhy(f),
     place: shown ? f.rank?.place ?? null : null, place_why: shown ? placeWhy(f) : null, first_screen: shown && !!f.rank?.lead, choice: f.choice === "first" || f.choice === "never" ? f.choice : null, picture_score: f.picture_score ?? null, picture_why: f.picture_why ?? null, picture_by_owner: f.picture_by_owner === true,
   };
 }
@@ -217,7 +220,7 @@ const COLUMNS: [string, (r: ProductRow) => string | number | null][] = [
   ["Name", (r) => r.title], ["Store", (r) => r.store.toUpperCase()], ["Section", (r) => r.section], ["Taager ID", (r) => r.taager_id], ["SKU", (r) => r.sku], ["Our page", (r) => r.our_url], ["Taager page", (r) => r.taager_url], ["Picture", (r) => (r.image ? mediaUrl(r.image) : null)],
   ["Stock at last sync", (r) => r.stock], ["Last sync", (r) => r.synced_at?.slice(0, 10) ?? null], ["Taager cost, USD", (r) => r.cost], ["Taager minimum, USD", (r) => r.minimum], ["Our price, USD", (r) => r.price], ["Our price, local", (r) => r.price_local], ["Delivery, USD", (r) => r.delivery],
   ["Profit, USD", (r) => r.profit], ["Profit, %", (r) => r.profit_pct], ["Cheapest shop with delivery, USD", (r) => r.shop?.delivered_usd ?? null], ["Shop", (r) => r.shop?.name ?? null], ["Shop link", (r) => r.shop?.url ?? null], ["Shop price seen", (r) => r.shop?.seen_at?.slice(0, 10) ?? null], ["We are dearer by, %", (r) => r.gap_pct],
-  ["Other Taager seller with delivery, USD", (r) => r.taager_seller?.delivered_usd ?? null], ["Offers", (r) => r.offers.map((o) => OFFER_WORDS[o]).join(" + ")], ["Ready for ads", (r) => (r.ad_ok ? "Yes" : "No")], ["Why not", (r) => r.ad_why.join(" ")], ["Views, 30 days", (r) => r.views], ["Orders, 30 days", (r) => r.orders], ["Shown", (r) => (r.shown ? "Yes" : "No")], ["Why hidden", (r) => r.hidden_why], ["Place in the store", (r) => r.place], ["Picture score", (r) => r.picture_score], ["Why this place", (r) => r.place_why],
+  ["Other Taager seller with delivery, USD", (r) => r.taager_seller?.delivered_usd ?? null], ["Offers", (r) => r.offers.map((o) => OFFER_WORDS[o]).join(" + ")], ["Ready for ads", (r) => (r.ad_ok ? "Yes" : "No")], ["Ad level", (r) => r.ad_level], ["Why not", (r) => r.ad_why.join(" ")], ["Views, 30 days", (r) => r.views], ["Orders, 30 days", (r) => r.orders], ["Shown", (r) => (r.shown ? "Yes" : "No")], ["Why hidden", (r) => r.hidden_why], ["Place in the store", (r) => r.place], ["Picture score", (r) => r.picture_score], ["Why this place", (r) => r.place_why],
 ];
 /** A cell never starts a formula in the spreadsheet: names and shop names come from outside. */
 const cell = (v: string | number | null) => { if (v === null || v === "") return ""; if (typeof v === "number") return String(v); const s = /^[=+\-@\t\r]/.test(v) ? "'" + v : v; return `"${s.replace(/"/g, '""')}"`; };

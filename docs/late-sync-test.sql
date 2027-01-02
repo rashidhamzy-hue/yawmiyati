@@ -5,6 +5,12 @@ update public.catalogue_pause set since = null where one; -- as without the owne
 update public.sync_rhythm set rhythm = 'needed' where true; -- while it is off and every store is closed nothing is said (20270131090000)
 -- This test is about something else than the launch gate (docs/launch-gate-test.sql). Undone at the end, like everything here.
 alter table public.stores disable trigger zz_launch_gate_guard;
+-- Levels A and B, countries and own money have their own test (docs/ad-levels-test.sql): here every product the code calls good counts as level A and every country may advertise.
+create or replace function public.ad_levels_rebuild(p_store text, p_now timestamptz default now()) returns jsonb language plpgsql security definer set search_path to '' as $$ begin
+ insert into public.ad_levels(store_code, listing_id, level, earning_usd) select p_store, b.listing_id, 'A', 20 from public.brain_listings b where b.store_code = p_store on conflict (store_code, listing_id) do update set level = 'A', reasons = '{}'; return '{}'; end $$;
+create function pg_temp.level_a() returns trigger language plpgsql as $$ begin perform public.ad_levels_rebuild(new.store_code); new.level := case when new.ok then 'A' end; return new; end $$;
+create trigger a_test_level before insert or update on public.ad_verdicts for each row execute function pg_temp.level_a();
+update public.ad_rules set needs_proof = false, min_products = 1, own_money_delivered = 1 where store_code <> '';
 do $$
 declare u uuid; r uuid; k text; n integer; j jsonb; t timestamptz := now(); fin jsonb; v uuid[]; c uuid[]; e text; h integer; late integer; m text;
  img text := 'https://media.taager.com/99000001-2222-3333-4444-555555555555.jpg'; noon timestamptz := ((now() at time zone 'Asia/Beirut')::date + 1 + time '12:00') at time zone 'Asia/Beirut';

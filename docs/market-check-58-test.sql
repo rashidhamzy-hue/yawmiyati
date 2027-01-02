@@ -67,7 +67,7 @@ begin
     jsonb_build_object('store', 'sa', 'sku', 'MCG', 'shop', 'Hayak', 'url', 'https://hayak.store/g4', 'price', 9, 'delivery', 0, 'same', 'yes', 'date', current_date),
     jsonb_build_object('store', 'sa', 'sku', 'MCG', 'shop', 'Hayak', 'url', 'https://hayak.store/g5', 'price', 90, 'delivery', 0, 'same', 'yes', 'date', current_date - 40)));
  res := public.owner_comparisons_import(file, false);
- if res <> '{"saved":false,"real":1,"similar":1,"rules":1,"left_out":{"not_in_the_store":1,"not_sure":2,"delivery_not_stated":1,"typing_error":1,"too_old":1}}'::jsonb then raise exception 'count %', res; end if;
+ if res <> '{"saved":false,"real":1,"similar":1,"looked":0,"rules":1,"left_out":{"not_in_the_store":1,"not_sure":2,"delivery_not_stated":1,"typing_error":1,"too_old":1}}'::jsonb then raise exception 'count %', res; end if;
  if exists (select 1 from public.similar_store_prices where sku = 'MCG') then raise exception 'counting saved something'; end if;
  perform public.owner_comparisons_import(file, true);
  if (select (real_shop, similar_store)::text from public.product_standing where listing_id = d) <> '(pass,)' or (select similar_store from public.product_standing where listing_id = g) <> 'above' or (select similar_store_above_bps from public.price_rules where store_code = 'sa') <> 800 then raise exception 'saved wrongly'; end if;
