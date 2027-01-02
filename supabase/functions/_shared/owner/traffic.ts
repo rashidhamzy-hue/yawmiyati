@@ -56,6 +56,12 @@ from events where ${at(p)} and ${where(s)} and event in ('product_viewed','add_t
 export const searchesQuery = (s: readonly Market[], p: Period) => `select lower(trim(toString(properties.query))) as query, uniqIf(properties.$session_id, event = 'search_typed') as searches, uniqIf(properties.$session_id, event = 'search_no_results') as nothing
 from events where ${at(p)} and ${where(s)} and event in ('search_typed','search_no_results') group by query order by searches desc limit 200`;
 
+/** The page each visit began on, and whether it went on to a second page. Grouped by page: no visit and no person leaves the query. */
+export const entryQuery = (s: readonly Market[], p: Period) => `select market, kind, slug, count() as visits, countIf(pages > 1) as went_on from (
+ select properties.$session_id as visit, argMin(toString(properties.market), timestamp) as market, argMin(toString(properties.page_type), timestamp) as kind, argMin(ifNull(toString(properties.page_slug), ''), timestamp) as slug, uniq(concat(toString(properties.page_type), '/', ifNull(toString(properties.page_slug), ''))) as pages
+ from events where ${at(p)} and ${where(s)} and event = '$pageview' group by visit)
+group by market, kind, slug order by visits desc limit 500`;
+
 type Row = Record<string, unknown>;
 export async function hogql(env: PosthogEnv, query: string, f: typeof fetch): Promise<Row[]> {
   const host = new URL(env.host);
@@ -77,7 +83,11 @@ const personal = (q: string) => (q.match(/\p{N}/gu)?.length ?? 0) >= 6;
 export type Totals = { visitors: number; visits: number; product_views: number; added: number; forms: number; visits_product: number; visits_added: number; visits_form: number };
 export type SourceVisits = { market: Market; source: string; medium: string; campaign: string; ad: string; paid_click: string; visits: number; orders: number };
 export type Named = { name: string; visits: number };
+export type EntryPage = { market: Market; kind: "home" | "category" | "product" | "search" | "info" | "help"; slug: string; visits: number; went_on: number };
+const ENTRY: readonly string[] = ["home", "category", "product", "search", "info", "help"];
 export type Traffic = {
+  /** Null: it could not be read; everything else still stands. */
+  entries?: EntryPage[] | null;
   now: Totals; before: Totals; sources: SourceVisits[]; countries: Named[]; cities: Named[]; devices: Named[]; hours: { hour: number; visits: number }[]; returning: { new: number; returning: number };
   products: { market: Market; slug: string; views: number; added: number }[]; searches: { query: string; searches: number; nothing: number }[];
 };
@@ -87,10 +97,11 @@ const totals = (r: Row | undefined): Totals => ({ visitors: n(r?.["visitors"]), 
 export async function readTraffic(env: PosthogEnv, stores: readonly Market[], p: Period, f: typeof fetch = fetch): Promise<Traffic> {
   const queries = [totalsQuery, sourcesQuery, countriesQuery, citiesQuery, devicesQuery, hoursQuery, returningQuery, productsQuery, searchesQuery].map((q) => q(stores, p)), out: Row[][] = [];
   for (let i = 0; i < queries.length; i += 3) out.push(...await Promise.all(queries.slice(i, i + 3).map((q) => hogql(env, q, f))));
+  const entries = await hogql(env, entryQuery(stores, p), f).then((rows) => rows.flatMap((r): EntryPage[] => { const slug = String(r["slug"] ?? ""); return isMarket(r["market"]) && ENTRY.includes(String(r["kind"])) && (slug === "" || slugOk(slug)) ? [{ market: r["market"], kind: r["kind"] as EntryPage["kind"], slug, visits: n(r["visits"]), went_on: n(r["went_on"]) }] : []; }), () => null);
   const [sum, src, countries, cities, devices, hours, back, products, searches] = out as [Row[], Row[], Row[], Row[], Row[], Row[], Row[], Row[], Row[]];
   const named = (rows: Row[]): Named[] => rows.map((r) => ({ name: text(r["name"], 60) || "Not known", visits: n(r["visits"]) })).filter((r) => r.visits > 0);
   return {
-    now: totals(sum.find((r) => r["period"] === "now")), before: totals(sum.find((r) => r["period"] === "before")),
+    entries, now: totals(sum.find((r) => r["period"] === "now")), before: totals(sum.find((r) => r["period"] === "before")),
     sources: src.flatMap((r): SourceVisits[] => (isMarket(r["market"]) ? [{ market: r["market"], source: text(r["source"], 60).toLowerCase() || "direct", medium: text(r["medium"], 40).toLowerCase(), campaign: text(r["campaign"], 80), ad: text(r["ad"], 80), paid_click: text(r["paid_click"], 12), visits: n(r["visits"]), orders: n(r["orders"]) }] : [])),
     countries: named(countries), cities: named(cities), devices: named(devices),
     hours: hours.map((r) => ({ hour: n(r["hour"]), visits: n(r["visits"]) })).filter((h) => h.hour < 24), returning: { new: n(back[0]?.["new"]), returning: n(back[0]?.["returning"]) },

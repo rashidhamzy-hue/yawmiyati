@@ -6,7 +6,7 @@
 const {chromium}=require("playwright"),{spawn}=require("node:child_process"),fs=require("node:fs"),path=require("node:path");
 const base=process.env.QA_BASE_URL||"http://127.0.0.1:4173",out=path.join(process.cwd(),"artifacts","owner-pages");
 const pixel=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==","base64");
-const STATES=[["products-0","products",0,"before"],["products-1","products",1,"before"],["products-2000","products",2000,"launched"],["analytics-before-launch","analytics",0,"before"],["analytics-30-days","analytics",300,"launched"],["settings-off","settings",0,"before"],["settings-on","settings",0,"launched"],["not-ready-settings","settings",null],["not-ready-products","products",null],["not-ready-analytics","analytics",null]];
+const STATES=[["products-0","products",0,"before"],["products-1","products",1,"before"],["products-2000","products",2000,"launched"],["analytics-before-launch","analytics",0,"before"],["analytics-30-days","analytics",300,"launched"],["marketing-before","marketing",0,"before"],["marketing-30-days","marketing",300,"launched"],["settings-off","settings",0,"before"],["settings-on","settings",0,"launched"],["not-ready-settings","settings",null],["not-ready-products","products",null],["not-ready-marketing","marketing",null],["not-ready-analytics","analytics",null]];
 (async()=>{
  fs.mkdirSync(out,{recursive:true});
  const mock=spawn("bun",["scripts/owner-pages-mock.ts"],{stdio:["ignore","pipe","inherit"]});
@@ -41,17 +41,30 @@ const STATES=[["products-0","products",0,"before"],["products-1","products",1,"b
    const shot=n=>p.screenshot({path:path.join(out,`${n}-${w}.png`),fullPage:true}),wide=async n=>{const o=await p.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth);if(o>1)bad(`${n} scrolls sideways by ${o}px`);};
    if(page==="settings"){
     await p.locator("[data-settings]").waitFor({timeout:30000});
-    if(count!==null)for(const id of ["ads","tracking","rates"])await p.locator(`[data-more-of=${id}]`).click({timeout:20000});
-    if(count===null){await p.getByText("Dollar rates").waitFor({timeout:20000});if(await p.locator("[data-ads-settings],[data-dollar-rates]").count())bad("ads settings are shown before the update");await wide("settings");await p.locator("[data-settings]").screenshot({path:path.join(out,`${name}-${w}.png`)});return;}
-    const ads=p.locator("[data-ads-settings]"),rates=p.locator("[data-dollar-rates]");await ads.waitFor({timeout:20000});await rates.getByText(/of 260 shown/).waitFor({timeout:20000});await wide("settings");
-    const small=await p.evaluate(()=>[...document.querySelectorAll("[data-ads-settings] :is(button,input,select,summary),[data-dollar-rates] :is(button,input)")].filter(e=>e.offsetHeight&&e.offsetHeight<44).map(e=>e.textContent||e.name));if(small.length)bad("targets under 44 px: "+small.join(", "));
-    if(when==="before"&&await ads.locator("[data-ads-limit] input").evaluateAll(all=>all.some(i=>i.value)))bad("an amount is filled in before the owner gave one");
+    if(count!==null)for(const id of ["tracking","rates"])await p.locator(`[data-more-of=${id}]`).click({timeout:20000});
+    if(count===null){await p.getByText("Dollar rates").waitFor({timeout:20000});if(await p.locator("[data-dollar-rates]").count())bad("ads settings are shown before the update");await wide("settings");await p.locator("[data-settings]").screenshot({path:path.join(out,`${name}-${w}.png`)});return;}
+    const rates=p.locator("[data-dollar-rates]");await rates.getByText(/of 260 shown/).waitFor({timeout:20000});await wide("settings");
+    const small=await p.evaluate(()=>[...document.querySelectorAll("[data-dollar-rates] :is(button,input)")].filter(e=>e.offsetHeight&&e.offsetHeight<44).map(e=>e.textContent||e.name));if(small.length)bad("targets under 44 px: "+small.join(", "));
     const measuring=p.locator("[data-tracking-settings]");await measuring.locator("[data-tracking]").first().waitFor({timeout:20000});if(await measuring.locator("[data-tracking]").count()!==7)bad("seven measuring switches expected");
     if(when==="before"&&await measuring.getByText("on",{exact:true}).count())bad("a measuring switch is on before the owner turned it on");await measuring.screenshot({path:path.join(out,`${name}-measuring-${w}.png`)});
-    await ads.screenshot({path:path.join(out,`${name}-ads-${w}.png`)});if(when==="launched")await rates.screenshot({path:path.join(out,`${name}-rates-${w}.png`)});
+    if(when==="launched")await rates.screenshot({path:path.join(out,`${name}-rates-${w}.png`)});
     if(asked.some(x=>/^(owner_ads_set:|owner_rate_set|brain_set)/.test(x)))bad("the page wrote without being asked");return;
    }
-   if(count===null){await p.getByText("Available after the next update.").waitFor({timeout:20000});await wide("page");await shot(name);return;}
+   if(count===null){await p.getByText("Available after the next update.").first().waitFor({timeout:20000});await wide("page");await shot(name);return;}
+   if(page==="marketing"){
+    await p.locator("[data-more-of=ads]").click({timeout:20000});const ads=p.locator("[data-ads-settings]");await ads.waitFor({timeout:20000});await p.locator("[data-ad-costs]").waitFor({state:"attached",timeout:20000});
+    if(when==="before"&&await ads.locator("[data-ads-limit] input").evaluateAll(all=>all.some(i=>i.value)))bad("an amount is filled in before the owner gave one");
+    await ads.screenshot({path:path.join(out,`${name}-ads-${w}.png`)});
+    if(when==="launched"){await p.getByRole("button",{name:"30 days"}).click();await p.locator("[data-ad-table=videos]").waitFor({timeout:20000});}
+    while(await p.locator("[data-fold]:not([open])").count())await p.locator("[data-fold]:not([open]) > summary").first().click();
+    if(when==="launched"){const text=await p.locator("[data-owner-marketing]").innerText();for(const x of ["Stop","Advertise","Results by product","Results by video","Ready","Missing"])if(!text.includes(x))bad(`"${x}" is missing`);
+     for(const t of ["products","videos"])await p.locator(`[data-ad-table=${t}]`).screenshot({path:path.join(out,`table-${t}-${w}.png`)});await p.locator("[data-ad-costs] summary").click();}
+    await wide("ads");await shot(name);
+    const small=await p.evaluate(()=>[...document.querySelectorAll("[data-owner-marketing] :is(button,input,select,summary)")].filter(e=>e.offsetHeight&&e.offsetHeight<44&&e.type!=="checkbox").map(e=>e.textContent||e.name));if(small.length)bad("targets under 44 px: "+small.join(", "));
+    await p.getByRole("tab",{name:"Content"}).click();await p.locator("[data-videos]").waitFor({timeout:10000});await wide("content");await shot(name+"-content");
+    await p.getByRole("tab",{name:"Links"}).click();await p.getByLabel("Name",{exact:true}).fill("Lunch box 1");const link=await p.locator("[data-link]").innerText();if(!/utm_source=instagram&utm_medium=organic&utm_campaign=posts-\d{4}-\d\d&utm_content=lunch-box-1$/.test(link))bad("the link is "+link);await wide("links");await shot(name+"-links");
+    if(asked.some(x=>/^(owner_ad_(spend|target)|owner_ads_set:)/.test(x)))bad("the page wrote without being asked");return;
+   }
    if(page==="products"){
     await p.locator("[data-total]").filter({hasText:/^[\d,]+ products?/}).waitFor({timeout:30000});
     const rows=p.locator(w>=640?"[data-product]":"[data-product-card]"),n=await rows.count();
@@ -94,13 +107,13 @@ const STATES=[["products-0","products",0,"before"],["products-1","products",1,"b
     const advice=await p.locator("[data-advice] li").count();if(advice<1||advice>3)bad(advice+" sentences at the top (1 to 3)");
     const text=await p.locator("[data-owner-analytics]").innerText();
     if(when==="before"&&/\$\d/.test(text))bad("money is shown before launch");
-    if(when==="launched"){for(const x of ["Stop","Watch","Advertise","Snapchat","Riyadh","سماعات","Results by product","Results by video"])if(!text.includes(x)&&x!=="Watch")bad(`"${x}" is missing`);}
+    if(when==="launched"){for(const x of ["Snapchat","Riyadh","سماعات","Best","Worst"])if(!text.includes(x))bad(`"${x}" is missing`);}
     if(!(await p.locator("[data-small-print]").count()))bad("no line about cookies and test visits");
     const from=p.locator("[data-owner-sources]");await from.locator("[data-sources-store]").first().waitFor({timeout:20000});
     if(when==="launched"){if(!/Cost per delivered order/.test(await from.innerText()))bad("the source table lacks a column");await from.locator("[data-platform-counts] > summary").click();await from.locator("[data-reconcile]").first().waitFor({timeout:20000});}
     await from.screenshot({path:path.join(out,`${name}-sources-${w}.png`)});
     await wide("page");await shot(name);
-    if(when==="launched"){for(const t of ["products","videos"])await p.locator(`[data-ad-table=${t}]`).screenshot({path:path.join(out,`table-${t}-${w}.png`)});await p.locator("[data-ad-costs] summary").click();await p.getByText("By campaign and by ad").click();await wide("open parts");await shot("analytics-open-parts");}
+    if(when==="launched"){await p.getByText("By campaign and by ad").click();await wide("open parts");await shot("analytics-open-parts");}
    }
    if(asked.some(x=>/^(owner_ad_(spend|target)|owner_ads_set:|owner_rate_set|owner_tracking_set:|owner_reconcile_type|owner_alert_set|brain_set)/.test(x)))bad("the page wrote without being asked");
    facts.push(`${name} @${w}: ${await p.evaluate(()=>document.documentElement.scrollHeight)}px high`);

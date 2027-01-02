@@ -31,7 +31,7 @@ export const Waiting = ({ id, name, says, value }: { id: string; name: string; s
 
 export function OwnerAds({ pages }: { pages: OwnerPages }) {
   const { value: s, note, busy, save } = useSaving<AdsSettings>(pages.adsSettings);
-  if (s === null || typeof s === "string") return <Waiting id="ads" name="Ads" says="Ads and free posts." value={s} />;
+  if (s === null || typeof s === "string") return <Waiting id="ads" name="Ads settings" says="Ads and free posts." value={s} />;
   const set = (what: string, key: string, value: string, done: string) => void save(() => pages.setAds(what, key, value), done), credit = s.platforms.find((p) => p.money === "credit");
   const row = (what: "posting", name: string, on: boolean, says: string) => <li className="flex flex-wrap items-center justify-between gap-2 py-1" data-ads-switch={what}>
     <span className="min-w-0 flex-1 basis-60"><b>{name}</b>: <b>{on ? "on" : "off"}</b><span className={"block " + muted}>{says}</span></span>
@@ -42,7 +42,7 @@ export function OwnerAds({ pages }: { pages: OwnerPages }) {
     {(["day", "month"] as const).map((k) => <label key={k} className="text-xs font-semibold">{k === "day" ? "A day, $" : "A month, $"}<input name={k} type="number" inputMode="decimal" min="0" max="100000" step="0.01" placeholder="empty" defaultValue={l?.[k] ?? ""} className={field} /></label>)}
     <button disabled={busy} className="btn-outline btn-compact">Save</button></form>; };
   const wrong = [...s.gates.filter((g) => g.state === "stopped").map((g) => `${STORE_NAME[g.store]}: ads stopped, an order was wrong in Taager.`), ...s.platforms.filter((p) => p.failure).map((p) => `${PLATFORM[p.channel]} does not answer: tell Claude.`), ...(credit?.credit_over ? ["The free Snapchat credit is used up or over."] : [])];
-  return <SettingCard id="ads" title="Ads" note={note} open="Set up ads" state={wrong.length ? "Needs you" : s.live || s.posting ? "On" : "Off"}
+  return <SettingCard id="ads" title="Ads settings" note={note} open="Set up ads" state={wrong.length ? "Needs you" : s.live || s.posting ? "On" : "Off"}
     says={wrong.length ? wrong.join(" ") : `${s.live ? `Ads are on${s.used?.total ? `: ${usd(s.used.total.day)} kept for today` : ""}.` : "Ads are off and cost nothing."} Free posts are ${s.posting ? "on" : "off"}.`}><div data-ads-settings="">
     {!s.telegram && <p className={muted}>Connect Telegram first: every ad and every post waits for your yes there.</p>}
     <ul className="mt-1 divide-y">

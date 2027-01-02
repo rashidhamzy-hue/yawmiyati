@@ -3,8 +3,8 @@
 // Where nothing happened yet it says so in words: a zero is shown only when it was counted.
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { brainClient, type OrderStatusReport } from "@/lib/store/brain-client";
-import type { MarketCode } from "@/lib/store/markets";
-import { NOT_READY, ownerPagesClient, type DeskStore } from "@/lib/store/owner-pages-client";
+import { markets, type MarketCode } from "@/lib/store/markets";
+import { NOT_READY, ownerPagesClient, type DeskStore, type DollarRate } from "@/lib/store/owner-pages-client";
 import { dollars, moneyCells, moneyTotals, NOT_AVAILABLE, orderCells, orderTotals, STORE_NAME, STORE_ORDER } from "@/lib/store/owner-simple";
 import { card, heading, muted, Part } from "@/components/owner/owner-parts";
 import { DeskMoney, useDesk } from "@/components/owner/OwnerDesk";
@@ -18,7 +18,7 @@ function Table({ name, columns, children }: { name: string; columns: string[]; c
     <thead className={"text-xs " + muted}><tr><th className="py-1 text-left font-semibold sm:w-[30%]">Store</th>{columns.map((c) => <th key={c} className="pl-1.5 text-right font-semibold">{c}</th>)}</tr></thead>
     <tbody>{children}</tbody></table>;
 }
-const Row = ({ id, name, cells, span, total }: { id: string; name: string; cells: string | (string | null)[]; span: number; total?: boolean }) => <tr data-money-row={id} className={"border-t" + (total ? " font-extrabold" : "")}>
+const Row = ({ id, name, cells, span, total }: { id: string; name: string; cells: string | ReactNode[]; span: number; total?: boolean }) => <tr data-money-row={id} className={"border-t" + (total ? " font-extrabold" : "")}>
   <th scope="row" className="py-2.5 text-left font-bold">{name}</th>
   {typeof cells === "string" ? <td colSpan={span} className={"text-right font-normal " + muted}>{cells}</td> : cells.map((c, i) => <td key={i} className={"pl-1.5 text-right" + (c === null ? " font-normal " + muted : "")}>{c ?? "–"}</td>)}</tr>;
 
@@ -27,6 +27,10 @@ export function OwnerMoney({ origin, publicKey, token }: OwnerPageProps) {
   const pages = useMemo(() => ownerPagesClient(origin, publicKey, token), [origin, publicKey, token]);
   const [desk, readDesk] = useDesk(pages);
   const [orders, setOrders] = useState<Partial<Record<MarketCode, OrderStatusReport | null>>>({}), [loading, setLoading] = useState(true), run = useRef(0);
+  // The same money in the store's own currency, with the rate the dollars were counted with. Without a rate the dollars stand alone.
+  const [rates, setRates] = useState<DollarRate[]>([]), moved = typeof desk === "object" && desk !== null && desk.stores.some((s) => s.earned_usd !== 0 || s.received_usd !== 0);
+  useEffect(() => { if (moved) void pages.rates().then((r) => setRates(Array.isArray(r) ? r : []), () => undefined); }, [moved, pages]);
+  const both = (m: MarketCode, shown: string | null, usd: number): ReactNode => { const r = rates.find((x) => x.store === m)?.per_usd; return shown === null || !r ? shown : <>{shown}<span className={"block text-xs font-normal " + muted} data-local="">{Math.round(usd * r).toLocaleString("en-US")} {markets[m].currency}</span></>; };
   // One store after another, as on every owner page.
   const load = useCallback(async () => {
     const mine = ++run.current; setLoading(true);
@@ -55,7 +59,7 @@ export function OwnerMoney({ origin, publicKey, token }: OwnerPageProps) {
         {all.on_way_usd !== 0 && <p className="mt-2 text-sm" data-on-way="">{dollars(all.on_way_usd)} more is on the way to customers. It counts when it is delivered.</p>}
         {all.no_cost > 0 && <p className={"mt-1 text-sm " + muted} data-no-cost="">{all.no_cost.toLocaleString("en-US")} {all.no_cost === 1 ? "order is" : "orders are"} not counted: the profit is not known yet.</p>}
         {(sum.expected !== null || sum.received !== null) && <Table name="Money by store" columns={["Expected", "Received", "Still owed"]}>
-          {STORE_ORDER.map((m) => { const s = store(m), c = s ? moneyCells(s) : null; return <Row key={m} id={m} span={3} name={STORE_NAME[m]} cells={!c ? NOT_AVAILABLE : c.expected === null && c.received === null ? "Nothing yet" : [c.expected, c.received, c.owed]} />; })}
+          {STORE_ORDER.map((m) => { const s = store(m), c = s ? moneyCells(s) : null; return <Row key={m} id={m} span={3} name={STORE_NAME[m]} cells={!c ? NOT_AVAILABLE : c.expected === null && c.received === null ? "Nothing yet" : [both(m, c.expected, s!.earned_usd), both(m, c.received, s!.received_usd), both(m, c.owed, s!.expected_usd)]} />; })}
         </Table>}</>}
     </section></Part>
 

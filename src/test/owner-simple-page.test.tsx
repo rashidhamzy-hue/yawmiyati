@@ -90,11 +90,11 @@ describe("the owner's short page (/admin)", () => {
     cleanup(); window.sessionStorage.clear(); stub((m) => home(m)); await open(); expect(document.querySelector("[data-catalogue-pause]")).toBeNull();
   });
 
-  it("one menu of seven pages, the open one marked, and every switch only under Settings (30 Dec 2026)", async () => {
+  it("one menu of eight pages, the open one marked, and every switch only under Settings (30 Dec 2026)", async () => {
     stub((m) => home(m));
     await open();
     const menu = within(screen.getByRole("navigation", { name: "Owner pages" })).getAllByRole("link");
-    expect(menu.map((a) => [a.textContent, a.getAttribute("href")])).toEqual([["Today", "/admin"], ["Orders", "/admin/orders"], ["Customers", "/admin/customers"], ["Products", "/admin/products"], ["Money", "/admin/money"], ["Insights", "/admin/insights"], ["Settings", "/admin/settings"]]);
+    expect(menu.map((a) => [a.textContent, a.getAttribute("href")])).toEqual([["Today", "/admin"], ["Orders", "/admin/orders"], ["Customers", "/admin/customers"], ["Products", "/admin/products"], ["Money", "/admin/money"], ["Marketing", "/admin/marketing"], ["Insights", "/admin/insights"], ["Settings", "/admin/settings"]]);
     expect(menu.filter((a) => a.getAttribute("aria-current") === "page").map((a) => a.textContent)).toEqual(["Today"]);
     expect(document.querySelector("[data-ordering],[data-show-hide],[data-telegram],[data-ads-settings]")).toBeNull();
     cleanup(); window.sessionStorage.clear();
@@ -140,12 +140,12 @@ describe("the owner's short page (/admin)", () => {
     confirm.mockRestore();
   });
 
-  it("Settings: eleven cards, each with one status, one sentence and one main button; nothing else until it is opened (30 Dec 2026)", async () => {
+  it("Settings: ten cards, each with one status, one sentence and one main button; nothing else until it is opened (30 Dec 2026)", async () => {
     const mock = (await import("../../scripts/owner-settings-mock.cjs")).default as (fn: string, on?: boolean) => unknown, answers = (on: boolean) => Object.fromEntries(["owner_order_safety", "owner_tracking_settings", "owner_channel_status", "owner_alert_status", "owner_ads_settings", "owner_rates", "owner_calendar", "owner_price_rules", "owner_stock_block", "yawmiyati-mail"].map((fn) => [fn, () => mock(fn, on)]));
-    const ids = ["stores", "prices", "stock", "protection", "telegram", "mail", "ads", "tracking", "rates", "dates", "sync"], states = () => Object.fromEntries(ids.map((id) => [id, cardState(id)]));
+    const ids = ["stores", "prices", "stock", "protection", "telegram", "mail", "tracking", "rates", "dates", "sync"], states = () => Object.fromEntries(ids.map((id) => [id, cardState(id)]));
     stub((m) => home(m), answers(false)); await open("settings");
-    await waitFor(() => expect(states()).toEqual({ stores: "Off", prices: "Off", stock: "Off", protection: "On", telegram: "Off", mail: "Off", ads: "Off", tracking: "Off", rates: "On", dates: "On", sync: "On" }));
-    expect(screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent)).toEqual(["Stores and ordering", "Prices and comparisons", "Stock control", "Order protection", "Telegram and messages", "E-mails to the store", "Ads", "Tracking", "Dollar rates", "Dates", "Taager sync"]);
+    await waitFor(() => expect(states()).toEqual({ stores: "Off", prices: "Off", stock: "Off", protection: "On", telegram: "Off", mail: "Off", tracking: "Off", rates: "On", dates: "On", sync: "On" }));
+    expect(screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent)).toEqual(["Stores and ordering", "Order protection", "Stock control", "Dates", "Taager sync", "Prices and comparisons", "Dollar rates", "Telegram and messages", "E-mails to the store", "Tracking", "Every limit, and where it is set"]);
     for (const id of ids) {
       const box = document.querySelector(`[data-setting=${id}]`)!, seen = [...box.querySelectorAll("button, a, input, select")].filter((e) => !e.closest("[hidden]"));
       expect(seen.length, id).toBeLessThanOrEqual(2); expect(box.querySelectorAll(".btn-primary, .btn-outline").length - box.querySelectorAll("[hidden] :is(.btn-primary, .btn-outline)").length, id).toBe(1);
@@ -154,7 +154,7 @@ describe("the owner's short page (/admin)", () => {
     expect(document.querySelector("[data-ordering],[data-ads-switch],[data-stock-switch]")).toBeNull();
     cleanup(); vi.unstubAllGlobals(); window.sessionStorage.clear();
     stub((m) => home(m, m === "sa" ? { checkout: true } : m === "iq" ? { sync: { last_sync_at: null, max_age_hours: 72, hours_left: null, products: 0 } } : {}), answers(true)); await open("settings");
-    await waitFor(() => expect(states()).toEqual({ stores: "On", prices: "On", stock: "On", protection: "On", telegram: "On", mail: "On", ads: "On", tracking: "On", rates: "On", dates: "On", sync: "Needs you" }));
+    await waitFor(() => expect(states()).toEqual({ stores: "On", prices: "On", stock: "On", protection: "On", telegram: "On", mail: "On", tracking: "On", rates: "On", dates: "On", sync: "Needs you" }));
     expect(document.querySelector("[data-setting=stores] [data-says]")!.textContent).toBe("Customers can order in Saudi Arabia.");
     cleanup(); vi.unstubAllGlobals(); window.sessionStorage.clear();
     stub(() => null); await open("settings");

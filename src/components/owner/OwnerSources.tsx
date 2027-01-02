@@ -51,7 +51,7 @@ function Platforms({ pages, days }: { pages: OwnerPages; days: 1 | 7 | 30 }) {
     try { await pages.typeReceived(String(d.get("platform")) as ReconcilePlatform, String(d.get("day")), Number(d.get("received"))); f.reset(); setNote("Saved."); await read(); } catch { setNote("Not saved. Check the day and the number."); } finally { setBusy(false); }
   }
   const said = (r: ReconcileRow) => r.received === null ? `– ${r.why_empty}` : `${num(r.received)} of ${num(r.expected)}${r.gap ? ", more than 10% apart" : ""}${r.via === "typed" ? ", typed by you" : ""}`;
-  return <details className="mt-3 border-t pt-2" data-platform-counts=""><summary className="cursor-pointer text-sm font-semibold">What the platforms counted</summary>
+  return <details className="mt-3 border-t pt-2" data-platform-counts=""><summary className="cursor-pointer py-2 text-sm font-semibold leading-7">What the platforms counted</summary>
     {!x ? <p className={"mt-1 text-sm " + muted}>{note || "Reading…"}</p> : !x.on ? <p className={"mt-1 text-sm " + muted}>The daily check is switched off. Turn it on under Settings, Tracking.</p> : <>
       <p className={"mt-1 text-xs " + muted}>Purchases received, against our orders whose customer agreed to measuring. Orders without that yes are never sent, so they are not missing.</p>
       {!x.sources_on && <p role="alert" className="mt-1 text-sm text-destructive">Switch on "Where each order came from" too: without it no order says whether its customer agreed.</p>}

@@ -18,7 +18,7 @@ export function OwnerRefusals({ pages, store }: { pages: OwnerPages; store: Mark
   }, [open, store, pages]);
   const some = data?.filter((d) => d.rows.length) ?? [], first = data?.[0];
   return <section aria-labelledby="an-refused" className="rounded-card border bg-card px-4 py-3" data-refusals=""><details onToggle={(e) => setOpen(e.currentTarget.open)}>
-    <summary className="cursor-pointer"><h2 id="an-refused" className="inline text-base font-extrabold">Refused and false orders</h2> <span className="text-sm text-muted-foreground">· last 60 days</span></summary>
+    <summary className="cursor-pointer py-2 leading-7"><h2 id="an-refused" className="inline text-base font-extrabold">Refused and false orders</h2> <span className="text-sm text-muted-foreground">· last 60 days</span></summary>
     {error ? <p role="status" className="mt-1 text-sm">{error}</p> : !data ? <p className="mt-1 text-sm text-muted-foreground">Reading…</p> : <>
       {first && <p className="mt-1 text-xs text-muted-foreground">A percentage appears only after {first.judge_orders} finished orders. Over {first.refused_limit}% refused or {first.false_limit}% false, clearly and not by chance, you are warned and the ads system is told to stop.</p>}
       {!some.length && <p className="mt-1 text-sm text-muted-foreground" data-empty="">No orders in the last 60 days.</p>}

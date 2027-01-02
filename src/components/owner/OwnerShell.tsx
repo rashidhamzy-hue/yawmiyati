@@ -1,7 +1,7 @@
 // The frame of the owner's pages (27 Dec 2026; the new frame of session M8): the sign-in, the menu and the chat with the Master. On a phone the menu is a
 // bar at the bottom, where the thumb is: Today, Orders, Chat, Money, More. On a laptop it stands at the side, and from 1280 px the chat stays open at the
 // right. The session is the tab's own (useOwnerSession), so moving between the pages never asks for the password again. Signed out, nothing else is drawn.
-import { ChartColumn, Ellipsis, LockKeyhole, LogOut, MessageCircle, Package, Settings, ShoppingBag, Sun, Users, Wallet } from "lucide-react";
+import { ChartColumn, Ellipsis, LockKeyhole, LogOut, Megaphone, MessageCircle, Package, Settings, ShoppingBag, Sun, Users, Wallet } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { BRAND } from "@/lib/brand";
 import { BrandLogo } from "@/components/store/BrandLogo";
@@ -12,7 +12,7 @@ import { useOwnerSession } from "@/components/owner/useOwnerSession";
 
 const inputClass = "block h-12 w-full rounded-card border bg-background px-4 text-base outline-none transition-shadow focus:border-primary focus:ring-2 focus:ring-primary/20";
 const PAGES = [["today", "/admin", "Today", Sun], ["orders", "/admin/orders", "Orders", ShoppingBag], ["customers", "/admin/customers", "Customers", Users], ["products", "/admin/products", "Products", Package],
-  ["money", "/admin/money", "Money", Wallet], ["insights", "/admin/insights", "Insights", ChartColumn], ["settings", "/admin/settings", "Settings", Settings]] as const;
+  ["money", "/admin/money", "Money", Wallet], ["marketing", "/admin/marketing", "Marketing", Megaphone], ["insights", "/admin/insights", "Insights", ChartColumn], ["settings", "/admin/settings", "Settings", Settings]] as const;
 export type OwnerPageId = typeof PAGES[number][0];
 export type OwnerPageProps = { origin: string; publicKey: string; token: string };
 const BAR: readonly OwnerPageId[] = ["today", "orders", "money"];

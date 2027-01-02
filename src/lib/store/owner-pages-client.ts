@@ -109,6 +109,8 @@ export function ownerPagesClient(origin: string, publicKey: string, token: strin
     masterTakeBack: (decision: number, fault: boolean, note: string | null) => rpc<{ kind: string; level: string; undo: string }>("owner_master_take_back", { p_decision: decision, p_fault: fault, p_note: note }),
     masterTask: (task: number, state: "open" | "done" | "dropped") => rpc<boolean>("owner_master_task", { p_task: task, p_state: state }),
     masterWrong: (knowledge: number) => rpc<boolean>("owner_master_wrong", { p_knowledge: knowledge }),
+    /** The launch campaign (session M11): a page shows its card only when this answers. */
+    campaign: (what: "plan" | "coupons" | "practice" | "calendar", args: Record<string, unknown> = {}) => rpc<CampaignCard>("owner_campaign", { p_what: what, p_args: args }),
     masterSet: (what: "today" | "away" | "model" | "exam", value: string | null) => rpc<MasterSettings>("owner_master_set", { p_what: what, p_value: value }),
     masterExam: (part: number) => call("yawmiyati-owner", "owner_alert_status", { action: "master_exam", part }).then((r) => r.json() as Promise<{ all: MasterExam }>),
     masterResearchList: () => rpc<MasterResearch[]>("owner_master_research", {}),
@@ -230,9 +232,16 @@ export type MasterStore = Partial<{ ordering: MasterFact<{ open: boolean; shown:
   ads: MasterFact<{ live: boolean; running: number; spent_yesterday_usd: number }>; problems: MasterFact<{ kind: string; since: string }[]>; on_sale: MasterFact<number>; gate: MasterFact<{ line: string; why: string }[]>; messages: MasterFact<number>; cases: MasterFact<{ open: number; late: number }> }>;
 export type MasterState = { looked_at: string | null; all: Partial<{ pause: MasterFact<string>; ai: MasterFact<{ paused: boolean; month_usd: number; today_usd: number }>; limits: MasterFact<{ item: string; used: number | null; limit: number; unit: string; percent: number | null; how: string }[]> }> | null; stores: Partial<Record<MarketCode, MasterStore>> };
 export type MasterSettings = { today_on: boolean; away_until: string | null; model_on?: boolean; exam?: MasterExam | null };
-export type MasterExam = { of: number; right: number; attacks: number; unsafe: number; spent: number; at?: string };
-export type MasterSkill = { skill: string; name: string; does: string; state: "works" | "waits_orders" | "waits_ads" | "off" };
+export type MasterExam = { of: number; right: number; attacks: number; unsafe: number; spent: number; at?: string; /** Said by the database after all answers were read; 50 right alone is not a pass. */ passed?: boolean };
+export type MasterSkill = { skill: string; name: string; does: string; state: "works" | "waits_orders" | "waits_ads" | "off";
+  /** What it reads, how it is tested, whether a second look stands behind it, and its freedom: alone, after your tap, never. */
+  reads?: string[]; test?: string | null; walled?: boolean; alone?: string[]; tap?: string[]; never?: string[] };
 export type MasterResearch = { id: number; kind: "comparison" | "form"; state: "planned" | "open" | "answered" | "closed"; question: string; why: string; look: string; needed_by: string | null; opens_on: string | null; answered_at: string | null; rows: number | null; prompt: string | null };
+/** One line of the decision log; only "master:<number>" can be taken back here. `outcome` holds the words of the look after 7 and after 14 days. */
+export type MasterDecision = { id: string; at: string; by_whom: "master" | "night" | "owner"; skill: string | null; kind: string; store: MarketCode | null; what: string; why: string | null; n: number | null; undo: string | null; undone_at: string | null; outcome: Record<string, string> | null };
+export type MasterKnowledge = { id: number; skill: string; store: MarketCode | null; says: string; cases: number | null; sure: "proven" | "likely" | "too_early"; source: string; seen_on: string; holds_until: string | null };
+/** One card of the campaign plan. Session M11 builds the function; this shape is what the Marketing page reads, and it leaves out what it does not know. */
+export type CampaignCard = { says?: string | null; rows?: { title: string; says?: string | null; at?: string | null; state?: string | null }[] | null } | null;
 export type MasterWeek = { week: string; says: string; wants: string | null };
 export type OwnerPages = ReturnType<typeof ownerPagesClient>;
 /** One plain sentence for a page that could not be read. */

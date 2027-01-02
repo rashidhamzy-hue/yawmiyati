@@ -61,7 +61,7 @@ describe("what one store still needs (Orders page)", () => {
   const row = (g: Gate) => { const pages = { setDayCap: vi.fn(async () => 12), testWindow: vi.fn(async () => ({ ends_at: "" })), launchCheck: vi.fn(async () => ({})) }, asked: (string | null)[] = [];
     render(<LaunchRow gate={g} busy="" pages={pages as unknown as OwnerPages} act={(async (_k: string, q: string | null, work: () => Promise<unknown>) => { asked.push(q); await work(); }) as never} />); return { pages, asked }; };
   it("shows the red lines with what to do, and no test window while one is red", () => {
-    row(gate({ backup: "old", test_order: "none" })); expect(screen.getByText("14 of 16 points green")).toBeTruthy(); expect(document.querySelectorAll('[data-ok="false"]')).toHaveLength(2);
+    row(gate({ backup: "old", test_order: "none" })); expect(screen.getByText("2 of 16 points still to do")).toBeTruthy(); expect(document.querySelectorAll('[data-ok="false"]')).toHaveLength(2);
     expect(document.querySelector("[data-gate-line=backup]")!.textContent).toContain("Claude does it. Tell Claude: start “Database backup”"); expect(document.querySelector<HTMLButtonElement>("[data-test-window]")!.disabled).toBe(true);
     expect(launchLocks(gate({ backup: "old" }))).toEqual(["the database copy is fresh"]); expect(launchLocks(undefined)).toBeUndefined();
   });

@@ -2,7 +2,7 @@
 // counts (traffic.ts) with our own orders (owner_order_facts) and the ad figures the owner typed (owner_ad_costs), and
 // says what to do. A figure nobody measures is null, never zero and never a guess.
 import type { Market } from "../brain/markets.ts";
-import type { Named, SourceVisits, Traffic } from "./traffic.ts";
+import type { EntryPage, Named, SourceVisits, Traffic } from "./traffic.ts";
 import type { ProductRow } from "./products.ts";
 import { CHANNEL_NAME, type Channel } from "./labels.ts";
 export type { Channel };
@@ -31,7 +31,13 @@ export type CampaignRow = { key: string; store: Market; channel: Channel; campai
 export type AdRow = { key: string; store: Market; channel: Channel; campaign: string; ad: string; visits: number; orders: number; spend: number | null; cost_order: number | null };
 export type Verdict = { kind: "advertise" | "stop" | "watch"; store: Market; title: string; reason: string; product_id?: string };
 export type ProductLine = { store: Market; slug: string; title: string; views: number; added: number; orders: number; profit: number };
+/** A page is judged only when this many visits began on it. */
+export const LEAST_VISITS = 30;
+export type PageLine = { store: Market; path: string; title: string; visits: number; /** Percent of these visits that went on to another page. */ share: number };
+export type PagesFound = { least: number; best: PageLine[]; worst: PageLine[]; /** Pages with fewer visits: too early. */ early: number };
 export type Analytics = {
+  /** Missing in an answer from before session M8; null when it could not be read. */
+  pages?: PagesFound | null;
   days: 1 | 7 | 30; from: string; to: string; stores: Market[]; ordering: boolean; traffic_ok: boolean;
   overview: { visitors: Metric | null; visits: Metric | null; product_views: Metric | null; added: Metric | null; forms: Metric | null; orders: Metric; delivered: Metric; refused: Metric; profit: Metric };
   no_cost: number;
@@ -84,6 +90,15 @@ export function campaignVerdict(c: CampaignRow, target: number | null): Verdict 
   if (c.answered === 0) return { ...base, kind: "watch", reason: "Good price per order. Wait for Taager's confirmation calls." };
   if (c.confirmed * 2 < c.answered) return { ...base, kind: "watch", reason: "Fewer than half of the customers said yes on the call." };
   return { ...base, kind: "advertise", reason: `${s(c.orders, "order")} at ${each}, within your limit: raise its budget by 30%.` };
+}
+
+/** Best and worst pages by the share of visits that went on. No page stands in both lists, and with one page alone there is no "worst". */
+export function judgePages(entries: readonly EntryPage[], title: (store: Market, slug: string) => string | undefined): PagesFound {
+  const named = (e: EntryPage) => e.kind === "home" ? "Home page" : e.kind === "product" ? title(e.market, e.slug) ?? e.slug : e.kind === "category" ? "Section: " + e.slug : e.kind === "search" ? "Search" : e.kind === "help" ? "Help" : "Page: " + (e.slug || "information");
+  const path = (e: EntryPage) => `/${e.market}` + (e.kind === "home" ? "" : `/${({ category: "c", product: "p", search: "search", info: "info", help: "help" } as const)[e.kind]}${e.slug ? "/" + e.slug : ""}`);
+  const rows = entries.filter((e) => e.visits >= LEAST_VISITS).map((e): PageLine => ({ store: e.market, path: path(e), title: named(e), visits: e.visits, share: Math.min(100, Math.round((e.went_on / e.visits) * 100)) })).sort((a, b) => b.share - a.share || b.visits - a.visits || a.path.localeCompare(b.path));
+  const half = Math.min(5, Math.ceil(rows.length / 2));
+  return { least: LEAST_VISITS, best: rows.slice(0, half), worst: rows.slice(half).slice(-5).reverse(), early: entries.length - rows.length };
 }
 
 export function buildAnalytics(i: AnalyticsInput): Analytics {
@@ -151,6 +166,7 @@ export function buildAnalytics(i: AnalyticsInput): Analytics {
   const searches = { top: (t?.searches ?? []).filter((q) => q.searches > 0).slice(0, 10).map(({ query, searches }) => ({ query, searches })), nothing: (t?.searches ?? []).filter((q) => q.nothing > 0).sort((a, b) => b.nothing - a.nothing).slice(0, 10).map(({ query, nothing }) => ({ query, nothing })) };
   const a: Analytics = { days: i.days, from: i.from, to: i.to, stores: i.stores, ordering, traffic_ok: t !== null, overview, no_cost: sum(i.now, (f) => sum(f.sources, (r) => r.no_cost)), funnel, worst, channels, campaigns, ads: ads.slice(0, 30),
     audience: t && t.now.visits > 0 ? { countries: t.countries.slice(0, 6), cities: t.cities.filter((c) => c.name !== "Not known").slice(0, 6), devices: t.devices, returning: t.returning, hours: t.hours } : null,
+    pages: t?.entries ? judgePages(t.entries, (m, slug) => known.get(m + "/" + slug)?.title) : null,
     products, searches, verdicts, targets, spend: spends.map(({ inside: _inside, ...x }) => x), advice: [] };
   a.advice = advise(a);
   return a;
@@ -163,12 +179,12 @@ const FIX: Record<string, string> = {
 /** At most three plain sentences, the most costly first. */
 export function advise(a: Analytics): string[] {
   const out: string[] = [], stop = a.verdicts.filter((v) => v.kind === "stop"), raise = a.verdicts.filter((v) => v.kind === "advertise" && !v.product_id), need = a.verdicts.some((v) => v.kind === "watch" && v.reason.startsWith("Type "));
-  if (stop.length) out.push(stop.length === 1 ? `Stop the ad "${stop[0]!.title}". ${stop[0]!.reason}` : `Stop ${stop.length} ads: see "Stop" below.`);
+  if (stop.length) out.push(stop.length === 1 ? `Stop the ad "${stop[0]!.title}". ${stop[0]!.reason}` : `Stop ${stop.length} ads: see "Stop" on Marketing.`);
   if (a.overview.refused.now >= 3 && a.overview.refused.now * 3 >= a.overview.orders.now) out.push(`${a.overview.refused.now} of ${a.overview.orders.now} orders were refused at the door. Open Today and look at which products.`);
   if (raise.length) out.push(`Raise the budget of "${raise[0]!.title}" by 30%.`);
   if (a.worst && FIX[a.worst]) out.push(FIX[a.worst]!);
   const miss = a.searches.nothing.find((q) => q.nothing >= 5); if (miss) out.push(`${s(miss.nothing, "visit")} searched for "${miss.query}" and found nothing. Ask Claude to look for it at Taager.`);
-  if (need) out.push("Type what you spent on ads, so this page can say which to stop.");
+  if (need) out.push("Type what you spent on ads on Marketing, and it says which to stop.");
   if (!out.length) out.push(!a.ordering ? "Ordering is off, so there is nothing to do here yet." : a.overview.orders.now === 0 && (a.overview.visits?.now ?? 0) < 50 ? "Too few visits to say anything yet." : "Nothing needs you here now.");
   return out.slice(0, 3);
 }

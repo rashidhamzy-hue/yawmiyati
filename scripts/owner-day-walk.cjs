@@ -7,7 +7,7 @@
 const {chromium}=require("playwright"),{spawn}=require("node:child_process"),fs=require("node:fs"),path=require("node:path");
 const {DAYS,answer,isDatabase}=require("./owner-mock.cjs");
 const base=process.env.QA_BASE_URL||"http://127.0.0.1:4173",out=path.join(process.cwd(),"artifacts","owner-day");
-const PAGES=JSON.parse(process.env.QA_PAGES||"null")||[["today","","[data-day-line],[data-day] [role=alert]"],["orders","/orders","[data-owner-orders]"],["customers","/customers","main h1"],["products","/products","[data-total]"],["money","/money","[data-owner-money]"],["insights","/insights","main h1"],["settings","/settings","[data-setting] [data-state]"]];
+const PAGES=JSON.parse(process.env.QA_PAGES||"null")||[["marketing","/marketing","[data-ready-card]"],["marketing-content","/marketing#content","[data-videos]"],["marketing-links","/marketing#links","[data-link-maker]"],["today","","[data-day-line],[data-day] [role=alert]"],["orders","/orders","[data-owner-orders]"],["customers","/customers","main h1"],["products","/products","[data-total]"],["money","/money","[data-owner-money]"],["insights","/insights","main h1"],["settings","/settings","[data-setting] [data-state]"]];
 const pixel=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==","base64");
 // Words of our own technique: they mean nothing to the owner.
 const TECH=/\b(cron|migration|gate line|RPC|edge function|webhook|payload|null|undefined|NaN|snapshot|schema|JSON|microusd|backfill|deploy)\b|\[object/;

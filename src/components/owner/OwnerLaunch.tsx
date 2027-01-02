@@ -44,7 +44,7 @@ export function OwnerOpening({ pages }: { pages: OwnerPages }) {
 export function LaunchRow({ gate, pages, busy, act, named }: { gate: Gate; pages: OwnerPages; busy: string; act: ReturnType<typeof useAct>["act"]; named?: boolean }) {
   const m = gate.store as MarketCode, name = STORE_NAME[m], red = gate.lines.filter((l) => !l.ok), testRed = red.filter((l) => l.line !== "test_order" && l.line !== "offers_confirmed");
   const until = gate.window_ends ? new Date(gate.window_ends).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }) : null;
-  const green = gate.lines.filter((l) => l.ok), says = until ? `Test window open until ${until}` : red.length ? `${gate.lines.length - red.length} of ${gate.lines.length} points green` : "Every point is green";
+  const green = gate.lines.filter((l) => l.ok), says = until ? `Test window open until ${until}` : red.length ? `${red.length} of ${gate.lines.length} points still to do` : "Every point is green";
   const line = (l: GateLine) => { const at = l.ok ? null : gateWhere(l); return <li key={l.line} data-gate-line={l.line} data-ok={l.ok} className="py-2"><b className={l.ok ? "text-success" : "text-destructive"}>{l.ok ? "Green" : "Red"}</b> {gateName(l.line)}
       {!l.ok && <span className="block"><b>{DOES[gateWho(l)]}</b> {adminWords(gateTodo(l))}{at && <> <PageLink href={at.href} className="font-semibold text-primary underline">{at.label}</PageLink></>}</span>}
       {gate.open && !l.ok && <span className={"block " + muted}>While the store is open this {WHILE_OPEN[l.when_red]}. {l.because}</span>}</li>; };

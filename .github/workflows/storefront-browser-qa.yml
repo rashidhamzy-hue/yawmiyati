@@ -10,6 +10,8 @@ on:
       - "scripts/owner-settings-mock.cjs"
       - "scripts/owner-pages-qa.cjs"
       - "scripts/owner-pages-mock.ts"
+      - "scripts/owner-mock.cjs"
+      - "scripts/owner-day-walk.cjs"
       - "supabase/functions/_shared/owner/**"
       - "tools/taager/**"
       - "scripts/taager-sync-qa.cjs"
@@ -59,6 +61,8 @@ jobs:
         run: node scripts/admin-simple-qa.cjs
       - name: Owner's Analytics and Products pages (made-up data, the real server code)
         run: node scripts/owner-pages-qa.cjs
+      - name: The owner's day, page by page (made-up data; all five situations and widths with the script itself)
+        run: QA_WIDTH=390 QA_DAY=building,busy-ads node scripts/owner-day-walk.cjs
       - name: The Taager sync button against made-up Taager pages, five countries (its own pages, no network)
         run: node scripts/taager-sync-qa.cjs
       - name: Exercise the 600-listing temporary catalog on a local preview host

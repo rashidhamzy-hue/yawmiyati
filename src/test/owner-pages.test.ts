@@ -115,15 +115,19 @@ describe("Analytics", () => {
     expect(a.channels.find((c) => c.channel === "meta")).toMatchObject({ visits: 310, orders: 4, spend: null, cost_order: null });
     const v = Object.fromEntries(a.verdicts.filter((x) => !x.product_id).map((x) => [x.title, x.kind]));
     expect(v).toEqual({ "Snapchat: lamp 90001": "advertise", "Snapchat: drawer 90004": "stop", "Snapchat: blender 90002": "stop" });
-    expect(a.advice.length).toBeLessThanOrEqual(3); expect(a.advice[0]).toBe('Stop 2 ads: see "Stop" below.');
+    expect(a.advice.length).toBeLessThanOrEqual(3); expect(a.advice[0]).toBe('Stop 2 ads: see "Stop" on Marketing.');
     expect(a.ads.find((x) => x.ad === "video 2")).toMatchObject({ visits: 3120, orders: 19, spend: 118 });
     expect(a.products.viewed[0]).toMatchObject({ slug: "item-0", title: "مصباح مكتب قابل للطي 0" }); expect(a.products.not_bought.every((l) => l.orders === 0 && l.views >= 20)).toBe(true);
     // A number long enough to be a phone is never shown.
     expect(JSON.stringify(a.searches)).not.toMatch(/0501234567/); expect(a.searches.nothing[0]).toEqual({ query: "سماعات", nothing: 18 });
   });
+  it("best and worst pages: only pages that began enough visits are judged, and none stands in both lists", async () => {
+    const p = (await analytics(deps(5, true), {})).pages!;
+    expect([p.best.map((x) => [x.path, x.share]), p.worst.map((x) => [x.path, x.share]), p.early, p.least]).toEqual([[["/sa/c/kitchen", 71], ["/sa", 56]], [["/sa/p/item-1", 15], ["/sa/p/item-0", 23]], 1, 30]);
+  });
   it("is kept: opening the page again asks PostHog nothing", async () => {
     const calls: string[] = [], q: string[] = [], d = deps(5, true, calls, q);
-    await analytics(d, {}); const n = q.length; expect(n).toBe(9); await analytics(d, {}); expect(q).toHaveLength(n); await analytics(d, { fresh: true }); expect(q).toHaveLength(2 * n);
+    await analytics(d, {}); const n = q.length; expect(n).toBe(10); await analytics(d, {}); expect(q).toHaveLength(n); await analytics(d, { fresh: true }); expect(q).toHaveLength(2 * n);
   });
   it("PostHog down: our own orders are still shown, the visits are missing and nothing is kept", async () => {
     const calls: string[] = [], a = await analytics({ ...deps(5, true, calls), fetchImpl: async () => new Response("no", { status: 500 }) }, {});
