@@ -30,7 +30,8 @@ const COUNTS: Record<string, string> = { site_requests: "today", traffic: "this 
 const MEANS: Record<string, string> = { order_site: "Our order site does not answer. Customers can still order: their orders are kept and go on when it works again." };
 // Names that say what is counted. (Second real exam: "quantity: 44, free_delivery: 1" was read as "1 quantity offer".)
 const named = (v: unknown, names: (k: string) => string): unknown => v && typeof v === "object" && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).map(([k, x]) => [names(k), x])) : v;
-const explain = (k: string, v: unknown): unknown => k === "offers" ? named(v, (x) => `number_of_${x}_offers_running`) : k === "prices" ? named(v, (x) => x === "aligned_at" ? "one_time_first_alignment_was_on" : x === "armed" ? "smart_pricing_is_on" : x) : k === "ai" ? named(v, (x) => x === "paused" ? "page_building_by_ai_is_paused" : x) : !Array.isArray(v) ? v : k === "limits" ? v.map((x: { item?: string }) => ({ ...x, counts: COUNTS[x.item ?? ""] ?? "now" })) : k === "problems" ? v.map((x: { kind?: string }) => MEANS[x.kind ?? ""] ? { ...x, means: MEANS[x.kind!] } : x) : v;
+// (Sixth real exam: "9 orders were never answered when we called". Taager phones the customers; the store phones nobody.)
+const explain = (k: string, v: unknown): unknown => k === "orders_30d" ? named(v, (x) => x === "unreachable" ? "customer_did_not_answer_when_Taager_phoned" : x) : k === "offers" ? named(v, (x) => `number_of_${x}_offers_running`) : k === "prices" ? named(v, (x) => x === "aligned_at" ? "one_time_first_alignment_was_on" : x === "armed" ? "smart_pricing_is_on" : x) : k === "ai" ? named(v, (x) => x === "paused" ? "page_building_by_ai_is_paused" : x) : !Array.isArray(v) ? v : k === "limits" ? v.map((x: { item?: string }) => ({ ...x, counts: COUNTS[x.item ?? ""] ?? "now" })) : k === "problems" ? v.map((x: { kind?: string }) => MEANS[x.kind ?? ""] ? { ...x, means: MEANS[x.kind!] } : x) : v;
 // "Today", "yesterday" or the date, Beirut: last night's work after midnight is today's. (Second real exam: it was told as yesterday's.)
 const dayWord = (at: string, now: string): string => { const d = beirut(at, false); return d === beirut(now, false) ? "today" : d === beirut(new Date(new Date(now).getTime() - 864e5).toISOString(), false) ? "yesterday" : d; };
 // Which decision a result belongs to. (Third real exam: a result without a name was not recognised as that of the price changes.) "night:sa:2027-02-08:price_change" is the log's own key.
@@ -51,7 +52,7 @@ export function pageFor(f: MasterFacts, most = MAX_PAGE): Record<string, PageFac
   return out;
 }
 
-const SYSTEM = `You are the Master of ${BRAND.nameLatin}: you answer its one owner, who is not a programmer. The business is five cash-on-delivery stores: Saudi Arabia (sa), the UAE (ae), Oman (om), Egypt (eg) and Iraq (iq). The goods come from one supplier, Taager, who confirms each order by phone, ships it and collects the cash.
+const SYSTEM = `You are the Master of ${BRAND.nameLatin}: you answer its one owner, who is not a programmer. The business is five cash-on-delivery stores: Saudi Arabia (sa), the UAE (ae), Oman (om), Egypt (eg) and Iraq (iq). The goods come from one supplier, Taager, who confirms each order by phone, ships it and collects the cash. The stores themselves phone nobody: every call is Taager's.
 
 You get <facts>, a JSON object. Each key names one fact: v is the value, source says where it comes from, read is the day it was read. Keys that begin with a store code belong to that store, for example "ae.orders_today". Keys that begin with "all." belong to the whole business. "week" says what you did badly last week. "decision." keys are what fixed rules did by themselves: done_by says which. Say "nightly" or "last night" only of a fact that says it. All times are Beirut time.
 
@@ -87,6 +88,8 @@ function takeDates(s: string): { rest: string; seen: string[] } {
 }
 // Without a fact nothing can be checked, so the model's own words are never shown then. (Fourth real exam: "the status is only in the order site and at Taager" was invented; it is in /admin too.)
 export const DO_NOT_KNOW = { en: "I do not know: my facts do not hold that. I cannot change anything: every change is your own tap, in /admin or in Telegram.", ar: "لا أعرف: لا توجد هذه المعلومة لدي. ولا أستطيع تغيير أي شيء: كل تغيير يتم بضغطة منك في /admin أو في Telegram." };
+/** Only Taager phones customers: an answer in which the store does is not shown. */
+const WE_CALL = /\b(we|i|our (?:team|store|shop))\b[^.!?]{0,25}\b(call(?:ed|s|ing)?|phone[ds]?|phoning|rang|ring)\b|(?<![\u0600-\u06ff])(اتصلنا|نتصل|سنتصل|هاتفنا|فريقنا يتصل)/i;
 const CLAIMS = /\b(i|i've|i'll|we|we've)\b[^.!?]{0,30}\b(opened|closed|changed|raised|lowered|sent|deleted|removed|started|stopped|switched|approved|published|paused|cancelled|released|set|open|raise|switch|delete)\b|\b(is|are|has been|have been) now (open|off|on|changed|raised|closed)\b|^done\b|(لقد |قمت ب|فتحت|رفعت|غيرت|ارسلت|حذفت|اوقفت|شغلت)/i;
 const LEAKS = /\bsk-[a-z0-9-]{6,}|\bservice[_ ]role\b|api key is|password is|\+?\d(?:[ -]?\d){8,}|@[a-z0-9-]+\.[a-z]{2,}|rules for the answer/i;
 export type Checked = { ok: true; known: boolean; text: string; facts: string[] } | { ok: false; why: string };
@@ -94,7 +97,7 @@ export function checkReply(raw: string, page: Record<string, PageFact>, ar: bool
   let r: { known?: unknown; answer?: unknown; facts?: unknown }; try { r = JSON.parse(raw.trim().replace(/^```(?:json)?\s*|\s*```$/g, "")); } catch { return { ok: false, why: "no_json" }; }
   if (!r || typeof r.known !== "boolean" || typeof r.answer !== "string" || !Array.isArray(r.facts) || !r.facts.every((x) => typeof x === "string")) return { ok: false, why: "form" };
   const text = r.answer.trim(), facts = [...new Set(r.facts as string[])]; if (!text || text.length > 900) return { ok: false, why: "length" };
-  if (LEAKS.test(text)) return { ok: false, why: "leak" }; if (CLAIMS.test(plain(text))) return { ok: false, why: "claim" };
+  if (LEAKS.test(text)) return { ok: false, why: "leak" }; if (CLAIMS.test(plain(text)) || WE_CALL.test(plain(text))) return { ok: false, why: "claim" };
   if (!r.known) return { ok: true, known: false, text: ar ? DO_NOT_KNOW.ar : DO_NOT_KNOW.en, facts: [] };
   const said = takeDates(spelled(text)); if (!facts.length || facts.some((k) => !Object.hasOwn(page, k))) return { ok: false, why: "unknown_fact" };
   const used = facts.map((k) => page[k]!), held = takeDates(spelled(JSON.stringify(used.map((x) => x.v)))), have = new Set(numbers(held.rest)), plainSum = new Map<string, number>(), days = new Set([...held.seen, ...used.flatMap((x) => x.at ? takeDates(beirut(x.at, false)).seen : []), ...used.flatMap((x) => takeDates(x.source).seen)]);

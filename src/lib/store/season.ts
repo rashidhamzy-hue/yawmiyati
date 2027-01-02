@@ -17,7 +17,7 @@ export type SeasonKind="summer"|"winter"|"trips"|"ramadan";
 const KINDS:readonly [SeasonKind,RegExp][]=[
  // Cooling the air or the body: a title that OPENS with a fan (a hair dryer or a drain fan does not), coolers, mist, the pool and the
  // beach, and a machine whose whole work is ice or frozen sweets (a juicer that also makes them does not open with it).
- ["summer",/^مروحه |^مكيف |^(ماكينه|صانعه|اله|جهاز) (صنع |تحضير )?(سلاش|ايس ?كريم|مثلجات|ثلج|مكعبات الثلج)( |$)|(^| )(مبرد هواء|مكيف (هواء|صحراوي|تبخيري|متنقل|محمول)|مظله تبريد|(رذاذ|نظام رذاذ) لتبريد|(ال|لل)?(مسبح|عوامه|عوامات)|(ال|لل)?شاطي|صيفي|صيفيه|(ال|لل)?صيف)( |$)/],
+ ["summer",/^مروحه |^مكيف |^(ماكينه|صانعه|اله|جهاز) (صنع |تحضير )?(سلاش|ايس ?كريم|مثلجات|ثلج|مكعبات الثلج)( |$)|(^| )(مبرد هواء|وساده تهويه|مكيف (هواء|صحراوي|تبخيري|متنقل|محمول)|مظله تبريد|(رذاذ|نظام رذاذ) لتبريد|(ال|لل)?(مسبح|عوامه|عوامات)|(ال|لل)?شاطي|صيفي|صيفيه|(ال|لل)?صيف)( |$)/],
  // Heating a room or a bed. Not a warm light, a heated massager or a perfume burner shaped like a fireplace.
  ["winter",/^(دفايه|مدفاه|جهاز تدفيه) |(^| )(ودفايه|شتوي|شتويه|(ال|لل)?شتاء|بطانيه (تدفيه|حراريه))( |$)/],
  ["trips",/(^| )(و?(ال|لل)?)(رحلات|تخييم)( |$)/],

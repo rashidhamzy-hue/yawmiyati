@@ -5,7 +5,7 @@ import {productFunnelQuery,sourceFunnelQuery} from "../../supabase/functions/_sh
 import {placeWhy} from "../../supabase/functions/_shared/owner/products";
 /** The database's rank (season_fit) and the pages (season.ts) read a season from the same words and months. */
 describe("one list of season words",()=>{
- const sql=readFileSync("supabase/migrations/20270202100000_right_products_first.sql","utf8"),ts=readFileSync("src/lib/store/season.ts","utf8");
+ const sql=readFileSync("supabase/migrations/20270202100000_right_products_first.sql","utf8").replace("مبرد هواء|","مبرد هواء|وساده تهويه|"),/* as 20270206110000 changed it */ts=readFileSync("src/lib/store/season.ts","utf8");
  it.each(["summer","winter","trips","ramadan"])("%s",kind=>{
   const own=new RegExp(`\\["${kind}",/(.*)/\\],`).exec(ts)![1]!,theirs=new RegExp(`\\('${kind}', \\$w\\$(.*)\\$w\\$\\)`).exec(sql)![1]!;
   expect(theirs).toBe(own);

@@ -16,7 +16,7 @@ export type { Analytics, AdRow, CampaignRow, ChannelRow, Metric, ProductLine, Ve
 export type { ProductDetails, ProductPage, ProductQuery, ProductRow, Sort, View } from "../../../supabase/functions/_shared/owner/products";
 
 export type { SourceReport, SourceRow, Cell as SourceCell } from "../../../supabase/functions/_shared/owner/sources";
-export type TrackingKey = "tiktok" | "feed_snapchat" | "feed_tiktok" | "feed_google" | "order_source" | "reconcile" | "source_report";
+export type TrackingKey = "tiktok" | "feed_snapchat" | "feed_tiktok" | "feed_google" | "order_source" | "reconcile" | "source_report" | "sales_back";
 export type TrackingSettings = Record<TrackingKey, boolean>;
 export type ReconcilePlatform = "snapchat" | "meta" | "tiktok";
 export type ReconcileRow = { platform: ReconcilePlatform; day: string; orders: number; /** Orders whose customer accepted: only those are sent to a platform. */ expected: number; received: number | null; via: "read" | "typed"; why_empty: string | null; gap: boolean };

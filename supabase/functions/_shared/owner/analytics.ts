@@ -88,7 +88,7 @@ export function campaignVerdict(c: CampaignRow, target: number | null): Verdict 
   if (c.orders < 5) return { ...base, kind: "watch", reason: `${s(c.orders, "order")} at ${each}: good so far, wait for 5.` };
   if (c.days < 2) return { ...base, kind: "watch", reason: `${s(c.orders, "order")} at ${each} in one day: wait for a second day.` };
   if (c.answered === 0) return { ...base, kind: "watch", reason: "Good price per order. Wait for Taager's confirmation calls." };
-  if (c.confirmed * 2 < c.answered) return { ...base, kind: "watch", reason: "Fewer than half of the customers said yes on the call." };
+  if (c.confirmed * 2 < c.answered) return { ...base, kind: "watch", reason: "Fewer than half of the customers said yes when Taager phoned them." };
   return { ...base, kind: "advertise", reason: `${s(c.orders, "order")} at ${each}, within your limit: raise its budget by 30%.` };
 }
 

@@ -73,7 +73,11 @@ describe("what a result means", () => {
   });
   it("needs five delivered, more delivered than refused, and money left", () => { expect(provenWinner(sells)).toBe(true); for (const x of [{ delivered: 4 }, { refused: 7 }, { after_usd: 0 }]) expect(provenWinner({ ...sells, ...x })).toBe(false); });
   it("everything stops after three days above one and a half times the target", () => {
-    const daily = ["2027-01-17", "2027-01-18", "2027-01-19"].map((day) => ({ day, spent: 12, orders: 1 })); expect(decide(F({ campaigns: [C("1-sa-ad-a-v1", { orders: 3, spent: 17, daily }), C("2-iq-ad-a-v1", { orders: 3, spent: 17, daily })] })).stops.map((s) => s.why)).toEqual(["three_bad_days", "three_bad_days"]);
+    const daily = ["2027-01-17", "2027-01-18", "2027-01-19"].map((day) => ({ day, spent: 12, orders: 1 })); expect(decide(F({ campaigns: [C("1-sa-ad-a-v1", { orders: 3, spent: 36, daily }), C("2-iq-ad-a-v1", { orders: 3, spent: 36, daily })] })).stops.map((s) => s.why)).toEqual(["three_bad_days", "three_bad_days"]);
+    // One whose own orders stay within the limit goes on; the small tests beside it stop.
+    const x = decide(F({ campaigns: [C("1-sa-ad-a-v1", { orders: 3, spent: 17, daily }), C("2-iq-ad-a-v1", { orders: 3, spent: 36, daily })] })); expect(x.stops.map((s) => [s.campaign, s.why])).toEqual([[C("2-iq-ad-a-v1").id, "three_bad_days"]]); expect(x.advice).toMatch(/^I stopped every ad that has not proved itself/);
+    // Orders nobody confirmed do not count as its own.
+    expect(decide(F({ campaigns: [C("1-sa-ad-a-v1", { orders: 3, answered: 3, confirmed: 1, spent: 17, daily }), C("2-iq-ad-a-v1", { orders: 3, spent: 36, daily })] })).stops).toHaveLength(2);
   });
 });
 
