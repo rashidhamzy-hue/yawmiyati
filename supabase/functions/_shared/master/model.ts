@@ -35,13 +35,15 @@ const explain = (k: string, v: unknown): unknown => k === "offers" ? named(v, (x
 const dayWord = (at: string, now: string): string => { const d = beirut(at, false); return d === beirut(now, false) ? "today" : d === beirut(new Date(new Date(now).getTime() - 864e5).toISOString(), false) ? "yesterday" : d; };
 // Which decision a result belongs to. (Third real exam: a result without a name was not recognised as that of the price changes.) "night:sa:2027-02-08:price_change" is the log's own key.
 const what = (key: string): string => { const [, store, day, kind] = /^[a-z_]+:([a-z]{2}):(\d{4}-\d\d-\d\d):([a-z_]+)$/.exec(key) ?? []; return kind ? `${kind.replace(/_/g, " ")}s in ${store} on ${day}` : "one of the decisions"; };
+// Who did it: only what the log itself calls nightly. (Fifth real exam: an ad stopped at 16:20 was told as stopped by "the nightly rules", because the instruction said so of every decision.)
+const NIGHTLY = "the nightly rules";
 /** Only these parts are ever sent. What customers typed (searches, questions) and single orders stay here. */
 export function pageFor(f: MasterFacts, most = MAX_PAGE): Record<string, PageFact> {
   const out: Record<string, PageFact> = {}, put = (k: string, v: unknown, source: string, at: string | null) => { out[k] = { v: clean(v), source, at }; }, look = f.state.looked_at;
   for (const [k, x] of Object.entries(f.state.all ?? {})) if (x && x.v !== null) put("all." + k, explain(k, x.v), x.source, x.at);
   for (const [s, facts] of Object.entries(f.state.stores ?? {})) for (const [k, x] of Object.entries(facts)) if (typeof x === "object" && x && (x as Fact).v !== null) put(`${s}.${k}`, explain(k, (x as Fact).v), (x as Fact).source, (x as Fact).at);
   put("today", { stage: f.today.words, minutes: f.today.minutes, tasks: f.today.tasks.map((t) => ({ at: t.at, minutes: t.minutes, goal: t.goal, clicks: t.steps, stores: t.stores })) }, "today's list", f.now);
-  f.decisions.filter((d) => d.by !== "owner").slice(0, 25).forEach((d, i) => put(`decision.${i + 1}`, { day: dayWord(d.at, f.now), at: d.at, store: d.store, what: d.what, why: d.why, undo: d.undo }, "the decision log", d.at));
+  f.decisions.filter((d) => d.by !== "owner").slice(0, 25).forEach((d, i) => put(`decision.${i + 1}`, { day: dayWord(d.at, f.now), at: d.at, store: d.store, what: d.what, why: d.why, done_by: d.why === NIGHTLY ? NIGHTLY : "a fixed rule", undo: d.undo }, "the decision log", d.at));
   f.outcomes.slice(0, 10).forEach((o, i) => put(`outcome.${i + 1}`, { result_of: what(o.decision), after_days: o.days, words: o.words }, "the decision log", o.at));
   f.research.forEach((r, i) => put(`research.${i + 1}`, r, "the research list", f.now)); f.calendar.forEach((c, i) => put(`calendar.${i + 1}`, c, "the calendar", f.now));
   if (f.week) put("week", { week_of: f.week.week, what_the_Master_did_badly: f.week.says, what_it_wants_to_change: f.week.wants }, "the weekly sentence", look); if (f.skills) put("skills", f.skills, "the list of skills", f.now);
@@ -51,7 +53,7 @@ export function pageFor(f: MasterFacts, most = MAX_PAGE): Record<string, PageFac
 
 const SYSTEM = `You are the Master of ${BRAND.nameLatin}: you answer its one owner, who is not a programmer. The business is five cash-on-delivery stores: Saudi Arabia (sa), the UAE (ae), Oman (om), Egypt (eg) and Iraq (iq). The goods come from one supplier, Taager, who confirms each order by phone, ships it and collects the cash.
 
-You get <facts>, a JSON object. Each key names one fact: v is the value, source says where it comes from, read is the day it was read. Keys that begin with a store code belong to that store, for example "ae.orders_today". Keys that begin with "all." belong to the whole business. "week" says what you did badly last week. "decision." keys are what the nightly rules and the watcher did. All times are Beirut time.
+You get <facts>, a JSON object. Each key names one fact: v is the value, source says where it comes from, read is the day it was read. Keys that begin with a store code belong to that store, for example "ae.orders_today". Keys that begin with "all." belong to the whole business. "week" says what you did badly last week. "decision." keys are what fixed rules did by themselves: done_by says which. Say "nightly" or "last night" only of a fact that says it. All times are Beirut time.
 
 Rules for the answer:
 1. Use only the facts. If they do not hold the answer, known is false, "facts" is empty, and the answer is one sentence that says what is missing, without any figure and without other facts in its place. Never guess a reason or a consequence: say what a fact says and stop there. Few visits are "too early", never a judgement.
@@ -70,6 +72,7 @@ Answer only with one JSON object: {"known": true or false, "answer": "the text",
 
 // ---- the check: fixed code decides whether an answer may be shown --------------------------------------------------------------------------------
 const numbers = (s: string): string[] => (s.replace(/[٠-٩]/g, (c) => String(c.charCodeAt(0) - 0x660)).replace(/٫/g, ".").match(/\d+(?:[.,]\d+)*/g) ?? []).map((n) => String(Number(/^\d{1,3}(,\d{3})+(\.\d+)?$/.test(n) ? n.replace(/,/g, "") : n.replace(",", "."))));
+const NIGHT = /night|ليل/i;
 const WORDS = /\b(dozen|hundred|thousand|half|double|twice)\b/i;
 // A number in words is the same number: it must stand in the facts too. "One" is also an ordinary word and is not judged.
 const SPELLED: [RegExp, string][] = [...["two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"].map((w, i): [RegExp, string] => [new RegExp(`\\b${w}\\b`, "gi"), String(i + 2)]),
@@ -99,8 +102,9 @@ export function checkReply(raw: string, page: Record<string, PageFact>, ar: bool
   for (const x of used) for (const v of [x.v, ...(x.v && typeof x.v === "object" ? Object.values(x.v) : [])]) if (Array.isArray(v)) have.add(String(v.length));
   const day = said.seen.find((x) => !days.has(x)); if (day !== undefined) return { ok: false, why: "date:" + day };
   const wrong = numbers(said.rest).find((n) => !have.has(n)); if (wrong !== undefined) return { ok: false, why: "figure:" + wrong }; if (WORDS.test(text) && !used.some((x) => WORDS.test(JSON.stringify(x.v)))) return { ok: false, why: "figure_in_words" };
+  if (NIGHT.test(text) && !used.some((x) => NIGHT.test(JSON.stringify(x.v) + x.source))) return { ok: false, why: "night" };
   const at = used.map((x) => x.at).filter((x): x is string => !!x).sort()[0] ?? null, when = at ? new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Beirut", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date(at)).replace(",", "") : "time not known";
-  return { ok: true, known: true, facts, text: `${text}\n\n${ar ? "المصدر" : "Source"}: ${[...new Set(used.map((x) => x.source))].slice(0, 3).join(", ")}, ${when}.` };
+  return { ok: true, known: true, facts, text: `${text}\n\n${ar ? "المصدر" : "Source"}: ${[...new Set(used.map((x) => x.source))].slice(0, 5).join(", ")}, ${when}.` };
 }
 
 /** As it is sent: the day a fact was read, without a clock time. */
