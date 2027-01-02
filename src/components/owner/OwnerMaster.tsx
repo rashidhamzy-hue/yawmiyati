@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { copyText, muted, useAct } from "@/components/owner/owner-parts";
 import { SettingCard } from "@/components/owner/SettingCard";
+import { adminWords } from "@/lib/store/master-words";
 import type { MasterExam, MasterResearch, MasterSettings, MasterSkill, MasterWeek, OwnerPages } from "@/lib/store/owner-pages-client";
 
 const day = (d: string) => new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", timeZone: "UTC" }).format(new Date(d.slice(0, 10) + "T12:00:00Z"));
@@ -51,8 +52,11 @@ export function OwnerMasterCard({ pages }: { pages: OwnerPages }) {
     <h3 className="mt-4 font-extrabold">Research</h3>
     {research.length ? <ul className="divide-y">{research.slice(0, 6).map((r) => <Research key={r.id} row={r} pages={pages} after={load} />)}</ul> : <p className={muted}>None.</p>}
     {set.model_on !== undefined && <Model set={set} pages={pages} after={load} />}
-    <h3 className="mt-4 font-extrabold">Skills</h3>
-    <ul className="divide-y">{skills.map((s) => <li key={s.skill} className="py-2"><b>{s.name}</b>: {SKILL[s.state] ?? s.state}. <span className={muted}>{s.does}</span></li>)}</ul>
+    <h3 className="mt-4 font-extrabold">Its {skills.length} skills, and what each may do</h3>
+    <p className={muted}>A right of its own can be taken away: press "Take back" on a decision in Insights and say that it was a mistake.</p>
+    <ul className="divide-y">{skills.map((s) => <li key={s.skill} data-skill={s.skill}><details><summary className="cursor-pointer py-2 leading-7"><b>{s.name}</b>: {SKILL[s.state] ?? s.state}. <span className={muted}>{adminWords(s.does)}</span></summary>
+      <dl className="grid gap-x-6 gap-y-2 pb-3 sm:grid-cols-3">{([["Does alone", s.alone, "text-success"], ["Only after your tap", s.tap, "text-gold-foreground"], ["Never", s.never, "text-destructive"]] as const).map(([name, list, tone]) => <div key={name}><dt className={"font-extrabold " + tone}>{name}</dt><dd>{list?.length ? list.map((x) => <span key={x} className="block">{adminWords(x)}</span>) : "Nothing"}</dd></div>)}</dl>
+      {s.reads?.length ? <p className={"pb-2 " + muted}>Reads: {s.reads.map(adminWords).join("; ")}.</p> : null}</details></li>)}</ul>
     {weeks.length > 0 && <><h3 className="mt-4 font-extrabold">What it did badly</h3><ul className="divide-y">{weeks.slice(0, 4).map((w) => <li key={w.week} className="py-2"><b>{day(w.week)}</b>: {w.says} {w.wants}</li>)}</ul></>}
   </SettingCard>;
 }

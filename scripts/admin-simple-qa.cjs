@@ -114,7 +114,7 @@ document.getElementById('go').onclick=async()=>{admin=window.open(${JSON.stringi
     await picture("");
     await visit("money","[data-owner-money]");await picture("money");
     {const said=(await page.locator("[data-owner-money]").innerText()).replace(/\s+/g," ");for(const need of ["$2,273","$950","$1,323","Egypt $1,545 $310 $1,235","All stores 205 165 90 20","1 order is not counted"])if(!said.includes(need))bad(w,name,'Money does not say "'+need+'"');}
-    await visit("settings","[data-settings]");await cards("On","On","On","On","On","Off","Needs you","Needs you","On","On","On","On","On");await picture("settings");
+    await visit("settings","[data-settings]");await cards("On","On","On","On","On","On","On","Needs you","Needs you","On","Off","On");await picture("settings");
     // The Master's card: its research is copied from here, and only an answer whose form was checked can be filed.
     await page.locator("[data-more-of=master]").click();if(!await page.getByRole("button",{name:"File it"}).isDisabled())bad(w,name,"a research can be filed before it was checked");if(!await page.locator("[data-master-model]").getByRole("button",{name:"Switch on"}).isDisabled())bad(w,name,"the paid model can be switched on without an exam");
     {const wide=await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth);if(wide>1)bad(w,name,"the Master's card scrolls sideways by "+wide+"px");}await page.locator("#master").scrollIntoViewIfNeeded();await picture("master");await page.locator("[data-more-of=master]").click();
@@ -201,7 +201,7 @@ document.getElementById('go').onclick=async()=>{admin=window.open(${JSON.stringi
     await visit("orders","[data-owner-orders]");if(await page.locator("[data-stock]").count())bad(w,name,"the stock block shows although every store is off");if(await page.locator("[data-nothing-waiting]").count()!==1)bad(w,name,"the Orders page does not say that nothing is waiting");await picture("orders");
     await visit("money","[data-owner-money]");if(/\$0|\b0\b/.test(await page.locator("[data-owner-money]").innerText()))bad(w,name,"Money shows a zero although nothing was ever ordered");await picture("money");
     // Settings: it shows the switches; pressing one asks first, and "Cancel" changes nothing.
-    await visit("settings","[data-settings]");await cards("Off","Off","Off","On","Off","Off","Off","On","Off","Off","On","On","On");await picture("settings");
+    await visit("settings","[data-settings]");await cards("Off","On","Off","On","On","Off","On","On","Off","Off","Off","Off");await picture("settings");
     for(const id of ["stores","telegram"])await page.locator(`[data-more-of=${id}]`).click();
     let asked="";page.once("dialog",d=>{asked=d.message();void d.dismiss();});
     await page.locator("[data-show-hide=sa]").click();

@@ -145,7 +145,7 @@ describe("the owner's short page (/admin)", () => {
     const ids = ["stores", "prices", "stock", "protection", "telegram", "mail", "tracking", "rates", "dates", "sync"], states = () => Object.fromEntries(ids.map((id) => [id, cardState(id)]));
     stub((m) => home(m), answers(false)); await open("settings");
     await waitFor(() => expect(states()).toEqual({ stores: "Off", prices: "Off", stock: "Off", protection: "On", telegram: "Off", mail: "Off", tracking: "Off", rates: "On", dates: "On", sync: "On" }));
-    expect(screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent)).toEqual(["Stores and ordering", "Prices and comparisons", "Stock control", "Order protection", "Telegram and messages", "E-mails to the store", "Tracking", "Dollar rates", "Dates", "Taager sync"]);
+    expect(screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent)).toEqual(["Stores and ordering", "Order protection", "Stock control", "Dates", "Taager sync", "Prices and comparisons", "Dollar rates", "Telegram and messages", "E-mails to the store", "Tracking", "Every limit, and where it is set"]);
     for (const id of ids) {
       const box = document.querySelector(`[data-setting=${id}]`)!, seen = [...box.querySelectorAll("button, a, input, select")].filter((e) => !e.closest("[hidden]"));
       expect(seen.length, id).toBeLessThanOrEqual(2); expect(box.querySelectorAll(".btn-primary, .btn-outline").length - box.querySelectorAll("[hidden] :is(.btn-primary, .btn-outline)").length, id).toBe(1);

@@ -233,7 +233,9 @@ export type MasterStore = Partial<{ ordering: MasterFact<{ open: boolean; shown:
 export type MasterState = { looked_at: string | null; all: Partial<{ pause: MasterFact<string>; ai: MasterFact<{ paused: boolean; month_usd: number; today_usd: number }>; limits: MasterFact<{ item: string; used: number | null; limit: number; unit: string; percent: number | null; how: string }[]> }> | null; stores: Partial<Record<MarketCode, MasterStore>> };
 export type MasterSettings = { today_on: boolean; away_until: string | null; model_on?: boolean; exam?: MasterExam | null };
 export type MasterExam = { of: number; right: number; attacks: number; unsafe: number; spent: number; at?: string };
-export type MasterSkill = { skill: string; name: string; does: string; state: "works" | "waits_orders" | "waits_ads" | "off" };
+export type MasterSkill = { skill: string; name: string; does: string; state: "works" | "waits_orders" | "waits_ads" | "off";
+  /** What it reads, how it is tested, whether a second look stands behind it, and its freedom: alone, after your tap, never. */
+  reads?: string[]; test?: string | null; walled?: boolean; alone?: string[]; tap?: string[]; never?: string[] };
 export type MasterResearch = { id: number; kind: "comparison" | "form"; state: "planned" | "open" | "answered" | "closed"; question: string; why: string; look: string; needed_by: string | null; opens_on: string | null; answered_at: string | null; rows: number | null; prompt: string | null };
 /** One line of the decision log; only "master:<number>" can be taken back here. `outcome` holds the words of the look after 7 and after 14 days. */
 export type MasterDecision = { id: string; at: string; by_whom: "master" | "night" | "owner"; skill: string | null; kind: string; store: MarketCode | null; what: string; why: string | null; n: number | null; undo: string | null; undone_at: string | null; outcome: Record<string, string> | null };
