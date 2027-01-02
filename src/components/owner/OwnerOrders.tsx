@@ -4,12 +4,12 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { brainClient, type OrderQuality, type OrderStatusReport } from "@/lib/store/brain-client";
 import type { MarketCode } from "@/lib/store/markets";
 import { ownerPagesClient } from "@/lib/store/owner-pages-client";
-import { heldWhy, releaseOrder } from "@/lib/store/held-reasons";
-import { ago, NOT_AVAILABLE, STORE_NAME, STORE_ORDER, weekCells } from "@/lib/store/owner-simple";
+import { NOT_AVAILABLE, STORE_NAME, STORE_ORDER, weekCells } from "@/lib/store/owner-simple";
 import { card, heading, muted, Part, useAct } from "@/components/owner/owner-parts";
 import { DeskCases, DeskMoreLists, useDesk } from "@/components/owner/OwnerDesk";
 import { openNames, OrderTools, StatusNames } from "@/components/owner/OwnerOrderTools";
 import { OwnerTestOrders } from "@/components/owner/OwnerTestOrders";
+import { HeldOrders } from "@/components/owner/HeldOrders";
 import { OwnerStock } from "@/components/owner/OwnerStock";
 import type { OwnerPageProps } from "@/components/owner/OwnerShell";
 
@@ -55,11 +55,7 @@ export function OwnerOrders({ origin, publicKey, token }: OwnerPageProps) {
     {unread.length > 0 && <p className={card + " text-sm " + muted} data-held-unread="">Held orders: {NOT_AVAILABLE} for {unread.join(", ")}. Press Refresh in a minute.</p>}
     {held.length > 0 && <Part><section aria-labelledby="held-h" className="rounded-card border border-gold/60 bg-gold-soft px-4 py-3">
       <h2 id="held-h" className={heading}>Held orders</h2>
-      <ul className="divide-y divide-gold/40">{held.map(({ m, q }) => <li key={q.id} data-held-order="" className="flex flex-wrap items-center gap-x-4 gap-y-2 py-2 text-sm">
-        <p className="min-w-0 flex-1 basis-60"><b>{STORE_NAME[m]}, order {q.order_ref}</b> is held because {heldWhy(q.reasons)}.{q.created_at ? <span className={"block text-xs " + muted}>{ago(q.created_at, Date.now())}</span> : null}</p>
-        <button type="button" disabled={!!busy} onClick={() => void act("order:" + q.id, `Send order ${q.order_ref} to Taager? Taager will call the customer and ship it.`, () => releaseOrder(brain.orderQueueDecide, m, q.id), (sent) => sent ? `Order ${q.order_ref} was sent on to Taager.` : `Order ${q.order_ref} keeps waiting.`)} className="btn-primary btn-compact">Send to Taager</button>
-        <button type="button" disabled={!!busy} onClick={() => void act("order:" + q.id, `Cancel order ${q.order_ref}? It will not be sent to Taager.`, () => brain.orderQueueDecide(m, q.id, "cancelled"), `Order ${q.order_ref} was cancelled.`)} className="btn-outline btn-compact">Cancel order</button>
-      </li>)}</ul>
+      <HeldOrders rows={held} brain={brain} act={act} busy={busy} />
     </section></Part>}
     <Part><StatusNames reports={weeks} brain={brain} act={act} busy={busy} /></Part>
     <Part><DeskCases desk={desk} pages={pages} reload={readDesk} /></Part>

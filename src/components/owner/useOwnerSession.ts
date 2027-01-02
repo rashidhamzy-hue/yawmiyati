@@ -3,9 +3,11 @@
 // only; closing the tab or "Sign out" clears it.
 import { useCallback, useEffect, useRef, useState } from "react";
 import { dashboardClient, type OwnerSession } from "@/lib/store/dashboard-client";
-import { keepOwnerAccess } from "@/lib/store/owner-session";
+import { keepOwnerAccess, OWNER_ACCESS_KEY, ownerAccessToken } from "@/lib/store/owner-session";
 
 export const OWNER_REFRESH_KEY = "yawmiyati-owner-refresh";
+/** The seconds the tab's own access token still has: a page opened from another page starts at once with it instead of asking for a new one first. */
+function keptSeconds(): number { try { const v = JSON.parse(window.sessionStorage.getItem(OWNER_ACCESS_KEY) ?? "null") as { exp?: unknown } | null; return typeof v?.exp === "number" ? Math.floor((v.exp - Date.now()) / 1000) : 0; } catch { return 0; } }
 
 export function useOwnerSession(origin: string, publicKey: string) {
   const [token, setToken] = useState("");
@@ -38,7 +40,9 @@ export function useOwnerSession(origin: string, publicKey: string) {
     let saved: string | null = null;
     try { saved = window.sessionStorage.getItem(OWNER_REFRESH_KEY); } catch { /* no storage */ }
     if (!saved) return;
-    const mine = ++gen.current;
+    const mine = ++gen.current, kept = ownerAccessToken(), left = keptSeconds();
+    // At least five minutes left: no need to wait for a new session. It is renewed in time, as always.
+    if (kept && left > 300) { setToken(kept); keepAlive({ access: kept, refresh: saved, expiresIn: left }); return; }
     setBusy(true);
     dashboardClient(origin, publicKey).refreshSession(saved)
       .then((s) => { if (mine === gen.current) { setToken(s.access); keepAlive(s); } })

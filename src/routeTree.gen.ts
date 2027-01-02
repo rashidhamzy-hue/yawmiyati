@@ -15,6 +15,7 @@ import { Route as SaRouteImport } from './routes/sa'
 import { Route as AdminAnalyticsRouteImport } from './routes/admin_.analytics'
 import { Route as AdminCustomersRouteImport } from './routes/admin_.customers'
 import { Route as AdminDetailsRouteImport } from './routes/admin_.details'
+import { Route as AdminInsightsRouteImport } from './routes/admin_.insights'
 import { Route as AdminMoneyRouteImport } from './routes/admin_.money'
 import { Route as AdminOrdersRouteImport } from './routes/admin_.orders'
 import { Route as AdminProductsRouteImport } from './routes/admin_.products'
@@ -104,6 +105,11 @@ const AdminCustomersRoute = AdminCustomersRouteImport.update({
 const AdminDetailsRoute = AdminDetailsRouteImport.update({
   id: '/admin_/details',
   path: '/admin/details',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminInsightsRoute = AdminInsightsRouteImport.update({
+  id: '/admin_/insights',
+  path: '/admin/insights',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminMoneyRoute = AdminMoneyRouteImport.update({
@@ -414,6 +420,7 @@ export interface FileRoutesByFullPath {
   '/admin/analytics': typeof AdminAnalyticsRoute
   '/admin/customers': typeof AdminCustomersRoute
   '/admin/details': typeof AdminDetailsRoute
+  '/admin/insights': typeof AdminInsightsRoute
   '/admin/money': typeof AdminMoneyRoute
   '/admin/orders': typeof AdminOrdersRoute
   '/admin/products': typeof AdminProductsRoute
@@ -481,6 +488,7 @@ export interface FileRoutesByTo {
   '/admin/analytics': typeof AdminAnalyticsRoute
   '/admin/customers': typeof AdminCustomersRoute
   '/admin/details': typeof AdminDetailsRoute
+  '/admin/insights': typeof AdminInsightsRoute
   '/admin/money': typeof AdminMoneyRoute
   '/admin/orders': typeof AdminOrdersRoute
   '/admin/products': typeof AdminProductsRoute
@@ -550,6 +558,7 @@ export interface FileRoutesById {
   '/admin_/analytics': typeof AdminAnalyticsRoute
   '/admin_/customers': typeof AdminCustomersRoute
   '/admin_/details': typeof AdminDetailsRoute
+  '/admin_/insights': typeof AdminInsightsRoute
   '/admin_/money': typeof AdminMoneyRoute
   '/admin_/orders': typeof AdminOrdersRoute
   '/admin_/products': typeof AdminProductsRoute
@@ -620,6 +629,7 @@ export interface FileRouteTypes {
     | '/admin/analytics'
     | '/admin/customers'
     | '/admin/details'
+    | '/admin/insights'
     | '/admin/money'
     | '/admin/orders'
     | '/admin/products'
@@ -687,6 +697,7 @@ export interface FileRouteTypes {
     | '/admin/analytics'
     | '/admin/customers'
     | '/admin/details'
+    | '/admin/insights'
     | '/admin/money'
     | '/admin/orders'
     | '/admin/products'
@@ -755,6 +766,7 @@ export interface FileRouteTypes {
     | '/admin_/analytics'
     | '/admin_/customers'
     | '/admin_/details'
+    | '/admin_/insights'
     | '/admin_/money'
     | '/admin_/orders'
     | '/admin_/products'
@@ -824,6 +836,7 @@ export interface RootRouteChildren {
   AdminAnalyticsRoute: typeof AdminAnalyticsRoute
   AdminCustomersRoute: typeof AdminCustomersRoute
   AdminDetailsRoute: typeof AdminDetailsRoute
+  AdminInsightsRoute: typeof AdminInsightsRoute
   AdminMoneyRoute: typeof AdminMoneyRoute
   AdminOrdersRoute: typeof AdminOrdersRoute
   AdminProductsRoute: typeof AdminProductsRoute
@@ -916,6 +929,13 @@ declare module '@tanstack/react-router' {
       path: '/admin/details'
       fullPath: '/admin/details'
       preLoaderRoute: typeof AdminDetailsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin_/insights': {
+      id: '/admin_/insights'
+      path: '/admin/insights'
+      fullPath: '/admin/insights'
+      preLoaderRoute: typeof AdminInsightsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin_/money': {
@@ -1380,6 +1400,7 @@ const rootRouteChildren: RootRouteChildren = {
   AdminAnalyticsRoute: AdminAnalyticsRoute,
   AdminCustomersRoute: AdminCustomersRoute,
   AdminDetailsRoute: AdminDetailsRoute,
+  AdminInsightsRoute: AdminInsightsRoute,
   AdminMoneyRoute: AdminMoneyRoute,
   AdminOrdersRoute: AdminOrdersRoute,
   AdminProductsRoute: AdminProductsRoute,

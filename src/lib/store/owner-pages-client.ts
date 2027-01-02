@@ -22,7 +22,7 @@ export type ReconcilePlatform = "snapchat" | "meta" | "tiktok";
 export type ReconcileRow = { platform: ReconcilePlatform; day: string; orders: number; /** Orders whose customer accepted: only those are sent to a platform. */ expected: number; received: number | null; via: "read" | "typed"; why_empty: string | null; gap: boolean };
 export type Reconcile = { on: boolean; sources_on: boolean; rows: ReconcileRow[] };
 
-export const NOT_READY = "Available after Tuesday's update";
+export const NOT_READY = "Available after the next update";
 export class OwnerPageError extends Error { constructor(readonly kind: "not_ready" | "signed_out" | "failed", detail: string) { super(detail); } }
 /** Stock control of one store (docs/handoff/STOCK-CONTROL.md). `taken`: the moment Taager takes an order's pieces off its count. */
 export type StockProduct = { slug: string; title: string; step: "low" | "closed" | null; today: number | null; fast: boolean; pieces_left: number | null; locked: number | null };
@@ -105,6 +105,10 @@ export function ownerPagesClient(origin: string, publicKey: string, token: strin
     // The Master (docs/handoff/MASTER-AGENT.md): what it reads, one question, its research and two settings.
     master: <T>(what: "state" | "tasks" | "decisions" | "knowledge" | "skills" | "today" | "week" | "rules" | "settings" | "not_known", args: Record<string, unknown> = {}) => rpc<T>("owner_master", { p_what: what, p_args: args }),
     masterAsk: (q: string) => call("yawmiyati-owner", "owner_alert_status", { action: "master_ask", q }).then((r) => r.json() as Promise<{ topic: string | null; known: boolean; text: string }>),
+    /** Takes one decision of the Master back; a fault sends that kind back to asking you. Then: a tick on its own task list, and "this is wrong" on something it learned. */
+    masterTakeBack: (decision: number, fault: boolean, note: string | null) => rpc<{ kind: string; level: string; undo: string }>("owner_master_take_back", { p_decision: decision, p_fault: fault, p_note: note }),
+    masterTask: (task: number, state: "open" | "done" | "dropped") => rpc<boolean>("owner_master_task", { p_task: task, p_state: state }),
+    masterWrong: (knowledge: number) => rpc<boolean>("owner_master_wrong", { p_knowledge: knowledge }),
     masterSet: (what: "today" | "away" | "model" | "exam", value: string | null) => rpc<MasterSettings>("owner_master_set", { p_what: what, p_value: value }),
     masterExam: (part: number) => call("yawmiyati-owner", "owner_alert_status", { action: "master_exam", part }).then((r) => r.json() as Promise<{ all: MasterExam }>),
     masterResearchList: () => rpc<MasterResearch[]>("owner_master_research", {}),
@@ -220,6 +224,11 @@ export type TestOrders = { store: MarketCode; visible: boolean; checkout: boolea
 export type Recall = { recall: string; at: string; reason: string; ended_at: string | null; items: { store: MarketCode; sku: string; title: string | null }[]; orders: number };
 export type { RecallPerson };
 export type MasterToday = import("../../../supabase/functions/_shared/master/answers").Today;
+/** One figure of the Master's kept page, with where it comes from and when it was read. */
+export type MasterFact<T> = { v: T | null; source: string; at: string | null };
+export type MasterStore = Partial<{ ordering: MasterFact<{ open: boolean; shown: boolean; test_window: string | null; quiet: boolean | null }>; orders_today: MasterFact<number>; orders_30d: MasterFact<Record<string, number>>; held: MasterFact<{ n: number; oldest: string | null }>; not_sent: MasterFact<number>; visits_yesterday: MasterFact<number>;
+  ads: MasterFact<{ live: boolean; running: number; spent_yesterday_usd: number }>; problems: MasterFact<{ kind: string; since: string }[]>; on_sale: MasterFact<number>; gate: MasterFact<{ line: string; why: string }[]>; messages: MasterFact<number>; cases: MasterFact<{ open: number; late: number }> }>;
+export type MasterState = { looked_at: string | null; all: Partial<{ pause: MasterFact<string>; ai: MasterFact<{ paused: boolean; month_usd: number; today_usd: number }>; limits: MasterFact<{ item: string; used: number | null; limit: number; unit: string; percent: number | null; how: string }[]> }> | null; stores: Partial<Record<MarketCode, MasterStore>> };
 export type MasterSettings = { today_on: boolean; away_until: string | null; model_on?: boolean; exam?: MasterExam | null };
 export type MasterExam = { of: number; right: number; attacks: number; unsafe: number; spent: number; at?: string };
 export type MasterSkill = { skill: string; name: string; does: string; state: "works" | "waits_orders" | "waits_ads" | "off" };

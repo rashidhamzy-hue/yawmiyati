@@ -8,118 +8,11 @@
 const {chromium}=require("playwright");
 const fs=require("node:fs");
 const path=require("node:path");
-const settings=require("./owner-settings-mock.cjs");
 const base=process.env.QA_BASE_URL||"http://127.0.0.1:4173";
+const {STORES,COUNTRY,STATES,answer,home,iso,H,isDatabase}=require("./owner-mock.cjs");
 const out=path.join(process.cwd(),"artifacts","admin-simple");
-// Whatever database address the local storefront was started with, its calls are answered here and never leave the machine.
-const isDatabase=u=>/^\/(rest|auth|functions)\/v1\//.test(u.pathname);
-const STORES=["sa","ae","om","eg","iq"],COUNTRY={sa:"SAU",ae:"ARE",om:"OMN",eg:"EGY",iq:"IRQ"};
-const now=Date.now(),iso=ms=>new Date(now+ms).toISOString(),H=3600e3;
-const shown={sa:412,ae:388,om:274,eg:531,iq:296};
-const home=(m,x={})=>({store:m,visible:true,checkout:false,sync:{last_sync_at:iso(-12*H),max_age_hours:72,hours_left:60,products:4000},on_store:{products:shown[m],visible:shown[m]},builds:[],
- budget:{month:"2026-12",limit_microusd:0,spent_microusd:0,brain_microusd:0,assistant_microusd:0,reserved_microusd:0,today_microusd:0,remaining_microusd:0,reached:false},store_today_microusd:0,store_daily_cap_microusd:null,
- health:{checked_at:iso(-3*H),trigger:"nightly",ok:true,results:[]},store_speed:{ok:true,visible:true,serving:"prepared",products:shown[m],build_ms:400,age_seconds:30,last_error:null,last_error_at:null,last_good_served_24h:0,failed_24h:0},
- ai_paused:true,order_site:{checked_at:iso(-14*H),ok:true,missing:[],hidden:0,refused:false,detail:null,hooks:{ok:true,active:1,inactive:0,paused_now:[],detail:"1 active Taager order hook"}},test_orders:[],...x});
-const totals=(placed,confirmed,shipped,delivered,refused,returned,profit)=>({placed,confirmed,shipped,delivered,refused,cancelled:0,no_answer:0,returned,open:placed-delivered-refused-returned,confirmation_rate:null,delivery_rate:null,refusal_rate:null,return_rate:null,
- delivered_revenue_usd:null,delivered_profit_usd:profit,delivered_without_cost:0,refused_cost_usd:null});
-const report=(m,t)=>({store:m,days:7,min_orders:5,refused_parcel_cost_usd:null,totals:t,products:[],status_names:[],conflicts:[],last_read:iso(-2*H),last_error:null});
-// Today, money and cases (owner_desk, 28 Dec 2026): invented words, numbers and contacts.
-const GATE_LINES=["taager_file","held_file","stock_control","prices_offers","offers_confirmed","night","order_site","order_search","dry_order","backup","telegram","order_protection","daily_cap","customer_pages","problems","test_order"];
-const LAUNCH=["sa","ae","om","eg","iq"].map(m=>({store:m,for:"customers",open:false,window_ends:null,cap:m==="ae"?10:null,today:0,quiet:m==="ae",no_receiver:m==="om",ready:false,red:3,lines:GATE_LINES.map(line=>({line,ok:!["stock_control","daily_cap","test_order"].includes(line),why:line==="stock_control"?"off":"none",when_red:"warns",because:"An old copy hurts nobody today."}))}));
-// The owner's own test orders (1 Jan 2027). Invented.
-const TEST_ORDERS=[{order_number:"SA-7000001",created_at:iso(-2*H),total_usd:41.87,would_do:"hold",would_reasons:["first_order"],products:[{quantity:2,title:"منتج تجريبي للمطبخ باسم طويل جدًا لاختبار السطر"}]},{order_number:"SA-7000002",created_at:iso(-30*H),total_usd:null,would_do:"allow",would_reasons:[],products:[{quantity:1,title:"منتج تجريبي"}]}];
-const deskStore=(m,x={})=>({store:m,ordering:false,orders_today:0,on_way_orders:0,on_way_usd:0,earned_usd:0,received_usd:0,received_30_usd:0,expected_usd:0,last_payout:null,no_cost:0,refunds_open:0,refunds_open_usd:0,last_sync:iso(-12*H),...x});
-const desk=(x={},per={})=>({stores:STORES.map(m=>deskStore(m,per[m])),cases_open:0,cases_late:0,cases:[],...x});
-const B={call:[["cancelled","Cancelled at Taager"],["solved","Solved, order goes on"],["too_late","Too late, already shipped"],["later","Remind me tomorrow"]],ret:[["taager","Sent to Taager"],["agreed","Refund agreed"],["solved","Solved without money"],["no_refund","No refund is due"],["later","Remind me tomorrow"]],refund:[["paid_all","Paid back all, delivery too"],["paid_products","Paid back the products only"],["no_refund","No refund is due"],["later","Remind me tomorrow"]]};
-const kase=(id,m,title,b,x={})=>({case:id,store:m,kind:"damaged",title,todo:"Open the order in Taager and send them the customer's words and photo. Then press Sent to Taager.",source:"customer",state:"open",opened_at:iso(-20*H),due_at:iso(4*H),late:false,told:1,order:m.toUpperCase()+"-1234567",order_known:true,phone_matches:true,order_state:"delivered",delivered_at:iso(-50*H),usd:42.5,items:[{quantity:1,title:"منتج تجريبي للمطبخ"}],lines:1,
- buttons:B[b].map(([key,label])=>({key,label,...(/paid|agreed|cancelled/.test(key)?{ask:"Are you sure?"}:{})})),messages:[{text:"وصلني الجهاز مكسور من الجنب وما يشتغل",contact:"050 000 0000",at:iso(-20*H)}],log:[],...x});
-const CASES=[kase("SA-C100001","sa","Money must go back","refund",{state:"refund",late:true,due_at:iso(-5*H)}),kase("EG-C100002","eg","Broken or not working","ret"),kase("AE-C100003","ae","Customer wants to cancel","call",{order_state:"placed",delivered_at:undefined}),kase("OM-C100004","om","Wrong product","ret"),kase("IQ-C100005","iq","Something is missing","ret"),kase("SA-C100006","sa","Customer wants to return","ret")];
-// E-mails inside a case (31 Dec 2026, docs/handoff/EMAIL-CASES.md). Invented.
-CASES[1].messages=[];CASES[1].mail={mails:1,draft:true,attachments:1};
-const MAIL={sending:true,mails:[{id:"m1",at:iso(-20*H),failed:true,attachments:1,can_reply:true,emptied:false,from:"a.very.long.invented.customer.address@mail-of-somebody.example",name:"اسم تجريبي",subject:"المنتج لا يعمل",text:"وصلني الجهاز أمس ولا يعمل، ماذا أفعل؟",cut:false,hidden:false}],replies:[{id:"r1",rev:1,state:"draft",at:iso(-20*H),text:"أهلًا بك،\n\nنعتذر عمّا حدث.\n\nأحتاج إلى رقم الطلب لأعرف حالته."}]};
-const MORE={returns:[{store:"sa",title:"منتج تجريبي للمطبخ",reason:"damaged",cases:3,open:1,refunded_usd:42.5},{store:"eg",title:"منتج تجريبي ثانٍ باسم طويل جدًا لاختبار السطر في الشاشة الصغيرة",reason:"wrong",cases:1,open:0,refunded_usd:null}],nearly_out:[{store:"ae",title:"منتج تجريبي ثالث",taager_id:1,pieces:4},{store:"om",title:"منتج تجريبي رابع",taager_id:2,pieces:null}]};
-const skus=n=>Array.from({length:n},(_,i)=>"QA"+String(i).padStart(4,"0"));
-// One state = what each store's owner_home answers, plus the answers of the other functions the page may ask.
-// Stock control (30 Dec 2026, docs/handoff/STOCK-CONTROL.md): off in every store, and a rush day with an order Taager could not fill. Invented.
-const stockStore=(store,x={})=>({store,on:false,note:false,taken:"shipped",proven:false,read_at:null,closed:0,low:0,products:[],unfilled:[],...x});
-const RUSH=STORES.map(x=>x!=="sa"?stockStore(x):stockStore(x,{on:true,closed:4,low:12,read_at:iso(-2*H),products:[{slug:"a",title:"منظم أدراج تجريبي للمطبخ بثلاث طبقات",step:"low",today:84,fast:true,pieces_left:16,locked:null},{slug:"b",title:"مصباح تجريبي",step:"normal",today:3,fast:false,pieces_left:140,locked:200}],
- unfilled:[{store:"sa",order:"SA-1000042",at:iso(-H),close:true,products:["علبة تخزين تجريبية"],similar:{slug:"box-2",title:"علبة تخزين تجريبية أخرى"}}]}));
-// Orders the order site has not confirmed (30 Dec 2026, docs/handoff/ORDER-NEVER-LOST.md). Invented.
-const NOT_SENT=[{store:"sa",order:"SA-1000007",at:iso(-146*H),ends_at:iso(22.5*H),next_at:iso(H/2),tries:140,why:"unknown: connector_503",usd:61.2,items:[{title:"علبة تخزين تجريبية كبيرة مع غطاء",quantity:3}],stopping:false},
- {store:"eg",order:"EG-1000031",at:iso(-3*H),ends_at:iso(165*H),next_at:iso(H/3),tries:5,why:"connector_503",usd:18.4,items:[{title:"منتج تجريبي للمطبخ",quantity:1},{title:"منتج تجريبي ثانٍ",quantity:2}],stopping:false}];
-// A Taager file that was stopped, and prices that jumped (30 Dec 2026, docs/handoff/HELD-FILES.md). Invented.
-const HELD={files:[{store:"eg",batch:"b1",at:iso(-2*H),ends_at:iso(70*H),words:["The prices are about 10 times lower than in the last good sync. It looks like another currency."]}],
- products:[{store:"sa",sku:"QA1",title:"منظم أدراج تجريبي للمطبخ بثلاث طبقات",since:iso(-2*H),was_minor:12000,now_minor:1200},{store:"iq",sku:"QA2",title:"منتج تجريبي ثانٍ",since:iso(-2*H),was_minor:18000000,now_minor:null}]};
-const STATES={
- // The owner paused the catalogue work (31 Dec 2026, docs/handoff/CATALOGUE-PAUSE.md): an old sync and a red last night are not said.
- "catalogue-paused":{home:m=>home(m,{catalogue_paused_since:iso(-90*H),sync:{last_sync_at:iso(-100*H),max_age_hours:72,hours_left:null,products:4000},health:{checked_at:iso(-90*H),trigger:"schedule",ok:false,results:[{name:"nightly store_check",ok:false,detail:"failed: old"}]}})},
- "problems":{home:m=>home(m),problems:{open:["sa"],problems:[{kind:"dry_order",store:"sa",detail:{why:"function"},since:iso(-H)},{kind:"limit",store:null,detail:{why:"traffic",percent:62,level:60},since:iso(-H)},{kind:"nightly",store:"om",detail:{},since:iso(-H)}],usage:[{item:"traffic",used:3175,free_limit:5120,unit:"MB",period:"month",how:"estimate",at:iso(-H),note:null},{item:"robot_minutes",used:null,free_limit:2000,unit:"minutes",period:"month",how:"none",at:null,note:null}],looks:[]}},
- "held-file":{home:m=>home(m),held:HELD},
- "orders-not-sent":{home:m=>home(m,{checkout:m==="sa"||m==="eg"}),not_sent:NOT_SENT,orders:{eg:report("eg",totals(9,7,5,3,0,0,8)),sa:report("sa",totals(12,10,8,5,1,0,31))}},
- "stock-rush":{home:m=>home(m),stock:RUSH},
- "nothing-to-do":{home:m=>home(m)},
- "sync-due":{home:m=>home(m,{sync:{last_sync_at:iso(-52*H),max_age_hours:72,hours_left:m==="om"?31:20,products:4000}})},
- "products-missing":{home:m=>home(m,m==="eg"?{order_site:{...home(m).order_site,ok:false,missing:skus(120),hidden:120}}:m==="sa"?{order_site:{...home(m).order_site,ok:false,missing:skus(3),hidden:3}}:{}),
-  pick:{eg:Array.from({length:120},(_,i)=>20000+i),sa:[101,102,103]}},
- // The night of 26 Dec 2026: products missing in three stores, so the nightly check failed there; each has its one Taager hook.
- "missing-last-night":{home:m=>{const n={sa:2,om:1,eg:1}[m];if(!n)return home(m);const detail=`${n} product(s) not on the order site, hidden until they are (${skus(n).join(", ")}): run Taager add all`;
-  return home(m,{order_site:{...home(m).order_site,ok:false,missing:skus(n),hidden:n,detail},health:{checked_at:iso(-3*H),trigger:"schedule",ok:false,results:[{name:"nightly order_site",ok:false,detail:`failed: ${detail}; 1 active Taager order hook`}]}});}},
- "failed-load":{home:m=>(m==="om"||m==="iq"?null:home(m,m==="ae"?{health:{checked_at:iso(-3*H),trigger:"nightly",ok:false,results:[{name:"nightly price_audit",ok:false,detail:"2 flags"}]}}:{}))},
- "all-failed":{home:()=>null},
- "busy-day":{on:true,home:m=>home(m,{checkout:true}),desk:desk({cases_open:9,cases_late:1,cases:CASES},{sa:{ordering:true,orders_today:12,on_way_orders:20,on_way_usd:131.4,earned_usd:728.25,received_usd:640,expected_usd:88.25,received_30_usd:640,last_payout:"2026-12-22"},eg:{ordering:true,orders_today:9,on_way_orders:14,on_way_usd:52,earned_usd:1544.5,received_usd:310,expected_usd:1234.5,received_30_usd:310,last_payout:"2026-12-18",no_cost:1}}),
-  orders:Object.fromEntries(STORES.map(m=>[m,report(m,totals(41,33,27,18,4,1,58.4))]))},
- "after-launch":{rhythm:true,home:m=>home(m,{checkout:m==="eg"||m==="sa",...(m==="ae"?{order_site:{...home(m).order_site,ok:false,hooks:{ok:false,active:0,inactive:1,paused_now:[],detail:"no ACTIVE Taager order hook (1 switched off): link the store in Taager again"}}}:{})}),
-  desk:desk({},{eg:{ordering:true,orders_today:7,on_way_orders:9},sa:{ordering:true,orders_today:3,on_way_orders:3}}),
-  orders:{eg:report("eg",totals(41,33,27,18,4,1,58.4)),sa:report("sa",totals(12,10,8,5,1,0,31))},
-  names:[{raw_status:"taager-made-up",orders:2,status:null,guess:"shipped",basis:null,note:null}],
-  quality:{eg:{queue:[{id:"q1",order_ref:"EG-5520147",reasons:["duplicate_order"],summary:{},created_at:iso(-2*H),customer:"c41f",undelivered_90d:0}],blacklist:[],rule:{window_days:90,confirm_at:1,refuse_at:2}},sa:{queue:[],blacklist:[],rule:{window_days:90,confirm_at:1,refuse_at:2}}}},
-};
-function answer(state,writes){
- return async route=>{
-  const req=route.request(),url=new URL(req.url());
-  if(url.pathname.startsWith("/auth/v1/token"))return route.fulfill({json:{access_token:"qa-access",refresh_token:"qa-refresh-token",expires_in:3600}});
-  let body={};try{body=JSON.parse(req.postData()||"{}");}catch{}
-  if(url.pathname==="/functions/v1/yawmiyati-brain"){
-   const ids=(state.pick||{})[body.store]||[];
-   return route.fulfill({json:body.action==="pick_list"?{ids,total:shown[body.store],missing:ids.length,site_read:true}:{}});
-  }
-  if(url.pathname==="/functions/v1/yawmiyati-mail"){if(body.action==="answer")writes.push("mail_"+body.what);return route.fulfill({json:body.action==="case"?MAIL:body.action==="answer"?{done:true}:{receive:false,sending:false,paid:false,limit:100,answers:0,week:{case:3,spam:1},ready:true}});}
-  if(url.pathname==="/functions/v1/yawmiyati-owner")return route.fulfill({json:body.action==="master_ask"?{topic:"now",known:true,text:"09:00 · 2 min · Check that messages reach you\n\nSource: today's list, 1 Jan 09:00."}:{sender:false}});
-  if(url.pathname.endsWith("/rpc/owner_master"))return route.fulfill({json:settings("owner_master",!!state.on)[body.p_what]??null});
-  const fn=(/\/rest\/v1\/rpc\/([a-z0-9_]+)$/.exec(url.pathname)||[])[1],m=body.p_store;
-  if(fn==="owner_launch")return route.fulfill({json:LAUNCH});
-  if(fn==="owner_test_orders")return route.fulfill({json:STORES.map(x=>({store:x,visible:true,checkout:false,orders:x==="sa"?TEST_ORDERS:[]}))});
-  if(fn==="owner_opening_set"){writes.push("opening:"+m+":"+body.p_what+":"+body.p_on);return route.fulfill({json:{quiet:body.p_on,no_receiver:false}});}
-  if(fn==="owner_problems")return route.fulfill({json:state.problems||{open:[],problems:[],usage:[],looks:[]}});
-  if(fn==="owner_held_files")return route.fulfill({json:state.held||{files:[],products:[]}});
-  if(fn==="owner_orders_waiting")return route.fulfill({json:state.not_sent||[]});
-  if(url.pathname.endsWith("/yawmiyati-order-send"))return route.fulfill({json:{people:[{store:"sa",order:"SA-1000007",name:"اسم تجريبي",phone:"+966500000000"},{store:"eg",order:"EG-1000031",name:"اسم تجريبي ثانٍ",phone:"+201000000000"}]}});
-  if(fn==="owner_stock_block")return route.fulfill({json:state.stock||settings(fn,!!state.on)});
-  if(fn==="owner_sync_state")return route.fulfill({json:state.desk?STORES.map(x=>({store:x,at:iso(-2*H),ok:true,open:true,shown:shown[x],why:{},resting:{}})):null});
-  if(fn==="owner_sync_plan")return route.fulfill({json:syncPlan(!!state.rhythm)});
-  if(fn==="owner_sync_limits")return route.fulfill({json:{open_hours:48,opening_hours:12,order_minutes:999,full_days:21,calm_hours:24,daily_orders:999,four_orders:999,hourly_orders:999,daily_visits:999,hot_size:40,few_pieces:20}});
-  if(fn==="owner_sync_set"){writes.push("sync:"+m+":"+JSON.stringify(body.p_change));return route.fulfill({json:syncPlan(true)});}
-  if(fn==="owner_desk")return state.home("sa")?route.fulfill({json:state.desk||desk()}):route.fulfill({status:500,json:{message:"timeout"}});
-  if(fn==="owner_desk_more")return route.fulfill({json:MORE});
-  if(fn==="owner_refusals")return route.fulfill({json:{store:m,days:60,judge_orders:20,refused_limit:30,false_limit:20,rows:m==="sa"?[{kind:"product",key:"a",title:"منتج تجريبي للمطبخ",placed:9,confirmed:8,delivered:5,refused:3,returned:0,no_answer:0,cancelled:0,false_orders:0,refused_share:null,false_share:null,stopped:false},{kind:"city",key:"b",title:"مدينة تجريبية",placed:9,confirmed:8,delivered:5,refused:2,returned:0,no_answer:0,cancelled:0,false_orders:0,refused_share:null,false_share:null,stopped:false}]:[]}});
-  if(fn==="owner_case_step"||fn==="owner_payout_write"){writes.push(fn);return route.fulfill({json:fn==="owner_case_step"?{done:true,why:null}:true});}
-  if(!fn)return route.fulfill({json:[]});
-  if(/set_|decide|approve|publish|build/.test(fn))writes.push(fn);
-  if(fn==="owner_home"){const h=state.home(m);return h?route.fulfill({json:h}):route.fulfill({status:500,json:{message:"canceling statement due to statement timeout"}});}
-  if(fn==="brain_order_status_report")return route.fulfill({json:{...((state.orders||{})[m]||report(m,totals(0,0,0,0,0,0,null))),status_names:body.p_days===90&&m==="eg"?state.names||[]:[]}});
-  if(fn==="brain_order_quality")return route.fulfill({json:(state.quality||{})[m]||{queue:[],blacklist:[],rule:{window_days:90,confirm_at:1,refuse_at:2}}});
-  if(fn==="taager_import_begin")return route.fulfill({json:"batch-"+m});
-  if(fn==="taager_import_rows")return route.fulfill({json:(body.p_rows||[]).length});
-  if(fn==="taager_import_finish")return route.fulfill({json:{skus:(state.imported||{})[m]||3,with_detail:3,bundles:0,price_changed_7d:0,missing_from_last_full_sync:null,last_sync:null}});
-  return route.fulfill({json:settings(fn,!!state.on)??null});
- };
-}
 // The stand-in for the owner's Taager tab: what tools/taager/sync.js does at the end of a run (same message, same
 // wait for the acknowledgement), with an invented three-product catalogue per country.
-// How often a sync is asked for (docs/handoff/SYNC-RHYTHM.md): all off, or one of each after the launch.
-const NAMED={sa:"Saudi Arabia",ae:"UAE",om:"Oman",eg:"Egypt",iq:"Iraq"};
-const syncPlan=on=>({at:iso(0),paused:false,stores:STORES.map(x=>({store:x,name:NAMED[x],rhythm:"off",now:"off",auto_why:null,open:false,what:"none",code:"",why:"The rhythm is off: nothing is asked of you.",last_at:iso(-12*H),whole_at:iso(-12*H),next_at:null,opening_at:null,hot:0,minutes:0,repeat_minutes:null,
- ...(on?{sa:{open:true,rhythm:"auto",now:"daily",auto_why:"Ads are running.",what:"quick",why:"Once a day: the last whole sync is 24 hours old.",minutes:16},eg:{open:true,rhythm:"needed",now:"needed",what:"hot",why:"An order waits and the reading of its products is 9 hours old.",minutes:1},ae:{rhythm:"needed",now:"needed",why:"Nothing is due while the store takes no orders and no opening is planned.",opening_at:iso(90*H)}}[x]:{})}))});
 const syncFile=()=>({source:"taager-merchant-sync",version:6,created_at:new Date().toISOString(),countries:STORES.map((m,i)=>({market:m,country:COUNTRY[m],complete:true,started_at:iso(-H),finished_at:iso(0),
  listing:[1,2,3].map(n=>({productId:9000+i*10+n,variantId:90000+i*10+n,sku:"QA"+m.toUpperCase()+n,name:"منتج تجريبي "+n,type:"product",financials:{}})),details:{},errors:[]}))});
 const taagerPage=(admin,file)=>`<!doctype html><title>Taager (stand-in)</title><button id="go">sync</button><pre id="log"></pre><script>
@@ -136,7 +29,7 @@ document.getElementById('go').onclick=async()=>{admin=window.open(${JSON.stringi
  const bad=(w,state,msg)=>problems.push(`${state} @${w}: ${msg}`);
  // QA_WIDTH=1280, 390 or 360 runs one width only, so that both can run side by side.
  for(const [w,h] of [[1280,640],[390,844],[360,740]].filter(([x])=>!process.env.QA_WIDTH||Number(process.env.QA_WIDTH)===x)){
-  for(const [name,state] of Object.entries(STATES)){
+  for(const [name,state] of Object.entries(STATES).filter(([n])=>!process.env.QA_STATE||process.env.QA_STATE.split(",").includes(n))){
    const ctx=await browser.newContext({viewport:{width:w,height:h},deviceScaleFactor:2,permissions:["clipboard-read","clipboard-write"]});
    await ctx.addInitScript(()=>{try{window.sessionStorage.setItem("yawmiyati-owner-refresh","qa-refresh-token");}catch{}});
    const page=await ctx.newPage(),writes=[],errors=[];
@@ -188,12 +81,12 @@ document.getElementById('go').onclick=async()=>{admin=window.open(${JSON.stringi
     if(writes.length||errors.length)bad(w,name,"wrote or failed: "+[...writes,...errors].join(", "));
     await block.screenshot({path:path.join(out,`${name}-${w}.png`)});await ctx.close();continue;
    }
-   const menu=await page.getByRole("navigation",{name:"Owner pages"}).getByRole("link").evaluateAll(a=>a.map(x=>{const b=x.getBoundingClientRect();return[x.textContent,b.width>=44&&b.height>=44&&b.left>=0&&b.right<=innerWidth];}));
-   if(menu.map(x=>x[0]).join()!=="Home,Orders,Products,Analytics,Money,Settings"||menu.some(x=>!x[1]))bad(w,name,"the menu is "+JSON.stringify(menu));
-   const headings=await page.locator("[data-owner-simple] section:not([hidden]) > h2, [data-owner-simple] section:not([hidden]) > div > h2, [data-owner-simple] summary").evaluateAll(all=>all.map(x=>x.textContent));
-   if(headings.filter(x=>!/Money must|, (Saudi|UAE|Oman|Egypt|Iraq)/.test(x)).map(x=>x.split("\n")[0].replace(/ ·.*/,"").trim()).join("|")!==["Do this now","Your day by the clock: 1 task, about 2 minutes","Today's orders","Your stores"].join("|"))bad(w,name,"parts are "+headings.join("|"));
+   const menu=await page.getByRole("navigation",{name:w<1024?"Main pages":"Owner pages"}).locator(w<1024?"a,button":"a").evaluateAll(a=>a.map(x=>{const b=x.getBoundingClientRect();return[x.textContent,b.width>=44&&b.height>=44&&b.left>=0&&b.right<=innerWidth];}));
+   if(menu.map(x=>x[0]).join()!==(w<1024?"Today,Orders,Chat,Money,More":"Today,Orders,Customers,Products,Money,Insights,Settings")||menu.some(x=>!x[1]))bad(w,name,"the menu is "+JSON.stringify(menu));
+   const headings=await page.locator("[data-owner-simple] section:not([hidden]) > h2, [data-owner-simple] section:not([hidden]) > div > h2, [data-owner-simple] summary").evaluateAll(all=>all.filter(x=>x.offsetParent&&!x.closest("[data-master-today]")).map(x=>x.textContent));
+   if(headings.filter(x=>!/Money must|, (Saudi|UAE|Oman|Egypt|Iraq)/.test(x)).map(x=>x.split("\n")[0].replace(/ ·.*/,"").trim()).join("|")!==[...(w<1280?["Ask the Master"]:[]),"Your day","Your stores"].join("|"))bad(w,name,"parts are "+headings.join("|"));
    for(const gone of ["Approve","Reject","AI budget","build","Store check","brain","Retire"])if(new RegExp("\\b"+gone+"\\b").test(text))bad(w,name,'the page says "'+gone+'"');
-   if(await page.locator("details[open]").count())bad(w,name,"something is open by default");
+   if(await page.locator("details[open]:not([data-master-today] details)").count())bad(w,name,"something is open by default");
    if(!(await page.locator("[data-taager-link] input[type=checkbox]").isChecked()))bad(w,name,"the Live link box is not ticked");
    if(await page.locator("[data-taager-link] li[data-state=waiting]").count()!==5)bad(w,name,"the five countries do not all say Waiting");
    const tasks=await page.locator("[data-task]").count();
@@ -203,7 +96,10 @@ document.getElementById('go').onclick=async()=>{admin=window.open(${JSON.stringi
    const height=await page.evaluate(()=>document.documentElement.scrollHeight);
    facts.push(`${name} @${w}: ${tasks} task(s), page height ${height}px`);
    if(name==="nothing-to-do"){
-    await page.locator("[data-master-today] summary").click();await page.getByLabel("Ask the Master").fill("what should I do now?");await page.getByRole("button",{name:"Ask",exact:true}).click();await page.locator("[data-master-said]").waitFor({timeout:8000}).catch(()=>bad(w,name,"the Master did not answer"));await picture("master-today");await page.locator("[data-master-today] summary").click();
+    // The Master answers in the chat: beside the page on a laptop, a sheet on a phone, opened by the question itself.
+    await page.locator("[data-ready-question]:visible").first().click();const chat=page.locator("[data-chat]");await chat.locator("[data-master-said]").waitFor({timeout:8000}).catch(()=>bad(w,name,"the Master did not answer"));
+    if(!/^Source: /.test(await chat.locator("[data-answer-source]").innerText()))bad(w,name,"the answer names no source and time");await page.screenshot({path:path.join(out,`master-chat-${w}.png`)});
+    if(w<1280)await chat.getByRole("button",{name:"Close the chat"}).click();
     if(!(await page.locator("[data-nothing-to-do]").count()))bad(w,name,'no friendly line that nothing needs the owner');
     if(await page.locator("[data-for-claude]").count())bad(w,name,"a line for Claude although nothing is wrong");
     const end=await page.locator("#your-stores").evaluate(e=>Math.round(e.closest("section").getBoundingClientRect().bottom+scrollY));
