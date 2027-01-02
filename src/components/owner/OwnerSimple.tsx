@@ -16,7 +16,6 @@ import { Numbers } from "@/components/owner/Numbers";
 import { dayLine, dayOf, keepTicks, ownTask, readTicks } from "@/lib/store/owner-day";
 import { OwnerStop } from "@/components/owner/OwnerStop";
 import { OwnerProblems } from "@/components/owner/OwnerProblems";
-import { OwnerNotSent } from "@/components/owner/OwnerNotSent";
 import { TaagerImport } from "@/components/owner/TaagerImport";
 import { PageLink } from "@/components/owner/page-link";
 import { useStoreReads } from "@/components/owner/useStoreReads";
@@ -36,7 +35,10 @@ export function OwnerSimple({ origin, publicKey, token }: Props) {
   // Orders Taager cannot fill and what sells too fast: one read for all stores, after the stores themselves.
   const [stock, setStock] = useState<StockStore[] | null>(null);
   useEffect(() => { if (loading) return; let alive = true; pages.stock().then((s) => { if (alive) setStock(Array.isArray(s) ? s : null); }).catch(() => { if (alive) setStock(null); }); return () => { alive = false; }; }, [pages, loading]);
-  const [notSent, setNotSent] = useState(0); // orders that did not reach the order site; their block is under this one
+  // Orders that did not reach the order site: how many; their block is on the Orders page.
+  const [unsent, setUnsent] = useState(0);
+  useEffect(() => { let alive = true; const look = () => pages.notSent().then((r) => { if (alive) setUnsent(Array.isArray(r) ? r.length : 0); }).catch(() => undefined);
+    void look(); const t = setInterval(() => { if (!document.hidden) void look(); }, 60_000); return () => { alive = false; clearInterval(t); }; }, [pages]);
   const [held, setHeld] = useState(0); // Taager files and prices that wait for a yes or no; their block is under this one too
   const [wrong, setWrong] = useState(0); // problems of the watcher; their block is under this one too
   // The Master's kept page and its list of the day: both are ready answers, so they stand there long before the five stores have been read.
@@ -54,7 +56,7 @@ export function OwnerSimple({ origin, publicKey, token }: Props) {
     if (own !== null) try { await pages.masterTask(own, on ? "done" : "open"); } catch { setDone(done); setNote("The tick was not saved. Try again in a minute."); return; }
     if (plan) keepTicks(plan.day, next);
   }
-  const { tasks, more } = useMemo(() => buildTasks(stores, ready ? caseTask(ready) : null, { stock, checks }), [reads, desk, stock, checks]); // eslint-disable-line react-hooks/exhaustive-deps
+  const { tasks, more } = useMemo(() => buildTasks(stores, ready ? caseTask(ready) : null, { stock, checks, unsent }), [reads, desk, stock, checks, unsent]); // eslint-disable-line react-hooks/exhaustive-deps
   const problems = useMemo(() => claudeProblems(stores, checks), [reads, checks]); // eslint-disable-line react-hooks/exhaustive-deps
   const nothingRead = !loading && stores.length === STORE_ORDER.length && stores.every((s) => !s.home);
   const unread = loading ? [] : stores.filter((s) => !s.home).map((s) => STORE_NAME[s.market]);
@@ -99,7 +101,7 @@ export function OwnerSimple({ origin, publicKey, token }: Props) {
       {nothingRead ? <div role="alert" className="mt-1 flex flex-wrap items-center gap-3 text-sm"><p className="min-w-0 flex-1 basis-60">Your stores could not be read. Check your internet connection, then try again. The Taager sync still works.</p>
           <button type="button" onClick={refresh} className="btn-primary btn-compact shrink-0">Try again</button></div>
         : reading && !day.open ? <p role="status" className="mt-1 text-sm text-muted-foreground">Checking your five stores…</p>
-        : <p className="mt-1 text-sm font-semibold" data-day-line="" {...(day.open || unread.length ? {} : notSent + held + wrong ? { "data-only-below": "" } : { "data-nothing-to-do": "" })}>{dayLine(day, { below: notSent + held, wrong, unread })}</p>}
+        : <p className="mt-1 text-sm font-semibold" data-day-line="" {...(day.open || unread.length ? {} : held + wrong ? { "data-only-below": "" } : { "data-nothing-to-do": "" })}>{dayLine(day, { below: held, wrong, unread })}</p>}
       {plan && !nothingRead && <p className={"text-sm " + muted}>{plan.words}</p>}
       {tasks.length > 0 && <ol className="mt-1 divide-y divide-gold/40">{tasks.map((t) => <li key={t.key} data-task={t.kind} className="flex flex-wrap items-center gap-x-4 gap-y-2 py-2 text-sm">
             <p className="min-w-0 flex-1 basis-60"><b>Now.</b> {t.text}{t.kind === "missing" && t.market ? <> <a href={taagerUrl(t.market)} target="_blank" rel="noreferrer" className="font-semibold underline">taager.com/{t.market}</a>.</> : null}{t.next ? " " + t.next : null}</p>
@@ -118,7 +120,6 @@ export function OwnerSimple({ origin, publicKey, token }: Props) {
     <Part><Numbers state={state} desk={desk} /></Part>
     <div className="space-y-3 empty:hidden md:col-span-2">
       <Part><OwnerProblems pages={pages} onRows={setWrong} /></Part>
-      <Part><OwnerNotSent pages={pages} onRows={setNotSent} /></Part>
       <Part><OwnerHeld pages={pages} onRows={setHeld} /></Part>
       <Part><OwnerPause pages={pages} paused={cataloguePaused(stores)} after={load} /></Part>
       <Part><OwnerOldRate pages={pages} /></Part>

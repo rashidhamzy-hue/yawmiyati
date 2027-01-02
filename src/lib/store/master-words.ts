@@ -4,7 +4,7 @@
 /** Old place → today's words and address. The longest first. M11 can take the new names for Telegram from here. */
 const PLACES: [RegExp, string, string][] = [
   [/\/admin (?:→|←) (?:Home|Settings) (?:→|←) End the pause/g, "Today → End the pause", "/admin#pause"],
-  [/\/admin → Settings → Stores and ordering → (Open a test window|Check now|the store)/g, "Settings → Stores and ordering → $1", "/admin/settings#stores"],
+  [/\/admin → Settings → Stores and ordering → (Open a test window|Check now|the store)/g, "Orders → Opening a store → $1", "/admin/orders#opening"],
   [/\/admin (?:→|←) Settings (?:→|←) Stores and ordering/g, "Settings → Stores and ordering", "/admin/settings#stores"],
   [/\/admin → Settings → Taager sync/g, "Settings → Taager sync", "/admin/settings#sync"],
   [/\/admin → Settings → Calendar|\/admin → Settings → Dates/g, "Settings → Dates", "/admin/settings#dates"],
@@ -31,7 +31,7 @@ export function adminWords(text: string): string {
   let t = text;
   for (const [was, now] of TYPED) t = t.replace(was, now);
   for (const [was, now] of PLACES) t = t.replace(was, now);
-  return t.replace(/\/admin\b(?!\/)/g, "these pages");
+  return t.replace(/\/admin\b(?!\/)/g, "these pages").replace(/\bon Home\b/g, "on Today").replace(/\bHome says\b/g, "Today says").replace(/, here below\b/g, " below");
 }
 /** The address a click of the Master leads to, or null when it is not on these pages (Chrome, Telegram, Taager). */
 export function placeOf(step: string): string | null {
@@ -53,7 +53,7 @@ export type AnswerTap = { kind: "held" } | { kind: "stop" } | { kind: "go"; labe
 const go = (label: string, href: string): AnswerTap => ({ kind: "go", label, href });
 const TAPS: Record<string, AnswerTap> = {
   held: { kind: "held" }, do_order: { kind: "held" }, do_stop: { kind: "stop" },
-  messages: go("Open the cases", "/admin/orders#cases"), not_sent: go("Open Today", "/admin"), why_closed: go("What is missing to open", "/admin/settings#stores"), do_open: go("What is missing to open", "/admin/settings#stores"),
+  messages: go("Open the cases", "/admin/customers#cases"), not_sent: go("Open Orders", "/admin/orders#not-sent"), why_closed: go("What is missing to open", "/admin/orders#opening"), do_open: go("What is missing to open", "/admin/orders#opening"),
   do_pause: go("Open Today", "/admin"), do_price: go("Open Products", "/admin/products"), do_hide: go("Open Products", "/admin/products"), do_ad: go("Open Ads", "/admin/settings#ads"), ads: go("Open Ads", "/admin/settings#ads"),
   do_data: go("Find one customer", "/admin/customers"), sync: go("Open Taager sync", "/admin/settings#sync"), stock: go("Open Orders", "/admin/orders"), money: go("Open Money", "/admin/money"),
   research: go("Open the research", "/admin/settings#master"), rate: go("Open Dollar rates", "/admin/settings#rates"), calendar: go("Open Dates", "/admin/settings#dates"), delivery_rate: go("Open Orders", "/admin/orders"),

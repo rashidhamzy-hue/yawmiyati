@@ -55,11 +55,13 @@ export const syncDue = (s: StoreRead): boolean => !!s.home && (s.home.sync.last_
 export const cataloguePaused = (stores: StoreRead[]): boolean => stores.some((s) => !!s.home?.catalogue_paused_since);
 
 /** At most three tasks, most urgent first. `more` counts the tasks left out (they appear once the first are done). */
-export function buildTasks(stores: StoreRead[], cases: Task | null = null, extra: { stock?: readonly StockStore[] | null; checks?: readonly SyncCheck[] | null } = {}): { tasks: Task[]; more: number } {
+export function buildTasks(stores: StoreRead[], cases: Task | null = null, extra: { stock?: readonly StockStore[] | null; checks?: readonly SyncCheck[] | null; /** Orders the order site has not confirmed yet. */ unsent?: number } = {}): { tasks: Task[]; more: number } {
   const all: Task[] = [];
   // 1. An order a customer is waiting on.
   for (const s of stores) if (s.home?.checkout && (s.held ?? 0) > 0) all.push({ key: "order:" + s.market, kind: "order", market: s.market, href: "/admin/orders", button: "Show " + plural(s.held!, "it", "them"),
     text: `${STORE_NAME[s.market]}: ${s.held} ${plural(s.held!, "order is", "orders are")} held and ${plural(s.held!, "needs", "need")} your decision before ${plural(s.held!, "it goes", "they go")} to Taager.` });
+  const unsent = extra.unsent ?? 0;
+  if (unsent) all.push({ key: "unsent", kind: "order", market: null, href: "/admin/orders#not-sent", button: "Show " + plural(unsent, "it", "them"), text: `${unsent} ${plural(unsent, "order is", "orders are")} not at the order site yet. I try again every hour; you can call the ${plural(unsent, "customer", "customers")}.` });
   if (cases) all.push(cases);
   // An order Taager cannot fill: a customer waits for an answer. Then what sells so fast that Taager should lock pieces for us.
   const waiting = (extra.stock ?? []).filter((s) => s.unfilled.length), n = waiting.reduce((a, s) => a + s.unfilled.length, 0);
@@ -200,7 +202,7 @@ export function homeLine(s: StoreRead, today: number | null): { name: string; st
 /** Cases are one task, before everything but a held order: how many, how many late, never more than one line. */
 export function caseTask(d: Pick<Desk, "cases_open" | "cases_late">): Task | null {
   if (!d.cases_open) return null;
-  return { key: "cases", kind: "order", market: null, href: "/admin/orders#cases", button: d.cases_open === 1 ? "Show it" : "Show them", text: `${d.cases_open} open ${plural(d.cases_open, "case", "cases")}${d.cases_late ? `, ${d.cases_late} late` : ""}: a customer or an order is waiting for you.` };
+  return { key: "cases", kind: "order", market: null, href: "/admin/customers#cases", button: d.cases_open === 1 ? "Show it" : "Show them", text: `${d.cases_open} open ${plural(d.cases_open, "case", "cases")}${d.cases_late ? `, ${d.cases_late} late` : ""}: a customer or an order is waiting for you.` };
 }
 
 /** One store's orders of a period: placed, still on the way, delivered, refused; or the words that stand in their place. "Ordering is off"
