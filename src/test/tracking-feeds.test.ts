@@ -78,6 +78,20 @@ describe("the owner's feed switches",()=>{
   expect((await get("/feeds/snapchat-sa.xml",{...OFF,feed_snapchat:true})).status).toBe(200);expect((await get("/feeds/tiktok-sa.xml",{...OFF,feed_snapchat:true})).status).toBe(404);
   expect((await get("/feeds/meta-sa.xml",OFF)).status).toBe(200);
  });
+ it("a product says its page's own words and shows up to four approved pictures, the best for a list first; unreadable words change nothing",async()=>{
+  const two=IMG.replace("5555.jpg","5556.jpg"),three=IMG.replace("5555.jpg","5557.jpg"),t="رف معدني بسيط للمطبخ والحمام. يحمل 5 كغ ويُركّب بلا مسامير.";
+  let answer:()=>Response=()=>Response.json({"item-3-sa":{t,p:[two,IMG,three,"https://elsewhere.example/x.jpg"]},"item-5-sa":{t:"توصيل مجاني لكل الطلبات اليوم فقط مع هذا المنتج",p:[IMG]}});
+  vi.stubGlobal("fetch",vi.fn(async(u:unknown)=>String(u).includes("public_feed_words")?answer():new Response("[]")));
+  try{
+   for(const p of PLATFORMS){
+    const xml=await (await get(`/feeds/${p}-sa.xml`)).text(),[,a,b]=xml.split("<item>"),path=(id:string)=>"https://souqhana.com"+(p==="meta"||p==="tiktok"?`/media/j/${id}.jpg`:`/media/p/${id}`);
+    expect(a).toContain(`<description>${t}</description>`);expect(a).toContain(`<g:image_link>${path(two)}</g:image_link>`);expect(a).not.toContain("elsewhere");
+    expect([...a!.matchAll(/<g:additional_image_link>(.*?)<\/g:additional_image_link>/g)].flatMap(m=>m[1]!.split(","))).toEqual([path(IMG),path(three)]);
+    expect(b).not.toContain("مجاني");expect(a).toContain("<g:identifier_exists>no<");expect(a).not.toContain("<g:brand>");
+   }
+   answer=()=>new Response("no",{status:500});expect(await (await get("/feeds/google-sa.xml")).text()).toContain("<description>منتج 3");
+  }finally{vi.unstubAllGlobals();}
+ });
  it("a product that ran out stays as out of stock with its id, one that is back is sent once, and an unreadable list changes nothing",async()=>{
   const gone=(slug:string)=>({listing_id:"L30",slug,title:"منتج نفد",category:"home",price_minor:9900,image:IMG});
   const asked=vi.fn(async(..._:unknown[])=>new Response(JSON.stringify([gone("ran-out-1"),gone("item-3-sa"),{slug:"broken"}])));

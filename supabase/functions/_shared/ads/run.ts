@@ -12,6 +12,7 @@ import { adLink, campaignName, postLink, type AdChannel, type Network } from "./
 import { PlatformError, settled, type AdPlatform, type Ids, type Plan } from "./platform.ts";
 import type { Poster } from "./posting.ts";
 import { planDay, withLink, type SocialFacts } from "./social.ts";
+import { openPlaces, planWeek, type Material } from "./social-week.ts";
 
 export type Rpc = <T>(fn: string, args: Record<string, unknown>) => Promise<T>;
 export type AdsDeps = { rpc: Rpc; now: () => number; platforms: Partial<Record<AdChannel, AdPlatform>>; poster: Poster | null; /** Opened order forms by campaign and day, as our own pages counted them; null = nobody can read them, and the stop "no order form" waits. */ forms?: ((campaigns: string[], from: string) => Promise<{ campaign: string; day: string; forms: number }[]>) | null };
@@ -111,13 +112,21 @@ async function askGoodReel(d: AdsDeps, f: AdsFacts, room: number, taken: boolean
   }
 }
 
+/** In the first hour of the owner's morning: drafts for the empty places of the coming seven days. The day's own ones are then asked for like every other post. */
+export async function draftWeek(d: AdsDeps, f: SocialFacts): Promise<SocialFacts> {
+  const open = openPlaces(f); if (!open.length) return f;
+  const material: Partial<Record<Market, Material[]>> = {}; for (const m of new Set(open.map((w) => w.store))) material[m] = (await d.rpc<Material[]>("social_material", { p_store: m, p_now: new Date(d.now()).toISOString() })) ?? [];
+  const drafts = planWeek(f, material); if (!drafts.length) return f;
+  await d.rpc("social_draft", { p_posts: drafts, p_now: new Date(d.now()).toISOString() });
+  return await d.rpc<SocialFacts>("social_facts", { p_now: new Date(d.now()).toISOString() });
+}
 export async function runSocial(d: AdsDeps, calendar_from: string | null): Promise<string> {
   const at = () => new Date(d.now()).toISOString(), f = await d.rpc<SocialFacts>("social_facts", { p_now: at() }), hour = new Date(d.now()).getUTCHours(); let asked = 0;
   // Asked in the owner's morning; a sale that starts later the same day still gets its own question until the evening.
   if (hour >= 5 && hour < 18) {
     if (!calendar_from || calendar_from <= f.day) {
       // The list of videos is only needed for the day's reel, once.
-      const reel = f.recent.some((r) => r.day === f.day && r.kind === "reel"), p = planDay(f, reel ? [] : (await d.rpc<AdsFacts>("ads_facts", { p_now: at() })).videos);
+      const reel = f.recent.some((r) => r.day === f.day && r.kind === "reel"), made = hour === 5 ? await draftWeek(d, f) : f, p = planDay(made, reel ? [] : (await d.rpc<AdsFacts>("ads_facts", { p_now: at() })).videos);
       if (p.posts.length || p.lines.length) asked += Number(await d.rpc("social_plan", { p_type: "social_day", p_subject: "Today's posts", p_lines: p.lines, p_posts: p.posts, p_dedupe: "day:" + f.day, p_now: at() })) || 0;
       for (const o of p.deals) {
         // The same offer as an ad, the same day: asked at once when its video is ready, else named so that it can be made.
@@ -130,7 +139,7 @@ export async function runSocial(d: AdsDeps, calendar_from: string | null): Promi
       }
     }
   }
-  type Sent = { id: number; network: Network; state: "waiting" | "remove"; ref: string | null; mode: "hand" | "api" | "off"; tries: number; key: string; post: { id: string; day: string; kind: "reel" | "story"; text: string; path: string; file_url: string | null } };
+  type Sent = { id: number; network: Network; state: "waiting" | "remove"; ref: string | null; mode: "hand" | "api" | "off"; tries: number; key: string; post: { id: string; day: string; kind: "reel" | "story" | "picture"; text: string; path: string; file_url: string | null } };
   const sends = (await d.rpc<Sent[]>("social_take", { p_now: at() })) ?? [], hand = new Map<string, Sent[]>();
   const done = (s: Sent, state: string, ref: string | null, error: string | null) => d.rpc("social_done", { p_id: s.id, p_state: state, p_ref: ref, p_error: error, p_now: at() });
   for (const s of sends) {

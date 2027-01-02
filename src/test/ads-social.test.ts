@@ -6,7 +6,7 @@ import { keyParts } from "../../supabase/functions/_shared/ads/links";
 import { runSocial, type AdsDeps } from "../../supabase/functions/_shared/ads/run";
 import type { VideoFact } from "../../supabase/functions/_shared/ads/decide";
 
-// Free posts: one reel a day, mostly useful, at most one post in three selling. Made-up products.
+// Free posts (the places of a week: social-week.test.ts): mostly useful, at most one post in three selling. Made-up products.
 const DAY = "2027-01-20", offer = (id: string, sale = false) => ({ id, slug: "p-" + id, title: "منظم أدراج قابل للتعديل", image: "taager/x.jpg", price: 14900, was: 19900, sale });
 const reel = (id: string, topic = "useful"): VideoFact => ({ id, key: id + "-sa-reel-a-v1", opening: "a", test_key: id, store_code: "sa", listing_id: null, slug: null, title: null, taager_id: null, idea: "idea " + id, hook: "h", version: "reel", topic, music: "none", state: "ready", price_minor: null, caption: "فكرة", file_url: "https://files.example/x.mp4", created_at: DAY, verdict: null });
 const F = (x: Partial<SocialFacts> = {}): SocialFacts => ({ day: DAY, networks: { instagram: "api", facebook: "api", snapchat: "hand", tiktok: "hand" }, stores: [{ store: "sa", live: true, daily: [offer("d")], deals: [] }], recent: [], sends: [], ...x });
