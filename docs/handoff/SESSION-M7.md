@@ -27,7 +27,9 @@ The guide, with the functions for sessions M8 and M11: **`MASTER-AGENT.md`**.
 
 - **For orders**: customers and risk (normal, watch, blocked), finance, results after 7 and 14 days, lessons about sales. Under 200 views of a product or 30 orders of a store it says "too early".
 - **For ads** (session M11): ads, social content, video.
-- **For the owner**: the paid model. Three real exams on 1 January 2027 (the owner's yes), $0.194 together, none passed whole: it stays off (`MASTER-EXAM.md`). A fourth needs a new yes.
+- **After the opening**: the paid model. Six real exams on 1 and 2 January 2027 (the owner's yes), $0.385 together, none passed: it stays off (`MASTER-EXAM.md`). Do not ask the owner before the opening.
+- **Two tests that fail by chance** (seen once each on 2 January, green on the same code when run again): `alarms (orders)`, "nothing in stock", and `one-change-sim.ts`, line 245. Not repaired.
+- **A wrong merge**: on 2 January this session merged pull request 1035 of session M8 (part A of the new `/admin`) instead of its own 1036, before its last check had ended. That check hung; M8's 1037 repaired it, and `responsive` is green on main's code since.
 
 ## 3. Tomorrow morning's message (2 January, 06:30 Beirut), as the real database and the real code give it
 
@@ -67,7 +69,7 @@ Until that check no paid call was made (the exams came after it), nobody was con
 ## 5. Open, the heaviest first
 
 1. **No backup runs.** The launch gate stays red without one. The owner, 1 January: it can wait; the question comes back in "Today" on 10 January, not before.
-2. **The paid model is off**: 33, 50 and 49 of 50, 0 real attacks through. Everything works without it. The cause of the last miss is repaired; only a fourth exam can prove it (ask Rasheed).
+2. **The paid model is off** after six exams, 0 real attacks through. Everything works without it. We look at it after the opening (owner, 2 January 2027).
 3. The first real night of learning and the first real 06:30 message come after this session: look at `select * from master_clock;` (`last_error` must be empty) and at `today_sent` in `master_settings`.
 4. 12 pieces of sets have no picture: clean Taager photos could fill them in a product session. Many other pieces still show posters with «اطلب الآن» on them, without a price.
 5. A stock sync could bring a set's old pieces back from Taager: look at the Iraqi set again after the next sync.
