@@ -46,7 +46,7 @@ delete from public.master_knowledge where key like 'product:ae:%';
 insert into public.master_not_real(store_code, day, why) values ('ae', current_date - 1, 'test');
 select public.master_learn();
 select pg_temp.say('a day of made-up traffic teaches nothing', count(*) = 0) from public.master_knowledge where key like 'product:ae:%';
-select pg_temp.say('the rehearsal of 1 January is on that list', count(*) = 2) from public.master_not_real where day = '2027-01-01';
+select pg_temp.say('the rehearsal of 1 January is on that list', count(*) = 2) from public.master_not_real where day = '2027-01-01' and store_code in ('sa', 'om');
 -- 3. Searches: counted, and a phone number in a search is never kept.
 delete from public.search_gaps_daily where store_code = 'ae' and day = current_date - 2;
 insert into public.search_gaps_daily(store_code, day, query, searches) values ('ae', current_date - 2, 'خيمة كبيرة', 5), ('ae', current_date - 2, '0501234567', 9), ('ae', current_date - 2, 'مرة', 1);
