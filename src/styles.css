@@ -529,3 +529,7 @@ html[data-order-placed="review"] [data-order-wait] [data-order-road] { display: 
 .ym-picture-chip-on { border-color: var(--primary); background: var(--primary-soft); color: var(--primary); font-weight: 700; }
 .ym-picture-chip-dot { display: grid; place-items: center; height: 2.25rem; width: 2.25rem; flex: none; overflow: hidden; border-radius: var(--r-pill); }
 .ym-chip-row { gap: .5rem; padding-bottom: 2px; }
+
+/* The country page: the store chosen last stands first before the page is awake (chosen-store.ts, `lastStorePrecheck`), so no row moves afterwards. */
+html[data-last-store="sa"] [data-store-row="sa"], html[data-last-store="ae"] [data-store-row="ae"], html[data-last-store="om"] [data-store-row="om"],
+html[data-last-store="eg"] [data-store-row="eg"], html[data-last-store="iq"] [data-store-row="iq"] { order: -1; }
