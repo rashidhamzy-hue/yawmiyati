@@ -11,9 +11,9 @@ Status words: VERIFIED LIVE, CI-PASSED, SOURCE-ONLY. The owner's own guide is `A
 | Customers | `/admin/customers` | `OwnerCustomers`, `OwnerCustomer`, `OwnerDesk` | 1037 |
 | Products | `/admin/products` | `OwnerProducts`, `OwnerPlace` | 1037 |
 | Money, with what the stores cost | `/admin/money` | `OwnerMoney`, `OwnerCosts` | 1037 |
-| Marketing: Ads, Content, Links | `/admin/marketing` (`#ads`, `#content`, `#links`) | `OwnerMarketing`, `OwnerAds`, `OwnerAdAdvice`, `OwnerAdTables` | the third one |
-| Insights | `/admin/insights` (`/admin/analytics` still works) | `OwnerAnalytics`, `OwnerLearned`, `StoreAndDays` | the third one |
-| Settings in five groups | `/admin/settings` | `OwnerSettings`, `OwnerMaster` | the third one |
+| Marketing: Ads, Content, Links | `/admin/marketing` (`#ads`, `#content`, `#links`) | `OwnerMarketing`, `OwnerAds`, `OwnerAdAdvice`, `OwnerAdTables` | [1038](https://github.com/rashidhamzy-hue/yawmiyati/pull/1038) |
+| Insights | `/admin/insights` (`/admin/analytics` still works) | `OwnerAnalytics`, `OwnerLearned`, `StoreAndDays` | [1038](https://github.com/rashidhamzy-hue/yawmiyati/pull/1038) |
+| Settings in five groups | `/admin/settings` | `OwnerSettings`, `OwnerMaster` | [1038](https://github.com/rashidhamzy-hue/yawmiyati/pull/1038) |
 
 - Moved, not copied: the ads card from Settings to Marketing; ad verdicts and typed costs from Insights to Marketing; the gate from Settings to Orders; cases from Orders to Customers; free limits from Today to Money.
 - **Nothing lost**: `src/test/owner-nothing-lost.test.ts` follows every function of `owner-pages-client.ts` to one of the eight pages and every function of `brain-client.ts` to a page the
