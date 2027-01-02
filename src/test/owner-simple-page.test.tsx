@@ -54,6 +54,8 @@ describe("the owner's short page (/admin)", () => {
     expect(screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent!.replace(/ ·.*/, ""))).toEqual(["Ask the Master", "Your day", "Your stores"]);
     expect(screen.getByText("Nothing needs you today. Enjoy your day.")).toBeInTheDocument();
     expect(document.querySelector("[data-figure=orders]")!.textContent).toContain("Ordering is off");
+    // The kept page could not be read here: a number says so, it never stays on "Reading…".
+    await waitFor(() => expect(document.querySelector("[data-numbers]")!.textContent).not.toContain("Reading")); expect(document.querySelector("[data-figure=delivered]")!.textContent).toContain("Could not be read");
     expect(screen.queryByText(/Claude has something to fix/)).toBeNull();
     const table = screen.getByRole("table");
     expect(within(table).getAllByRole("row")).toHaveLength(6);

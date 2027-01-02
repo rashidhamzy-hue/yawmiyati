@@ -117,7 +117,7 @@ export function OwnerSimple({ origin, publicKey, token }: Props) {
       {note && <p role="status" className="mt-1 text-sm font-semibold">{note}</p>}
     </section></Part>
 
-    <Part><Numbers state={state} desk={desk} /></Part>
+    <Part><Numbers state={state} desk={desk} looked={planRead} /></Part>
     <div className="space-y-3 empty:hidden md:col-span-2">
       <Part><OwnerProblems pages={pages} onRows={setWrong} /></Part>
       <Part><OwnerHeld pages={pages} onRows={setHeld} /></Part>
