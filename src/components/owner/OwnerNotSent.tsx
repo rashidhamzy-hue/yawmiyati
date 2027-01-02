@@ -35,7 +35,7 @@ export function OwnerNotSent({ pages, onRows }: { pages: OwnerPages; onRows?: (w
       return what === "stop" && result === "sent" ? `Order ${o.order} is already at the order site. Cancel it in Taager.` : what === "stop" && result === "failed" ? `Order ${o.order}: the order site does not answer. It is stopped as soon as the site says that it does not have it.` : `Order ${o.order} ${SAID[result] ?? SAID.skipped}`;
     });
   };
-  return <section aria-labelledby="not-sent-h" className="rounded-card border border-gold/60 bg-gold-soft px-4 py-2.5" data-not-sent="">
+  return <section id="not-sent" aria-labelledby="not-sent-h" className="scroll-mt-4 rounded-card border border-gold/60 bg-gold-soft px-4 py-2.5" data-not-sent="">
     <h2 id="not-sent-h" className="text-base font-extrabold">Orders not sent yet</h2>
     {note && <p role="status" className="mt-1 text-sm font-semibold">{note}</p>}
     {rows.length > 0 && <>

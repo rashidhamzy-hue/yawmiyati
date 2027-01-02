@@ -1,6 +1,6 @@
 // One setting, one card (30 Dec 2026): a title, ONE coloured status, one short sentence, one main button. Everything else is behind "More".
 // Without a step of its own the main button is what opens the rest.
-import { useId, useState, type ReactNode } from "react";
+import { useEffect, useId, useState, type ReactNode } from "react";
 
 export type SettingState = "On" | "Off" | "Needs you" | "Reading" | "Not available";
 const PILL: Record<SettingState, string> = { On: "bg-success/10 text-success", Off: "bg-muted text-muted-foreground", "Needs you": "bg-gold text-gold-foreground", Reading: "text-muted-foreground", "Not available": "bg-destructive/10 text-destructive" };
@@ -19,6 +19,8 @@ type Props = { id: string; title: string; state: SettingState; says: ReactNode;
 
 export function SettingCard({ id, title, state, says, main, open: opener = "Open", note, below, children, keep }: Props) {
   const [open, setOpen] = useState(false), rest = useId(), has = children != null && children !== false;
+  // "/admin/settings#sync" leads to this card: then it is open.
+  useEffect(() => { const look = () => { if (window.location.hash === "#" + id) setOpen(true); }; look(); window.addEventListener("hashchange", look); return () => window.removeEventListener("hashchange", look); }, [id]);
   const toggle = { type: "button" as const, "aria-expanded": open, "aria-controls": rest, "data-more-of": id, onClick: () => setOpen(!open) };
   return <section id={id} data-setting={id} aria-labelledby={rest + "h"} className={"min-w-0 scroll-mt-4 rounded-card border bg-card p-4 " + (open ? "md:col-span-2" : "")}>
     <div className="flex items-start justify-between gap-3"><h2 id={rest + "h"} className="text-base font-extrabold leading-7">{title}</h2><StatusPill state={state} /></div>

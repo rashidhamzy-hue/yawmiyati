@@ -10,7 +10,8 @@ import { OrderSiteLink } from "@/components/owner/OwnerStoreTools";
 import { SyncCard } from "@/components/owner/OwnerSync";
 import { useStoreReads } from "@/components/owner/useStoreReads";
 import { orderingLocks, orderingQuestion } from "@/components/owner/OwnerSwitches";
-import { LaunchRow, launchLocks } from "@/components/owner/OwnerLaunch";
+import { launchLocks } from "@/components/owner/OwnerLaunch";
+import { PageLink } from "@/components/owner/page-link";
 import type { Gate } from "../../../supabase/functions/_shared/watch/gate-words";
 import { OwnerStockSettings } from "@/components/owner/OwnerStock";
 import { MailCard } from "@/components/owner/OwnerMail";
@@ -58,7 +59,7 @@ export function OwnerSettings(signIn: OwnerPageProps) {
               <span className="min-w-0 flex-1 basis-32"><b>{STORE_NAME[m]}</b>: {!h ? <span className={muted}>{reads[m] ? NOT_AVAILABLE : "Reading…"}</span> : <b>{h.checkout ? "on" : "off"}</b>}{locks.length > 0 && <span className={"block " + muted} data-locks={m}>Locked. First: {locks.join("; ")}.</span>}</span>
               {h && <button type="button" data-ordering={m} disabled={!!busy} onClick={() => void act("ordering:" + m, orderingQuestion(STORE_NAME[m], h.checkout), () => pages.setOrdering(m, !h.checkout),
                 `Ordering is ${h.checkout ? "off" : "on"} in ${STORE_NAME[m]}.`)} className="btn-outline btn-compact btn-danger">{h.checkout ? "Stop ordering" : "Start ordering"}</button>}
-              {gate && <LaunchRow gate={gate} busy={busy} act={act} pages={pages} />}
+              {h && !h.checkout && <PageLink href={"/admin/orders#opening-" + m} className="basis-full text-sm font-semibold text-primary underline" data-what-is-missing={m}>What is missing, and who does it</PageLink>}
             </li>; })}</ul>
         </DangerZone>
         <OrderSiteLink brain={brain} />

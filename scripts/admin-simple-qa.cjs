@@ -63,7 +63,8 @@ document.getElementById('go').onclick=async()=>{admin=window.open(${JSON.stringi
     await block.screenshot({path:path.join(out,`${name}-${w}.png`)});await ctx.close();continue;
    }
    if(state.not_sent){
-    const block=page.locator("[data-not-sent]");if(/\+966|\+20/.test(await block.innerText()))bad(w,name,"a phone is shown before the owner asks");
+    if(!/not at the order site yet/.test(await page.locator("[data-day]").innerText()))bad(w,name,"Today does not say that an order was not sent");
+    await visit("orders","[data-not-sent]");const block=page.locator("[data-not-sent]");if(/\+966|\+20/.test(await block.innerText()))bad(w,name,"a phone is shown before the owner asks");
     await page.locator("[data-show-people]").click();await page.getByText("+966500000000").waitFor({timeout:5000}).catch(()=>bad(w,name,"no phone after the press"));
     const said=await block.innerText();for(const need of ["Orders not sent yet","SA-1000007","Name and phone are deleted in 22 hours. Call now.","Kept for 6 more days.","Try now","Stop this order"])if(!said.includes(need))bad(w,name,'the block does not say "'+need+'"');
     const wide=await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth);if(wide>1)bad(w,name,"scrolls sideways by "+wide+"px");
@@ -122,10 +123,11 @@ document.getElementById('go').onclick=async()=>{admin=window.open(${JSON.stringi
     for(const b of await page.locator("[data-more-of]").all())await b.click();for(const s of await page.locator("[data-tool] > summary").all())await s.click();await page.waitForTimeout(300);
     const spill=await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth);if(spill>1)bad(w,name,"the opened settings scroll sideways by "+spill+"px");await picture("settings-all-open");
     await visit("orders","[data-owner-orders]");
-    if(await page.locator("[data-case]").count()!==5)bad(w,name,"not the five most urgent cases");
-    await page.locator("[data-case=SA-C100001] summary").click();
     await page.locator("[data-more-lists] > summary").click();
     await page.getByText(/2 refused, 5 delivered/).waitFor({timeout:5000}).catch(()=>bad(w,name,"no refused deliveries by city"));
+    await visit("customers","[data-cases]");
+    if(await page.locator("[data-case]").count()!==5)bad(w,name,"not the five most urgent cases");
+    await page.locator("[data-case=SA-C100001] summary").click();
     const wide=await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth);if(wide>1)bad(w,name,"opened parts scroll sideways by "+wide+"px");
     const small=await page.locator("[data-case=SA-C100001] button").evaluateAll(b=>b.filter(x=>x.getBoundingClientRect().height<36).length);if(small)bad(w,name,small+" case buttons are too small to tap");
     await page.screenshot({path:path.join(out,`busy-day-open-${w}.png`),fullPage:true});
@@ -176,11 +178,11 @@ document.getElementById('go').onclick=async()=>{admin=window.open(${JSON.stringi
     {const t=page.locator("[data-test-orders]");await t.scrollIntoViewIfNeeded();const words=await t.innerText();
      for(const need of ["Your test orders","Nothing is sent to Taager","SA-7000001","$41.87","A real one would wait for you because","A real one would go to Taager at once."])if(!words.includes(need))bad(w,name,'the test orders do not say "'+need+'"');
      if(await page.locator("[data-test-store]").count()!==5)bad(w,name,"not five stores to order in");await picture("test-orders");
-     await visit("settings","[data-settings]");await page.locator("#stores summary,#stores button").first().click();for(const g of ["sa","ae","om"])await page.locator(`[data-gate=${g}] summary`).first().click();
+     for(const g of ["sa","ae","om"])await page.locator(`[data-gate=${g}] summary`).first().click();
      if(await page.locator("[data-gate=sa] [data-no-receiver],[data-gate=ae] [data-no-receiver]").count())bad(w,name,"Saudi Arabia or the UAE offers the no-receiver switch");
      if(!/Quiet opening is on/.test(await page.locator("[data-opening=ae]").innerText())||!/Quiet opening is off/.test(await page.locator("[data-opening=sa]").innerText()))bad(w,name,"the quiet opening is not shown as it is");
      await page.locator("[data-gate=om] [data-opening=om]").scrollIntoViewIfNeeded();await picture("quiet-opening");const before=writes.length;await page.locator("[data-quiet=sa]").click();await page.waitForTimeout(300);if(!writes.slice(before).includes("opening:sa:quiet:true"))bad(w,name,"quiet opening could not be switched on: "+writes.slice(before));writes.splice(before);
-     const over=await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth);if(over>1)bad(w,name,"the opened gate scrolls sideways by "+over+"px");await page.locator("[data-more-of=sync]").click();await page.locator("[data-rhythm-of=ae] summary").click();await page.locator("[data-limits=ae]").waitFor({timeout:8000}).catch(()=>bad(w,name,"the limits are not shown"));
+     const over=await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth);if(over>1)bad(w,name,"the opened gate scrolls sideways by "+over+"px");await visit("settings","[data-settings]");await page.locator("[data-more-of=sync]").click();await page.locator("[data-rhythm-of=ae] summary").click();await page.locator("[data-limits=ae]").waitFor({timeout:8000}).catch(()=>bad(w,name,"the limits are not shown"));
      {const t=await page.locator("#sync").innerText();for(const need of ["Due: Saudi Arabia (a quick sync, about 16 min), Egypt (the products that matter now, about 1 min).","Now: Once a day.","Ads are running.","Only when needed"])if(!t.includes(need))bad(w,name,'the sync card does not say "'+need+'"');}
      const side2=await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth);if(side2>1)bad(w,name,"the sync rhythm scrolls sideways by "+side2+"px");await page.locator("#sync").scrollIntoViewIfNeeded();await picture("sync-rhythm");
      const n0=writes.length;await page.locator("[data-rhythm-of=om] select").selectOption("auto");await page.getByText("Oman: Automatic.").waitFor({timeout:8000}).catch(()=>bad(w,name,"the new rhythm is not said"));if(writes.slice(n0).join()!=='sync:om:{"rhythm":"auto"}')bad(w,name,"the rhythm was not saved: "+writes.slice(n0));writes.length=n0;

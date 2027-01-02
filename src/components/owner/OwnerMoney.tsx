@@ -8,6 +8,7 @@ import { NOT_READY, ownerPagesClient, type DeskStore } from "@/lib/store/owner-p
 import { dollars, moneyCells, moneyTotals, NOT_AVAILABLE, orderCells, orderTotals, STORE_NAME, STORE_ORDER } from "@/lib/store/owner-simple";
 import { card, heading, muted, Part } from "@/components/owner/owner-parts";
 import { DeskMoney, useDesk } from "@/components/owner/OwnerDesk";
+import { OwnerCosts } from "@/components/owner/OwnerCosts";
 import type { OwnerPageProps } from "@/components/owner/OwnerShell";
 
 const DAYS = 365, day = (iso: string) => new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).format(new Date(iso));
@@ -67,5 +68,7 @@ export function OwnerMoney({ origin, publicKey, token }: OwnerPageProps) {
     </section></Part>
 
     <Part><DeskMoney desk={desk} pages={pages} reload={readDesk} /></Part>
+    <h2 className="pt-2 text-lg font-extrabold">What the stores cost</h2>
+    <Part><OwnerCosts brain={brain} pages={pages} /></Part>
   </div>;
 }

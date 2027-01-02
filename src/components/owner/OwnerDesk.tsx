@@ -94,8 +94,8 @@ export function DeskMoreLists({ pages }: { pages: OwnerPages }) {
   // A store that could not be read is named: "None." would be an invented answer.
   const none = unread.length ? `Not available for ${unread.join(", ")}. Nothing refused in the other stores.` : "None.";
   const refusedOf = (kind: "product" | "city") => refused && refused.filter((r) => r.kind === kind).slice(0, 10).map((r): [string, string, string] => ["", r.title, `, ${STORE_NAME[r.store]}: ${r.refused} refused, ${r.delivered} delivered`]);
-  return <details className={card} data-more-lists="" onToggle={(e) => { if (e.currentTarget === e.target && e.currentTarget.open) setOpen(true); }}>
-    <summary className="cursor-pointer text-base font-extrabold">Returns, refused parcels, nearly out</summary>
+  return <details id="returns" className={card + " scroll-mt-4"} data-more-lists="" onToggle={(e) => { if (e.currentTarget === e.target && e.currentTarget.open) setOpen(true); }}>
+    <summary className="cursor-pointer py-2 text-base font-extrabold leading-7">Returns, refused parcels, nearly out</summary>
     {open && <div className="mt-2 space-y-3 text-sm">
       {typeof more === "string" ? <p className={muted}>{more === "not_ready" ? NOT_READY + "." : "The lists could not be read. Close this part and open it again."}</p> : <>
         {list("returns", "Returns with their reasons, 60 days", ready && ready.returns.map((r) => [`${r.cases} × `, r.title, `, ${STORE_NAME[r.store]}: ${reasonWord(r.reason)}${r.open ? `, ${r.open} open` : ""}${r.refunded_usd ? `, ${dollars(r.refunded_usd)} paid back` : ""}`]), "None.")}

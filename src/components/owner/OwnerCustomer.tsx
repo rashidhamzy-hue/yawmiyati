@@ -1,5 +1,5 @@
-// The owner's customer page (31 Dec 2026, docs/handoff/CUSTOMER-DATA.md): one customer at a time, found by her phone or by an order number.
-// Her details are opened for this one answer and kept nowhere in the browser. Every look is written down. There is no list and no download.
+// One customer, a part of the owner's Customers page (31 Dec 2026, docs/handoff/CUSTOMER-DATA.md): one customer at a time, found by their phone or by an order number.
+// The details are opened for this one answer and kept nowhere in the browser. Every look is written down. There is no list and no download.
 import { useMemo, useState, type FormEvent } from "react";
 import { card, heading, muted } from "@/components/owner/owner-parts";
 import type { OwnerPageProps } from "@/components/owner/OwnerShell";
@@ -23,7 +23,7 @@ export function customerProblem(e: unknown): string {
   return "This could not be read just now. Try again in a minute.";
 }
 export const money = (store: MarketCode, minor: number) => (minor / 10 ** markets[store].minorDigits).toFixed(markets[store].minorDigits) + " " + markets[store].currency;
-const WHY: Record<string, string> = { withdrawn: "she took it back", deleted: "she asked for deletion", too_old: "24 months after her last order", renewed: "replaced by a newer sentence", stop_link: "she used the stop link" };
+const WHY: Record<string, string> = { withdrawn: "taken back by the customer", deleted: "the customer asked for deletion", too_old: "24 months after the last order", renewed: "replaced by a newer sentence", stop_link: "the customer used the stop link" };
 
 export function OwnerCustomer({ origin, publicKey, token, pages: given }: OwnerPageProps & { pages?: Pick<OwnerPages, "customer" | "customerNote"> }) {
   const made = useMemo(() => ownerPagesClient(origin, publicKey, token), [origin, publicKey, token]), pages = given ?? made;
@@ -48,8 +48,8 @@ export function OwnerCustomer({ origin, publicKey, token, pages: given }: OwnerP
   const c = found?.page.found ? found.page : null, at = found?.store ?? store;
   return <div className="space-y-3" data-owner-customer="">
     <section className={card} aria-labelledby="customer-h">
-      <h1 id="customer-h" className="text-xl font-extrabold">Find a customer</h1>
-      <p className={"mt-1 text-sm " + muted}>One customer at a time, by her mobile number or by an order number. Every look is written down. There is no list of customers and no download.</p>
+      <h2 id="customer-h" className={heading}>Find a customer</h2>
+      <p className={"mt-1 text-sm " + muted}>One customer at a time, by mobile number or by order number. Every look is written down. There is no list of customers and no download.</p>
       <form onSubmit={find} className="mt-3 grid gap-3 md:grid-cols-[10rem_11rem_1fr_auto] md:items-end" data-private>
         <label className="block space-y-1 text-sm font-semibold"><span>Store</span>
           <select className={input} value={store} onChange={(e) => setStore(e.target.value as MarketCode)} data-customer-store="">{STORE_ORDER.map((m) => <option key={m} value={m}>{STORE_NAME[m]}</option>)}</select></label>
@@ -71,16 +71,16 @@ export function OwnerCustomer({ origin, publicKey, token, pages: given }: OwnerP
             <dt className={muted}>Region, city</dt><dd><bdi>{[c.details.region, c.details.city].filter(Boolean).join(", ")}</bdi></dd>
             <dt className={muted}>Address</dt><dd><bdi>{c.details.address}</bdi></dd>
           </dl>
-          : <p className="mt-2 text-sm">{c.details_why === "unreadable" ? "Her details are kept but could not be opened with today's key. Tell Claude." : c.emptied_at ? `Her name, phone and address were emptied on ${day(c.emptied_at)}${c.delete_asked_at ? " (she asked for deletion)" : ""}. The figures of her orders stay.` : "No details are kept for this customer. The figures of her orders stay."}</p>}
+          : <p className="mt-2 text-sm">{c.details_why === "unreadable" ? "The details are kept but could not be opened with today's key. Tell Claude." : c.emptied_at ? `Name, phone and address were emptied on ${day(c.emptied_at)}${c.delete_asked_at ? " (the customer asked for deletion)" : ""}. The figures of the orders stay.` : "No details are kept for this customer. The figures of the orders stay."}</p>}
         <p className={"mt-2 text-sm " + muted}>{[c.first_order_at && "First order " + day(c.first_order_at), c.last_order_at && "last order " + day(c.last_order_at), c.under_way ? c.under_way + " on the way now" : null,
-          c.delete_asked_at && c.details ? "she asked for deletion on " + day(c.delete_asked_at) + ": her details go when the order under way is finished" : null].filter(Boolean).join(" · ")}</p>
+          c.delete_asked_at && c.details ? "asked for deletion on " + day(c.delete_asked_at) + ": the details go when the order under way is finished" : null].filter(Boolean).join(" · ")}</p>
       </section>
       <section className={card + (c.refused_90d >= 2 ? " border-destructive/40 bg-destructive/5" : "")} aria-labelledby="customer-refused" data-customer-refused={c.refused_90d}>
         <h2 id="customer-refused" className={heading}>Refused parcels</h2>
-        <p className="mt-1 text-sm">{c.refused_90d === 0 ? "None in the last 90 days." : `${c.refused_90d} in the last 90 days.`}{c.refused_90d >= 2 ? " Two in 90 days: her next order does not go through by itself. \"Let this customer order again\" is on the Orders page." : ""}
-          {c.let_order_again_at ? ` You let her order again on ${day(c.let_order_again_at)}; parcels refused before that day are not counted.` : ""}</p>
+        <p className="mt-1 text-sm">{c.refused_90d === 0 ? "None in the last 90 days." : `${c.refused_90d} in the last 90 days.`}{c.refused_90d >= 2 ? " Two in 90 days: the next order does not go through by itself. \"Unblock\" is on this page, under \"On watch or blocked\"." : ""}
+          {c.let_order_again_at ? ` You let this customer order again on ${day(c.let_order_again_at)}; parcels refused before that day are not counted.` : ""}</p>
       </section>
-      <section className={card} aria-labelledby="customer-orders"><h2 id="customer-orders" className={heading}>Her orders ({c.orders.length})</h2>
+      <section className={card} aria-labelledby="customer-orders"><h2 id="customer-orders" className={heading}>Orders ({c.orders.length})</h2>
         {c.orders.length === 0 ? <p className={"mt-1 text-sm " + muted}>None on record.</p> : <ul className="mt-1 divide-y text-sm">{c.orders.map((o) => <li key={o.order} className="flex flex-wrap gap-x-3 py-1.5" data-customer-order={o.order}>
           <b>{o.order}</b><span>{day(o.at)}</span><span>{o.state.replace(/_/g, " ")}</span><span>{o.pieces} {o.pieces === 1 ? "piece" : "pieces"}</span><span>{money(at, o.total_minor)}</span></li>)}</ul>}
       </section>
@@ -88,13 +88,13 @@ export function OwnerCustomer({ origin, publicKey, token, pages: given }: OwnerP
         {c.cases.length === 0 ? <p className={"mt-1 text-sm " + muted}>None.</p> : <ul className="mt-1 divide-y text-sm">{c.cases.map((k) => <li key={k.number} className="flex flex-wrap gap-x-3 py-1.5" data-customer-case={k.number}>
           <b>{k.number}</b><span>{k.kind.replace(/_/g, " ")}</span><span>{k.state}</span>{k.order && <span>order {k.order}</span>}<span>answer due {day(k.due_at)}</span></li>)}</ul>}
       </section>
-      <section className={card} aria-labelledby="customer-ticks"><h2 id="customer-ticks" className={heading}>Her ticks</h2>
-        {c.ticks.length === 0 ? <p className={"mt-1 text-sm " + muted}>She ticked neither box: no message and no ad list for her.</p> : <ul className="mt-1 divide-y text-sm">{c.ticks.map((t) => <li key={t.kind + t.given_at} className="py-1.5" data-customer-tick={t.kind} data-tick-state={t.ended_at ? "ended" : "stands"}>
+      <section className={card} aria-labelledby="customer-ticks"><h2 id="customer-ticks" className={heading}>What this customer agreed to</h2>
+        {c.ticks.length === 0 ? <p className={"mt-1 text-sm " + muted}>Neither box was ticked: no message and no ad list for this customer.</p> : <ul className="mt-1 divide-y text-sm">{c.ticks.map((t) => <li key={t.kind + t.given_at} className="py-1.5" data-customer-tick={t.kind} data-tick-state={t.ended_at ? "ended" : "stands"}>
           <b>{t.kind === "offers" ? "Offers by message" : "Ads through a hashed list"}</b>, ticked {day(t.given_at)}, sentence version {t.version}: {t.ended_at ? `ended ${day(t.ended_at)} (${WHY[t.ended_why ?? ""] ?? "ended"})` : "stands"}
           <p className={muted} dir="rtl" lang="ar"><bdi>{t.wording}</bdi></p></li>)}</ul>}
       </section>
       {c.record && c.details && <section className={card} aria-labelledby="customer-note"><h2 id="customer-note" className={heading}>Your note</h2>
-        <p className={"mt-1 text-sm " + muted}>One note, for you only. It is kept sealed, and it goes when her details are emptied.</p>
+        <p className={"mt-1 text-sm " + muted}>One note, for you only. It is kept sealed, and it goes when the details are emptied.</p>
         <textarea className="mt-2 block min-h-24 w-full rounded-control border bg-background p-3 text-base" maxLength={NOTE_MAX} value={note} onChange={(e) => setNote(e.target.value)} aria-labelledby="customer-note" data-customer-note="" />
         <div className="mt-2 flex flex-wrap items-center gap-3"><button type="button" disabled={busy} className="btn-outline btn-compact" onClick={() => void saveNote(c, at)} data-customer-note-save="">Save the note</button>
           {noteSaid && <span role="status" className="text-sm font-semibold">{noteSaid}</span>}</div>

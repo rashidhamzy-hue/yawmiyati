@@ -2,7 +2,7 @@
 import fs from "node:fs";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { LaunchRow, launchLocks } from "@/components/owner/OwnerLaunch";
+import { gateWhere, gateWho, LaunchRow, launchLocks } from "@/components/owner/OwnerLaunch";
 import { heldWhy } from "@/lib/store/held-reasons";
 import { OwnerStop } from "@/components/owner/OwnerStop";
 import type { OwnerPages } from "@/lib/store/owner-pages-client";
@@ -57,16 +57,22 @@ describe("the big stop", () => {
     confirm.mockReturnValue(true); fireEvent.click(document.querySelector("[data-stop=all]")!); await screen.findByText("Ordering is stopped in Saudi Arabia, UAE."); expect(stopOrdering).toHaveBeenCalledWith(null); expect(after).toHaveBeenCalled(); confirm.mockRestore();
   });
 });
-describe("one store in Settings", () => {
+describe("what one store still needs (Orders page)", () => {
   const row = (g: Gate) => { const pages = { setDayCap: vi.fn(async () => 12), testWindow: vi.fn(async () => ({ ends_at: "" })), launchCheck: vi.fn(async () => ({})) }, asked: (string | null)[] = [];
     render(<LaunchRow gate={g} busy="" pages={pages as unknown as OwnerPages} act={(async (_k: string, q: string | null, work: () => Promise<unknown>) => { asked.push(q); await work(); }) as never} />); return { pages, asked }; };
   it("shows the red lines with what to do, and no test window while one is red", () => {
-    row(gate({ backup: "old", test_order: "none" })); expect(screen.getByText("14 of 16 lines green")).toBeTruthy(); expect(document.querySelectorAll('[data-ok="false"]')).toHaveLength(2);
-    expect(document.querySelector("[data-gate-line=backup]")!.textContent).toContain("Database backup"); expect(document.querySelector<HTMLButtonElement>("[data-test-window]")!.disabled).toBe(true);
+    row(gate({ backup: "old", test_order: "none" })); expect(screen.getByText("14 of 16 points green")).toBeTruthy(); expect(document.querySelectorAll('[data-ok="false"]')).toHaveLength(2);
+    expect(document.querySelector("[data-gate-line=backup]")!.textContent).toContain("Claude does it. Tell Claude: start “Database backup”"); expect(document.querySelector<HTMLButtonElement>("[data-test-window]")!.disabled).toBe(true);
     expect(launchLocks(gate({ backup: "old" }))).toEqual(["the database copy is fresh"]); expect(launchLocks(undefined)).toBeUndefined();
   });
   it("only the delivered test order missing: the window can be opened, and it asks first", async () => {
     const { pages, asked } = row(gate({ test_order: "none" })); fireEvent.click(document.querySelector("[data-test-window]")!); await waitFor(() => expect(pages.testWindow).toHaveBeenCalledWith("ae", 120)); expect(asked[0]).toMatch(/TEST window in UAE[\s\S]*real orders for 2 hours/);
+  });
+  it("a red point says who does it and leads there, in the words of the new pages", () => {
+    const who = (line: string, why: string | null) => gateWho({ line, ok: false, why, when_red: "closes", because: "" }), where = (line: string, why: string | null) => gateWhere({ line, ok: false, why, when_red: "closes", because: "" })?.href;
+    expect([who("backup", "old"), who("prices_offers", "old"), who("stock_control", "off"), who("taager_file", "late")]).toEqual(["Claude", "By itself", "You", "You"]);
+    expect([where("taager_file", "late"), where("taager_file", "not_accepted"), where("night", "paused"), where("telegram", "not_connected"), where("telegram", "no_test")]).toEqual(["/admin/settings#sync", "/admin", "/admin#pause", "/admin/settings#telegram", undefined]);
+    row(gate({ night: "paused" })); expect(document.querySelector("[data-gate-line=night]")!.textContent).toContain("End the pause on Today"); expect(document.querySelector("[data-gate-line=night]")!.textContent).not.toContain("Home");
   });
   it("the cap is saved as a whole number", async () => {
     const { pages } = row(gate({})); fireEvent.change(document.querySelector("input[name=cap]")!, { target: { value: "12" } }); fireEvent.submit(document.querySelector("form")!); await waitFor(() => expect(pages.setDayCap).toHaveBeenCalledWith("ae", 12));
