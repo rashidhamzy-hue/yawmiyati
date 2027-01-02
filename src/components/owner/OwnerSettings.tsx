@@ -16,7 +16,7 @@ import type { Gate } from "../../../supabase/functions/_shared/watch/gate-words"
 import { OwnerStockSettings } from "@/components/owner/OwnerStock";
 import { MailCard } from "@/components/owner/OwnerMail";
 import { OwnerTelegram } from "@/components/owner/OwnerTelegram";
-import { OwnerAds, OwnerRates } from "@/components/owner/OwnerAds";
+import { OwnerRates } from "@/components/owner/OwnerAds";
 import { OwnerHelperLearns } from "@/components/owner/OwnerHelperLearns";
 import { OwnerPrices } from "@/components/owner/OwnerPrices";
 import { OwnerCalendar } from "@/components/owner/OwnerCalendar";
@@ -36,6 +36,8 @@ export function OwnerSettings(signIn: OwnerPageProps) {
   useEffect(() => { if (loading) return; let alive = true; pages.stock().then((s) => { if (alive) setStock(Array.isArray(s) ? s : null); }).catch(() => { if (alive) setStock(null); }); return () => { alive = false; }; }, [pages, loading]);
   const [gates, setGates] = useState<Gate[] | null>(null);
   useEffect(() => { if (loading) return; let alive = true; pages.launch().then((g) => { if (alive) setGates(Array.isArray(g) ? g : null); }).catch(() => { if (alive) setGates(null); }); return () => { alive = false; }; }, [pages, loading]);
+  // The ads card moved to Marketing (session M8); its old address leads there.
+  useEffect(() => { const look = () => { if (window.location.hash === "#ads") window.location.replace("/admin/marketing#ads"); }; look(); window.addEventListener("hashchange", look); return () => window.removeEventListener("hashchange", look); }, []);
   const known = STORE_ORDER.filter((m) => reads[m]?.home), names = (test: (h: { visible: boolean; checkout: boolean }) => boolean) => known.filter((m) => test(reads[m]!.home!)).map((m) => STORE_NAME[m]);
   const open = names((h) => h.checkout), hidden = names((h) => !h.visible), unread = loading ? [] : STORE_ORDER.filter((m) => !reads[m]?.home).map((m) => STORE_NAME[m]);
   return <div className="space-y-3" data-settings="">
@@ -71,11 +73,11 @@ export function OwnerSettings(signIn: OwnerPageProps) {
       <Part><MailCard pages={pages} /></Part>
       <Part><OwnerHelperLearns pages={pages} /></Part>
       <Part><OwnerMasterCard pages={pages} /></Part>
-      <Part><OwnerAds pages={pages} /></Part>
       <Part><OwnerTracking pages={pages} /></Part>
       <Part><OwnerRates pages={pages} /></Part>
       <Part><OwnerCalendar pages={pages} /></Part>
       <Part><SyncCard pages={pages} reads={reads} checks={checks} loading={loading} now={now} {...signIn} /></Part>
     </div>
+    <p className="text-sm">Ads, their amounts and free posts are set up on <PageLink href="/admin/marketing#ads" className="font-semibold text-primary underline">Marketing</PageLink>.</p>
   </div>;
 }

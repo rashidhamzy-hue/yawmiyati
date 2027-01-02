@@ -80,6 +80,7 @@ export function fakePosthog(visits: boolean, queries: string[] = []): typeof fet
     if (q.includes("$device_type")) return t(["name", "visits"], [["Mobile", 6310], ["Desktop", 480], ["Tablet", 50]]);
     if (q.includes("as hour")) return t(["hour", "visits"], Array.from({ length: 24 }, (_, h) => [h, Math.round(120 + 260 * Math.max(0, Math.sin(((h - 8) / 24) * Math.PI * 1.3)))]));
     if (q.includes("as returning")) return t(["returning", "new"], [[620, 4590]]);
+    if (q.includes("as went_on")) return t(["market", "kind", "slug", "visits", "went_on"], [["sa", "home", "", 2100, 1180], ["sa", "product", "item-0", 900, 210], ["sa", "product", "item-1", 640, 96], ["sa", "category", "kitchen", 210, 150], ["sa", "product", "item-5", 12, 9], ["sa", "checkout", "", 90, 1]]);
     if (q.includes("as slug")) return t(["market", "slug", "views", "added"], Array.from({ length: 14 }, (_, n) => ["sa", `item-${n}`, 900 - n * 55, 60 - n * 4]));
     if (q.includes("as query")) return t(["query", "searches", "nothing"], [["مصباح", 41, 0], ["خلاط", 33, 0], ["سماعات", 18, 18], ["كرسي أطفال للسيارة", 9, 9], ["0501234567", 3, 3]]);
     throw Error("unexpected question: " + q.slice(0, 80));

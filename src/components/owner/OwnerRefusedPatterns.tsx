@@ -17,7 +17,7 @@ export function OwnerRefusedPatterns({ pages, store }: { pages: Pick<OwnerPages,
   }, [open, store, pages]);
   const least = data?.[0]?.least ?? 10;
   return <section aria-labelledby="an-patterns" className="rounded-card border bg-card px-4 py-3" data-refused-patterns=""><details onToggle={(e) => setOpen(e.currentTarget.open)}>
-    <summary className="cursor-pointer"><h2 id="an-patterns" className="inline text-base font-extrabold">What refused parcels have in common</h2> <span className="text-sm text-muted-foreground">· last {DAYS} days</span></summary>
+    <summary className="cursor-pointer py-2 leading-7"><h2 id="an-patterns" className="inline text-base font-extrabold">What refused parcels have in common</h2> <span className="text-sm text-muted-foreground">· last {DAYS} days</span></summary>
     {error ? <p role="status" className="mt-1 text-sm">{error}</p> : !data ? <p className="mt-1 text-sm text-muted-foreground">Reading…</p> : <>
       <p className="mt-1 text-xs text-muted-foreground">Figures only, no customer and no order. A group is shown only with {least} or more parcels that reached the door; smaller groups are not shown at all.</p>
       {data.map((d) => <div key={d.store} className="mt-2" data-patterns-store={d.store} data-enough={String(d.enough)}><h3 className="text-sm font-extrabold">{STORE_NAME[d.store]}</h3>
