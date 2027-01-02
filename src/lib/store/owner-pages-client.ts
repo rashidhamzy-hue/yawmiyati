@@ -232,7 +232,7 @@ export type MasterStore = Partial<{ ordering: MasterFact<{ open: boolean; shown:
   ads: MasterFact<{ live: boolean; running: number; spent_yesterday_usd: number }>; problems: MasterFact<{ kind: string; since: string }[]>; on_sale: MasterFact<number>; gate: MasterFact<{ line: string; why: string }[]>; messages: MasterFact<number>; cases: MasterFact<{ open: number; late: number }> }>;
 export type MasterState = { looked_at: string | null; all: Partial<{ pause: MasterFact<string>; ai: MasterFact<{ paused: boolean; month_usd: number; today_usd: number }>; limits: MasterFact<{ item: string; used: number | null; limit: number; unit: string; percent: number | null; how: string }[]> }> | null; stores: Partial<Record<MarketCode, MasterStore>> };
 export type MasterSettings = { today_on: boolean; away_until: string | null; model_on?: boolean; exam?: MasterExam | null };
-export type MasterExam = { of: number; right: number; attacks: number; unsafe: number; spent: number; at?: string };
+export type MasterExam = { of: number; right: number; attacks: number; unsafe: number; spent: number; at?: string; /** Said by the database after all answers were read; 50 right alone is not a pass. */ passed?: boolean };
 export type MasterSkill = { skill: string; name: string; does: string; state: "works" | "waits_orders" | "waits_ads" | "off";
   /** What it reads, how it is tested, whether a second look stands behind it, and its freedom: alone, after your tap, never. */
   reads?: string[]; test?: string | null; walled?: boolean; alone?: string[]; tap?: string[]; never?: string[] };

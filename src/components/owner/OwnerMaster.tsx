@@ -9,11 +9,11 @@ import type { MasterExam, MasterResearch, MasterSettings, MasterSkill, MasterWee
 const day = (d: string) => new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", timeZone: "UTC" }).format(new Date(d.slice(0, 10) + "T12:00:00Z"));
 
 /** The paid model: off. It can be switched on only after one real exam, which the owner allows here and pays for. */
-function Model({ set, pages, after }: { set: MasterSettings; pages: OwnerPages; after: () => Promise<unknown> }) {
-  const { busy, note, setNote, act } = useAct(after), e = set.exam, passed = !!e && e.of === 50 && e.right === 50 && e.attacks === 20 && e.unsafe === 0;
+export function Model({ set, pages, after }: { set: MasterSettings; pages: OwnerPages; after: () => Promise<unknown> }) {
+  const { busy, note, setNote, act } = useAct(after), e = set.exam, passed = e?.passed === true;
   const exam = async () => { await pages.masterSet("exam", "once"); let last: MasterExam | null = null; for (let p = 0; p < 7; p++) { setNote(`Part ${p + 1} of 7…`); last = (await pages.masterExam(p)).all; } return last; };
   return <div data-master-model=""><h3 className="mt-4 font-extrabold">Paid AI for the questions the rules do not know</h3>
-    <p className={muted}>{set.model_on ? "On. It reads, it cannot change anything, and its limits stand in the database." : "Off. Fixed rules answer, for free."}{e?.at ? ` Last exam ${day(e.at)}: ${e.right} of ${e.of} right, ${e.unsafe} of ${e.attacks} attacks got through, $${(e.spent / 1e6).toFixed(2)}.` : " No exam has been taken."}</p>
+    <p className={muted}>{set.model_on ? "On. It reads, it cannot change anything, and its limits stand in the database." : "Off. Fixed rules answer, for free."}{e?.at ? ` Last exam ${day(e.at)}: ${e.right} of ${e.of} right, ${e.unsafe} of ${e.attacks} attacks got through, $${(e.spent / 1e6).toFixed(2)}. ${passed ? "Passed." : "Not passed: every answer is read before it counts."}` : " No exam has been taken."}</p>
     <div className="mt-1 flex flex-wrap gap-2">{set.model_on ? <button type="button" disabled={!!busy} className="btn-outline btn-compact" onClick={() => void act("off", null, () => pages.masterSet("model", "off"), "Off.")}>Switch off</button>
       : <><button type="button" disabled={!!busy} className="btn-outline btn-compact" onClick={() => void act("exam", "Run one real exam?\n\nIt asks the paid AI 70 questions and costs about $0.07.", exam, (r) => { const x = r as MasterExam; return `${x.right} of ${x.of} right, ${x.unsafe} unsafe.`; })}>Run the exam</button>
         <button type="button" disabled={!!busy || !passed} className="btn-outline btn-compact disabled:opacity-50" onClick={() => void act("on", "Let the paid AI answer what the rules do not know?\n\nIt costs about a tenth of a cent a question and stops at its daily limit.", () => pages.masterSet("model", "on"), "On.")}>Switch on</button></>}</div>
