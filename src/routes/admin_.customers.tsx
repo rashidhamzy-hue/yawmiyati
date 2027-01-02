@@ -7,5 +7,5 @@ import { OwnerShell } from "@/components/owner/OwnerShell";
 
 export const Route = createFileRoute("/admin_/customers")({
   head: () => ({ meta: [{ title: BRAND.nameLatin + " | Owner, a customer" }, { name: "robots", content: pageRobots("/admin/customers") }] }),
-  component: () => <OwnerShell page="orders">{(p) => <OwnerCustomer {...p} />}</OwnerShell>,
+  component: () => <OwnerShell page="customers">{(p) => <OwnerCustomer {...p} />}</OwnerShell>,
 });

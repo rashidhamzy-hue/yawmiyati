@@ -1,29 +1,11 @@
-// The Master on the owner's pages (docs/handoff/MASTER-AGENT.md, 1 Jan 2027): on Home today's list and one question, in Settings its research, skills,
-// own rules and what it did badly. Kept small on purpose: session M8 builds the new admin on the same functions. Before the database update both are simply not there.
+// The Master in Settings (docs/handoff/MASTER-AGENT.md, 1 Jan 2027): its research, skills, own rules and what it did badly. Its day stands on Today
+// (OwnerSimple.tsx), its chat beside every page (OwnerChat.tsx). Before the database update the card is simply not there.
 import { useCallback, useEffect, useState } from "react";
-import { copyText, Fold, muted, useAct } from "@/components/owner/owner-parts";
+import { copyText, muted, useAct } from "@/components/owner/owner-parts";
 import { SettingCard } from "@/components/owner/SettingCard";
-import type { MasterExam, MasterResearch, MasterSettings, MasterSkill, MasterToday, MasterWeek, OwnerPages } from "@/lib/store/owner-pages-client";
-import { STORE_NAME } from "@/lib/store/owner-simple";
-import type { MarketCode } from "@/lib/store/markets";
+import type { MasterExam, MasterResearch, MasterSettings, MasterSkill, MasterWeek, OwnerPages } from "@/lib/store/owner-pages-client";
 
 const day = (d: string) => new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", timeZone: "UTC" }).format(new Date(d.slice(0, 10) + "T12:00:00Z"));
-
-export function OwnerToday({ pages }: { pages: OwnerPages }) {
-  const [today, setToday] = useState<MasterToday | null>(null), [q, setQ] = useState(""), [said, setSaid] = useState(""), [busy, setBusy] = useState(false);
-  useEffect(() => { let alive = true; pages.master<MasterToday>("today").then((t) => { if (alive) setToday(t && Array.isArray(t.tasks) ? t : null); }).catch(() => undefined); return () => { alive = false; }; }, [pages]);
-  if (!today) return null;
-  const ask = async () => { if (busy || !q.trim()) return; setBusy(true); setSaid(""); try { setSaid((await pages.masterAsk(q.trim())).text); } catch { setSaid("The question could not be read just now. Try again in a minute."); } finally { setBusy(false); } };
-  return <Fold id="master-today" title={today.tasks.length ? `Your day by the clock: ${today.tasks.length} ${today.tasks.length === 1 ? "task" : "tasks"}, about ${today.minutes} minutes` : "Your day by the clock: nothing today"} data-master-today="">
-    <p className={"text-sm " + muted}>{today.words}</p>
-    <ol className="divide-y text-sm">{today.tasks.map((t) => <li key={t.ref} className="py-2" data-master-task={t.ref}><p className="font-semibold">{t.at} · {t.minutes} min · {t.goal}{t.stores.length ? ` (${t.stores.map((s) => STORE_NAME[s as MarketCode] ?? s).join(", ")})` : ""}</p>
-      {!!t.steps?.length && <ol className="list-decimal pl-5">{t.steps.map((s) => <li key={s}>{s}</li>)}</ol>}</li>)}</ol>
-    <form className="mt-2 flex flex-wrap items-end gap-2 text-sm" onSubmit={(e) => { e.preventDefault(); void ask(); }}>
-      <label className="min-w-0 flex-1 basis-60 font-semibold">Ask the Master<input dir="auto" value={q} maxLength={400} onChange={(e) => setQ(e.target.value)} placeholder="Why has the UAE no orders?" className="mt-1 min-h-11 w-full rounded-control border bg-background px-2 text-base font-normal sm:text-sm" /></label>
-      <button type="submit" disabled={busy || !q.trim()} className="btn-outline btn-compact disabled:opacity-50">{busy ? "Looking…" : "Ask"}</button></form>
-    {said && <p role="status" dir="auto" className="mt-2 whitespace-pre-line break-words text-sm" data-master-said="">{said}</p>}
-  </Fold>;
-}
 
 /** The paid model: off. It can be switched on only after one real exam, which the owner allows here and pays for. */
 function Model({ set, pages, after }: { set: MasterSettings; pages: OwnerPages; after: () => Promise<unknown> }) {
