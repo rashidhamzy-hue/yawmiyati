@@ -195,7 +195,10 @@ async function liveJourney(browser,m,width,report){
  const plain=tiles.find(t=>!t.offer)||tiles[0],offer=tiles.find(t=>t.offer);
  if(offer)await step("product-offer",async()=>{await page.goto(base+offer.href,{waitUntil:"domcontentloaded"});await settle();await page.locator("[data-buy-box]").waitFor({timeout:15000});});
  await step("product",async()=>{await page.goto(base+plain.href,{waitUntil:"domcontentloaded"});await settle();await page.locator("[data-buy-box]").waitFor({timeout:15000});});
- await step("assistant",async()=>{const opener=width<640?page.locator("[data-ask-assistant]").first():page.locator("[data-assistant-bubble]");await opener.scrollIntoViewIfNeeded();await opener.click();
+ await step("assistant",async()=>{const opener=width<640?page.locator("[data-ask-assistant]").first():page.locator("[data-assistant-bubble]");
+  // On a laptop the button waits until the order button has gone by (1 Jan 2027): scroll past it first, as a shopper does.
+  if(width>=640){await page.locator("[data-buy-box]").evaluate(e=>window.scrollTo(0,e.getBoundingClientRect().bottom+window.scrollY+200));await opener.waitFor({state:"visible",timeout:10000});}
+  await opener.scrollIntoViewIfNeeded();await opener.click();
   await page.locator("[role=dialog] input").waitFor({timeout:10000});await page.waitForTimeout(400);
   if(width>=640)return [];
   const vp=page.viewportSize(),problems=[],d=await page.locator("[role=dialog]").boundingBox();
