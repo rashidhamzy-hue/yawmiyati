@@ -75,7 +75,7 @@ describe("information pages",()=>{
 });
 
 describe("store chooser",()=>{
- it("five stores, one tap each, each with its currency, cash on delivery and its own delivery fee; the picture above them",()=>{
+ it("five stores, one tap each, each with its currency, cash on delivery and its own delivery fee; the picture after them",()=>{
   const {container}=render(<StoreChooser/>);
   headingsOk(container);
   for(const market of MARKETS){
@@ -83,9 +83,9 @@ describe("store chooser",()=>{
    expect(row.getAttribute("href")).toBe("/"+market);
    expect(row.textContent).toContain(customerServiceCopy[market].topStripShort);
   }
-  // The five stalls stand above the five stores, with their room stated; no photograph.
+  // The five stores come first (2 Jan 2027: they stand on a phone's first screen); the five stalls follow them, with their room stated.
   const picture=container.querySelector('[data-picture-place="page-choose-country"] img')!;
-  expect(picture.getAttribute("width")).toBeTruthy();expect(picture.compareDocumentPosition(container.querySelector("[data-store-link]")!)&Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  expect(picture.getAttribute("width")).toBeTruthy();expect(picture.compareDocumentPosition(container.querySelector("[data-store-link]")!)&Node.DOCUMENT_POSITION_PRECEDING).toBeTruthy();
  });
 });
 

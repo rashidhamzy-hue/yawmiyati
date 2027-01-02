@@ -14,3 +14,8 @@ export function rememberedStore():MarketCode|null{
 export function storesInOrder(order:readonly MarketCode[],first:MarketCode|null):readonly MarketCode[]{
  return first&&order.includes(first)?[first,...order.filter(m=>m!==first)]:order;
 }
+/**
+ * Runs in <head>, before the first paint: says which store was chosen last, so the page can put it first (styles.css, `data-last-store`)
+ * without a row moving after the page is shown. The page's own order follows once it is awake.
+ */
+export const lastStorePrecheck=`try{var s=localStorage.getItem(${JSON.stringify(KEY)});if(s&&/^(${Object.keys(markets).join("|")})$/.test(s))document.documentElement.setAttribute("data-last-store",s)}catch(e){}`;

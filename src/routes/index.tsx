@@ -1,7 +1,7 @@
 import { pageRobots } from "@/lib/seo/indexing";
 import { createFileRoute } from "@tanstack/react-router";
-import { CHOOSER_PICTURE_SIZES, StoreChooser } from "@/components/store/StoreChooser";
-import { picturePreload } from "@/lib/store/picture-places";
+import { StoreChooser } from "@/components/store/StoreChooser";
+import { lastStorePrecheck } from "@/lib/store/chosen-store";
 import { MARKET_CODES, SITE_ORIGIN, marketUrl } from "@/lib/seo/site";
 import { markets } from "@/lib/store/markets";
 import { chromeCopy } from "@/lib/store/chrome-copy";
@@ -12,6 +12,7 @@ import { SHARE_PICTURE } from "@/lib/seo/share-meta";
 export const Route = createFileRoute("/")({
   component: StoreChooser,
   head: () => ({
+    scripts: [{ children: lastStorePrecheck }],
     meta: [
       { title: chromeCopy("sa").brand + " — " + chromeCopy("sa").chooserHeadline },
       { name: "description", content: chromeCopy("sa").chooserLead },
@@ -24,7 +25,6 @@ export const Route = createFileRoute("/")({
       { name: "robots", content: pageRobots("/") },
     ],
     links: [
-      ...(picturePreload("page-choose-country", CHOOSER_PICTURE_SIZES) ?? []),
       { rel: "canonical", href: SITE_ORIGIN + "/" },
       ...MARKET_CODES.map((m) => ({ rel: "alternate", hrefLang: markets[m].locale, href: marketUrl(m) })),
       { rel: "alternate", hrefLang: "x-default", href: SITE_ORIGIN + "/" },

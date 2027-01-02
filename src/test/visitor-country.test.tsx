@@ -39,12 +39,16 @@ describe("root: visitors from our countries go to their store, everyone else and
   const {container}=render(<StoreChooser/>);
   expect([...container.querySelectorAll("[data-store-link]")].map(a=>[a.getAttribute("href"),a.getAttribute("hreflang")])).toEqual([["/sa","ar-SA"],["/ae","ar-AE"],["/om","ar-OM"],["/eg","ar-EG"],["/iq","ar-IQ"]]);
   expect(screen.getByRole("heading",{level:1}).textContent).toBe("هنا… السعر أحلى");
-  expect(screen.getByRole("heading",{level:2}).textContent).toBe("اختر بلد التوصيل");
+  expect(screen.getByRole("heading",{level:2}).textContent).toBe("إلى أي بلد نوصل طلبك؟");
+  // The guide welcomes, says what she is, and stands on the page once.
+  expect(container.querySelector("[data-chooser-hello]")!.textContent).toContain("مساعدتك الذكية");
+  expect(container.querySelectorAll("[data-chooser-trust] li")).toHaveLength(3);
+  expect(container.querySelector("[data-chooser-family]")!.textContent).toContain("لأهلك");
   // Each store says what it offers in its own words, with the currency by name and no flag emoji.
   expect(container.querySelector('[data-store-link="eg"]')!.textContent).toContain("جنيه مصري");
   expect(container.querySelector('[data-store-link="eg"]')!.textContent).toContain("التوصيل 105 ج.م لكل طلب · الدفع نقدًا عند الاستلام");
   expect(container.textContent).not.toMatch(/[\u{1F1E6}-\u{1F1FF}]/u);
-   expect(container.querySelector("img")!.getAttribute("src")).toBe("/logo/stacked.svg");
+   expect(container.querySelector("img")!.getAttribute("src")).toBe("/logo/wide.svg");
   expect(sharedPageLinks("eg").find(l=>l.hrefLang==="x-default")!.href).toBe("https://souqhana.com/");
   expect(sharedPageLinks("eg","/info/help").find(l=>l.hrefLang==="x-default")!.href).toBe("https://souqhana.com/sa/info/help");
   expect(sharedPageLinks("eg").filter(l=>l.rel==="alternate")).toHaveLength(6);
