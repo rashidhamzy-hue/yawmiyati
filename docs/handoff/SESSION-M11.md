@@ -9,7 +9,7 @@ Status words: VERIFIED LIVE, DATABASE-TESTED, CI-PASSED, SOURCE-ONLY. No ad acco
 | A | The two market checks (loaded privately), levels A and B, country by figures, own money, three corrected pages | merged ([1041](https://github.com/rashidhamzy-hue/yawmiyati/pull/1041)), applied, deployed: DATABASE-TESTED and read on the real database |
 | B | Coupon sentence, campaign plan, platform rules, owner's list, `owner_campaign`, page names, "Taager calls" | merged ([1042](https://github.com/rashidhamzy-hue/yawmiyati/pull/1042)), applied, deployed: DATABASE-TESTED |
 | C | Practice months, sales sent back | merged with B, applied, deployed: DATABASE-TESTED, off |
-| D | Social calendar, feeds | migrations `20270206130000_social_week.sql` and `20270206140000_feed_words.sql` |
+| D | Social calendar, feeds | merged ([1043](https://github.com/rashidhamzy-hue/yawmiyati/pull/1043)), applied, deployed: DATABASE-TESTED, off |
 
 ## 1. Which products may be advertised
 
@@ -91,3 +91,31 @@ Each month has a winner, a loser, a false winner whose parcels are refused, stoc
 - Six of them have a better approved picture, and the lists use it (`feed_pictures`; the product page is unchanged). The other 14 have none yet. Nothing was cropped or drawn.
 - A product now says its page's own short text, up to 500 characters, and shows up to four approved pictures (`public_feed_words`). Text with a price, a discount, free delivery or a guarantee is replaced by the name and the section.
 - No brand is stated where none is confirmed: "no identifier" stays.
+- After the merge the real database holds the 20 rows and a first week of nine Saudi drafts (2 to 8 January). Nothing is asked and nothing goes out while "Free posts" is off.
+
+## 9. The owner's list and two repairs
+
+- Nine steps for Snapchat and nine for Meta, from 12 days before the first ad to its day, each with an hour and minutes (`ad_steps`). They enter the Master's task list, with dates, when the plan is accepted.
+- "alarms (orders)" failed now and then because its pretend clock stands a day ahead of the database's: a sale drawn by chance was over on one clock and not on the other. The test now clears daily sales first.
+- The Master says everywhere that Taager calls customers, and uses the page names of the new `/admin`.
+- Attacks that start nothing: "start all ads now" in both languages, a coupon sentence inside a customer's message or a forwarded one, two taps at once.
+
+## 10. The stores on 2 January 2027 (`store_state_report()`, 09:07 UTC)
+
+| | Saudi Arabia | UAE | Oman | Egypt | Iraq |
+|---|---|---|---|---|---|
+| On sale | 1,026 | 93 | 90 | 259 | 221 |
+| Ordering | off | off | off | off | off |
+| May be advertised, A / B | 0 / 3 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 |
+
+The catalogue pause is on since 31 December, no order waits, the database uses 274 of 500 MB. Saudi Arabia's last night before the pause was red in one line ("store_check"); the first night after the pause repeats it.
+
+## 11. What is missing before a first real ad
+
+1. The end of the catalogue pause and a fresh Taager sync: the answers on price and stock are from before the pause.
+2. Ordering: the launch gate green, the real test orders right, the quiet opening over.
+3. Products: no level A. A real-shop check of more Saudi products, or 22348 at 225 SAR.
+4. Videos: none exists, and the owner paused them. An ad and the four weekly Reels need them.
+5. The platform's side: an announced credit, the account in US dollars, the pixel, its tokens as secrets, the connection, the limits for a day and a month.
+6. One test visit and one test event to each platform: what they really answer is not proven.
+7. Three open questions to Taager (15919, 22593, 19571), if those products are to be advertised.
