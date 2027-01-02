@@ -97,6 +97,7 @@ Each month has a winner, a loser, a false winner whose parcels are refused, stoc
 
 - Nine steps for Snapchat and nine for Meta, from 12 days before the first ad to its day, each with an hour and minutes (`ad_steps`). They enter the Master's task list, with dates, when the plan is accepted.
 - "alarms (orders)" failed now and then because its pretend clock stands a day ahead of the database's: a sale drawn by chance was over on one clock and not on the other. The test now clears daily sales first.
+- The live check "assistant at 1280 px" had been out of date since 1 January: on a laptop the help button waits until the order button has gone by. The check now scrolls first; the store was right.
 - The Master says everywhere that Taager calls customers, and uses the page names of the new `/admin`.
 - Attacks that start nothing: "start all ads now" in both languages, a coupon sentence inside a customer's message or a forwarded one, two taps at once.
 
