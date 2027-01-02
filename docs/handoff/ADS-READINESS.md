@@ -206,6 +206,8 @@ Also to check then, for both channels: the catalogue's product ids equal the eve
 
 ## 7. Delivered orders (designed and tested, not wired)
 
+**Since 2 January 2027 `_shared/ads/sales-back.ts` does this from the database instead: confirmed, delivered and refused, with the ad's click number and no phone (`SESSION-M11.md`, section 6). The text below is the older design.**
+
 A cash-on-delivery store earns on delivered orders. `meta-order-status.ts` holds a tested function, `orderStatusEvent(change)`,
 that turns a later status change into a **server-only** event that names the same order as the `Purchase` did:
 

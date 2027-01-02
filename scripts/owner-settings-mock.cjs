@@ -2,7 +2,7 @@
    everything off, or everything on. No real amount, limit, key or address. */
 const STORES=["sa","ae","om","eg","iq"];
 const none={day:null,month:null},week=(x={})=>({orders:0,held:0,refused:0,robot_ok:0,robot_failed:0,robot_missing:0,robot_down:0,...x});
-const TRACKING=["order_source","source_report","tiktok","feed_google","feed_snapchat","feed_tiktok","reconcile"];
+const TRACKING=["order_source","source_report","tiktok","feed_google","feed_snapchat","feed_tiktok","reconcile","sales_back"];
 module.exports=(fn,on=false,now=Date.now())=>({
  owner_order_safety:{decide_unanswered:false,remind_hours:1,decide_hours:2,robot_orders:on,robot_messages:on,robot_site_key:on?"made-up-public-key":null,judge_orders:1,refused_share:1,false_share:1,rules:[{key:"a",what:"A made-up limit",value:1,low:1,high:2}],week:week(on?{orders:62,held:2,refused:1,robot_ok:60,robot_failed:1}:{})},
  owner_tracking_settings:Object.fromEntries(TRACKING.map((k,i)=>[k,on&&i<3])),

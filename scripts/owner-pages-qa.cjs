@@ -45,7 +45,7 @@ const STATES=[["products-0","products",0,"before"],["products-1","products",1,"b
     if(count===null){await p.getByText("Dollar rates").waitFor({timeout:20000});if(await p.locator("[data-dollar-rates]").count())bad("ads settings are shown before the update");await wide("settings");await p.locator("[data-settings]").screenshot({path:path.join(out,`${name}-${w}.png`)});return;}
     const rates=p.locator("[data-dollar-rates]");await rates.getByText(/of 260 shown/).waitFor({timeout:20000});await wide("settings");
     const small=await p.evaluate(()=>[...document.querySelectorAll("[data-dollar-rates] :is(button,input)")].filter(e=>e.offsetHeight&&e.offsetHeight<44).map(e=>e.textContent||e.name));if(small.length)bad("targets under 44 px: "+small.join(", "));
-    const measuring=p.locator("[data-tracking-settings]");await measuring.locator("[data-tracking]").first().waitFor({timeout:20000});if(await measuring.locator("[data-tracking]").count()!==7)bad("seven measuring switches expected");
+    const measuring=p.locator("[data-tracking-settings]");await measuring.locator("[data-tracking]").first().waitFor({timeout:20000});if(await measuring.locator("[data-tracking]").count()!==8)bad("eight measuring switches expected");
     if(when==="before"&&await measuring.getByText("on",{exact:true}).count())bad("a measuring switch is on before the owner turned it on");await measuring.screenshot({path:path.join(out,`${name}-measuring-${w}.png`)});
     if(when==="launched")await rates.screenshot({path:path.join(out,`${name}-rates-${w}.png`)});
     if(asked.some(x=>/^(owner_ads_set:|owner_rate_set|brain_set)/.test(x)))bad("the page wrote without being asked");return;

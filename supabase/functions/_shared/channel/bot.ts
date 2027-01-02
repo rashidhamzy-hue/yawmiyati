@@ -13,6 +13,7 @@ import * as cases from "./cases.ts";
 import { openItem, typedAnswer } from "../mail/telegram-mail.ts";
 import { moveOrder, type Move } from "./order-site.ts";
 import { answer as masterAnswer, type MasterFacts, type Today } from "../master/answers.ts";
+import { couponAnswer, readCoupon } from "../master/coupon.ts";
 import { examPart, PARTS } from "../master/exam.ts";
 import { dailyBrief, modelAnswer, weeklyReview, type ModelDeps } from "../master/model.ts";
 import { esc, newCode, sha256, typedCode, webhookSecret, type Button, type Entity, type Out, type Telegram } from "./telegram.ts";
@@ -31,7 +32,7 @@ const sleep = (d: ChannelDeps, ms: number) => (d.wait ?? ((x: number) => new Pro
 
 // ---- arriving -----------------------------------------------------------------------------------------------------------
 type From = { id: number; first_name?: string; username?: string; is_bot?: boolean };
-type Message = { message_id: number; chat: { id: number; type: string }; from?: From; text?: string; entities?: Entity[]; date?: number };
+type Message = { message_id: number; chat: { id: number; type: string }; from?: From; text?: string; entities?: Entity[]; date?: number; /** Written by somebody else and passed on. */ forward_origin?: unknown; forward_date?: number };
 export type Update = { update_id: number; message?: Message; callback_query?: { id: string; from: From; data?: string; message?: Message } };
 
 /** Handles one update. A failure before the sender is known is thrown (Telegram sends the update again); later ones are answered in the chat. */
@@ -49,7 +50,7 @@ export async function onUpdate(d: ChannelDeps, u: Update): Promise<void> {
   if (who !== "owner") return;
   try {
     if (q) await onPress(d, q.id, from.id, q.data ?? "", m);
-    else for (const out of await onText(d, from.id, m.text ?? "")) await d.tg.send(m.chat.id, out);
+    else for (const out of await onText(d, from.id, m.text ?? "", Boolean(m.forward_origin || m.forward_date))) await d.tg.send(m.chat.id, out);
   } catch (e) {
     console.error("owner_channel_failed", e instanceof Error ? e.message.slice(0, 160) : "error");
     if (q) await d.tg.toast(q.id);
@@ -68,7 +69,7 @@ async function visitors(d: ChannelDeps, day: string): Promise<say.Visitors> {
 }
 const digits = (s: string) => s.replace(/[٠-٩]/g, (c) => String(c.charCodeAt(0) - 0x660)).replace(/[۰-۹]/g, (c) => String(c.charCodeAt(0) - 0x6f0));
 
-async function onText(d: ChannelDeps, user: number, typed: string): Promise<Out[]> {
+async function onText(d: ChannelDeps, user: number, typed: string, forwarded = false): Promise<Out[]> {
   const line = digits(typed).trim().replace(/\s+/g, " "), [first = "", ...rest] = line.split(" "), word = first.replace(/^\//, "").replace(/@\w+$/, "").toLowerCase(), alone = rest.length === 0;
   if (alone && word === "today") {
     const day = await read<say.Day>(d, user, "day"); return [say.dayMessage(day, await visitors(d, day.day), "Today so far", null)];
@@ -121,6 +122,13 @@ async function onText(d: ChannelDeps, user: number, typed: string): Promise<Out[
   if (answer === "sent on") { await deliver(d); return []; }
   if (answer) return [{ text: answer }];
   if (!line) return [{ text: "I did not understand that.\n\n" + say.HELP.text }];
+  // The coupon sentence, only typed by the owner: one inside a forwarded message is somebody else's text and starts nothing.
+  const coupon = readCoupon(line, new Date(d.now() + 3 * HOUR).toISOString().slice(0, 10)), ar = /[\u0600-\u06FF]/.test(line);
+  if (coupon && forwarded) { if (coupon.coupon) return [{ text: ar ? "هذه رسالة محوّلة، فلا أفعل بها شيئًا. إن كان الرصيد لك فاكتب الجملة بنفسك." : "That is a forwarded message, so I do nothing with it. If the money is yours, type the sentence yourself." }]; }
+  else if (coupon) {
+    const said = couponAnswer(await d.rpc("ad_coupon_said", { p: coupon, p_now: new Date(d.now()).toISOString() }), ar);
+    if (said) { await d.tg!.send(user, { text: esc(said) }); await deliver(d); return []; }
+  }
   // Fixed rules first (docs/handoff/MASTER-AGENT.md): free, from the Master's page of facts.
   const facts = await d.rpc<MasterFacts>("master_answer_facts", {}); let a = masterAnswer(line, facts); const m = a.known ? null : model(d), more = m ? await modelAnswer(line, facts, m) : null; if (more?.text) a = more;
   await d.rpc("master_question_note", { p_via: "telegram", p_words: line.slice(0, 400), p_topic: a.topic, p_known: a.known }).catch(() => null);

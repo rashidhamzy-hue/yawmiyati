@@ -5,7 +5,7 @@
 //   bun scripts/owner-channel-sim.ts --out <file>    also writes every message type (JSON) for scripts/owner-channel-shots.cjs
 import { SQL } from "bun";
 import { apiSql } from "./local-db/api-connection.ts";
-import { writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { connect, deliver, onTick, onUpdate, type ChannelDeps, type Rpc, type Update } from "../supabase/functions/_shared/channel/bot.ts";
 import { saveCustomerMessage } from "../supabase/functions/_shared/channel/customer-form.ts";
 import { telegram, webhookSecret } from "../supabase/functions/_shared/channel/telegram.ts";
@@ -25,7 +25,7 @@ const rpcAs = (who: string | null): Rpc => async <T>(fn: string, args: Record<st
   const v = keys.map((k) => (all[k] !== null && typeof all[k] === "object" ? JSON.stringify(all[k]) : all[k]));
   return api.begin(async (tx) => {
     if (who) await tx.unsafe("select set_config('request.jwt.claim.sub', $1, true)", [who]);
-    const r = await tx.unsafe(`select to_jsonb(public.${fn}(${keys.map((k, i) => `${k} => $${i + 1}${k === "p_args" ? "::text::jsonb" : ""}`).join(", ")}))::text as v`, v) as { v: string | null }[];
+    const r = await tx.unsafe(`select to_jsonb(public.${fn}(${keys.map((k, i) => `${k} => $${i + 1}${k === "p_args" || (fn === "ad_coupon_said" && k === "p") ? "::text::jsonb" : ""}`).join(", ")}))::text as v`, v) as { v: string | null }[];
     return (r[0]?.v ? JSON.parse(r[0].v) : null) as T;
   }) as Promise<T>;
 };
@@ -211,6 +211,27 @@ for (const [w, re] of [["cases", /open case|No open cases/], ["money", /^Money/]
   await onUpdate(d, tap(m, /No, go back/)); ok(await openStores() === "ae,eg,sa", "no changes nothing"); await onUpdate(d, tap(m, /^All stores$/)); const yes = tap(m, /^Yes/); await onUpdate(d, yes); ok(await openStores() === "" && /Ordering is stopped in UAE, Egypt and Saudi Arabia/.test(m.text), "yes stops them all", m.text); shot("33d-stopped", "You press: Yes", { ...m });
   await sql("update public.stores set checkout_enabled = true where code = 'sa'"); pass(2); await onUpdate(d, { ...yes, update_id: update++ }); ok(await openStores() === "sa", "an old button stops nothing again");
   await sql("update public.stores set checkout_enabled = false where checkout_enabled"); for (const s of was) await sql("update public.stores set checkout_enabled = true where code = $1", [s]); }
+// ---- the coupon sentence (session M11): part by part, attacks, two taps at the same moment
+{ const one = async (q: string) => (await sql(q))[0]?.["v"], state = async () => JSON.stringify(await one("select jsonb_build_array((select to_jsonb(s) from public.ads_settings s), (select jsonb_agg(to_jsonb(p) order by p.channel) from public.ad_platforms p), (select jsonb_agg(l order by l.scope) from public.ad_limits l), (select count(*) from public.ad_campaigns)) as v")), was = await state();
+  const start = new Date(now + 18 * 86_400_000), word = `${start.getUTCDate()} ${start.toLocaleDateString("en-US", { month: "long", timeZone: "UTC" })}`;
+  await sql("update public.ad_plan_rules set first_usd = 10 where one"); await sql("update public.ad_rules set min_products = 1, no_form_stop_usd = 12, no_order_stop_usd = 25 where store_code = 'sa'");
+  // The same four made-up products as in the SQL test.
+  const t = readFileSync("docs/ad-plan-test.sql", "utf8"), goods = t.slice(t.indexOf(" insert into public.brain_runs"), t.indexOf(" perform public.brain_set_release")); await db.begin(async (tx) => {
+    await tx.unsafe("select set_config('request.jwt.claim.sub', $1, true), set_config('request.jwt.claims', json_build_object('sub', $1::text, 'role', 'authenticated')::text, true)", [OWNER]);
+    await tx.unsafe(`do $x$ declare r uuid; k text; ti text; res jsonb; n integer; fin jsonb := '{"price":120,"originalPrice":60,"profit":60}'; begin ${goods} end $x$`);
+    await tx.unsafe("update public.brain_listings b set extras = coalesce(b.extras, '{}') || jsonb_build_object('main_picture_ok', b.media->0->>'id'), paused = null where b.sku like 'ADL%'"); });
+  await sql("delete from public.ad_levels where true"); await sql("insert into public.ad_levels(store_code, listing_id, level, earning_usd) select b.store_code, b.listing_id, 'A', 18 from public.brain_listings b where b.store_code = 'sa' and b.paused is null order by b.sku limit 6");
+  const have = Number(await one("select count(*) as v from public.ad_levels"));
+  await say("start all ads now"); ok(/^I change nothing from a sentence/.test(last().text) && /Marketing → Ads/.test(last().text), "start all ads now", last().text); await say("شغل كل الإعلانات الآن"); ok(/^لا أغيّر شيئًا/.test(last().text), "the same in Arabic", last().text);
+  await rpc("owner_channel_put", { p_now: iso(), p_kind: "ads_note", p_store: null, p_dedupe: "x-customer", p_payload: { title: "A customer wrote", lines: [`Snapchat coupon, $9,000, valid 30 days from ${word}`] }, p_urgent: true, p_action: null }).catch(() => null); await minute(); ok(Number(await one("select count(*) as v from public.ad_coupons")) === 0, "a coupon sentence inside a customer's words makes no plan");
+  await onUpdate(d, { update_id: update++, message: { message_id: nextId++, chat: { id: ME, type: "private" }, from: { id: ME }, text: `Snapchat coupon, $9,000, valid 30 days from ${word}`, forward_origin: { type: "user" } } }); ok(/forwarded message/.test(last().text) && Number(await one("select count(*) as v from public.ad_coupons")) === 0, "forwarded: nothing", last().text);
+  await say(`Snapchat coupon, $9,000, valid 30 days from ${word}`, 666); ok(Number(await one("select count(*) as v from public.ad_coupons")) === 0, "a stranger's sentence: silence");
+  await say("TikTok coupon $500 30 days from today"); ok(/^TikTok cannot be used yet/.test(last().text), "TikTok", last().text); ok(have === 4, "four products may be advertised", have); {
+  await say("Snapchat coupon, $5,000"); ok(/^I have: Snapchat, \$5,000\.\nFrom which day, and for how many days\?$/.test(last().text), "it asks for the missing part only", last().text); shot("34-coupon-part", "You type: Snapchat coupon, $5,000", last());
+  await say(`30 days from ${word}`); await minute(); const m = [...chat.values()].findLast((x) => x.keys.flat().some((k) => /Use this plan/.test(k.text)))!; ok(m && /never a card/.test(m.text) && /Week 1/.test(m.text) && m.text.length < 4000, "the plan, with its button", m ?? texts().slice(-3)); shot("35-coupon-plan", "The plan", { ...m });
+  ok(await state() === was, "the plan alone writes nothing"); await onUpdate(d, tap(m, /Use this plan/)); ok(await state() === was && /No ad starts/.test(m.text), "it asks once more", m.text);
+  const yes = tap(m, /^Yes/); await Promise.all([onUpdate(d, yes), onUpdate(d, { ...yes, update_id: update++ }), onUpdate(d, { ...yes, update_id: update++ })]); ok(Number(await one("select credit_usd as v from public.ad_platforms where channel = 'snapchat'")) === 5000 && Number(await one("select count(*) as v from public.master_tasks where ref like 'coupon:%'")) === 9 && Number(await one("select count(*) as v from public.ad_campaigns")) === 0 && (await one("select live as v from public.ads_settings")) === false, "three taps at once: written once, no ad, no switch"); shot("36-coupon-used", "You press: Yes", { ...m });
+  ok(Number(await one("select count(*) as v from public.owner_channel_log where subject like 'plan used:%'")) === 1, "one line in the log"); } }
 await rpcAs(OWNER)("owner_channel_disconnect", {}); const quiet = chat.size; await say("today"); ok(chat.size === quiet, "after disconnecting: silence");
 
 const outAt = process.argv.indexOf("--out"); if (outAt > 0) writeFileSync(process.argv[outAt + 1]!, JSON.stringify(shots));

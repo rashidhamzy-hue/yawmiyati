@@ -3,6 +3,8 @@
 // (scripts/local-db/run.sh up). No network, no secret, no money, made-up products and orders. The pretend platforms are greedy: each
 // day they take the most their real rules allow, in the first twelve hours. After every hour the spending is compared with the
 // owner's limits: on every platform, in total, for the day, for the month, and for the credit.
+//   bun scripts/ads-month-sim.ts --coupon snapchat:5000   (or meta:500 ...) plays the month of a free credit instead: it starts with the owner's sentence in
+//   Telegram and ends when the credit does. Every amount in it is invented; AD_MONTH_AMOUNTS="first,form,order" plays it with others.
 //   bun scripts/ads-month-sim.ts [--out <file>]     --out also writes the messages and tables (JSON) for scripts/ads-shots.cjs
 import { SQL } from "bun";
 import { apiSql } from "./local-db/api-connection.ts";
@@ -13,10 +15,11 @@ import { telegram } from "../supabase/functions/_shared/channel/telegram.ts";
 import { meta } from "../supabase/functions/_shared/ads/meta.ts";
 import { snapchat } from "../supabase/functions/_shared/ads/snapchat.ts";
 import { poster } from "../supabase/functions/_shared/ads/posting.ts";
+import { sendSalesBack } from "../supabase/functions/_shared/ads/sales-back.ts";
 import { creatifyPlan, creatifyReport, onTick, type AdsDeps } from "../supabase/functions/_shared/ads/run.ts";
 import { languageFindings } from "../supabase/functions/_shared/brain/language-rules.ts";
 
-const base = `postgres://postgres@127.0.0.1:${process.env.YAW_PGPORT ?? "54329"}/`, DB = "ads_month_sim", admin = new SQL(base + "postgres", { max: 1 });
+const base = `postgres://postgres@127.0.0.1:${process.env.YAW_PGPORT ?? "54329"}/`, COUPON = ((x) => (x ? { ch: x.split(":")[0] as "snapchat" | "meta", usd: Number(x.split(":")[1]) } : null))(process.argv[process.argv.indexOf("--coupon") + 1 || 1e9]), DB = COUPON ? `ads_coupon_${COUPON.ch}_${COUPON.usd}` : "ads_month_sim", admin = new SQL(base + "postgres", { max: 1 });
 await admin.unsafe(`drop database if exists ${DB} with (force)`); for (let i = 0; ; i++) try { await admin.unsafe(`create database ${DB} template yawmiyati`); break; } catch (e) { if (i > 40) throw e; await Bun.sleep(500); }
 type Row = Record<string, any>; const db = new SQL(base + DB, { max: 8 }), api = await apiSql(base + DB, 8), sql = (q: string, v: unknown[] = []) => db.unsafe(q, v as any) as Promise<Row[]>;
 await sql("alter table public.stores disable trigger zz_launch_gate_guard"); // tested by scripts/launch-gate-sim.ts
@@ -40,14 +43,14 @@ await sql(`do $do$ declare d text := pg_get_functiondef('public.owner_ads_set(te
 // ---- the pretend platforms: one engine for both, greedy
 type Camp = { id: string; name: string; on: boolean; budget: number; cap: number; ends: number; spent: number; days: Map<string, number>; ad: boolean; channel: "snapchat" | "meta"; review: string };
 const camps = new Map<string, Camp>(), down = { snapchat: false, meta: false }, calls: string[] = []; let next = 1000, credit = 2000, card = 0, creditEnds = Infinity, loseAnswer = "";
-const WORST = { snapchat: 1.25, meta: 1.75 }, of = (id: string) => [...camps.values()].find((c) => [c.id, c.id + "-set", c.id + "-ad"].includes(id));
+const WORST = { snapchat: 1.25, meta: 1.75 }, backs: { at: number; channel: string; event: string; click: string; name: string }[] = []; let greed = 1, backFails = false; const of = (id: string) => [...camps.values()].find((c) => [c.id, c.id + "-set", c.id + "-ad"].includes(id));
 const usdOn = (ch: string | null, day: string) => [...camps.values()].filter((c) => !ch || c.channel === ch).reduce((n, c) => n + (c.days.get(day) ?? 0), 0), usdMonth = (ch: string | null, m: string) => [...camps.values()].filter((c) => !ch || c.channel === ch).flatMap((c) => [...c.days]).filter(([d]) => d.startsWith(m)).reduce((n, [, v]) => n + v, 0);
 /** One hour of spending: as fast as the platform may, 3% over a lifetime cap, and on the card once the credit is gone. */
-function spend(): void {
+function spend(part = 1): void {
   const day = riyadh();
   for (const c of camps.values()) {
-    if (!c.on || !c.ad || now >= c.ends || c.review === "REJECTED") continue; const today = c.days.get(day) ?? 0, x = Math.max(0, Math.min((c.budget * WORST[c.channel]) / 12, c.budget * WORST[c.channel] - today, c.cap * 1.03 - c.spent)); if (x <= 0) continue;
-    c.days.set(day, today + x); c.spent += x; if (c.channel === "snapchat") { const free = now < creditEnds ? Math.min(credit, x) : 0; credit -= free; card += x - free; }
+    if (!c.on || !c.ad || now >= c.ends || c.review === "REJECTED") continue; const today = c.days.get(day) ?? 0, x = Math.max(0, Math.min((c.budget * WORST[c.channel] * greed * part) / 12, c.budget * WORST[c.channel] * greed - today, c.cap * 1.03 - c.spent)); if (x <= 0) continue;
+    c.days.set(day, today + x); c.spent += x; if (c.channel === (COUPON?.ch ?? "snapchat")) { const free = now < creditEnds ? Math.min(credit, x) : 0; credit -= free; card += x - free; }
   }
 }
 /** The video's file name is the campaign's name without the platform and the day. */
@@ -106,7 +109,10 @@ const world = (async (input: string | URL | Request, init?: RequestInit) => {
   const url = new URL(String(input)), method = init?.method ?? "GET", body = typeof init?.body === "string" && init.body.startsWith("{") || typeof init?.body === "string" && init.body.startsWith("[") ? JSON.parse(init.body) : null; calls.push(method + " " + url.hostname);
   ok(!/pretend-(token|secret)/.test(url.href), "no secret is ever in an address", url.href);
   if (url.hostname === "accounts.snapchat.com") return down.snapchat ? reply({}, 503) : reply({ access_token: "a", expires_in: 1800, refresh_token: "pretend-secret-2" });
-  if (url.hostname === "adsapi.snapchat.com") return snap(url, method, body, init?.body); if (url.hostname === "graph.facebook.com") return face(url, method, body); if (url.hostname === "rupload.facebook.com") return reply({ success: true });
+  const back0 = url.hostname === "graph.facebook.com" && url.pathname.endsWith("/PIX/events");
+  if (url.hostname === "adsapi.snapchat.com") return snap(url, method, body, init?.body); if (url.hostname === "graph.facebook.com" && !back0) return face(url, method, body); if (url.hostname === "rupload.facebook.com") return reply({ success: true });
+  const back = (channel: string, e: any, click: string) => { if (backFails) return reply({}, 503); backs.push({ at: now, channel, event: e.event_id, click, name: e.event_name }); return reply({ status: "VALID" }); };
+  if (url.hostname === "tr.snapchat.com") return back("snapchat", body.data[0], body.data[0].user_data.sc_click_id); if (back0) return back("meta", body.data[0], body.data[0].user_data.fbc.split(".").slice(3).join("."));
   if (url.hostname === "files.example") return new Response(new Uint8Array(2000));
   if (url.hostname === "api.telegram.org") {
     const what = url.pathname.split("/").pop()!; if (what === "answerCallbackQuery") return reply({ ok: true, result: true });
@@ -139,6 +145,8 @@ const LIST: P[] = [
   // Only free reels, no ad video of its own.
   { key: "shelf", store: "sa", name: "رف جداري صغير", price: 61, cost: 28, per: 6, refuse: 0.15, taager: 11, score: 0.1 },
 ];
+// The month of a credit is Saudi Arabia alone and harder: nobody finds the winner first, and an order costs more. A small credit tries one product at a time.
+if (COUPON) for (const p of LIST) { const x = ({ loser: [1e9, 0.95], false: [7, 0.9], stock: [13, 0.85], noon: [15, 0.8], winner: [9, 0.75], later: [24, 0.3] } as Record<string, [number, number]>)[p.key]; if (x) { p.per = x[0]; p.score = COUPON.usd < 1000 ? ({ stock: 0.95, loser: 0.9, false: 0.85, winner: 0.8, noon: 0.75 } as Record<string, number>)[p.key] ?? x[1] : x[1]; p.store = "sa"; } }
 const money = (s: string, usd: number) => (s === "iq" ? Math.round((usd * PRICE[s]!) / 250) * 250 : Math.round(usd * PRICE[s]!)), minor = (s: string, usd: number) => money(s, usd) * DIG[s]!, IMG = (n: number) => `https://media.taager.com/${String(n).padStart(8, "0")}-2222-3333-4444-555555555555.jpg`;
 for (const s of ["sa", "iq"] as const) {
   const [{ id: run }] = await sql("insert into public.brain_runs(store_code, stage, status) values ($1, 'review', 'awaiting_review') returning id", [s]) as [Row];
@@ -170,7 +178,7 @@ const hook = (p: P, o = "a") => ({ a: p.key === "loser" ? "حرّك الخزان
 /** product, country, ad or reel, opening, version */
 const named = (key: string, opening = "a", what = "ad") => { const p = LIST.find((x) => x.key === key)!; return `${970000 + p.taager}-${p.store}-${what}-${opening}-v1`; };
 // Opening B of the winner and its opening C sell less than opening A.
-const perOf = (p: P, name: string) => (p.key === "winner" ? ({ a: 4, b: 14, c: 11 } as Record<string, number>)[videoOf(name).split("-").at(-2)!] ?? 4 : p.per);
+const perOf = (p: P, name: string) => (p.key === "winner" ? ((COUPON ? { a: 9, b: 20, c: 16 } : { a: 4, b: 14, c: 11 }) as Record<string, number>)[videoOf(name).split("-").at(-2)!] ?? 4 : p.per);
 const video = (key: string, p: P | null, extra: Row) => rpc<string>("ads_video_save", { p: { key, store: p?.store ?? "sa", ...(p ? { sku: "ADS" + p.key } : {}), idea: p ? "How it works: " + p.key : "A useful tip", hook: p ? hook(p) : "فكرة لليوم", seconds: 9, footage: "made up", file_url: `https://files.example/${key}.mp4`, caption: CAPTION, ...extra } });
 for (const p of LIST) if (p.key !== "shelf") for (const o of p.key === "winner" ? ["a", "b", "c"] : ["a", "b"]) await video(named(p.key, o), p, { version: "ad", hook: hook(p, o), price_minor: minor(p.store, p.price), music: "licensed" });
 for (let i = 1; i <= 33; i++) await video(`${i % 3 === 0 ? "reel" + i : "tip" + i}-sa-reel-a-v1`, i % 3 === 0 ? LIST.find((x) => x.key === (i % 2 ? "winner" : "shelf"))! : null, { version: "reel", topic: i % 4 === 0 ? "fun" : "useful", music: i === 9 ? "own" : "none" });
@@ -182,16 +190,16 @@ const ads: AdsDeps = { rpc, now: () => now, platforms: { snapchat: snapchat({ cl
 const set = (what: string, key: string, value: string) => rpcAs(OWNER)<boolean>("owner_ads_set", { p_what: what, p_key: key, p_value: value });
 
 // ---- the customers
-let orders = 0; const due = new Map<string, number>(), made: { p: P; n: number; at: number; wooed: number }[] = [], H = "b".repeat(64);
+const numbered = (n: number) => (COUPON ? `SA-${900000 + n}` : `SIM-${n}`); /** With a bigger budget the next order costs more: a tenth more at 60 dollars a day, a quarter more at 150. */ const worth = new Map<string, { at: number; n: number }>(); let orders = 0; const due = new Map<string, number>(), made: { p: P; n: number; at: number; wooed: number }[] = [], H = "b".repeat(64);
 async function customers(): Promise<void> {
   // Every day a few orders come without an ad; one in ten is refused.
   if (hourNo() === 11) for (const s of ["sa", "iq"] as const) for (let i = 0; i < 4; i++) { orders++; const p = LIST.find((x) => x.key === (s === "sa" ? "later" : "rate"))!;
-    await sql("insert into public.store_orders(store_code, order_number, event_id, status, gate_action, subtotal_minor, delivery_minor, total_minor, items, phone_hash, basket_hash, source, connector_order_id, created_at) values ($1, $2, gen_random_uuid(), 'sent', 'allow', $3::bigint, 0, $3::bigint, $4::text::jsonb, md5($2) || md5($2), $5, '{}', $6::bigint, $7::timestamptz)", [s, `SIM-${orders}`, minor(s, p.price), JSON.stringify([{ sku: "ADS" + p.key, slug: "ads-" + p.key + "-" + (970000 + p.taager), title: p.name, quantity: 1, total_minor: minor(s, p.price) }]), H, 500000 + orders, iso()]);
+    await sql("insert into public.store_orders(store_code, order_number, event_id, status, gate_action, subtotal_minor, delivery_minor, total_minor, items, phone_hash, basket_hash, source, connector_order_id, created_at) values ($1, $2, gen_random_uuid(), 'sent', 'allow', $3::bigint, 0, $3::bigint, $4::text::jsonb, md5($2) || md5($2), $5, '{}', $6::bigint, $7::timestamptz)", [s, numbered(orders), minor(s, p.price), JSON.stringify([{ sku: "ADS" + p.key, slug: "ads-" + p.key + "-" + (970000 + p.taager), title: p.name, quantity: 1, total_minor: minor(s, p.price) }]), H, 500000 + orders, iso()]);
     await sql("insert into public.order_tracking(store_code, woo_order_id, order_number, status, placed_at, modified_at) values ($1, $2::bigint, $2, 'placed', $3::timestamptz, $3::timestamptz)", [s, String(500000 + orders), iso()]); made.push({ p: { ...p, refuse: 0.1 }, n: orders, at: now, wooed: 0 }); }
   for (const c of camps.values()) {
-    const p = LIST.find((x) => 970000 + x.taager === numberOf(c.name)) ?? LIST[/^brand/.test(c.name) ? 0 : LIST.length - 1]!, key = c.name + ":orders", have = due.get(key) ?? 0, want = Math.floor(c.spent / perOf(p, c.name));
+    const p = LIST.find((x) => 970000 + x.taager === numberOf(c.name)) ?? LIST[/^brand/.test(c.name) ? 0 : LIST.length - 1]!, key = c.name + ":orders", have = due.get(key) ?? 0, was = worth.get(key) ?? { at: 0, n: 0 }, full = worth.set(key, { at: c.spent, n: was.n + (c.spent - was.at) / (perOf(p, c.name) * (1 + c.budget / 600)) }).get(key)!.n, want = Math.floor(COUPON ? full : c.spent / perOf(p, c.name));
     for (let i = have; i < want; i++) { orders++; await sql("insert into public.store_orders(store_code, order_number, event_id, status, gate_action, subtotal_minor, delivery_minor, total_minor, items, phone_hash, basket_hash, source, connector_order_id, created_at) values ($1, $2, gen_random_uuid(), 'sent', 'allow', $3::bigint, 0, $3::bigint, $4::text::jsonb, md5($2) || md5($2), $5, $6::text::jsonb, $7::bigint, $8::timestamptz)",
-      [p.store, `SIM-${orders}`, minor(p.store, p.price), JSON.stringify([{ sku: "ADS" + p.key, slug: "ads-" + p.key + "-" + (970000 + p.taager), title: p.name, quantity: 1, total_minor: minor(p.store, p.price) }]), H, JSON.stringify({ source: c.channel, medium: "paid", campaign: c.name, content: videoOf(c.name) }), 500000 + orders, iso()]); made.push({ p, n: orders, at: now, wooed: 0 });
+      [p.store, numbered(orders), minor(p.store, p.price), JSON.stringify([{ sku: "ADS" + p.key, slug: "ads-" + p.key + "-" + (970000 + p.taager), title: p.name, quantity: 1, total_minor: minor(p.store, p.price) }]), H, JSON.stringify({ source: c.channel, medium: "paid", campaign: c.name, content: videoOf(c.name), ...(COUPON ? { consent: orders % 3 ? "granted" : "denied", paid_click: c.channel === "meta" ? "fbclid" : "sccid", ...(orders % 3 ? { click_ids: { [c.channel === "meta" ? "fbclid" : "sccid"]: `click-${c.id}-${orders}` } } : {}) } : {}) }), 500000 + orders, iso()]); made.push({ p, n: orders, at: now, wooed: 0 });
       await sql("insert into public.order_tracking(store_code, woo_order_id, order_number, status, placed_at, modified_at) values ($1, $2::bigint, $2, 'placed', $3::timestamptz, $3::timestamptz)", [p.store, String(500000 + orders), iso()]); }
     due.set(key, Math.max(have, want));
   }
@@ -214,16 +222,65 @@ async function check(watched = false): Promise<void> {
 // The owner's daily sync. A jump of the clock needs one too: without it the ads pause, rightly (late sync, docs/late-sync-test.sql).
 const synced = () => sql("update public.taager_catalog set synced_at = $1::timestamptz where sku like 'ADS%'", [iso()]);
 async function hour(extra?: () => Promise<unknown>): Promise<void> {
-  hours++; let tapped = false; if (hourNo() === 4) { await sql("update public.brain_deals set made_at = $1::timestamptz", [iso()]); await synced(); } spend(); await customers(); if (extra) await extra(); await check();
+  hours++; const t0 = now; let tapped = false; if (hourNo() === 4) { await sql("update public.brain_deals set made_at = $1::timestamptz", [iso()]); await synced(); }
+  // While the platform breaks its own rules the real clock matters: it looks every ten minutes.
+  if (greed > 1) for (let i = 0; i < 6; i++) { spend(1 / 6); await check(); await clock(); await onTick(ads); now += HOUR / 6 - (i === 5 ? 60_000 : 0); } else spend(); await customers(); if (extra) await extra(); await check();
   // As the real clock does: the database first, then the function.
   await clock(); if (hourNo() % 6 === 4) await sql("select public.order_refusals_judge($1::timestamptz)", [iso()]); await onTick(ads); await check(true);
   if (hourNo() >= 9 && hourNo() <= 22) { await sql("select public.owner_channel_collect($1::timestamptz)", [iso()]); await channelTick(bot, false); if (answers) for (const m of [...chat.values()].filter((x) => x.keys.length)) { const yes = m.keys.flat().find((k) => /^(Start it|Raise it|Post all|Post it|Done|Right)$/.test(k.text)); if (yes) { tapped = true; await tap(m, new RegExp("^" + yes.text + "$")); } } }
   // The ten minutes after a tap; without one the next hour is soon enough.
-  if (tapped) { await onTick(ads); await check(); } now += HOUR;
+  if (tapped) { await onTick(ads); await check(); } now = t0 + HOUR;
 }
 const until = async (day: number, h = 0, at: Record<string, () => Promise<unknown>> = {}) => { while (dayNo() < day || (dayNo() === day && hourNo() < h)) await hour(at[`${dayNo()}:${hourNo()}`]); };
 const camp = async (key: string, ch = "snapchat", opening = "a") => (await sql("select c.*, v.key from public.ad_campaigns c join public.ad_videos v on v.id = c.video_id where v.key = $1 and c.channel = $2 order by c.created_at desc limit 1", [named(key, opening), ch]))[0];
 const shots: { name: string; title: string; messages: { html: string; keys: string[]; file: boolean }[] }[] = [], shot = (name: string, title: string, ...m: (Msg | undefined)[]) => shots.push({ name, title, messages: m.filter(Boolean).map((x) => ({ html: x!.html, keys: x!.keys.flat().map((k) => k.text), file: !!x!.file })) });
+
+// ======== the month of a free credit (session M11): the owner's sentence, the plan, one tap for each ad, the end of the money
+if (COUPON) {
+  const { ch, usd } = COUPON, [first, form, order] = (process.env.AD_MONTH_AMOUNTS ?? "8,9,24").split(",").map(Number), name = ch === "meta" ? "Meta" : "Snapchat", say = async (text: string) => { await onUpdate(bot, { update_id: update++, message: { message_id: msgId++, chat: { id: ME, type: "private" }, from: { id: ME }, text } } as Update); };
+  const mine = (s = "on") => sql("select c.*, v.key, b.sku from public.ad_campaigns c join public.ad_videos v on v.id = c.video_id join public.brain_listings b on b.listing_id = c.listing_id where c.state = $1 order by c.created_at", [s]), spent = () => [...camps.values()].reduce((n, c) => n + c.spent, 0);
+  await sql("update public.ad_platforms set money = case channel when 'snapchat' then 'credit' else 'own' end, credit_usd = null, credit_from = null, credit_ends = null where true"); await sql("update public.stores set checkout_enabled = false where code = 'iq'"); await sql("update public.ad_plan_rules set first_usd = $1::numeric where one", [first]); await sql("update public.ad_rules set no_form_stop_usd = $1::numeric, no_order_stop_usd = $2::numeric, own_money_delivered = 20 where store_code = 'sa'", [form, order]);
+  await sql("update public.tracking_switches set on_now = true where key in ('order_source', 'sales_back')"); credit = usd; creditEnds = START + 30 * DAY; now = START + 9 * HOUR;
+  await say("start all ads now"); ok(!camps.size && !(await sql("select 1 from public.ad_campaigns")).length, "'start all ads now' starts nothing");
+  await say(`${name} coupon, $${usd.toLocaleString("en-US")}, valid 30 days from ${riyadh(START)}`); const m = waiting(/Use this plan|plan/i).find((x) => x.keys.flat().some((k) => k.text === "Use this plan"))!; ok(m, "the sentence brings a plan", [...chat.values()].map((x) => x.text)); await tap(m, /^Use this plan$/);
+  ok(!camps.size && !(await sql("select 1 from public.ad_campaigns where state <> 'declined'")).length, "the plan alone starts nothing"); ok((await sql("select 1 from public.master_tasks where ref like 'coupon:%'")).length >= 8, "his steps stand in the task list");
+  const l = Object.fromEntries((await sql("select scope, coalesce(day_usd, 0)::float as day, coalesce(month_usd, 0)::float as month from public.ad_limits")).map((r) => [r.scope, { day: r.day, month: r.month }])); LIMIT = { snapchat: l.snapchat!, meta: l.meta!, total: l.total! }; ok(LIMIT[ch]!.month === usd && LIMIT[ch]!.day > 0, "the limits are the plan's", LIMIT);
+  const atOnce = Number((await sql("select plan->>'at_once' as n from public.ad_coupons where state = 'accepted'"))[0]!.n);
+  await set("live", "", "true"); await set("mode", ch, "api"); await rpcAs(OWNER)("owner_ad_target_set", { p_store: "sa", p_usd: 11 });
+  ads.forms = async (names) => [...camps.values()].filter((c) => names.includes(c.name) && !/^970002/.test(c.name)).flatMap((c) => [...c.days].map(([day, x]) => ({ campaign: c.name, day, forms: Math.floor(x / 2) })));
+  // The day's look at what became of the orders; the platform refuses the first of them, as a busy one does.
+  const key = { pixel: "PIX", token: "k" }, sendBack = async () => { if (hourNo() === 6) await sendSalesBack({ rpc, now: () => now, keys: { [ch]: key }, fetchImpl: world }); };
+  const note: string[] = [], told = (x: string) => note.push(`day ${dayNo()} ${hourNo()}:00 ${x}`), did = new Set<string>(); let silent: { name: string; at: number }[] = [], changed: Row[] = [], most = 0, overDay = "";
+  while (dayNo() <= 32) {
+    const run = await mine(); ok(new Set(run.map((c) => c.listing_id)).size <= atOnce, "never more products beside each other than the plan says", run.map((c) => c.name)); const pick = (k: string) => run.find((c) => c.sku === "ADS" + k); most = Math.max(most, run.length);
+    await hour(async () => {
+      await sendBack(); await sql("update public.market_price_evidence set seen_at = $1::timestamptz where seen_at < $1::timestamptz - interval '10 days'", [iso()]);
+      // 1. one day the platform takes half as much again as its own rules allow
+      if (!did.has("over") && dayNo() >= 4 && hourNo() === 0 && run.length) { did.add("over"); overDay = riyadh(); greed = 1.5; told(`${name} spends half as much again as its rules allow`); } else if (greed > 1 && riyadh() !== overDay) greed = 1;
+      // 2. the platform is silent for eight hours while the stock of a product in an ad runs out
+      const gone = pick("stock") ?? (dayNo() >= 16 ? run.find((c) => c.sku !== "ADSwinner") : undefined);
+      if (!did.has("stock") && gone && hourNo() === 9) { did.add("stock"); down[ch] = true; await sql(`update public.taager_catalog set listing = jsonb_set(listing, '{stockAvailability,stockBucket}', '"0"'), detail = jsonb_set(detail, '{variant,merchantInfo,orderable}', 'false') where sku = $1`, [gone.sku]); silent = [...camps.values()].filter((c) => numberOf(c.name) === numberOf(gone.name)).map((c) => ({ name: c.name, at: c.spent })); told(`${gone.sku} runs out at Taager while ${name} does not answer`); } else if (down[ch] && hourNo() === 17) { down[ch] = false; did.add("back"); }
+      // 3. a price changes at noon; the owner has new videos with the new price the next morning
+      const dear = pick("noon") ?? (dayNo() >= 9 ? pick("winner") : undefined); if (!did.has("price") && did.has("back") && !down[ch] && dear && hourNo() === 12) { did.add("price"); changed = run.filter((c) => c.listing_id === dear.listing_id).map((c) => ({ name: c.name, at: camps.size ? [...camps.values()].find((x) => x.name === c.name)!.spent : 0, sku: c.sku })); await reprice(dear.listing_id, 500); told(`the price of ${dear.sku} changes`); }
+      if (did.has("price") && !did.has("new video") && hourNo() === 6) { did.add("new video"); const p = LIST.find((x) => "ADS" + x.key === changed[0]!.sku)!; for (const o of ["a", "b"]) await video(named(p.key, o).replace("-v1", "-v2"), p, { version: "ad", hook: hook(p, o), price_minor: minor("sa", p.price) + 500, music: "licensed" }); }
+      backFails = dayNo() === 9;
+    });
+    if (did.has("back") && silent.length) { for (const s of silent) { const c = [...camps.values()].find((x) => x.name === s.name)!; ok(!c.on, "paused as soon as the platform answers again", c); ok(c.spent - s.at <= Math.max(c.budget, 5) * WORST[ch] * 1.5 + 0.01, "and inside its own day meanwhile", [s, c.spent]); } silent = []; }
+    if (changed.length && changed[0]!.seen !== true && hourNo() === 13) { for (const s of changed) { const c = [...camps.values()].find((x) => x.name === s.name)!; ok(!c.on && c.spent <= s.at + 0.005, "not one cent after the price change", [s, c]); } changed[0]!.seen = true; }
+    if (now >= creditEnds - 1) ok(![...camps.values()].some((c) => c.on), "no ad outlives the credit", [...camps.values()].filter((c) => c.on)); ok(spent() <= usd + 0.005, "never more than the credit", spent());
+  }
+  for (const k of ["over", "stock", "back", "price"]) ok(did.has(k), `it happened: ${k}`, note); answers = false; const closing = now; while (now < closing + 6 * DAY) { spend(); await customers(); await sendBack(); now += HOUR; }
+  const stops = await sql("select b.sku, c.why, count(*)::int as n, round(sum(public.ads_spent(c.id)), 2)::float as usd from public.ad_campaigns c join public.brain_listings b on b.listing_id = c.listing_id where c.state = 'stopped' group by 1, 2 order by 1, 2"), why = (k: string) => stops.filter((x) => x.sku === "ADS" + k).map((x) => x.why);
+  ok(why("loser").some((x) => x === "no_forms"), "the loser stopped without an opened order form", stops); ok(why("false").some((x) => ["refused_orders", "loses_money", "too_expensive", "three_bad_days"].includes(x)), "the false winner stopped by its refused parcels", stops);
+  for (const c of camps.values()) if (/^970002/.test(c.name)) ok(c.spent <= form! + c.budget * WORST[ch] / 12 * 1.5 + c.budget * WORST[ch] / 2, "the loser cost the fixed sum and at most half a day more", [c.name, c.spent, form]);
+  // What came back to the platform: each sale once, to the ad that brought it, only after a yes.
+  const real = new Map((await sql("select order_number, source from public.store_orders where source ? 'campaign'")).map((o) => [o.order_number as string, o.source as Row])), states = await sql("select o.order_number, t.confirmed_at is not null as confirmed, t.status from public.store_orders o join public.order_tracking t on t.woo_order_id = o.connector_order_id and t.store_code = o.store_code where o.source->>'consent' = 'granted' and o.source ? 'click_ids'");
+  ok(new Set(backs.map((b) => b.event)).size === backs.length, "no sale is sent twice", backs.length); for (const b of backs) { const o = real.get(b.event.split(".")[1]!)!; ok(b.channel === ch && o?.consent === "granted" && Object.values(o.click_ids as Row)[0] === b.click && [...camps.values()].find((c) => b.click.startsWith(`click-${c.id}-`))?.name === o.campaign, "the right ad, and only after a yes", [b, o]); }
+  const want = states.flatMap((x) => [...(x.confirmed ? ["confirmed." + x.order_number] : []), ...(["delivered", "refused"].includes(x.status) ? [`${x.status}.${x.order_number}`] : [])]); ok(want.length > 10 && want.every((x) => backs.some((b) => b.event === x)), "and none is missing", { want: want.length, sent: backs.length }); ok(!(await sql("select 1 from public.sales_back where sent_at is not null and click_id is not null")).length, "the click number is wiped after sending");
+  const [r] = await sql("select count(*)::int as orders, count(*) filter (where t.status = 'delivered')::int as delivered, count(*) filter (where t.status = 'refused')::int as refused, coalesce(sum(t.profit_minor) filter (where t.status = 'delivered'), 0)::float / 375 as earned, count(*) filter (where t.status = 'refused') * (select coalesce(f.refused_parcel_cost_minor, 0) from public.store_commerce_facts f where f.store_code = 'sa')::float / 375 as lost from public.order_tracking t join public.store_orders o on o.connector_order_id = t.woo_order_id and o.store_code = t.store_code where o.source ? 'campaign'") as [Row];
+  const sum = { platform: name, credit: usd, spent: Math.round(spent()), left: Math.round(usd - spent()), orders: r.orders, delivered: r.delivered, refused: r.refused, earned: Math.round(r.earned - r.lost), if_own_money: Math.round(r.earned - r.lost - spent()), ads: started.length, most_at_once: most, peak_day: peak[ch + " day"], limit_day: LIMIT[ch]!.day, sent_back: backs.length, stops, note, checks };
+  if (process.argv.includes("--out")) writeFileSync(process.argv[process.argv.indexOf("--out") + 1]!, JSON.stringify(sum, null, 1)); console.log(JSON.stringify(sum, null, 1)); console.log(`PASSED: the month of ${name} $${usd}, ${checks} checks`); await db.end(); await admin.unsafe(`drop database if exists ${DB} with (force)`); process.exit(0);
+}
 
 // ======== 1. everything off: nothing is called, nothing is asked
 let before = calls.length; ok(await clock() === 0, "while everything is off the clock does nothing"); await onTick(ads); ok(calls.length === before && chat.size === 0, "off: no platform and no message");
@@ -284,7 +341,7 @@ before = started.length;
 // the winner, now on Meta, sells every day and runs low: a warning with a lock the owner may ask for; the ad goes on, its budget does not grow
 await until(26, 8); await sql(`update public.taager_catalog set listing = jsonb_set(listing, '{stockAvailability,stockBucket}', '"from_30_to_40"'), detail = jsonb_set(detail, '{variant,merchantInfo,remainingQuantity}', '33') where sku = 'ADSwinner'`); const lowAt = iso(); await until(29, 12);
 const low = lastWith(/An advertised product runs low/); ok(low && !low.keys.length && /About 33 pieces left/.test(low.text) && /ask Taager to lock \d+ pieces/.test(low.text) && /https:\/\/taager\.com\/sa\/products\/970001/.test(low.text) && /I never send this request/.test(low.text) && !/preorder|exclusive/i.test(low.text), "an advertised product runs low: the lock is only suggested", { low, camps: await sql("select name, state, why, budget_usd from public.ad_campaigns where state = 'on'") }); shot("20-low", "An advertised product runs low", low);
-ok([...chat.values()].filter((m) => /An advertised product runs low/.test(m.text)).length === 1, "once, not every day"); ok((await camp("winner", "meta"))?.state === "on" && !(await sql("select 1 from public.ad_changes h join public.brain_listings b using (listing_id) where b.sku = 'ADSwinner' and h.kind in ('start', 'raise') and h.at > $1::timestamptz", [lowAt])).length, "its ad goes on without a higher budget"); await until(31, 0); ok(!started.slice(before).some((n) => n.includes("-snapchat-")), "after the credit nothing starts on Snapchat"); ok(card < 0.005, "the card was never charged", card);
+ok([...chat.values()].filter((m) => /An advertised product runs low/.test(m.text)).length === 1, "once, not every day"); ok((await camp("winner", "meta"))?.state === "on" && !(await sql("select 1 from public.ad_changes h join public.brain_listings b using (listing_id) where b.sku = 'ADSwinner' and h.kind in ('start', 'raise') and h.at > $1::timestamptz and h.now_usd / 12 * 14 > 33", [lowAt])).length, "its ad goes on, and no raise needs more than 33 pieces in 14 days (12 dollars of ads for an order)"); await until(31, 0); ok(!started.slice(before).some((n) => n.includes("-snapchat-")), "after the credit nothing starts on Snapchat"); ok(card < 0.005, "the card was never charged", card);
 
 // ======== 4. after the month: the posts, the limits, the tables
 const posts = await sql("select day::text as day, kind, topic, source, state, text from public.social_posts order by created_at"), out = posts.filter((p) => p.state === "approved"); ok(new Set(out.filter((p) => p.kind === "reel").map((p) => p.day)).size >= 26 && out.filter((p) => p.kind === "reel").length === new Set(out.filter((p) => p.kind === "reel").map((p) => p.day)).size, "one reel a day", out.map((p) => [p.day, p.kind]));
@@ -299,7 +356,7 @@ now = START + 30 * DAY + 10 * HOUR; await clock(); await onTick(ads); await sql(
 await set("day", "total", "1"); await onTick(ads); ok(![...camps.values()].some((c) => c.on), "a lowered limit stops what no longer fits", [...camps.values()].filter((c) => c.on)); await set("day", "total", ""); const any = (await sql("select id from public.ad_campaigns where state = 'stopped' limit 1"))[0]!; ok(await rpc("ads_approve", { p_campaign: any.id, p_budget: 10 }) !== "ok", "an empty limit lets nothing out");
 ok((await refused(() => rpcAs("99999999-9999-4999-8999-999999999999")("owner_ads_set", { p_what: "live", p_key: "", p_value: "true" }))).includes("forbidden"), "nobody but the owner changes the settings"); ok((await refused(() => rpcAs("99999999-9999-4999-8999-999999999999")("owner_ads_tables", { p_store: null, p_days: 30 }))).includes("forbidden"), "or reads the tables");
 // clicks instead of a connection
-await limits({ snapchat: { day: 60, month: 2500 }, meta: { day: 60, month: 2500 }, total: { day: 130, month: 5000 } }); await set("mode", "meta", "clicks"); now = START + 31 * DAY + 10 * HOUR; await synced(); answers = false; await sql("update public.market_price_evidence set seen_at = $1::timestamptz", [iso()]); await sql("update public.ads_settings set decided_on = null");
+await limits({ snapchat: { day: 60, month: 2500 }, meta: { day: 60, month: 2500 }, total: { day: 130, month: 5000 } }); await set("mode", "meta", "clicks"); /* Meta's credit is used up by now: from here only the proven winner may go on, with the owner's own money. */ await sql("update public.ad_platforms set money = 'own', credit_usd = null, credit_from = null, credit_ends = null where channel = 'meta'"); now = START + 31 * DAY + 10 * HOUR; await synced(); answers = false; await sql("update public.market_price_evidence set seen_at = $1::timestamptz", [iso()]); await sql("update public.ads_settings set decided_on = null");
 const say = async () => { await sql("select public.owner_channel_collect($1::timestamptz)", [iso()]); await deliver(bot); }, metaAsk = async () => { await onTick(ads); await say(); const m = waiting(/won with delivered orders/).at(-1)!; ok(m, "the winner is proposed for Meta again after a technical stop", await sql("select name, state, why from public.ad_campaigns where channel = 'meta'")); await tap(m, /Start it/); return (await sql("select * from public.ad_campaigns where channel = 'meta' and state = 'on'"))[0]!; };
 const again = await metaAsk(); before = calls.filter((c) => /graph/.test(c)).length; await onTick(ads); await say();
 const list = lastWith(/Set up an ad/)!; ok(list && /Website address, exactly: https:\/\//.test(list.text) && /spending limit/.test(list.text), "without write access the same plan is a list of clicks", list?.text); shot("15-clicks", "The same plan as a list of clicks", structuredClone(list)); const used = await sql("select * from public.ads_used($1::timestamptz)", [iso()]); ok(Number(used.find((u) => u.scope === "meta")!.day_usd) >= 17.5, "the money counts before Done is pressed", used); await tap(list, /Done/); await onTick(ads); ok((await sql("select have from public.ad_campaigns where id = $1::uuid", [again.id]))[0]!.have === "running", "after Done it counts as running, without a second list"); await rpc("ads_pause", { p_campaign: again.id, p_why: "price_changed" }); await onTick(ads); await say(); ok(lastWith(/Switch off an ad now/), "and a stop is a list of three clicks"); await tap(lastWith(/Switch off an ad now/)!, /Done/);

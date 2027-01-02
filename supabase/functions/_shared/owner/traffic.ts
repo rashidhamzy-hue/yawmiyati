@@ -112,3 +112,10 @@ export async function readTraffic(env: PosthogEnv, stores: readonly Market[], p:
 export async function readSourceTable(env: PosthogEnv, stores: readonly Market[], p: Period, f: typeof fetch = fetch): Promise<SourceTraffic[]> {
   return (await hogql(env, sourceTableQuery(stores, p), f)).flatMap((r) => (isMarket(r["market"]) ? [{ market: r["market"], source: text(r["source"], 60).toLowerCase() || "direct", medium: text(r["medium"], 40).toLowerCase(), paid_click: text(r["paid_click"], 12), visitors: n(r["visitors"]), product_views: n(r["product_views"]), forms: n(r["forms"]) }] : []));
 }
+
+/** Opened order forms by campaign and Riyadh day, for the ads that run now. Only people who accepted cookies are counted. */
+export async function readAdForms(env: PosthogEnv, campaigns: readonly string[], from: string, f: typeof fetch = fetch): Promise<{ campaign: string; day: string; forms: number }[]> {
+  const names = campaigns.filter((c) => /^[a-z0-9][a-z0-9-]{1,119}$/.test(c)).slice(0, 200); if (!names.length || !/^\d{4}-\d{2}-\d{2}$/.test(from)) return [];
+  const rows = await hogql(env, `select toString(properties.ym_last_campaign) as campaign, toString(toDate(toTimeZone(timestamp, 'Asia/Riyadh'))) as day, uniq(properties.$session_id) as forms from events where event = 'checkout_started' and timestamp >= toDateTime('${from} 00:00:00', 'Asia/Riyadh') and campaign in (${names.map((c) => `'${c}'`).join(", ")}) group by campaign, day limit 2000`, f);
+  return rows.map((r) => ({ campaign: String(r["campaign"] ?? ""), day: String(r["day"] ?? "").slice(0, 10), forms: n(r["forms"]) })).filter((r) => names.includes(r.campaign) && /^\d{4}-\d{2}-\d{2}$/.test(r.day));
+}

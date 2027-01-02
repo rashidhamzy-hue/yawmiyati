@@ -3,6 +3,12 @@
 
 /** Old place → today's words and address. The longest first. M11 can take the new names for Telegram from here. */
 const PLACES: [RegExp, string, string][] = [
+  // The names of today, as Telegram says them too (session M11); below them the older ones, still standing in old log lines.
+  [/\/admin (?:→|←) Today (?:→|←) End the pause/g, "Today → End the pause", "/admin#pause"],
+  [/\/admin (?:→|←) Orders (?:→|←) Opening a store/g, "Orders → Opening a store", "/admin/orders#opening"],
+  [/\/admin (?:→|←) Marketing (?:→|←) Ads/g, "Marketing → Ads", "/admin/marketing#ads"],
+  [/\/admin (?:→|←) Insights/g, "Insights", "/admin/insights"],
+  [/\/admin, Today|\/admin (?:→|←) Today/g, "Today", "/admin"],
   [/\/admin (?:→|←) (?:Home|Settings) (?:→|←) End the pause/g, "Today → End the pause", "/admin#pause"],
   [/\/admin → Settings → Stores and ordering → (Open a test window|Check now|the store)/g, "Orders → Opening a store → $1", "/admin/orders#opening"],
   [/\/admin (?:→|←) Settings (?:→|←) Stores and ordering/g, "Settings → Stores and ordering", "/admin/settings#stores"],
@@ -54,7 +60,7 @@ const go = (label: string, href: string): AnswerTap => ({ kind: "go", label, hre
 const TAPS: Record<string, AnswerTap> = {
   held: { kind: "held" }, do_order: { kind: "held" }, do_stop: { kind: "stop" },
   messages: go("Open the cases", "/admin/customers#cases"), not_sent: go("Open Orders", "/admin/orders#not-sent"), why_closed: go("What is missing to open", "/admin/orders#opening"), do_open: go("What is missing to open", "/admin/orders#opening"),
-  do_pause: go("Open Today", "/admin"), do_price: go("Open Products", "/admin/products"), do_hide: go("Open Products", "/admin/products"), do_ad: go("Open Ads", "/admin/marketing#ads"), ads: go("Open Ads", "/admin/marketing#ads"),
+  do_pause: go("Open Today", "/admin"), do_price: go("Open Products", "/admin/products"), do_hide: go("Open Products", "/admin/products"), do_coupon: go("Open Marketing", "/admin/marketing#ads"), do_ad: go("Open Ads", "/admin/marketing#ads"), ads: go("Open Ads", "/admin/marketing#ads"),
   do_data: go("Find one customer", "/admin/customers"), sync: go("Open Taager sync", "/admin/settings#sync"), stock: go("Open Orders", "/admin/orders"), money: go("Open Money", "/admin/money"),
   research: go("Open the research", "/admin/settings#master"), rate: go("Open Dollar rates", "/admin/settings#rates"), calendar: go("Open Dates", "/admin/settings#dates"), delivery_rate: go("Open Orders", "/admin/orders"),
   searched: go("Open Insights", "/admin/insights"), best: go("Open Insights", "/admin/insights"), visitors: go("Open Insights", "/admin/insights"), offers: go("Open Products", "/admin/products"), prices: go("Open Products", "/admin/products"),

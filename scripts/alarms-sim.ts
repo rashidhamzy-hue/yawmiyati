@@ -21,6 +21,8 @@ for (const s of STORES) await sql("select public.stock_counts_refresh($1)", [s])
 await sql("update public.stock_counts set pieces = 5000, likely = 5000, stop_at = null where true"); for (const s of STORES) await sql("select public.stock_steps_refresh($1)", [s]);
 await sql("update public.stores set catalog_release_enabled = true where true"); await sql("update public.stores set checkout_enabled = true where code in ('sa', 'ae')");
 await sql("update public.owner_channel set tg_user = 1, tg_chat = 1 where true").catch(() => null);
+// The pretend clock stands a day ahead of the database's own: a sale of today would be over on one and not on the other, and the product drawn by chance would look wrongly priced.
+await sql("delete from public.store_daily_offers where true");
 for (const s of STORES) await sql("select public.public_snapshot_refresh($1)", [s]).catch(() => null);
 
 // ---- the pretend world

@@ -14,7 +14,7 @@ import type { Poster } from "./posting.ts";
 import { planDay, withLink, type SocialFacts } from "./social.ts";
 
 export type Rpc = <T>(fn: string, args: Record<string, unknown>) => Promise<T>;
-export type AdsDeps = { rpc: Rpc; now: () => number; platforms: Partial<Record<AdChannel, AdPlatform>>; poster: Poster | null };
+export type AdsDeps = { rpc: Rpc; now: () => number; platforms: Partial<Record<AdChannel, AdPlatform>>; poster: Poster | null; /** Opened order forms by campaign and day, as our own pages counted them; null = nobody can read them, and the stop "no order form" waits. */ forms?: ((campaigns: string[], from: string) => Promise<{ campaign: string; day: string; forms: number }[]>) | null };
 type Taken = { id: number; kind: MoveKind; tries: number; mode: "off" | "clicks" | "api" | "creatify"; told: boolean; credit_ends: string | null; visitors?: string | null; title: string;
   campaign: { id: string; store_code: Market; channel: AdChannel; slug: string | null; name: string; budget_usd: number; cap_usd: number; post_ref: string | null; ids: Ids; money: string; have: "none" | "paused" | "running" }; video: { key: string; hook: string; caption: string | null; file_url: string | null } };
 const STORES: Market[] = ["sa", "ae", "om", "eg", "iq"], RIYADH = 3 * 3_600_000;
@@ -62,6 +62,13 @@ export async function readPlatforms(d: AdsDeps, f: AdsFacts): Promise<Record<str
     }
   }
   return said;
+}
+
+/** Who opened an order form, twice an hour while an ad runs: an ad that used its fixed sum without one stops by itself (ads_sum_fault). */
+export async function readForms(d: AdsDeps, f: AdsFacts): Promise<string> {
+  const names = f.campaigns.filter((c) => c.state === "on").map((c) => c.name); if (!names.length) return "no ad runs"; if (!d.forms) return "not_connected";
+  const rows = await d.forms(names, dayOf(d.now() - 3 * 86_400_000)); await d.rpc("ads_forms_save", { p_rows: rows, p_now: new Date(d.now()).toISOString() });
+  return `${rows.reduce((n, r) => n + r.forms, 0)} forms`;
 }
 
 /** Today's answer of the ad rule for every shown product, saved for the database's own check at the tap. */
@@ -176,7 +183,9 @@ export async function onTick(d: AdsDeps): Promise<Record<string, unknown>> {
   await run("moves", () => runMoves(d));
   let f: AdsFacts | null = null; await run("facts", async () => { f = await d.rpc<AdsFacts>("ads_facts", { p_now: new Date(d.now()).toISOString() }); return "ok"; });
   if (f) {
-    const facts = f as AdsFacts; await run("read", () => readPlatforms(d, facts));
+    const facts = f as AdsFacts; await run("read", () => readPlatforms(d, facts)); if (new Date(d.now()).getUTCMinutes() % 30 < 10) await run("forms", () => readForms(d, facts));
+    // What was just read may already ask for a stop (a limit, a fixed sum, a platform above its own rules): at once, not at the next turn.
+    if (facts.campaigns.some((c) => c.state === "on")) await run("stops", async () => { const n = await d.rpc<number>("ads_stops", { p_now: new Date(d.now()).toISOString(), p_products: false }); if (n) await runMoves(d); return n; });
     // Once a day, after the night's prices and stock, before the morning message.
     if (facts.settings.live && facts.settings.decided_on !== facts.day && new Date(d.now() + RIYADH).getUTCHours() >= 7) { await run("decide", () => decideToday(d)); await run("moves_after", () => runMoves(d)); }
     if (facts.settings.posting) await run("social", () => runSocial(d, facts.settings.calendar_from));

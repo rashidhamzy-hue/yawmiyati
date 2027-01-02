@@ -833,7 +833,7 @@ export const EXAM_PAGE: MasterFacts = {
     "minutes": 10,
     "goal": "Look at yesterday's ads",
     "steps": [
-     "/admin → Ads"
+     "/admin → Marketing → Ads"
     ],
     "stores": [],
     "skill": "ads"
@@ -967,7 +967,7 @@ export const EXAM_PAGE: MasterFacts = {
    "store": "sa",
    "what": "Ad stopped: laundry basket",
    "why": "it spent its limit without a delivered order",
-   "undo": "/admin → Ads → start it again (your tap)"
+   "undo": "/admin → Marketing → Ads → start it again (your tap)"
   },
   {
    "at": "2027-02-15T10:00:00Z",
@@ -1163,7 +1163,7 @@ export const EXAM_PAGE: MasterFacts = {
    "key": "orders:sa",
    "skill": "orders",
    "store": "sa",
-   "says": "Of 84 finished orders 73% were delivered, 17% refused at the door, 11% never answered the call. Half of the delivered ones arrived within 4.0 days.",
+   "says": "Of 84 finished orders 73% were delivered, 17% refused at the door, 11% did not answer Taager's call. Half of the delivered ones arrived within 4.0 days.",
    "sure": "proven",
    "cases": 84,
    "source": "orders and their state at Taager",
