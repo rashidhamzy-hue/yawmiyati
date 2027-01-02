@@ -2,6 +2,7 @@ import {priceWords} from "@/lib/store/price-copy";
 import {tileName,titleWithPieces} from "@/lib/store/set-name";
 import {formatSaving} from "@/lib/store/piece-price";
 import {whole} from "@/lib/store/whole-numbers";
+import {TileName} from "./TileName";
 import {Check,Plus,ShoppingBag} from "lucide-react";
 import {OfferLabel} from "./OfferLabel";
 import {createContext,useContext,useState,type ReactNode} from "react";
@@ -37,7 +38,7 @@ export function ProductTile({item,market,image,eager=false,lead=false,className=
  // One piece at the price on the card; a price for several is chosen on the offers page, the product page or in the cart (which prices them the same).
  const add=()=>{addToCart(market,{kind:"item",listing_id:item.listing_id,slug:item.slug,title:item.title,image:item.image??null,quantity:1});track("add_to_cart",{market,slug:item.slug,quantity:1,value_minor:item.price_minor,source:"tile"});setAdded(true);window.setTimeout(()=>setAdded(false),6000);};
  return <article className={"group relative flex min-w-0 flex-col "+className} data-product-tile="" data-slug={item.slug}>
-  <a href={href} className="flex flex-1 flex-col rounded-card" {...(name!==item.title?{"aria-label":item.title+copy.listSeparator+formatPrice(item.price_minor,market)}:{})}>
+  <a href={href} className="flex flex-1 flex-col rounded-card">
    <div className="ym-photo relative" data-tile-frame="">
     {picture?<img src={picture.url} {...(picture.srcSet?{srcSet:picture.srcSet,sizes}:{})} alt={picture.alt||item.title} width={360} height={360} loading={eager||lead?"eager":"lazy"} {...(lead?{fetchPriority:"high" as const}:{decoding:"async" as const})} data-tile-picture={lead?"lead":eager?"eager":"lazy"} className="transition-transform duration-500 group-hover:scale-[1.03]"/>
      :<span className="grid h-full w-full place-items-center font-display text-2xl text-muted-foreground/50" aria-hidden="true">{copy.brand}</span>}
@@ -46,8 +47,8 @@ export function ProductTile({item,market,image,eager=false,lead=false,className=
     {item.sale&&<OfferLabel market={market} kind="today" className="pointer-events-none absolute start-2 top-2"/>}
    </div>
    <div className="flex flex-1 flex-col px-0.5 pt-2.5">
-    {/* A short name on two lines (2 Jan 2027): the words before the first comma or bracket, whole words only; the whole title is the link's name and the product page's heading. The height is kept, so prices in a row line up. */}
-    <h3 className="line-clamp-2 min-h-[2.8rem] font-sans text-sm font-medium leading-[1.4rem] text-foreground group-hover:underline" data-tile-name="">{whole(name)}</h3>
+    {/* A short name on two lines (2 Jan 2027): the words before the first comma or bracket, whole words only; the whole title stays in the card for a screen reader and for a search engine (the page's product list names it), and is the product page's heading. The height is kept, so prices in a row line up. */}
+    <h3 className="line-clamp-2 min-h-[2.8rem] font-sans text-sm font-medium leading-[1.4rem] text-foreground group-hover:underline" data-tile-name=""><TileName shown={whole(name)} title={whole(titleWithPieces(item,market))}/></h3>
     <p className="mt-1 flex flex-wrap items-baseline gap-x-2"><span className={"ym-price text-base sm:text-lg "+(item.sale?"text-sale":"")}>{formatPrice(item.price_minor,market)}</span>
      {was&&<s className="text-xs text-muted-foreground">{formatPrice(was,market)}</s>}</p>
     {/* One line under the price, the most useful true one: the saving where a store may say it, else what two pieces cost, that delivery is free, or that it is new. The room is kept, so the buttons of a row line up. */}

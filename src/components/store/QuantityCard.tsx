@@ -6,6 +6,7 @@ import {PRODUCT_TILE_SIZES} from "@/lib/store/product-media";
 import {eachPiece,priceWords} from "@/lib/store/price-copy";
 import {shopCopy} from "@/lib/store/shop-copy";
 import {shortName} from "@/lib/store/short-name";
+import {TileName} from "./TileName";
 import {whole} from "@/lib/store/whole-numbers";
 import {addToCart} from "@/lib/store/shop-cart";
 import {track} from "@/lib/analytics/analytics";
@@ -34,7 +35,7 @@ export function QuantityCard({item,market,lead=false}:{item:PublicListing&{from:
     <OfferLabel market={market} kind="quantity" pieces={n} className="pointer-events-none absolute start-2 top-2 z-10"/>
    </div>
    <div className="flex flex-1 flex-col px-0.5 pt-2.5">
-    <h3 className="line-clamp-2 min-h-[2.8rem] font-sans text-sm font-medium leading-[1.4rem] text-foreground group-hover:underline">{whole(shortName(item.title,7))}</h3>
+    <h3 className="line-clamp-2 min-h-[2.8rem] font-sans text-sm font-medium leading-[1.4rem] text-foreground group-hover:underline"><TileName shown={whole(shortName(item.title,7))} title={whole(item.title)}/></h3>
     <p className="mt-1"><span className="ym-price text-lg sm:text-xl" data-pieces-total="">{formatPrice(total,market)}</span></p>
     <p className="mt-0.5 text-xs font-semibold text-foreground" data-pieces-each="">{eachPiece(total,n,market)}</p>
     <p className="mt-0.5 text-2xs text-muted-foreground" data-pieces-single="">{priceWords.single(formatPrice(item.price_minor,market))}</p>
