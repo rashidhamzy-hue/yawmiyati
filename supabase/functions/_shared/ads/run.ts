@@ -145,7 +145,8 @@ export async function runSocial(d: AdsDeps, calendar_from: string | null): Promi
   for (const s of sends) {
     if (s.state === "remove") { try { if (!d.poster || !s.ref) throw Error("not_connected"); await d.poster.remove(s.ref); await done(s, "removed", null, null); } catch (e) { await done(s, "remove", null, why(e)); if (s.tries >= 5) await d.rpc("ads_note", { p_now: at(), p_store: null, p_dedupe: "remove:" + s.id, p_title: "Delete this Facebook post", p_lines: ["The offer in it ended and Facebook did not let me delete it:", s.post.text.split("\n")[0]!], p_urgent: false }); } continue; }
     // Four tries at the platform, then the owner gets the file, so a post is never lost.
-    if (s.mode !== "api" || !s.post.file_url || s.tries >= 5) { hand.set(s.post.id, [...(hand.get(s.post.id) ?? []), s]); continue; }
+    // A story sent by interface is a bare picture, without its words, date or link: the owner gets the pack and adds them in the app.
+    if (s.mode !== "api" || s.post.kind === "story" || !s.post.file_url || s.tries >= 5) { hand.set(s.post.id, [...(hand.get(s.post.id) ?? []), s]); continue; }
     try {
       if (!d.poster) throw Error("not_connected");
       const ref = await d.poster.send({ network: s.network as "instagram" | "facebook", kind: s.post.kind, file: s.post.file_url, text: withLink(s.post.text, s.post.path, s.network, s.post.day, s.key), ref: s.ref }, (r) => done(s, "waiting", r, "started"));

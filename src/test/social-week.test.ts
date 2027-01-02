@@ -26,6 +26,10 @@ describe("the drafts of a week", () => {
       expect(x.file).toBe("https://souqhana.com" + postPicture(own.image)); expect(x.file).toMatch(/\.jpg$/);
     }
   });
+  it("show a product the tip really speaks of: no lunch box beside pot sizes, no Wi-Fi aerial beside an air bed", () => {
+    for (const [category, title] of [["kitchen", "صندوق غداء كهربائي بسعة 1 لتر"], ["home", "مقوّي واي فاي بـ 4 هوائيات"], ["organize", "زجاجة ماء 600 مل مع منظّم حبوب أسبوعي"]] as const)
+      expect(planWeek(F(), { sa: [{ id: "x", slug: "x", title, benefit: null, image: "a.jpg", category, ramadan: false }] })).toEqual([]);
+  });
   it("Ramadan things lead in the weeks before it, and wait outside them", () => {
     expect(planWeek(F(), { sa: SHELF }).some((x) => x.listing === "L10")).toBe(false);
     expect(planWeek(F({ week: places("ramadan") }), { sa: SHELF }).find((x) => x.kind === "picture")!.listing).toBe("L10");

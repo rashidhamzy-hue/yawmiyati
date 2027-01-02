@@ -2,6 +2,12 @@
 create function pg_temp.swap(p_fn text, p_old text, p_new text) returns void language plpgsql set check_function_bodies = off as $$
 declare v text := pg_get_functiondef(p_fn::regprocedure); n integer := (length(v) - length(replace(v, p_old, ''))) / length(p_old);
 begin if n <> 1 then raise exception '%: % matches for %', p_fn, n, left(p_old, 90); end if; execute replace(v, p_old, p_new); end $$;
+select pg_temp.swap('public.social_watch(timestamptz, text, boolean)', $a$where not (g.network = 'facebook' and coalesce(g.ref, '') <> '' and (select$a$,
+  $b$where not (g.network = 'facebook' and (select$b$);
+select pg_temp.swap('public.social_watch(timestamptz, text, boolean)', $a$returning z.id, z.network, z.at, z.ref, x.listing_id$a$,
+  $b$returning z.id, z.network, z.at, x.listing_id$b$);
+select pg_temp.swap('public.social_take(timestamptz)', $a$(y.state = 'remove' and y.network = 'facebook' and w.mode = 'api' and coalesce(y.ref, '') <> '')$a$,
+  $b$(y.state = 'remove' and y.network = 'facebook' and w.mode = 'api')$b$);
 select pg_temp.swap('public.owner_campaign(text, jsonb)', $a$return public.social_calendar(now());$a$,
   $b$return (select case when count(*) = 0 then '{}'::jsonb else jsonb_build_object('rows', jsonb_agg(jsonb_build_object('title', to_char(x.day, 'Dy FMDD FMMon') || ': ' || x.kind || ', ' || public.sync_store_name(s.code), 'says', left(split_part(x.text, E'\n', 1), 160), 'state', case x.state when 'asked' then 'waits for your tap' else x.state end) order by x.day, x.kind)) end
       from (select * from public.social_posts y where y.day between public.ads_day(now()) and public.ads_day(now()) + 6 and y.state in ('planned', 'asked', 'approved') order by y.day limit 30) x join public.stores s on s.code = x.store_code);$b$);

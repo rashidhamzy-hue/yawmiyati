@@ -76,11 +76,11 @@ Each month has a winner, a loser, a false winner whose parcels are refused, stoc
 ## 7. Free posts (part D, off)
 
 - A week has 13 places: four Reels (Sunday, Tuesday, Thursday, Saturday), two picture posts (Monday, Friday), one story a day (`social_week`). A Reel place stays open without a finished video.
-- Drafts come only from approved words and pictures: a question and answer of the section guides beside a product it speaks of, or a product's own title and benefit line (`social-week.ts`). Nothing is generated.
+- Drafts come only from approved words and pictures: a question and answer of the section guides beside a product it really speaks of (`SHOWN`: a lunch box does not stand beside advice on pot sizes), or a product's own title and benefit line (`social-week.ts`). Nothing is generated.
 - A price stands only in a story, with its date; the database refuses it in a picture post. No old price in Saudi Arabia. At most one post in three sells, counted over 30 days.
 - Posts go out in each country's evening, later in Ramadan, a price story at 12:30 (`social_hours`). These hours are a starting value, not a measured fact.
 - Ramadan 2027 is expected from 8 February to 8 March; it depends on the moon. Ramadan things lead from 18 January. Corrected in `/admin`, the calendar moves with it.
-- Each day's posts ask for a tap. Instagram and Facebook are posted by Meta's interface at the hour; Snapchat and TikTok get a ready pack in Telegram (picture, text, link).
+- Each day's posts ask for a tap. Meta's interface posts Reels and picture posts on Instagram and Facebook at the hour. Snapchat, TikTok and every story come as a ready pack in Telegram (picture, text, link): a story sent by interface would be a bare picture without its words, date or link.
 - The claims check runs when a draft is made and again just before it goes out (`social_claims`, `social_fault`): health, slimming, eyesight, whitening, copied brands, prices, guarantees, a changed first picture, an open question about the page.
 - New drafts are made in the first hour of the owner's morning, only while "Free posts" is on. Before that the calendar shows the drafts this session wrote.
 - Not proven: what Instagram and Facebook answer. No account exists.
@@ -89,6 +89,5 @@ Each month has a winner, a loser, a false winner whose parcels are refused, stoc
 
 - All 1,689 main pictures on sale were measured on 2 January 2027: 20 are under 500 px on one side (11 Saudi Arabia, 1 UAE, 6 Egypt, 2 Iraq, none in Oman). They are long, narrow pictures. Google refuses them from 31 January 2027.
 - Six of them have a better approved picture, and the lists use it (`feed_pictures`; the product page is unchanged). The other 14 have none yet. Nothing was cropped or drawn.
-- Two Egyptian products (slugs ending 1091 and 547) have a picture whose file name holds an encoded space and could not be measured.
 - A product now says its page's own short text, up to 500 characters, and shows up to four approved pictures (`public_feed_words`). Text with a price, a discount, free delivery or a guarantee is replaced by the name and the section.
 - No brand is stated where none is confirmed: "no identifier" stays.
