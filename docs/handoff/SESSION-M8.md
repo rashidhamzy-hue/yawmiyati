@@ -2,6 +2,9 @@
 
 Status words: VERIFIED LIVE, CI-PASSED, SOURCE-ONLY. The owner's own guide is `ADMIN-GUIDE.md`. No migration, no database write, and no real switch was pressed.
 
+**State, 2 January 2027: all three pull requests are merged and deployed.** VERIFIED LIVE signed out: all ten addresses answer, ask for the sign-in and show nothing else; the five shops
+answer as before (1,363 requests). CI-PASSED with made-up data: everything behind the sign-in.
+
 ## 1. What stands where
 
 | Page | Address | Main files | Pull request |
@@ -37,7 +40,9 @@ Status words: VERIFIED LIVE, CI-PASSED, SOURCE-ONLY. The owner's own guide is `A
 
 ## 4. Open
 
-- The owner function must be deployed by hand after every change in `_shared/owner/` (workflow "Deploy owner pages function"). Until then "Best and worst pages" says it comes with the next update.
+- After every change in `_shared/owner/` the owner function must be deployed by hand (workflow "Deploy owner pages function"). Last done 2 January 2027, 06:22 UTC.
+- **Signed in on the live site nothing was looked at**: a session has no owner sign-in. The owner's first look is the last test.
+- The workflow "Staging storefront QA (live)" and the Lighthouse audit were not run after this deploy: nothing in the shops changed, and Cloudflare's daily requests are shared.
 - The AI limit of each skill (`owner_master_ai`) has no field on the page: the paid model is off.
 - Subscriptions have no amounts: nothing here can read those bills. Each has a link to its bill.
 - Real orders, payouts and ads have never filled these pages: every busy picture is made-up data.
