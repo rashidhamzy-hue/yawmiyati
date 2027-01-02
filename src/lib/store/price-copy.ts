@@ -25,6 +25,8 @@ export const priceWords={
  withFee:(amount:string)=>"مع التوصيل "+amount,
  pieces,
  piecesFor:(quantity:number,amount:string)=>pieces(quantity)+" بـ "+amount,
+ /** Beside the price of several pieces: what one piece alone costs today. */
+ single:(amount:string)=>"القطعة الواحدة "+amount,
  setOf:(n:number)=>"طقم من "+counted(n,NOUNS.piece),
  addWith:(name:string,amount:string)=>"أضف معه "+name+" بـ "+amount,
  totalAtDoor:"المجموع عند الاستلام",

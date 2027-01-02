@@ -13,7 +13,7 @@ describe("signals rest on our own prices and offers, or are not said",()=>{
    const shop=marketDictionary(m).shop as Record<string,unknown>,pages=marketDictionary(m).pages as Record<string,unknown>;
    expect(shop["trendingShelfTitle"]).toBe("جولة في السوق");expect(shop["newShelfTitle"]).toBe("أُضيف حديثًا");
    expect(shop["lowStock"]).toBeUndefined();expect(pages["mostPopular"]).toBeUndefined();expect(pages["popularNow"]).toBeUndefined();expect(pages["youMayLike"]).toBe("قد يعجبك");
-   expect((shop["labelQuantity"] as (n:number)=>string)(2)).toBe("×2");expect(shop["bestValue"]).toBe("أقل سعر للقطعة");
+   expect((shop["labelQuantity"] as (n:number)=>string)(2)).toBe("قطعتان");expect(shop["bestValue"]).toBe("أقل سعر للقطعة");
    expect(String(shop["dailyIntro"])).not.toContain("فقط");expect(marketDictionary(m).meta.todayOffersDescription).not.toMatch(/فقط|أسعار خاصة/);
    // Free delivery is never said as if every order had it, and the progress bar is not labelled "reached".
    expect(freeSentence("200")).toBe("وإذا بلغ مجموع منتجاتك 200 أو أكثر، فالتوصيل مجاني. كل المنتجات تدخل في الحساب.");

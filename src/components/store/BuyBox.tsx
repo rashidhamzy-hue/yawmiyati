@@ -16,6 +16,7 @@ import {customerServiceCopy} from "@/lib/store/customer-service-copy";
 import type {OrderQuote} from "@/lib/store/use-order-send";
 import {SafePart} from "./SafePart";
 import {saysSaving} from "@/lib/store/pair-reason";
+import {askedPieces,chosenPieces} from "@/lib/store/card-offer";
 // The order form of the one-step order (one-step-order.ts): downloaded only where that switch is on and ordering is open.
 const OneStepOrder=lazy(()=>import("./OneStepOrder"));
 
@@ -52,6 +53,10 @@ export function BuyBox({market,target,offers,onQuantity,perUnit=1,deliveryFree=f
  useEffect(()=>{let live=true;void Promise.all([fetchCheckoutState(market),fetchOwnerTestMode(market)]).then(([on,owner])=>{if(live){canOrder.current=on||owner;setClosed(!(on||owner));setOpen(on?"on":owner?"owner":"off");onTakesOrders?.(on||owner);}});return()=>{live=false;};},[market]);
  // «يُفتح قريبًا» leaves a page that stayed open, as soon as the store takes orders.
  useEffect(()=>closed?whenItOpens(market,()=>{canOrder.current=true;setClosed(false);setOpen("on");onTakesOrders?.(true);}):undefined,[market,closed]); // eslint-disable-line react-hooks/exhaustive-deps
+ // A card of the offers page opens the product with its pieces already chosen (`#q=2`: after the hash, so the product keeps its one address for a search engine), at the same total. The page is the judge
+ // (card-offer.ts): a number it holds no price for is one piece, and one calm sentence says that the offer changed.
+ const [gone,setGone]=useState(false);
+ useEffect(()=>{const asked=askedPieces(window.location.hash);if(asked===null)return;const q=chosenPieces(asked,offers,unit);if(q>1)setQuantity(q);else setGone(true);},[target.listing_id]); // eslint-disable-line react-hooks/exhaustive-deps
  const chosen=options.find(o=>o.quantity===quantity)??options[0]!;
  // "Best value" is the choice with the lowest price per piece (cross-multiplied, no rounding); a tie goes to the smaller pack.
  const best=options.reduce((m,o)=>o.total*BigInt(m.quantity)<m.total*BigInt(o.quantity)?o:m,options[0]!);
@@ -81,6 +86,7 @@ export function BuyBox({market,target,offers,onQuantity,perUnit=1,deliveryFree=f
  const toForm=()=>{setWanted(true);const el=place.current;if(!el)return;el.scrollIntoView({behavior:scrollBehavior(),block:"start"});(el.querySelector<HTMLElement>("#cod-form-title")??el).focus({preventScroll:true});};
  const addButton=<button type="button" className="btn-outline w-full whitespace-nowrap" onClick={()=>add(false)} data-add-to-cart=""><ShoppingBag className="h-[18px] w-[18px]" aria-hidden="true"/>{copy.addToCart}</button>;
  return <div className="space-y-4" data-buy-box="">
+  {gone&&<p role="status" className="rounded-card bg-muted px-4 py-3 text-sm leading-6" data-offer-gone="">{copy.quantityGone}</p>}
   {options.length>1&&<fieldset className="min-w-0">
    <legend className="mb-2 text-sm font-semibold">{copy.chooseQuantity}</legend>
    <div className="grid grid-cols-1 gap-2">{options.map(o=>{const on=o.quantity===chosen.quantity;return <label key={o.quantity} data-quantity-option={o.quantity} className={"flex min-h-14 cursor-pointer items-center gap-3 rounded-card border px-4 py-2.5 transition-colors "+(on?"border-primary bg-blush ring-1 ring-primary":"border-border bg-card hover:border-primary/40")}>
